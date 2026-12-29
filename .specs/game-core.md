@@ -273,7 +273,7 @@ classDiagram
 | `run(world, command)` | Chạy một lệnh. Trả thế giới mới và sự kiện, hoặc mã lỗi |
 | `advance(world, ticks)` | Chạy tick. Trả thế giới mới và sự kiện |
 | `look(world, name)` | Những gì nhân vật thấy |
-| `encode(world)`, `decode(text)` | Đổi ra chữ JSON và ngược lại. `decode` kiểm từng trường, sai thì trả lỗi |
+| `encode(world)`, `decode(text)` | Đổi ra chữ JSON và ngược lại. Có trường `version`. `decode` kiểm từng trường, sai thì trả lỗi |
 
 - Không hàm nào sửa thế giới cũ hay ném lỗi khi lệnh sai. Lỗi là một nhánh của kết quả.
 - `command` là union theo `kind`, `run` có một `switch` đủ nhánh. Trước đó kiểm bảng ở phần Trạng thái một lần cho mọi lệnh.
@@ -313,17 +313,21 @@ classDiagram
 - Mã món: `banh-mi`, `pho`, `xoi`, `nuoc-loc`, `tra-da`, `sua-dau-nanh`. Mã phòng: `home`, `street`, `market`, `pond`, `hospital-gate`.
 - File lưu mặc định `xom-may.save.json` ở thư mục đang đứng, đổi bằng `--save <đường dẫn>`. Không đưa vào git.
 - Lưu sau mỗi lệnh làm đổi thế giới. Ghi ra file tạm rồi đổi tên, nên tắt giữa chừng không hỏng file.
-- File hỏng thì báo lỗi kèm đường dẫn, thoát với mã 1, không ghi gì.
+- File hỏng, hoặc `version` khác bản đang chạy, thì báo lỗi kèm đường dẫn, thoát với mã 1, không ghi gì. Hai lỗi có hai câu báo khác nhau.
 
 **Kiểm tra**
 
 - Mỗi tiêu chí ở trên có ít nhất một test, tên test chép ý của tiêu chí. Luật chơi test ở `core`, phần chữ, lưu file test bằng cách chạy CLI thật.
-- Ranh giới import kiểm bằng type check: `core` không có kiểu của Node hay trình duyệt, `core/src/health` là một project TypeScript riêng nên import ra ngoài là lỗi. CI chạy thêm một bước: cố ý thêm import sai và phải thấy lỗi.
-- Lint cấm `Date` trong `core`. Một test quét mã nguồn `core` để chặn `Math.random`.
+- Ranh giới kiểm bằng một test quét mã nguồn, chạy trong CI:
+  - File trong `core/src` chỉ được import đường dẫn tương đối nằm trong `core/src`. Import gói ngoài, `node:` hay `../../cli` là lỗi.
+  - File trong `core/src/health` chỉ được import trong thư mục đó.
+  - Không file nào trong `core/src` dùng `Date`, `Math.random` hay `import()` động.
+  - Chính test này có các mẫu sai cố ý, mỗi loại một mẫu, và phải bắt được hết.
+- Ngoài ra `core/package.json` không có dependency, và type check của `core` không có kiểu của Node hay trình duyệt.
 
 ### Decisions
 
 - **Chỉ số lưu bằng số nguyên, 7200 phần mỗi điểm.** Why: cộng một lần 3600 tick hay 3600 lần một tick đều ra y hệt, và 7200 chia hết cho nhiều tốc độ. Rejected: số thực, vì sai số cộng dồn làm hai cách chờ lệch nhau.
 - **Trả thế giới mới, không sửa cái cũ.** Why: lệnh lỗi chắc chắn không làm đổi gì, và test dễ so sánh. Rejected: sửa tại chỗ, nhanh hơn nhưng lỗi giữa chừng để lại trạng thái dở. Xem lại khi có số đo thật với nhiều người.
-- **Lưu cả thế giới, không lưu chuỗi lệnh.** Why: mở nhanh, đổi luật không làm hỏng file cũ. Rejected: phát lại chuỗi lệnh, vì đổi một con số là mọi file cũ ra kết quả khác.
+- **Lưu cả thế giới, không lưu chuỗi lệnh.** Why: mở nhanh, đổi con số trong luật không làm hỏng file cũ. Giá phải trả: đổi dạng dữ liệu thì tăng `version`, file cũ không mở được. Chấp nhận khi mới có CLI. Từ lúc có server thì mỗi lần tăng phải kèm bước chuyển dữ liệu. Rejected: phát lại chuỗi lệnh, vì đổi một con số là mọi file cũ ra kết quả khác.
 - **CLI gõ từng dòng, không phải mỗi lệnh một lần chạy.** Why: gõ ngắn, thử hai nhân vật xen kẽ nhanh. Rejected: mỗi lệnh một lần chạy, vì phải gõ `npm run` trước từng lệnh.
