@@ -111,7 +111,8 @@ stateDiagram-v2
 - Theo dõi có hai kiểu hiện:
   - Vẽ đè tại chỗ, trông như `htop`: mặc định. Có khung cho từng nhân vật, đầu khung ghi tên, hoạt động và đồng hồ game. Cập nhật theo số tick mỗi giây, tối đa 10 lần mỗi giây.
   - Nhật ký: mỗi giây thật in thêm một dòng, dòng cũ còn nguyên, để cuộn lại xem. Tự dùng kiểu này khi kết quả không ra thẳng màn hình, như ghi vào file.
-- Thanh và biểu đồ có màu theo mức của chỉ số: xanh từ 50 trở lên, vàng từ 20 tới dưới 50, đỏ dưới 20. Tắt màu khi có biến môi trường `NO_COLOR`, hoặc khi kết quả không ra thẳng màn hình.
+- Thanh và biểu đồ có màu theo số chính xác của chỉ số, chưa làm tròn: xanh từ 50 trở lên, vàng từ 20 tới dưới 50, đỏ dưới 20. Tắt màu khi có biến môi trường `NO_COLOR`, hoặc khi kết quả không ra thẳng màn hình.
+- Đang theo dõi mà thế giới tắt, hay tắt rồi mở lại, thì lệnh báo mất kết nối và thoát với lỗi. Muốn xem tiếp thì gõ lại.
 - Theo dõi từng thứ:
   - Theo dõi giờ: đồng hồ game, ban ngày hay ban đêm.
   - Theo dõi cơ thể: đồng hồ game, hoạt động, và cho từng chỉ số là số điểm tới 2 số lẻ, tốc độ đang đổi tính ra điểm mỗi phút, số điểm còn chờ ngấm. Kiểu vẽ đè có thêm thanh và biểu đồ cho từng chỉ số. Theo dõi được nhiều nhân vật cùng lúc để so sánh, xếp theo đúng thứ tự đã gõ.
@@ -131,8 +132,8 @@ stateDiagram-v2
 | Dùng món | Ăn hoặc uống được một món, bắt đầu ngấm |
 | Ngấm hết | Một món đã ngấm xong |
 | Đổi hoạt động | Dùng lệnh đứng, đi bộ, chạy, ngủ, dậy và hoạt động có đổi |
-| Hết hơi | Đang chạy mà hơi về 0, tự chuyển sang đi bộ |
-| Chạm 0 | No, khát hoặc sức vừa giảm tới 0 |
+| Hết hơi | Đang chạy mà hơi về 0, tự chuyển sang đi bộ. Đặt hơi thành 0 lúc đang chạy thì tính ở tick tới |
+| Chạm 0 | No, khát hoặc sức đang trên 0 mà về 0, kể cả do lệnh đặt chỉ số |
 | Đặt chỉ số, làm lại | Dùng lệnh để thử |
 
 **Đồ ăn, đồ uống**
@@ -195,7 +196,9 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 - [ ] Khi đang ngủ và còn ngấm đồ ăn mà làm lại, thì đang đứng yên, no, khát, sức đều 80, hơi 100, không còn gì chờ ngấm, đồng hồ game không đổi.
 - [ ] Khi theo dõi sự kiện rồi dùng phở và chạy tới hết hơi, thì in lần lượt dùng phở, đổi sang chạy, hết hơi, mỗi dòng có đồng hồ game và tên. Ghi mã người khác thì không in các dòng đó. Sự kiện có trước lúc gõ lệnh thì không in. Xem sự kiện một lần sau đó thì thấy sự kiện tạo Na, rồi đúng ba sự kiện ấy. Terminal 1 in đủ mọi sự kiện.
 - [ ] Khi không có CLI nào đang theo dõi mà có sự kiện, thì file nhật ký vẫn có đủ, đúng thứ tự, mỗi sự kiện một dòng. Mở lại thế giới thì dòng cũ còn nguyên, sự kiện mới nối tiếp.
-- [ ] Khi đặt khát thành 1 rồi chờ 2 phút, thì có đúng một sự kiện chạm 0. Chờ thêm thì không có nữa.
+- [ ] Khi đặt khát thành 1 rồi chờ 2 phút, thì có đúng một sự kiện chạm 0. Chờ thêm thì không có nữa. Khi đặt khát từ 5 thành 0, thì có một sự kiện đặt chỉ số rồi một sự kiện chạm 0.
+- [ ] Khi đang chạy mà đặt hơi thành 0, thì sau một tick đang đi bộ và có một sự kiện hết hơi.
+- [ ] Khi dừng lúc đang dừng, hoặc chạy tiếp lúc đang chạy, thì báo lỗi.
 
 **Cấu hình và hai terminal**
 
@@ -207,8 +210,10 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 - [ ] Khi theo dõi giờ hoặc cơ thể trên màn hình, thì số đổi ngay tại chỗ, không thêm dòng mới. Bấm Ctrl+C thì thoát, con trỏ hiện lại, số cuối còn trên màn hình.
 - [ ] Khi chọn kiểu nhật ký, hoặc ghi kết quả vào file, thì mỗi giây thật có thêm một dòng mới, dòng cũ còn nguyên, không có ký tự điều khiển màn hình.
 - [ ] Khi theo dõi một người đang chạy trong 10 giây thật, thì biểu đồ hơi có 10 cột đi xuống, đáy và đỉnh ghi đúng mức thấp nhất, cao nhất. Khi hơi đứng yên ở 100, thì biểu đồ phẳng.
-- [ ] Khi khát là 50, 49, 20, 19 trên màn hình có màu, thì thanh khát lần lượt xanh, vàng, vàng, đỏ. Khi có `NO_COLOR` hoặc ghi vào file, thì không có mã màu.
+- [ ] Khi khát là 50, 49,5, 20, 19,5 trên màn hình có màu, thì thanh khát lần lượt xanh, vàng, vàng, đỏ. Khi có `NO_COLOR` hoặc ghi vào file, thì không có mã màu.
 - [ ] Khi màn hình rộng 70 cột, thì không dòng nào bị gãy, thanh và số vẫn đủ.
+- [ ] Khi đang theo dõi mà tắt `npm run dev`, thì lệnh báo mất kết nối, thoát với lỗi, con trỏ hiện lại.
+- [ ] Khi yêu cầu gửi tới server có header `Host` lạ hoặc không phải `application/json`, thì bị từ chối, thế giới không đổi.
 - [ ] Khi theo dõi quá 60 giây thật, thì biểu đồ giữ 60 cột mới nhất.
 
 **Nhân vật**
@@ -216,6 +221,7 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 - [ ] Khi mở thế giới mới, thì có đúng một nhân vật là "Na", mã `na`, đang đứng yên, no, khát, sức đều 80, hơi 100.
 - [ ] Khi tạo "Mận", "Man", "Bà Tư" và "Đạt", thì mã lần lượt là `man`, `man-2`, `ba-tu`, `dat`. Khi tạo thêm "mận", kể cả gõ bằng Unicode NFD, thì báo lỗi trùng tên và không thêm ai.
 - [ ] Khi tên có 1 hoặc 17 ký tự, hoặc có ký tự lạ như "@", thì báo lỗi. Khi tên có 2 hoặc 16 ký tự, thì được. Khi đã có 20 nhân vật mà tạo thêm, thì báo lỗi.
+- [ ] Khi có Na và Mận mà chưa chọn ai, thì lệnh không ghi mã là cho Na. Khi chọn Mận rồi liệt kê, thì thấy mã, tên, hoạt động của cả hai, dấu `*` ở Mận.
 - [ ] Khi có Na và Mận, chọn Mận rồi dùng bánh mì không ghi mã, thì chỉ Mận ngấm. Gõ lệnh ghi mã `na` thì chỉ Na đổi, và Mận vẫn là người đang chọn, kể cả ở terminal mới.
 - [ ] Khi chọn hoặc ghi mã `bong` chưa có, thì báo lỗi, người đang chọn không đổi. Khi thế giới mở lại từ đầu mà người đang chọn không còn, thì lệnh không ghi mã báo lỗi, nhắc chọn lại.
 - [ ] Khi theo dõi cơ thể của `na` và `man`, thì thấy cả hai, Na trước, Mận sau, có tên. Kiểu nhật ký thì mỗi giây có hai dòng.
@@ -292,11 +298,11 @@ sequenceDiagram
 ```
 
 - Server chỉ nghe ở `127.0.0.1`, cổng 4600, đổi bằng biến môi trường `PORT`. CLI cũng đọc `PORT` để biết gửi vào thế giới nào. Máy khác không vào được.
-- Một địa chỉ `POST /command`, chỉ nhận `application/json`, và header `Host` phải là `127.0.0.1` hoặc `localhost` kèm đúng cổng, để trang web lạ mở trên cùng máy không gửi lệnh được. Sai thì từ chối, có test. Mọi yêu cầu được kiểm trước khi dùng.
+- Một địa chỉ `POST /command`, chỉ nhận `application/json`, và header `Host` phải là `127.0.0.1` hoặc `localhost` kèm đúng cổng, để trang web lạ mở trên cùng máy không gửi lệnh được. Sai thì từ chối. Mọi yêu cầu được kiểm trước khi dùng.
 - Mở cổng xong mới đọc ghi file lưu. Cổng bận thì báo cổng đang có chương trình khác dùng, có thể là một thế giới đang chạy, rồi thoát mã 1. Đổi `PORT` để chạy hai thế giới thì phải đổi cả `SAVE` và `EVENTS`, vì không có khóa trên file.
 - Mỗi giây thật có `tickRate` nhịp, mỗi nhịp gọi `advance` với `speed` tick. Nhịp trễ thì không bù. Tốc độ và việc dừng là của server, `core` không biết.
 - Server in mỗi sự kiện một dòng ở terminal 1, cùng mẫu với `game event`. Hàm đổi sự kiện ra chữ nằm ở `cli/src`, server dùng chung.
-- Server giữ 1000 sự kiện gần nhất trong bộ nhớ, đánh số tăng dần, cho CLI hỏi. `game event --watch` mỗi giây hỏi các sự kiện sau số cuối đã thấy. Lần hỏi đầu chỉ lấy số mới nhất làm mốc, không in gì. Kiểu nhật ký hỏi mỗi giây một lần. Kiểu vẽ đè hỏi theo số tick mỗi giây, tối đa 10 lần, và tự giữ số liệu biểu đồ trong bộ nhớ của CLI.
+- Server giữ 1000 sự kiện gần nhất trong bộ nhớ, đánh số tăng dần, cho CLI hỏi. `game event --watch` mỗi giây hỏi các sự kiện sau số cuối đã thấy. Lần hỏi đầu chỉ lấy số mới nhất làm mốc, không in gì. Mỗi lần mở, server có một mã phiên ngẫu nhiên, gửi kèm mọi câu trả lời; CLI đang theo dõi thấy mã đổi thì coi là mất kết nối. Lỡ mất sự kiện vì có hơn 1000 cái giữa hai lần hỏi thì in một dòng số sự kiện bị lỡ, nhắc xem file nhật ký. Kiểu nhật ký hỏi mỗi giây một lần. Kiểu vẽ đè hỏi theo số tick mỗi giây, tối đa 10 lần, và tự giữ số liệu biểu đồ trong bộ nhớ của CLI.
 - Kiểu vẽ đè đưa con trỏ lên đầu khối rồi viết lại từng dòng bằng mã ANSI, không dùng thư viện. Vẽ thành chữ là hàm thuần: vào là số liệu và độ rộng màn hình, ra là các dòng.
 - Server xử lý lần lượt từng lệnh và từng nhịp. Lúc đang chạy lệnh chờ thì lệnh khác phải đợi. Chờ 24 giờ tối đa 1728000 tick cho 20 nhân vật, mất vài giây, chấp nhận được.
 
