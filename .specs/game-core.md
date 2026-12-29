@@ -39,9 +39,20 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 - Ăn hoặc uống xong thì túi bớt một phần. Chỉ số không vượt 100. Chỉ số đang 100 thì báo lỗi và giữ nguyên túi.
 - Hết đồ là hết, chủ ý như vậy ở bản này. Cách kiếm thêm làm cùng chợ.
 
+**Thoát game và bệnh viện**
+
+- Game Core nhận ba tin từ bên gọi: thoát bình thường, mất kết nối, vào lại. CLI có lệnh giả cả ba. Server sau này tự phát hiện.
+- Thoát bình thường: nhân vật rời khỏi xóm, không ai thấy. Vào lại thì đứng đúng phòng cũ.
+- Mất kết nối: nhân vật xỉu tại chỗ, người cùng phòng thấy đang xỉu. Sau 1 phút trong game, xe cấp cứu chở vào bệnh viện, nhân vật không còn trong phòng.
+- Vào lại khi đã nằm viện: xuất hiện ở cổng bệnh viện. Vào lại khi còn đang xỉu: tỉnh dậy tại chỗ.
+- Xỉu không mất đồ, không mất điểm.
+- Người đã thoát, đang xỉu hoặc nằm viện: ba chỉ số và phút lẻ đóng băng, thế giới vẫn chạy. Đang nghỉ thì hết nghỉ. Lệnh điều khiển nhân vật đó báo lỗi, trừ vào lại. Biệt danh vẫn được giữ.
+- Tin không hợp trạng thái, như vào lại khi đang chơi: báo lỗi.
+- Game Core báo ra sự kiện xỉu, xe cấp cứu đến, xuất viện, để client vẽ hoạt ảnh.
+
 **Phòng**
 
-- Bốn phòng: nhà, đường xóm, chợ, ao cá. Đường xóm thông với ba phòng kia. Chỉ đi được sang phòng có lối thông.
+- Năm phòng: nhà, đường xóm, chợ, ao cá, cổng bệnh viện. Đường xóm thông với bốn phòng kia. Chỉ đi được sang phòng có lối thông.
 - Xem được: phòng đang đứng, ai ở cùng phòng, lối đi, chỉ số, túi đồ, có đang nghỉ không.
 - Nhà là phòng chung của cả xóm.
 
@@ -53,7 +64,8 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 ### Out of scope
 
 - Nhiều người chơi qua mạng, chat, DB: feature server.
-- Tọa độ, đi từng ô trên bản đồ, hình ảnh: feature client.
+- Phát hiện mất kết nối thật: feature server.
+- Tọa độ, đi từng ô trên bản đồ, hình ảnh, hoạt ảnh bác sĩ và xe cấp cứu: feature client.
 - Tiền, mua bán, kiếm thêm đồ, lên cấp, mini game.
 
 ### Acceptance criteria
@@ -73,7 +85,12 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 - [ ] Khi sức 100 mà nghỉ rồi chờ 60 phút, thì sức vẫn 100, no giảm 5, khát giảm 10.
 - [ ] Khi nghỉ ở phòng khác nhà, thì báo lỗi. Khi đang nghỉ mà ra đường xóm, thì hết nghỉ.
 - [ ] Khi đang ở nhà mà vào thẳng chợ, thì báo lỗi. Khi ra đường xóm rồi vào chợ, thì vào được.
+- [ ] Khi "Mận" ở chợ mất kết nối, thì người ở chợ thấy Mận đang xỉu. Chờ 1 phút thì không còn thấy. Mận vào lại thì đứng ở cổng bệnh viện, đồ và chỉ số y như lúc xỉu.
+- [ ] Khi "Mận" ở chợ mất kết nối rồi vào lại ngay, thì Mận tỉnh dậy ở chợ.
+- [ ] Khi "Mận" ở chợ thoát bình thường, chờ 60 phút rồi vào lại, thì Mận ở chợ, chỉ số không đổi. Người chơi khác giảm chỉ số như thường.
+- [ ] Khi điều khiển nhân vật đang xỉu, nằm viện hoặc đã thoát, thì báo lỗi.
+- [ ] Khi một nhân vật xỉu, được chở đi, xuất viện, thì mỗi việc có đúng một sự kiện.
 - [ ] Khi hai nhân vật ở cùng phòng, thì xem phòng thấy tên cả hai. Khi một người rời đi, thì không còn tên người đó.
-- [ ] Khi tắt CLI rồi mở lại, thì phòng, chỉ số, túi đồ và trạng thái nghỉ y như trước khi tắt.
+- [ ] Khi tắt CLI rồi mở lại, thì phòng, chỉ số, túi đồ và trạng thái như nghỉ, xỉu, nằm viện y như trước khi tắt. Tắt CLI không tính là người chơi thoát.
 - [ ] Khi file lưu bị hỏng, thì CLI báo lỗi và không ghi đè file đó.
 - [ ] Khi chạy cùng chuỗi lệnh từ cùng trạng thái, thì kết quả giống hệt nhau.
