@@ -36,9 +36,9 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 
 | Chỉ số | Thức, mỗi tick | Ngủ, mỗi tick | Ngủ, đã thoát | Xỉu, nằm viện | Tính ra |
 | --- | --- | --- | --- | --- | --- |
-| No | -10 phần | -10 phần | Đứng yên | Đứng yên | Giảm 1 điểm mỗi 12 phút |
-| Khát | -20 phần | -20 phần | Đứng yên | Đứng yên | Giảm 1 điểm mỗi 6 phút |
-| Sức | -10 phần | +60 phần | +60 phần | Đứng yên | Thức: giảm 1 điểm mỗi 12 phút. Ngủ: tăng 1 điểm mỗi 2 phút |
+| No | -30 phần | -30 phần | Đứng yên | Đứng yên | Giảm 1 điểm mỗi 4 phút |
+| Khát | -60 phần | -60 phần | Đứng yên | Đứng yên | Giảm 1 điểm mỗi 2 phút |
+| Sức | -30 phần | +60 phần | +60 phần | Đứng yên | Thức: giảm 1 điểm mỗi 4 phút. Ngủ: tăng 1 điểm mỗi 2 phút |
 
 - Ngủ là hồi dần: sức nhích lên ở từng tick, dậy lúc nào thì giữ mức lúc đó. Không có chuyện ngủ dậy là đầy.
 - Ăn uống là ngấm dần, như tiêu hóa. Đồ ăn, đồ uống vào phần chờ ngấm, rồi mỗi tick ngấm một ít:
@@ -165,11 +165,11 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 
 - [ ] Khi chạy test cho bộ máy sức khỏe mà không tạo xóm, phòng hay túi đồ, thì vẫn chạy được. Khi nó import phần khác của Game Core, thì CI báo lỗi.
 - [ ] Khi sức 50 mà ngủ, thì sau 2 phút là 51, sau 4 phút là 52. Dậy lúc đó thì sức là 52.
-- [ ] Khi chờ 60 phút từ lúc mới tạo, thì no 75, khát 70, sức 75.
-- [ ] Khi tạo "Mận", chờ 5 phút, tạo "Tí", rồi chờ 59 giây, thì khát của cả hai là 80. Chờ thêm 1 giây thì Mận 79, Tí vẫn 80.
-- [ ] Khi vừa tạo mà chờ 6 phút, ngủ, dậy ngay, rồi chờ 5 phút 59 giây, thì sức là 80. Chờ thêm 1 giây thì là 79. Ngủ rồi dậy ngay không thêm bớt sức.
-- [ ] Khi vừa tạo mà ngủ, chờ 1 phút, thoát, vào lại, rồi chờ 17 phút 59 giây, thì sức là 80. Chờ thêm 1 giây thì là 79.
-- [ ] Khi sức 50 mà ngủ rồi chờ 60 phút, thì sức 80, no giảm 5, khát giảm 10. Người ở cùng nhà mà không ngủ thì sức giảm 5.
+- [ ] Khi chờ 20 phút từ lúc mới tạo, thì no 75, khát 70, sức 75.
+- [ ] Khi tạo "Mận", chờ 1 phút, tạo "Tí", rồi chờ 59 giây, thì khát của cả hai là 80. Chờ thêm 1 giây thì Mận 79, Tí vẫn 80.
+- [ ] Khi vừa tạo mà chờ 2 phút, ngủ, dậy ngay, rồi chờ 1 phút 59 giây, thì sức là 80. Chờ thêm 1 giây thì là 79. Ngủ rồi dậy ngay không thêm bớt sức.
+- [ ] Khi vừa tạo mà ngủ, chờ 1 phút, thoát, vào lại, rồi chờ 5 phút 59 giây, thì sức là 80. Chờ thêm 1 giây thì là 79.
+- [ ] Khi sức 50 mà ngủ rồi chờ 60 phút, thì sức 80, no giảm 15, khát giảm 30. Người ở cùng nhà mà không ngủ thì sức giảm 15.
 - [ ] Khi xem lúc khát 70 và đang thức, thì CLI hiện `Khát [##############......] 70 giảm`. Khi đang ngủ mà sức dưới 100, thì thanh sức hiện "tăng". Khi khát là 0, thì hiện "đứng yên".
 - [ ] Khi hai nhân vật cùng thức, thì mỗi tick cả hai cùng đổi đủ ba chỉ số.
 - [ ] Khi sức 100 mà ngủ rồi chờ 60 phút, thì sức vẫn 100.
@@ -177,10 +177,10 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 
 **Đồ ăn, đồ uống**
 
-- [ ] Khi no 75 mà ăn bánh mì, thì túi hết bánh mì ngay, no vẫn 75 và hiện còn ngấm 30. Sau 5 phút, no là 85. Sau 15 phút, no là 100 và không còn gì chờ ngấm.
-- [ ] Khi khát 20 mà uống trà đá, thì khát vẫn 20. Sau 1 phút là 26. Sau 4 phút 10 giây là 45.
+- [ ] Khi no 75 mà ăn bánh mì, thì túi hết bánh mì ngay, no vẫn 75 và hiện còn ngấm 30. Sau 5 phút, no là 84. Sau 15 phút, no là 100 và không còn gì chờ ngấm.
+- [ ] Khi khát 20 mà uống trà đá, thì khát vẫn 20. Sau 1 phút là 26. Sau 4 phút 10 giây là 43, vì vừa ngấm vừa khát tiếp.
 - [ ] Khi no 75 mà ăn bánh mì rồi ăn phở ngay, thì báo lỗi, vì 75 cộng 30 đã quá 100. Khi uống nước lọc lúc đó mà khát 70, thì được.
-- [ ] Khi vừa tạo mà chờ 61 phút rồi ăn xôi, thì hiện no 75, còn ngấm 25. Ăn phở ngay thì báo lỗi, dù no thật chưa tới 75.
+- [ ] Khi vừa tạo mà chờ 21 phút rồi ăn xôi, thì hiện no 75, còn ngấm 25. Ăn phở ngay thì báo lỗi, dù no thật chưa tới 75.
 - [ ] Khi đang ngấm đồ ăn mà ngủ, thì vẫn ngấm. Khi đang ngấm mà thoát, thì lúc vào lại số còn chờ ngấm y như lúc thoát.
 - [ ] Khi no 100 mà ăn phở, thì báo lỗi và túi vẫn còn phở.
 
