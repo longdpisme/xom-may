@@ -22,7 +22,7 @@ Only for projects with code. Rules for all: [output.md](output.md).
 - A bug fix comes with a test that catches the bug.
 - Tests check what the user sees, not internals.
 - No `.only` left in a test.
-- No real clock, no real network, no fixed order in tests.
+- No real clock, no real network, no fixed order in tests. `127.0.0.1` on a port the system picks is allowed: a server test needs a socket, and nothing leaves the machine.
 
 ## Security
 
