@@ -65,7 +65,7 @@ CLI là lệnh thường: gõ một lệnh, in chữ, xong. Không phải TUI, k
   - Đứng hay đi bộ: no và sức giảm 1 điểm mỗi 4 phút, khát 1 điểm mỗi 2 phút. Chạy thì nhanh gấp đôi.
   - Ngủ: sức tăng 1 điểm mỗi 2 phút.
   - Hơi: chạy tốn 1 điểm mỗi giây, đi bộ 1 điểm mỗi 20 giây, đứng yên hay ngủ hồi 1 điểm mỗi 2 giây.
-- Đứng, đi bộ, chạy là kiểu đi, đổi bằng lệnh và giữ tới khi đổi lại. Không có lệnh cho từng bước chân.
+- Đứng, đi bộ, chạy là kiểu đi, đổi bằng lệnh và giữ tới khi đổi lại, kể cả khi vào phòng khác. Ngủ rồi dậy, hay thoát rồi vào lại, thì đứng yên. Không có lệnh cho từng bước chân.
 - Hơi về 0 khi đang chạy thì tự chuyển sang đi bộ. Hơi 0 thì không chạy được, báo lỗi.
 - Ngủ là hồi dần: sức nhích lên ở từng tick, dậy lúc nào thì giữ mức lúc đó. Không có chuyện ngủ dậy là đầy.
 - Ăn uống là ngấm dần, như tiêu hóa. Đồ ăn, đồ uống vào phần chờ ngấm, rồi mỗi tick ngấm một ít:
@@ -238,6 +238,8 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 - [ ] Khi vừa tạo mà chạy 60 giây, thì hơi 40, khát 79. Đứng lại 60 giây thì hơi 70.
 - [ ] Khi vừa tạo mà chạy 99 giây, thì hơi 1, vẫn đang chạy. Thêm 1 giây thì hơi 0, đang đi bộ, có sự kiện hết hơi. Chạy lúc đó thì báo lỗi.
 - [ ] Khi vừa tạo mà đi bộ 20 giây, thì hơi 99. Đứng yên lúc hơi 100 thì thanh hơi hiện "đứng yên".
+- [ ] Khi vừa tạo mà chạy 60 giây, ngủ, dậy ngay rồi chờ 10 giây, thì đang đứng yên, hơi 45.
+- [ ] Khi đang chạy mà ra đường phố, thì vẫn đang chạy.
 - [ ] Khi đang chạy ở chợ mà thoát rồi vào lại ngay, thì đang đứng yên, hơi y như lúc thoát.
 
 **Đồ ăn, đồ uống**
