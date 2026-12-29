@@ -2,7 +2,12 @@
 
 ## Goals
 
-Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI để thử nhân vật ăn, uống, ngủ, vào phòng, thoát và bị lục đồ, và theo dõi cơ thể xem luật có chạy đúng không, trước khi làm server và client. CLI là công cụ thử cho người làm game. Người chơi vào game online qua server và client.
+Luật chơi chạy được mà chưa cần hình, để An thử trước khi làm client. Cần hai terminal:
+
+- Terminal 1: `npm run dev` đọc cấu hình, mở thế giới và cho thế giới tự chạy.
+- Terminal 2: gõ từng lệnh CLI vào thế giới đang chạy. Xem giờ trong game, theo dõi chỉ số cơ thể, cho nhân vật ăn, uống, chạy, ngủ, vào phòng, thoát, lục đồ.
+
+CLI là lệnh thường: gõ một lệnh, in chữ, xong. Không phải TUI, không chiếm màn hình. Nó là công cụ thử cho người làm game. Người chơi sau này vào game bằng client.
 
 ### In scope
 
@@ -10,39 +15,58 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 
 - Một thế giới, gọi là thành phố. Mọi nhân vật ở chung.
 - Thời gian trôi chung cho cả thành phố theo tick. Một tick là một giây thật. Không hành động nào của nhân vật làm thời gian trôi, kể cả ngủ.
-- Game có đồng hồ riêng, nhanh gấp 30 lần ngoài đời: 2 tick là 1 phút trong game. Một ngày trong game dài 48 phút thật. Đồng hồ này để hiện ngày đêm, không quyết định tốc độ của chỉ số.
-- Đồng hồ hiện số ngày và giờ phút, như `Ngày 3, 14:05`. Thành phố mới tạo bắt đầu ở `Ngày 1, 06:00`.
+- Game có đồng hồ riêng. Mặc định một ngày trong game dài 48 phút thật, tức 2 tick là 1 phút trong game. Đồng hồ để hiện ngày đêm, không quyết định tốc độ của chỉ số.
+- Đồng hồ hiện số ngày, giờ phút, và ban ngày hay ban đêm, như `Ngày 3, 14:05, ban ngày`. Mặc định thế giới mới bắt đầu ở `Ngày 1, 06:00`, ban ngày từ 06:00, ban đêm từ 18:00.
 - Trong spec này, giây, phút, giờ là thời gian thật. Giờ của game thì ghi rõ "trong game".
-- Game Core không đọc đồng hồ thật. Bên gọi bảo chạy bao nhiêu tick, từ 1 trở lên, không có mức tối đa. Server sau này chạy mỗi giây một tick.
-- Mỗi tick làm theo thứ tự: đồng hồ game, chỉ số, xe cấp cứu. Lệnh của nhân vật chạy giữa hai tick.
-- CLI chạy tick bằng hai cách. Người chơi không có các lệnh này:
-  - Lệnh chờ: tua ngay một đoạn, nhận giây, phút hoặc giờ. Riêng CLI giới hạn mỗi lần từ 1 giây đến 24 giờ, để tránh gõ nhầm.
-  - Lệnh chạy và dừng: thế giới tự trôi mỗi giây thật. Mặc định mỗi giây một tick, chỉnh nhanh hơn được, tối đa 3600 tick mỗi giây. Đang chạy vẫn gõ lệnh khác được. Mở CLI lên thì luôn ở trạng thái dừng.
+- Game Core không đọc đồng hồ thật. Bên gọi bảo chạy bao nhiêu tick, từ 1 trở lên, không có mức tối đa. Bình thường là mỗi giây thật một tick.
+- Mỗi tick làm theo thứ tự: đồng hồ game, chỉ số, hết hơi, xe cấp cứu. Lệnh của nhân vật chạy giữa hai tick.
+- Để thử nhanh có hai cách. Người chơi không có:
+  - Cấu hình số tick mỗi giây thật, từ 1 đến 3600.
+  - Lệnh chờ: tua ngay một đoạn, nhận giây, phút hoặc giờ, mỗi lần từ 1 giây đến 24 giờ.
 - Chờ một lần dài hay chia thành nhiều lần ngắn thì kết quả y hệt, kể cả sự kiện.
+
+**Cấu hình**
+
+- Có hai file cấu hình, tách khỏi code: cài đặt thế giới và danh sách món. Đọc lúc chạy `npm run dev`, sửa thì chạy lại mới có tác dụng.
+- Cài đặt thế giới gồm:
+  - Một ngày trong game dài bao nhiêu phút thật, số nguyên từ 1 đến 1440.
+  - Giờ bắt đầu của thế giới mới.
+  - Giờ bắt đầu ban ngày, giờ bắt đầu ban đêm. Ban ngày phải trước ban đêm.
+  - Số tick mỗi giây thật.
+  - Tên nhân vật chính.
+- File cấu hình sai thì `npm run dev` báo lỗi kèm chỗ sai, không mở thế giới, không đụng file lưu.
 
 **Nhân vật**
 
+- Nhân vật chính tự có khi thế giới chưa có ai tên đó. Lệnh CLI không ghi tên thì là cho nhân vật chính.
+- Tạo thêm nhân vật khác được, để thử hai người. Lệnh cho người khác thì ghi kèm biệt danh.
 - Tạo bằng biệt danh. Cắt khoảng trắng hai đầu, chuẩn hóa Unicode NFC, rồi mới đếm: 2 đến 16 ký tự. Chỉ gồm chữ, số và dấu cách đơn ở giữa.
 - Trùng tên trong thành phố thì báo lỗi. So tên không phân biệt hoa thường, có phân biệt dấu: "Mận" trùng "mận", không trùng "Man".
-- Lúc mới tạo: đang thức, ở nhà, ba chỉ số đều 80, túi có mỗi món một phần.
-- Mỗi lệnh của nhân vật đều ghi kèm biệt danh, ví dụ `eat Mận banh-mi`. Nhờ vậy một người thử được nhiều nhân vật xen kẽ. Tên lệnh chính xác chốt ở phần giải pháp.
+- Lúc mới tạo: đang thức, đứng yên, ở nhà. No, khát, sức đều 80, hơi 100. Túi có mỗi món một phần.
 - Biệt danh không có trong thành phố thì báo lỗi. So tên như lúc tạo: gõ "mận" cũng ra "Mận".
 
 **Sức khỏe**
 
 - Bộ máy sức khỏe là phần riêng trong Game Core, giữ mọi chỉ số. Nó chỉ nhận hai loại tin: nhân vật đang làm gì, và vừa ăn hay uống bao nhiêu điểm. Nó không biết phòng, túi đồ, lục soát.
 - Chỉ bộ máy sức khỏe được đổi chỉ số, luôn bằng cách cộng trừ từ mức đang có. Trừ lúc tạo nhân vật, không lệnh nào đặt thẳng chỉ số thành một mức.
-- Ba chỉ số no, khát, sức, từ 0 đến 100, cao là tốt. Mỗi chỉ số có một thanh.
+- Bốn chỉ số no, khát, sức, hơi, từ 0 đến 100, cao là tốt. Mỗi chỉ số có một thanh. Hơi là sức chạy trước mắt, lên xuống nhanh.
 - Mọi chỉ số của mọi nhân vật đổi cùng lúc, ở mỗi tick. Không chỉ số nào có đồng hồ riêng.
 - Mỗi chỉ số tính độc lập. No về 0 không làm khát hay sức giảm nhanh hơn.
-- Mỗi điểm chia thành 7200 phần. Game Core chỉ cộng trừ số phần nguyên, không dùng số lẻ. Mỗi tick đổi bao nhiêu tùy nhân vật đang làm gì. Bản này có bốn tình huống, và tốc độ giống nhau cho mọi người:
+- Mỗi điểm chia thành 7200 phần. Game Core chỉ cộng trừ số phần nguyên, không dùng số lẻ. Mỗi tick đổi bao nhiêu tùy nhân vật đang làm gì. Bản này có sáu tình huống, và tốc độ giống nhau cho mọi người. Số phần đổi mỗi tick:
 
-| Chỉ số | Thức, mỗi tick | Ngủ, mỗi tick | Ngủ, đã thoát | Xỉu, nằm viện | Tính ra |
-| --- | --- | --- | --- | --- | --- |
-| No | -30 phần | -30 phần | Đứng yên | Đứng yên | Giảm 1 điểm mỗi 4 phút |
-| Khát | -60 phần | -60 phần | Đứng yên | Đứng yên | Giảm 1 điểm mỗi 2 phút |
-| Sức | -30 phần | +60 phần | +60 phần | Đứng yên | Thức: giảm 1 điểm mỗi 4 phút. Ngủ: tăng 1 điểm mỗi 2 phút |
+| Chỉ số | Đứng | Đi bộ | Chạy | Ngủ | Ngủ, đã thoát | Xỉu, nằm viện |
+| --- | --- | --- | --- | --- | --- | --- |
+| No | -30 | -30 | -60 | -30 | 0 | 0 |
+| Khát | -60 | -60 | -120 | -60 | 0 | 0 |
+| Sức | -30 | -30 | -60 | +60 | +60 | 0 |
+| Hơi | +3600 | -360 | -7200 | +3600 | 0 | 0 |
 
+- Đổi ra điểm:
+  - Đứng hay đi bộ: no và sức giảm 1 điểm mỗi 4 phút, khát 1 điểm mỗi 2 phút. Chạy thì nhanh gấp đôi.
+  - Ngủ: sức tăng 1 điểm mỗi 2 phút.
+  - Hơi: chạy tốn 1 điểm mỗi giây, đi bộ 1 điểm mỗi 20 giây, đứng yên hay ngủ hồi 1 điểm mỗi 2 giây.
+- Đứng, đi bộ, chạy là kiểu đi, đổi bằng lệnh và giữ tới khi đổi lại. Không có lệnh cho từng bước chân.
+- Hơi về 0 khi đang chạy thì tự chuyển sang đi bộ. Hơi 0 thì không chạy được, báo lỗi.
 - Ngủ là hồi dần: sức nhích lên ở từng tick, dậy lúc nào thì giữ mức lúc đó. Không có chuyện ngủ dậy là đầy.
 - Ăn uống là ngấm dần, như tiêu hóa. Đồ ăn, đồ uống vào phần chờ ngấm, rồi mỗi tick ngấm một ít:
   - Đồ ăn: 240 phần mỗi tick, tức 1 điểm no mỗi 30 giây.
@@ -52,17 +76,15 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 - Trong một tick, phần ngấm vào và phần giảm đi gộp thành một số, cộng vào chỉ số, rồi mới chặn ở 0 và 100 một lần. Đã 100 mà vẫn còn đồ đang ngấm thì phần dư mất đi. Sau này phần dư thành mỡ, làm ở feature cơ thể.
 - Thanh hiện số điểm làm tròn lên, và chiều đang tăng, giảm hay đứng yên. Đứng yên là khi tick tới không làm chỉ số đổi, vì đã chạm 0 hoặc 100. Còn đồ đang ngấm thì hiện thêm số điểm còn chờ, làm tròn lên.
 - CLI vẽ thanh bằng chữ, 20 ô, mỗi ô 5 điểm, ô lẻ làm tròn lên. Ví dụ: `Khát [##############......] 70 giảm`, `No [###############.....] 75 tăng, còn ngấm 30`.
-- Lệnh theo dõi cơ thể trong CLI hiện một nhân vật và tự cập nhật mỗi giây thật. Dùng được ở mọi trạng thái, kể cả đã thoát, để soi luật. Nó hiện:
-  - Đồng hồ game, trạng thái, tốc độ đang chạy hay đang dừng.
-  - Từng thanh chỉ số.
-  - Bên cạnh mỗi thanh: số điểm chính xác tới 2 số lẻ, số phần sẽ đổi ở tick tới, số điểm còn chờ ngấm.
-- Có chỉ số bằng 0 thì hiện chữ "mệt". Chỉ để báo, không chặn việc gì. Nhân vật không chết.
+- Theo dõi: CLI in thêm một dòng mỗi giây thật, tới khi bấm Ctrl+C. Không vẽ lại màn hình. Có hai lệnh:
+  - Theo dõi giờ: đồng hồ game, ban ngày hay ban đêm.
+  - Theo dõi cơ thể: đồng hồ game, trạng thái, kiểu đi, và cho từng chỉ số là số điểm tới 2 số lẻ, số phần sẽ đổi ở tick tới, số điểm còn chờ ngấm. Dùng được cả khi nhân vật đã thoát, để soi luật.
+- No, khát hoặc sức bằng 0 thì hiện chữ "mệt". Chỉ để báo, không chặn việc gì. Nhân vật không chết.
 
 **Đồ ăn, đồ uống**
 
-- Danh sách món nằm trong một file cấu hình, tách khỏi code. Thêm, bớt món hay đổi số điểm chỉ cần sửa file rồi mở lại CLI.
+- Danh sách món nằm trong file cấu hình món.
 - Mỗi món có mã, tên, loại ăn hay uống, và số điểm hồi, từ 1 đến 100. Mã không trùng nhau.
-- File cấu hình sai thì CLI báo lỗi kèm chỗ sai và không chạy.
 - CLI có lệnh liệt kê mọi món.
 - Món có sẵn lúc đầu:
 
@@ -87,7 +109,7 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
   - Chợ.
   - Ao cá.
   - Cổng bệnh viện.
-- Đường phố thông với bốn phòng kia. Chỉ đi được sang phòng có lối thông.
+- Đường phố thông với bốn phòng kia. Chỉ vào được phòng có lối thông với phòng đang đứng.
 - Nhà là phòng chung, ai cũng vào được.
 
 **Trạng thái**
@@ -114,7 +136,7 @@ stateDiagram-v2
 
 | Lệnh | Thức | Ngủ | Đã thoát |
 | --- | --- | --- | --- |
-| Ăn, uống, đi, lục soát | Được | Lỗi | Lỗi |
+| Ăn, uống, đổi kiểu đi, vào phòng, lục soát | Được | Lỗi | Lỗi |
 | Ngủ | Được, chỉ ở nhà | Lỗi | Lỗi |
 | Dậy | Lỗi | Được | Lỗi |
 | Xem | Được | Được | Lỗi |
@@ -124,7 +146,7 @@ stateDiagram-v2
 - Xem thấy:
   - Đồng hồ game.
   - Phòng đang đứng và lối đi.
-  - Thanh chỉ số của mình.
+  - Thanh chỉ số và kiểu đi của mình.
   - Túi đồ của mình.
   - Ai ở cùng phòng, và người đó đang thức, ngủ hay xỉu.
 - Lệnh sai hoặc không làm được: báo lý do bằng tiếng Việt, không gì thay đổi.
@@ -134,7 +156,7 @@ stateDiagram-v2
 - Bấm nút thoát hay mất kết nối đều là thoát, luật như nhau. Bên gọi báo cho Game Core. CLI có lệnh giả việc này.
 - Đang ngủ ở nhà mà thoát thì an toàn: ngủ tiếp, sức vẫn hồi, không bị lục soát. Nhờ vậy không phải treo máy để ngủ. Mọi trường hợp khác thì xỉu tại chỗ, kể cả ở nhà mà chưa ngủ.
 - Xỉu đủ 300 tick, tức 5 phút, thì xe cấp cứu chở vào bệnh viện. Nhân vật không còn trong phòng nào.
-- Từ lúc thoát đến lúc vào lại: no, khát và đồ đang ngấm đứng yên. Sức chỉ hồi nếu thoát lúc đang ngủ, còn lại cũng đứng yên. Thế giới vẫn chạy, biệt danh vẫn được giữ.
+- Từ lúc thoát đến lúc vào lại: no, khát, hơi và đồ đang ngấm đứng yên. Sức chỉ hồi nếu thoát lúc đang ngủ, còn lại cũng đứng yên. Thế giới vẫn chạy, biệt danh vẫn được giữ. Vào lại thì đứng yên.
 
 **Lục soát**
 
@@ -150,6 +172,7 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 | Sự kiện | Khi nào |
 | --- | --- |
 | Xỉu | Thoát mà không ngủ |
+| Hết hơi | Đang chạy mà hơi về 0 |
 | Bị lấy đồ | Mỗi lần bị lấy một phần |
 | Nhập viện | Xe cấp cứu chở đi |
 | Xuất viện | Vào lại khi đang nằm viện |
@@ -157,33 +180,42 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 
 **Lưu**
 
-- Tắt CLI rồi mở lại thì chơi tiếp được. Tắt CLI không tính là nhân vật thoát.
+- Tắt `npm run dev` thì thế giới dừng, chạy lại thì tiếp từ chỗ cũ. Không tính là nhân vật thoát. Lệnh CLI xong thì nhân vật vẫn ở đó.
 - File lưu bị hỏng thì báo lỗi kèm đường dẫn, không ghi đè.
+- Chưa có thế giới đang chạy mà gõ CLI thì báo lỗi, nhắc chạy `npm run dev`. Chạy `npm run dev` lần hai cùng lúc thì báo lỗi, không đụng file lưu.
 - Cùng trạng thái, cùng chuỗi lệnh thì cùng kết quả. Không có gì ngẫu nhiên.
-- Game Core chỉ đổi trạng thái ra dữ liệu và ngược lại. CLI đọc và ghi file.
+- Game Core chỉ đổi trạng thái ra dữ liệu và ngược lại. Đọc ghi file là việc của server.
 
 ### Out of scope
 
-- Nhiều người chơi qua mạng, chat, DB, phát hiện mất kết nối thật: feature server.
-- Đồng hồ sinh học, vóc dáng, tập gym, chạy, đi bộ, hơi, tốc độ riêng từng người: feature cơ thể, xem [foundation.md#in-scope](foundation.md#in-scope).
-- Tọa độ, đi từng ô trên bản đồ, hình ảnh, hoạt ảnh bác sĩ và xe cấp cứu: feature client.
+- Nhiều người chơi qua mạng, chat, DB, phát hiện mất kết nối thật: feature server. Bản này server chỉ nhận lệnh từ chính máy đang chạy.
+- Đồng hồ sinh học, vóc dáng, tập gym, tốc độ riêng từng người: feature cơ thể, xem [foundation.md#in-scope](foundation.md#in-scope).
+- Tọa độ, đi từng bước trên bản đồ, hình ảnh, hoạt ảnh bác sĩ và xe cấp cứu: feature client.
 - Tiền, mua bán, lên cấp, mini game.
 
 ### Acceptance criteria
 
 **Thế giới và thời gian**
 
-- [ ] Khi vừa tạo thành phố, thì đồng hồ là `Ngày 1, 06:00`. Chờ 1 giây thì vẫn vậy. Chờ thêm 1 giây thì là `Ngày 1, 06:01`.
-- [ ] Khi vừa tạo thành phố mà chờ 36 phút, thì là `Ngày 2, 00:00`. Chờ thêm 12 phút thì là `Ngày 2, 06:00`.
-- [ ] Khi gõ lệnh chờ 0 giây hoặc 24 giờ 1 giây trong CLI, thì báo lỗi. Khi bảo thẳng Game Core chạy 172800 tick, thì kết quả y như hai lần chờ 24 giờ.
+- [ ] Khi vừa tạo thành phố, thì đồng hồ là `Ngày 1, 06:00, ban ngày`. Chờ 1 giây thì vẫn vậy. Chờ thêm 1 giây thì là `Ngày 1, 06:01`.
+- [ ] Khi vừa tạo thành phố mà chờ 24 phút, thì là `Ngày 1, 18:00, ban đêm`. Chờ thêm 12 phút thì là `Ngày 2, 00:00`. Chờ thêm 12 phút thì là `Ngày 2, 06:00`.
+- [ ] Khi gõ lệnh chờ 0 giây hoặc 25 giờ trong CLI, thì báo lỗi. Khi bảo thẳng Game Core chạy 172800 tick, thì kết quả y như hai lần chờ 24 giờ.
 - [ ] Khi có người vừa xỉu mà chờ 60 phút một lần, hoặc chờ 3600 lần, mỗi lần 1 giây, thì trạng thái và sự kiện y hệt nhau.
-- [ ] Khi vừa tạo "Mận" mà cho chạy 60 tick mỗi giây, thì sau 2 giây thật đồng hồ là `Ngày 1, 07:00`, khát 79. Dừng rồi thì đồng hồ đứng yên.
-- [ ] Khi đang chạy mà gõ lệnh ăn, thì ăn được. Khi cho chạy 0 hoặc 3601 tick mỗi giây, hoặc dừng lúc đang dừng, thì báo lỗi.
+- [ ] Khi cấu hình 60 tick mỗi giây và vừa mở thế giới mới, thì sau 2 giây thật đồng hồ là `Ngày 1, 07:00`, khát 79.
 - [ ] Khi chạy cùng chuỗi lệnh từ cùng trạng thái, thì kết quả giống hệt nhau.
+
+**Cấu hình và hai terminal**
+
+- [ ] Khi `npm run dev` đang chạy và gõ một lệnh CLI ở terminal khác, thì lệnh tác động vào thế giới đó, in kết quả rồi thoát.
+- [ ] Khi đổi một ngày thành 24 phút và ban đêm từ 19:00, rồi mở thế giới mới, thì chờ 13 phút là `Ngày 1, 19:00, ban đêm`.
+- [ ] Khi cài đặt sai, như một ngày 0 phút hoặc giờ `25:00`, thì `npm run dev` báo lỗi nêu đúng mục đó, không mở thế giới, file lưu không đổi.
+- [ ] Khi chưa có thế giới chạy mà gõ CLI, thì báo lỗi nhắc chạy `npm run dev`. Khi chạy `npm run dev` lần hai, thì báo lỗi và thế giới đầu vẫn chạy bình thường.
+- [ ] Khi theo dõi giờ hoặc cơ thể, thì mỗi giây có thêm một dòng mới, dòng cũ còn nguyên.
 
 **Nhân vật**
 
-- [ ] Khi tạo "Mận", thì Mận đang thức ở nhà, ba chỉ số đều 80, túi có mỗi món một phần.
+- [ ] Khi mở thế giới mới, thì có sẵn nhân vật chính. Khi gõ lệnh ăn không kèm tên, thì nhân vật chính ăn.
+- [ ] Khi tạo "Mận", thì Mận đang thức, đứng yên ở nhà, no, khát, sức đều 80, hơi 100, túi có mỗi món một phần.
 - [ ] Khi đã có "Mận" mà tạo "mận", kể cả gõ bằng Unicode NFD, thì báo lỗi trùng tên và không thêm nhân vật. Khi tạo "Man", thì được.
 - [ ] Khi có "Mận" và "Tí" mà gõ lệnh xen kẽ cho hai người, thì mỗi lệnh chỉ đổi đúng người được gọi tên. Khi gõ lệnh cho "Bòng" chưa tạo, thì báo lỗi.
 - [ ] Khi tên có 1 hoặc 17 ký tự, hoặc có ký tự lạ như "@", thì báo lỗi. Khi tên có 2 hoặc 16 ký tự, thì được.
@@ -200,14 +232,18 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 - [ ] Khi xem lúc khát 70 và đang thức, thì CLI hiện `Khát [##############......] 70 giảm`. Khi đang ngủ mà sức dưới 100, thì thanh sức hiện "tăng". Khi khát là 0, thì hiện "đứng yên".
 - [ ] Khi tạo "Mận" và "Tí" liền nhau, thì sau 3 phút 59 giây cả hai vẫn hiện no 80, sức 80. Chờ thêm 1 giây thì cả hai cùng hiện no 79, khát 78, sức 79.
 - [ ] Khi sức 100 mà ngủ rồi chờ 60 phút, thì sức vẫn 100.
-- [ ] Khi chờ 24 giờ từ lúc mới tạo, thì ba chỉ số dừng ở 0, nhân vật hiện "mệt" và vẫn ăn, uống, ngủ, đi lại được.
+- [ ] Khi chờ 24 giờ từ lúc mới tạo, thì no, khát, sức dừng ở 0, hơi 100, nhân vật hiện "mệt" và vẫn ăn, uống, ngủ, đi lại được.
 
-- [ ] Khi theo dõi "Mận" lúc khát 69,50 và đang thức, thì hiện khát `69,50`, `-60` phần ở tick tới, chờ ngấm 0. Cho chạy thì số tự đổi mỗi giây. Khi Mận đã thoát, thì vẫn theo dõi được.
+- [ ] Khi theo dõi "Mận" lúc khát 69,50 và đang đứng, thì dòng in ra có khát `69,50`, `-60` phần ở tick tới, chờ ngấm 0. Khi Mận đã thoát, thì vẫn theo dõi được.
+- [ ] Khi vừa tạo mà chạy 60 giây, thì hơi 40, khát 79. Đứng lại 60 giây thì hơi 70.
+- [ ] Khi vừa tạo mà chạy 99 giây, thì hơi 1, vẫn đang chạy. Thêm 1 giây thì hơi 0, đang đi bộ, có sự kiện hết hơi. Chạy lúc đó thì báo lỗi.
+- [ ] Khi vừa tạo mà đi bộ 20 giây, thì hơi 99. Đứng yên lúc hơi 100 thì thanh hơi hiện "đứng yên".
+- [ ] Khi đang chạy ở chợ mà thoát rồi vào lại ngay, thì đang đứng yên, hơi y như lúc thoát.
 
 **Đồ ăn, đồ uống**
 
-- [ ] Khi thêm món "Chuối", loại ăn, 15 điểm vào file cấu hình rồi mở lại CLI, thì liệt kê thấy Chuối, và nhân vật mới tạo có một phần, ăn được 15 điểm.
-- [ ] Khi file cấu hình có hai món trùng mã, hoặc điểm là 0, thì CLI báo lỗi chỉ ra món đó và không chạy.
+- [ ] Khi thêm món "Chuối", loại ăn, 15 điểm vào file cấu hình rồi chạy lại `npm run dev`, thì liệt kê thấy Chuối, và nhân vật mới tạo có một phần, ăn được 15 điểm.
+- [ ] Khi file cấu hình có hai món trùng mã, hoặc điểm là 0, thì `npm run dev` báo lỗi chỉ ra món đó và không mở thế giới.
 - [ ] Khi no 75 mà ăn bánh mì, thì túi hết bánh mì ngay, no vẫn 75 và hiện còn ngấm 30. Sau 5 phút, no là 84. Sau 15 phút, no là 100 và không còn gì chờ ngấm.
 - [ ] Khi khát 20 mà uống trà đá, thì khát vẫn 20. Sau 1 phút là 26. Sau 4 phút 10 giây là 43, vì vừa ngấm vừa khát tiếp.
 - [ ] Khi no 75 mà ăn bánh mì rồi ăn phở ngay, thì báo lỗi, vì 75 cộng 30 đã quá 100. Khi uống nước lọc lúc đó mà khát 70, thì được.
@@ -235,8 +271,8 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 
 **Lưu**
 
-- [ ] Khi tắt CLI lúc có người thức, ngủ, xỉu và nằm viện rồi mở lại, thì mọi thứ y như trước khi tắt, kể cả phần chưa đủ 1 điểm và đồ đang ngấm.
-- [ ] Khi file lưu bị hỏng, thì CLI báo lỗi kèm đường dẫn và không ghi đè file đó.
+- [ ] Khi tắt `npm run dev` lúc có người thức, đang chạy, ngủ, xỉu và nằm viện rồi mở lại, thì mọi thứ y như lần lưu cuối, kể cả phần chưa đủ 1 điểm và đồ đang ngấm.
+- [ ] Khi file lưu bị hỏng, thì `npm run dev` báo lỗi kèm đường dẫn và không ghi đè file đó.
 
 ## Solution
 
@@ -245,11 +281,39 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 **Thư mục**
 
 ```text
-data/items.json    Danh sách món, sửa bằng tay.
-core/src/health/   Bộ máy sức khỏe. Không import gì ngoài thư mục này.
-core/src/          Thế giới, phòng, túi đồ, thoát, lục soát, lưu.
-cli/src/           Đọc lệnh, in chữ tiếng Việt, đọc ghi file.
+data/settings.toml   Cài đặt thế giới, sửa bằng tay.
+data/items.toml      Danh sách món, sửa bằng tay.
+core/src/health/     Bộ máy sức khỏe. Không import gì ngoài thư mục này.
+core/src/            Thế giới, phòng, túi đồ, thoát, lục soát, đổi dữ liệu.
+server/src/          Tiến trình của `npm run dev`: cấu hình, nhịp tick, HTTP, file lưu.
+cli/src/             Gửi một lệnh tới server, in chữ tiếng Việt.
 ```
+
+**Hai tiến trình**
+
+```mermaid
+sequenceDiagram
+  participant T2 as Terminal 2, CLI
+  participant T1 as Terminal 1, server
+  participant core
+  T1->>core: đọc cấu hình, mở hoặc tạo thế giới
+  loop mỗi giây thật
+    T1->>core: advance
+    T1->>T1: lưu file
+  end
+  T2->>T1: một lệnh, HTTP
+  T1->>core: apply
+  core-->>T1: thế giới mới, sự kiện, hoặc mã lỗi
+  T1-->>T2: kết quả JSON
+  T2->>T2: in chữ rồi thoát
+```
+
+- Server chỉ nghe ở `127.0.0.1`, cổng 4600, đổi bằng biến môi trường `PORT`. Máy khác không vào được.
+- Một địa chỉ `POST /command`, chỉ nhận `application/json`, để trang web lạ mở trên cùng máy không gửi lệnh được. Mọi yêu cầu được kiểm trước khi dùng.
+- Server xử lý lần lượt từng lệnh và từng nhịp tick, không có hai việc cùng lúc.
+- Mở cổng xong mới đọc ghi file lưu. Cổng bận nghĩa là đã có thế giới chạy: báo lỗi, thoát mã 1.
+- `ticksPerSecond` là số tick mỗi nhịp một giây. Nhịp trễ thì không bù.
+- Terminal 1 in sự kiện của thế giới, như ai xỉu, ai nhập viện.
 
 **Dữ liệu**
 
@@ -266,11 +330,11 @@ classDiagram
     state: State
   }
   class Body {
-    food, water, energy: số phần, 0 đến 720000
+    food, water, energy, breath: số phần, 0 đến 720000
     digestingFood, digestingWater: số phần chờ ngấm
   }
   class State {
-    awake: phòng
+    awake: phòng, kiểu đi
     asleep
     away
     fainted: phòng, tick xỉu, ai lấy gì
@@ -282,33 +346,34 @@ classDiagram
 ```
 
 - `State` là union theo `kind`, tên trùng với sơ đồ ở phần Trạng thái. Trạng thái nào mới có dữ liệu của trạng thái đó, nên không thể vừa xỉu vừa ngủ.
-- Đồng hồ game tính từ `tick`: phút trong game = 360 + tick chia 2, bỏ phần lẻ. Không lưu riêng.
+- Đồng hồ game tính từ `tick` và cài đặt: phút trong game = giờ bắt đầu + tick x 24 chia `dayMinutes`, bỏ phần lẻ. Không lưu riêng. Đổi `dayMinutes` với file lưu cũ thì số ngày tính lại theo cài đặt mới.
 
 **Hàm của `core`**
 
 | Hàm | Việc |
 | --- | --- |
-| `createWorld()` | Thành phố trống, `Ngày 1, 06:00` |
-| `parseItems(text)` | Kiểm file cấu hình món. Trả danh sách món, hoặc lỗi kèm chỗ sai |
-| `run(world, items, command)` | Chạy một lệnh. Trả thế giới mới và sự kiện, hoặc mã lỗi |
+| `createWorld()` | Thành phố trống, tick 0 |
+| `clock(world, settings)` | Ngày, giờ phút, ban ngày hay ban đêm |
+| `parseSettings(data)`, `parseItems(data)` | Kiểm dữ liệu cấu hình đã đọc từ TOML. Trả dữ liệu, hoặc lỗi kèm chỗ sai |
+| `apply(world, items, command)` | Chạy một lệnh. Trả thế giới mới và sự kiện, hoặc mã lỗi |
 | `advance(world, ticks)` | Chạy tick. Trả thế giới mới và sự kiện |
 | `look(world, name)` | Những gì nhân vật thấy |
 | `search(world, name, target)` | Túi của người xỉu ở cùng phòng, hoặc mã lỗi. Không đổi thế giới |
 | `inspect(world, name)` | Số chính xác của cơ thể ở mọi trạng thái, cho lệnh theo dõi |
 | `encode(world)`, `decode(text, items)` | Đổi ra chữ JSON và ngược lại. Có trường `version`. `decode` kiểm từng trường, sai thì trả lỗi |
 
-- `core` không đọc file. CLI đọc `data/items.json`, `parseItems(text)` của `core` kiểm rồi trả danh sách món hoặc lỗi. Danh sách này truyền vào `run` và `decode`, không nằm trong thế giới, nên sửa số điểm có tác dụng với cả file lưu cũ.
+- `core` không đọc file, không biết TOML. Server đọc file, đổi TOML ra dữ liệu bằng `smol-toml`, rồi đưa `core` kiểm. Cấu hình không nằm trong thế giới, nên sửa số điểm của món có tác dụng với cả file lưu cũ.
 - File lưu có món không còn trong cấu hình thì là file không đọc được, câu báo nêu mã món.
 - Không hàm nào sửa thế giới cũ hay ném lỗi khi lệnh sai. Lỗi là một nhánh của kết quả.
 - `core` không có `class`. Test quét mã ở phần Kiểm tra chặn luôn `class`.
-- Lệnh, trạng thái, sự kiện, lỗi và kết quả đều là union theo `kind`. Loại không kèm dữ liệu, như tình huống, phòng, là union các chuỗi. Mã món là chuỗi, vì danh sách món nằm ngoài code; món lạ thì báo lỗi. Trước khi vào `switch`, `run` kiểm bảng ở phần Trạng thái một lần cho mọi lệnh.
+- Lệnh, trạng thái, sự kiện, lỗi và kết quả đều là union theo `kind`. Loại không kèm dữ liệu, như tình huống, phòng, là union các chuỗi. Mã món là chuỗi, vì danh sách món nằm ngoài code; món lạ thì báo lỗi. Trước khi vào `switch`, `apply` kiểm bảng ở phần Trạng thái một lần cho mọi lệnh.
 - Sự kiện vào lại mang theo danh sách ai đã lấy món gì.
 
 Mẫu viết, áp dụng cho mọi union:
 
 ```ts
 type State =
-	| { kind: "awake"; room: Room }
+	| { kind: "awake"; room: Room; move: "stand" | "walk" | "run" }
 	| { kind: "asleep" }
 	| { kind: "away" }
 	| { kind: "fainted"; room: Room; sinceTick: number; taken: Taken[] }
@@ -317,7 +382,7 @@ type State =
 function activityOf(state: State): Activity {
 	switch (state.kind) {
 		case "awake":
-			return "awake";
+			return state.move;
 		case "asleep":
 			return "asleep";
 		case "away":
@@ -335,37 +400,44 @@ function activityOf(state: State): Activity {
 
 | Hàm | Việc |
 | --- | --- |
-| `newBody()` | Ba chỉ số 80, không có gì chờ ngấm |
+| `newBody()` | No, khát, sức 80, hơi 100, không có gì chờ ngấm |
 | `eat(body, points)`, `drink(body, points)` | Thêm vào phần chờ ngấm, hoặc báo đã đủ |
-| `step(body, activity, ticks)` | Chạy nhiều tick với một tình huống |
+| `step(body, activity)` | Chạy một tick: ngấm, cộng trừ, rồi chặn ở 0 và 100 |
 | `bars(body, activity)` | Số hiện trên thanh, chiều, số còn ngấm, kèm số phần chính xác và số phần sẽ đổi ở tick tới |
 
 - Tốc độ nằm trong một bảng theo tình huống và chỉ số. Feature cơ thể sau này nhân thêm hệ số từng người vào bảng này.
-- `advance` gọi `step` một lần cho mỗi nhân vật với đủ số tick. Được vậy vì tình huống sức khỏe không đổi giữa chừng: xỉu và nằm viện đều đứng yên.
-- `step` lặp từng tick: ngấm, cộng trừ, rồi chặn ở 0 và 100. Không nhân gộp nhiều tick rồi mới chặn, vì sát 0 hay 100 sẽ ra kết quả khác.
+- `advance` lặp từng tick cho cả thế giới. Không nhân gộp nhiều tick, vì tình huống đổi giữa chừng khi hết hơi, và chặn sát 0 hay 100 sẽ ra kết quả khác.
 - Sự kiện của `advance` xếp theo tick, cùng tick thì theo thứ tự tạo nhân vật.
 
 **CLI**
 
-- Mở bằng `npm run game`, gõ từng dòng. Đọc được cả từ pipe, để test chạy đúng như người gõ.
-- Tên có dấu cách thì để trong ngoặc kép: `eat "Bà Tư" pho`.
+- Mỗi lần gõ là một lệnh: `npm run cli <lệnh>`, ví dụ `npm run cli eat pho`. Thành công thì mã thoát 0, lỗi thì 1.
+- Không ghi tên thì là nhân vật chính. Cho người khác thì thêm `as=<tên>`, như `npm run cli eat pho as=Tí`. Tên có dấu cách: `"as=Bà Tư"`. Không dùng `--as`, vì npm nuốt mất.
 
 | Lệnh | Việc |
 | --- | --- |
-| `create <tên>` | Tạo nhân vật |
-| `look <tên>` | Xem |
-| `list` | Liệt kê mọi món: mã, tên, loại, số điểm |
-| `monitor <tên>` | Theo dõi cơ thể, tự cập nhật mỗi giây. Bấm Enter để thôi |
-| `eat <tên> <món>`, `drink <tên> <món>` | Ăn, uống |
-| `go <tên> <phòng>` | Đi |
-| `sleep <tên>`, `wake <tên>` | Ngủ, dậy |
-| `leave <tên>`, `join <tên>` | Thoát, vào lại |
-| `search <tên> <người xỉu>` | Xem túi người xỉu |
-| `take <tên> <người xỉu> <món>` | Lấy một phần |
-| `wait <số>s`, `wait <số>m`, `wait <số>h` | Chờ giây, phút, giờ |
-| `start`, `start <số>` | Cho thế giới chạy, mỗi giây thật một tick hoặc `<số>` tick |
-| `stop` | Dừng thế giới |
-| `help`, `quit` | Trợ giúp, thoát CLI |
+| `time` | Giờ trong game, ban ngày hay ban đêm |
+| `monitor time` | Theo dõi giờ, mỗi giây một dòng |
+| `status` | Xem: giờ, phòng, thanh chỉ số, túi, người cùng phòng |
+| `monitor body` | Theo dõi cơ thể, mỗi giây một dòng |
+| `list` | Mọi món: mã, tên, loại, số điểm |
+| `eat <món>`, `drink <món>` | Ăn, uống |
+| `run`, `walk`, `stand` | Chạy, đi bộ, đứng yên |
+| `enter <phòng>` | Vào phòng khác |
+| `sleep`, `wake` | Ngủ, dậy |
+| `leave`, `join` | Giả thoát game, vào lại |
+| `create <tên>` | Tạo nhân vật khác |
+| `search <người xỉu>` | Xem túi người xỉu |
+| `take <người xỉu> <món>` | Lấy một phần |
+| `wait <số>s`, `wait <số>m`, `wait <số>h` | Tua giây, phút, giờ |
+| `help` | Trợ giúp |
+
+Mẫu của `monitor body`, mỗi giây một dòng. Trong ngoặc là số phần đổi ở tick tới, `ngấm` chỉ hiện khi còn:
+
+```text
+Ngày 1, 06:00 | thức, chạy | no 79,99 (-60) | khát 79,98 (-120) | sức 79,99 (-60) | hơi 99,00 (-7200)
+Ngày 1, 06:01 | thức, chạy | no 79,98 (-60) | khát 79,96 (-120) | sức 79,98 (-60) | hơi 98,00 (-7200)
+```
 
 | Món | Mã |
 | --- | --- |
@@ -376,10 +448,30 @@ function activityOf(state: State): Activity {
 | Trà đá | `tra-da` |
 | Sữa đậu nành | `sua-dau-nanh` |
 
-- `data/items.json` là một mảng, mỗi món một dòng như: `{ "code": "pho", "name": "Phở", "kind": "food", "points": 40 }`. `kind` là `food` hoặc `drink`.
-- Nhịp chạy nằm ở CLI: mỗi giây thật gọi `advance` một lần với số tick đã chọn, trễ thì không bù. Đồng hồ thật truyền vào từ ngoài, để test dùng đồng hồ giả.
-- Mẫu một dòng của `monitor`: `Khát [##############......] 70 giảm, 69,50 điểm, -60 phần/tick, chờ ngấm 0`.
-- Đọc từ pipe thì `monitor` in một lần rồi chạy lệnh kế.
+- `data/items.toml`, mỗi món một khối, `kind` là `food` hoặc `drink`:
+
+```toml
+[[items]]
+code = "pho"
+name = "Phở"
+kind = "food"
+points = 40
+```
+
+- Số điểm chính xác thì bỏ phần lẻ sau 2 số, không làm tròn lên như trên thanh.
+
+`data/settings.toml` lúc đầu:
+
+```toml
+mainCharacter = "Mận"
+ticksPerSecond = 1 # tăng lên để thử nhanh, tối đa 3600
+
+[clock]
+dayMinutes = 48 # một ngày trong game dài bao nhiêu phút thật
+startTime = "06:00"
+dayStart = "06:00"
+nightStart = "18:00"
+```
 
 | Phòng | Mã |
 | --- | --- |
@@ -389,16 +481,16 @@ function activityOf(state: State): Activity {
 | Ao cá | `pond` |
 | Cổng bệnh viện | `hospital-gate` |
 
-- File lưu mặc định `city.save.json` ở thư mục đang đứng, đổi bằng `--save <đường dẫn>`. Không đưa vào git.
-- Lưu sau mỗi lệnh làm đổi thế giới, và mỗi giây khi thế giới đang chạy. Ghi ra file tạm rồi đổi tên, nên tắt giữa chừng không hỏng file.
+- File lưu là `city.save.json` ở thư mục gốc, đổi bằng biến môi trường `SAVE`. Không đưa vào git. Xóa file là có thế giới mới.
+- Lưu sau mỗi lệnh làm đổi thế giới, mỗi nhịp một giây, và khi bấm Ctrl+C. Ghi ra file tạm rồi đổi tên, nên tắt giữa chừng không hỏng file.
 - File hỏng, hoặc `version` khác bản đang chạy, thì đều là file không đọc được: báo lỗi kèm đường dẫn, thoát với mã 1, không ghi gì.
 
 **Kiểm tra**
 
-- Mỗi tiêu chí ở trên có ít nhất một test, tên test chép ý của tiêu chí. Luật chơi test ở `core`, phần chữ, lưu file test bằng cách chạy CLI thật.
+- Mỗi tiêu chí ở trên có ít nhất một test, tên test chép ý của tiêu chí. Luật chơi test ở `core`. Hai tiến trình, chữ in ra và file lưu test bằng server và CLI thật trong cùng máy, cổng tự chọn, nhịp giây truyền vào từ test chứ không chờ đồng hồ thật.
 - Có test so chờ một lần 600 tick với 600 lần một tick, khi chỉ số sát 0, và khi sát 100 mà còn đồ đang ngấm. Kết quả phải y hệt.
 - Ranh giới kiểm bằng một test quét mã nguồn, chạy trong CI:
-  - File trong `core/src` chỉ được import đường dẫn tương đối nằm trong `core/src`. Import gói ngoài, `node:` hay `../../cli` là lỗi.
+  - File trong `core/src` chỉ được import đường dẫn tương đối nằm trong `core/src`. Import gói ngoài, `node:`, `../../cli` hay `../../server` là lỗi.
   - File trong `core/src/health` chỉ được import trong thư mục đó.
   - Không file nào trong `core/src` dùng `Date`, `Math.random` hay `import()` động, và không khai báo `class`.
   - Chính test này có các mẫu sai cố ý, mỗi loại một mẫu, và phải bắt được hết.
@@ -409,5 +501,6 @@ function activityOf(state: State): Activity {
 - **Chỉ số lưu bằng số nguyên, 7200 phần mỗi điểm.** Why: cộng số nguyên không có sai số, nên chờ một lần hay chia nhỏ đều ra y hệt, và 7200 chia hết cho nhiều tốc độ. Rejected: số thực, vì sai số cộng dồn làm hai cách chờ lệch nhau.
 - **Trả thế giới mới, không sửa cái cũ.** Why: lệnh lỗi chắc chắn không làm đổi gì, và test dễ so sánh. Rejected: sửa tại chỗ, nhanh hơn nhưng lỗi giữa chừng để lại trạng thái dở. Xem lại khi có số đo thật với nhiều người.
 - **Lưu cả thế giới, không lưu chuỗi lệnh.** Why: mở nhanh, đổi con số trong luật không làm hỏng file cũ. Giá phải trả: đổi dạng dữ liệu thì tăng `version`, file cũ không mở được. Chấp nhận khi mới có CLI. Từ lúc có server thì mỗi lần tăng phải kèm bước chuyển dữ liệu. Rejected: phát lại chuỗi lệnh, vì đổi một con số là mọi file cũ ra kết quả khác.
-- **CLI gõ từng dòng, không phải mỗi lệnh một lần chạy.** Why: gõ ngắn, thử hai nhân vật xen kẽ nhanh. Rejected: mỗi lệnh một lần chạy, vì phải gõ `npm run` trước từng lệnh.
-- **Danh sách món là file JSON, truyền vào `core`.** Why: đổi món không phải sửa code, sau này server dùng chung file này. Rejected: viết món trong code, vì mỗi lần cân chỉnh phải sửa code. Đưa vào DB, vì chưa có DB.
+- **Thế giới chạy riêng, CLI là lệnh gửi vào.** Why: thế giới sống liên tục như game online thật, và phần này là gốc của server sau này. Rejected: CLI tự giữ thế giới, vì tắt CLI là thế giới dừng. TUI, vì An muốn lệnh thường.
+- **Server và CLI nói qua HTTP trên cùng máy.** Why: mỗi lệnh một yêu cầu là vừa, Node có sẵn, không thêm thư viện. Rejected: WebSocket ngay lúc này, vì chỉ cần khi client phải nhận tin liên tục. Thêm vào ở feature server.
+- **Cấu hình viết bằng TOML, một kiểu cho cả hai file.** Why: ghi chú được ngay trong file, dễ sửa tay, ít bẫy. Giá phải trả: thêm một thư viện nhỏ ở server. Rejected: JSON, vì không ghi chú được và dễ sai dấu phẩy. YAML, vì sai thụt dòng là sai nghĩa, và giờ như `06:00` có thể bị hiểu thành số. DB, vì chưa cần.
