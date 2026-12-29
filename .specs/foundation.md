@@ -48,7 +48,7 @@ Mỗi phần là một feature, có spec và PR riêng.
 - Game gốc. Không chép tên, nhân vật, bản đồ, hình, giao diện, nhạc của Avatar, Pokemon hay game khác. Không đưa ảnh game khác vào repo.
 - Pixel art, màu tươi, nhân vật nhỏ đầu to. Màn hình gốc 480 x 270, ô bản đồ 16 x 16, khung nhân vật 24 x 32. Phóng to theo số nguyên.
 - Game online. Server giữ trạng thái gốc và quyết định mọi kết quả, client chỉ gửi lệnh và vẽ.
-- Đồng hồ trong game nhanh gấp 10 lần ngoài đời, như nhịp của GTA 6: một ngày trong game dài 2 giờ 24 phút thật. Chung cho mọi người, vẫn chạy khi có người thoát, không ai tua được.
+- Đồng hồ trong game nhanh gấp 30 lần ngoài đời: một ngày trong game dài 48 phút thật. Dùng để hiện ngày đêm và cho các tính năng theo ngày đêm. Chung cho mọi người, vẫn chạy khi có người thoát, không ai tua được.
 - Thoát kiểu nào nhân vật cũng xỉu tại chỗ và bị lục đồ được, trừ khi đang ngủ ở nhà. Chi tiết: [game-core.md](game-core.md).
 - Mọi chỉ số chạy theo một tick chung của thế giới, mỗi giây thật một tick, không chạy theo đồng hồ game. Không chỉ số nào có đồng hồ riêng.
 - Mọi chỉ số do một bộ máy sức khỏe riêng trong Game Core giữ, tăng giảm dần, không bị đặt thẳng thành một mức. Phần khác chỉ báo nhân vật đang làm gì, ăn uống gì.
@@ -64,7 +64,7 @@ Mỗi phần là một feature, có spec và PR riêng.
 
 ### Open questions
 
-- Đồng hồ sinh học làm tới đâu. Tạm định: như ở [In scope](#in-scope), nhịp ban đầu là ngủ 22:00 đến 6:00 trong game, tức 48 phút thật, dời tối đa 1 giờ mỗi ngày trong game, ảnh hưởng nhẹ. Chốt ở feature cơ thể.
+- Đồng hồ sinh học làm tới đâu. Tạm định: như ở [In scope](#in-scope), nhịp ban đầu là ngủ 22:00 đến 6:00 trong game, tức 16 phút thật, dời tối đa 1 giờ mỗi ngày trong game, ảnh hưởng nhẹ. Một ngày chỉ 48 phút thật, nên phải xem nhịp này có còn hợp hay nên bỏ. Chốt ở feature cơ thể.
 - Hết đồ ăn thì kiếm ở đâu. Cơ thể cần ăn đều mỗi ngày, mà chợ mua bán để bản sau. Tạm định: chợ có quầy phát đồ ăn miễn phí, mỗi người vài phần mỗi ngày trong game, làm cùng feature cơ thể.
 - Chỉ có biệt danh thì ai gõ đúng tên cũng vào được nhân vật của người khác. Tạm định: máy người chơi giữ một mã bí mật cho nhân vật. Chốt ở feature server.
 - Mạng chập chờn thì chờ bao lâu mới tính là thoát. Tạm định 30 giây, để rớt mạng ngắn không mất đồ. Chốt ở feature server.
@@ -76,9 +76,10 @@ Mỗi phần là một feature, có spec và PR riêng.
 
 ### Approach
 
-Một repo, bốn phần. Mỗi phần một thư mục, thư mục nào làm tới mới tạo:
+Một repo, bốn phần code và một thư mục cấu hình. Mỗi phần một thư mục, thư mục nào làm tới mới tạo:
 
 ```text
+data/     Cấu hình game, như danh sách món. JSON.
 core/     Game Core: luật chơi, hàm thuần. TypeScript.
 cli/      Gõ lệnh thử Game Core, đọc ghi file lưu. TypeScript.
 server/   Giữ thế giới đang chạy, WebSocket, DB. TypeScript, sau này.
@@ -92,6 +93,8 @@ flowchart LR
   client[client Godot] -- "lệnh, JSON qua WebSocket" --> server
   server -- "trạng thái, sự kiện" --> client
   cli --> file[(file lưu)]
+  data[(data)] --> cli
+  data --> server
   server --> db[(SQLite)]
 ```
 
