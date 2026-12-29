@@ -219,3 +219,111 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 
 - [ ] Khi tắt CLI lúc có người thức, ngủ, xỉu và nằm viện rồi mở lại, thì mọi thứ y như trước khi tắt, kể cả phần chưa đủ 1 điểm và đồ đang ngấm.
 - [ ] Khi file lưu bị hỏng, thì CLI báo lỗi kèm đường dẫn và không ghi đè file đó.
+
+## Solution
+
+### Approach
+
+**Thư mục**
+
+```text
+core/src/health/   Bộ máy sức khỏe. Không import gì ngoài thư mục này.
+core/src/          Thế giới, phòng, túi đồ, thoát, lục soát, lưu.
+cli/src/           Đọc lệnh, in chữ tiếng Việt, đọc ghi file.
+```
+
+**Dữ liệu**
+
+```mermaid
+classDiagram
+  class World {
+    tick: số tick từ lúc tạo xóm
+    characters: theo thứ tự tạo
+  }
+  class Character {
+    name: biệt danh
+    body: Body
+    bag: số phần của từng món
+    state: State
+  }
+  class Body {
+    food, water, energy: số phần, 0 đến 720000
+    digestingFood, digestingWater: số phần chờ ngấm
+  }
+  class State {
+    awake: phòng
+    asleep
+    asleep-offline
+    fainted: phòng, tick xỉu, ai lấy gì
+    in-hospital: ai lấy gì
+  }
+  World "1" --> "*" Character
+  Character --> Body
+  Character --> State
+```
+
+- `State` là union theo `kind`. Trạng thái nào mới có dữ liệu của trạng thái đó, nên không thể vừa xỉu vừa ngủ.
+- Đồng hồ xóm tính từ `tick`: phút trong xóm = 360 + tick chia 6, bỏ phần lẻ. Không lưu riêng.
+
+**Hàm của `core`**
+
+| Hàm | Việc |
+| --- | --- |
+| `createWorld()` | Xóm trống, `Ngày 1, 06:00` |
+| `run(world, command)` | Chạy một lệnh. Trả thế giới mới và sự kiện, hoặc mã lỗi |
+| `advance(world, ticks)` | Chạy tick. Trả thế giới mới và sự kiện |
+| `look(world, name)` | Những gì nhân vật thấy |
+| `encode(world)`, `decode(text)` | Đổi ra chữ JSON và ngược lại. `decode` kiểm từng trường, sai thì trả lỗi |
+
+- Không hàm nào sửa thế giới cũ hay ném lỗi khi lệnh sai. Lỗi là một nhánh của kết quả.
+- `command` là union theo `kind`, `run` có một `switch` đủ nhánh. Trước đó kiểm bảng ở phần Trạng thái một lần cho mọi lệnh.
+- Sự kiện vào lại mang theo danh sách ai đã lấy món gì.
+
+**Bộ máy sức khỏe**
+
+| Hàm | Việc |
+| --- | --- |
+| `newBody()` | Ba chỉ số 80, không có gì chờ ngấm |
+| `eat(body, points)`, `drink(body, points)` | Thêm vào phần chờ ngấm, hoặc báo đã đủ |
+| `step(body, activity, ticks)` | Chạy nhiều tick với một tình huống |
+| `bars(body, activity)` | Số hiện trên thanh, chiều, số còn ngấm |
+
+- Tốc độ nằm trong một bảng theo tình huống và chỉ số. Feature cơ thể sau này nhân thêm hệ số từng người vào bảng này.
+- `advance` gọi `step` một lần cho mỗi nhân vật với đủ số tick. Được vậy vì tình huống sức khỏe không đổi giữa chừng: xỉu và nằm viện đều đứng yên.
+- Sự kiện của `advance` xếp theo tick, cùng tick thì theo thứ tự tạo nhân vật.
+
+**CLI**
+
+- Mở bằng `npm run game`, gõ từng dòng. Đọc được cả từ pipe, để test chạy đúng như người gõ.
+- Tên có dấu cách thì để trong ngoặc kép: `eat "Bà Tư" pho`.
+
+| Lệnh | Việc |
+| --- | --- |
+| `create <tên>` | Tạo nhân vật |
+| `look <tên>` | Xem |
+| `eat <tên> <món>`, `drink <tên> <món>` | Ăn, uống |
+| `go <tên> <phòng>` | Đi |
+| `sleep <tên>`, `wake <tên>` | Ngủ, dậy |
+| `leave <tên>`, `join <tên>` | Thoát, vào lại |
+| `search <tên> <người xỉu>` | Xem túi người xỉu |
+| `take <tên> <người xỉu> <món>` | Lấy một phần |
+| `wait <số>s`, `wait <số>m`, `wait <số>h` | Chờ giây, phút, giờ |
+| `help`, `quit` | Trợ giúp, thoát CLI |
+
+- Mã món: `banh-mi`, `pho`, `xoi`, `nuoc-loc`, `tra-da`, `sua-dau-nanh`. Mã phòng: `home`, `street`, `market`, `pond`, `hospital-gate`.
+- File lưu mặc định `xom-may.save.json` ở thư mục đang đứng, đổi bằng `--save <đường dẫn>`. Không đưa vào git.
+- Lưu sau mỗi lệnh làm đổi thế giới. Ghi ra file tạm rồi đổi tên, nên tắt giữa chừng không hỏng file.
+- File hỏng thì báo lỗi kèm đường dẫn, thoát với mã 1, không ghi gì.
+
+**Kiểm tra**
+
+- Mỗi tiêu chí ở trên có ít nhất một test, tên test chép ý của tiêu chí. Luật chơi test ở `core`, phần chữ, lưu file test bằng cách chạy CLI thật.
+- Ranh giới import kiểm bằng type check: `core` không có kiểu của Node hay trình duyệt, `core/src/health` là một project TypeScript riêng nên import ra ngoài là lỗi. CI chạy thêm một bước: cố ý thêm import sai và phải thấy lỗi.
+- Lint cấm `Date` trong `core`. Một test quét mã nguồn `core` để chặn `Math.random`.
+
+### Decisions
+
+- **Chỉ số lưu bằng số nguyên, 7200 phần mỗi điểm.** Why: cộng một lần 3600 tick hay 3600 lần một tick đều ra y hệt, và 7200 chia hết cho nhiều tốc độ. Rejected: số thực, vì sai số cộng dồn làm hai cách chờ lệch nhau.
+- **Trả thế giới mới, không sửa cái cũ.** Why: lệnh lỗi chắc chắn không làm đổi gì, và test dễ so sánh. Rejected: sửa tại chỗ, nhanh hơn nhưng lỗi giữa chừng để lại trạng thái dở. Xem lại khi có số đo thật với nhiều người.
+- **Lưu cả thế giới, không lưu chuỗi lệnh.** Why: mở nhanh, đổi luật không làm hỏng file cũ. Rejected: phát lại chuỗi lệnh, vì đổi một con số là mọi file cũ ra kết quả khác.
+- **CLI gõ từng dòng, không phải mỗi lệnh một lần chạy.** Why: gõ ngắn, thử hai nhân vật xen kẽ nhanh. Rejected: mỗi lệnh một lần chạy, vì phải gõ `npm run` trước từng lệnh.

@@ -70,3 +70,41 @@ Mỗi phần là một feature, có spec và PR riêng.
 - Tên "Xóm Mây" chưa tra nhãn hiệu. Tạm dùng.
 - Mini game đầu tiên là gì. Tạm định: câu cá.
 - App có mượt trên iPhone và máy Android rẻ không. Thử ngay ở PR đầu tiên của client.
+
+## Solution
+
+### Approach
+
+Một repo, bốn phần. Mỗi phần một thư mục, thư mục nào làm tới mới tạo:
+
+```text
+core/     Game Core: luật chơi, hàm thuần. TypeScript.
+cli/      Gõ lệnh thử Game Core, đọc ghi file lưu. TypeScript.
+server/   Giữ thế giới đang chạy, WebSocket, DB. TypeScript, sau này.
+client/   App Godot. GDScript, sau này.
+```
+
+```mermaid
+flowchart LR
+  cli[cli] --> core[core]
+  server[server] --> core
+  client[client Godot] -- "lệnh, JSON qua WebSocket" --> server
+  server -- "trạng thái, sự kiện" --> client
+  cli --> file[(file lưu)]
+  server --> db[(SQLite)]
+```
+
+- Mũi tên giữa các thư mục code chỉ đi một chiều: `cli` và `server` dùng `core`, `core` không dùng ai.
+- Client không chạy luật chơi. Nó gửi lệnh, nhận trạng thái và sự kiện, rồi vẽ. Muốn làm giao diện khác thì nói cùng giao thức với server.
+- Tick: `core` không có đồng hồ. Server gọi `core` mỗi giây một tick. Server tắt thì thế giới dừng, bật lại thì chạy tiếp từ tick đã lưu.
+- Chữ người chơi thấy nằm ở `cli` và `client`. `core` chỉ trả mã, như `not-hungry`.
+- Công cụ: Node 26 (bản LTS), npm workspaces, TypeScript, Vitest, Biome để lint và format. `core` không có thư viện ngoài.
+- CI chạy lint, type check, test, build trên mỗi PR.
+
+### Decisions
+
+- **TypeScript cho `core`, `cli`, `server`.** Why: một ngôn ngữ cho cả luật chơi và server, test nhanh, không cần mở Godot. Rejected: viết luật bằng GDScript, vì luật sẽ dính vào Godot và khó dùng cho giao diện khác. C#, vì Godot 4 chưa xuất được bản web khi dùng C#.
+- **Client dùng GDScript.** Why: xuất được iOS, Android và web. Rejected: Unity, vì An đã chốt giữ Godot, xem [Constraints](#constraints) và lịch sử file này.
+- **WebSocket, tin nhắn JSON.** Why: Godot có sẵn, chạy được cả trên web, đọc log dễ. Rejected: UDP, vì game sống chậm không cần, và trình duyệt không dùng được.
+- **SQLite.** Why: một thế giới chạy trên một server, một file là đủ. Rejected: Postgres, vì thêm một máy chủ phải trông. Đổi khi cần nhiều server.
+- **Tick theo giây thật, đồng hồ xóm suy ra từ số tick.** Why: chỉ có một nguồn thời gian, nên lưu và thử lại đều chính xác. Rejected: hai đồng hồ riêng, vì có thể lệch nhau.
