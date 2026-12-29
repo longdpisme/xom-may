@@ -1,6 +1,6 @@
 # Xóm Mây
 
-Game mạng xã hội 2D, nhìn từ trên xuống, trong một xóm Việt Nam. Luật chơi nằm trong Game Core, tách khỏi giao diện.
+Game online 2D, nhìn từ trên xuống, giả lập đời sống trong một xóm Việt Nam. Luật chơi nằm trong Game Core, tách khỏi giao diện.
 
 ## Đang ở đâu
 

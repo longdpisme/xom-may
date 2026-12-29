@@ -2,7 +2,11 @@
 
 ## Goals
 
-Xóm Mây: game mạng xã hội online 2D, nhìn từ trên xuống. Người chơi đi lại, ăn uống, tán gẫu và chơi mini game trong một xóm Việt Nam. Về sau thêm mua bán ở chợ và nuôi nhân vật lâu dài. Luật chơi nằm trong Game Core, tách hẳn khỏi giao diện.
+Xóm Mây: game online 2D, nhìn từ trên xuống, giả lập đời sống trong một xóm Việt Nam. Nhiều người chơi cùng sống trong một thế giới: ăn, uống, ngủ, đi lại, tán gẫu, chơi mini game. Việc mình làm ảnh hưởng tới người khác, như bỏ đi giữa chợ thì bị lục đồ. Về sau thêm mua bán ở chợ và nuôi nhân vật lâu dài.
+
+Cảm hứng: thế giới chung có luật như đời thật của các server nhập vai GTA, và không khí dễ thương của game xã hội 2D ngày xưa. Chỉ lấy ý tưởng chung, không chép, xem [Constraints](#constraints).
+
+Luật chơi nằm trong Game Core, tách hẳn khỏi giao diện.
 
 ### In scope
 
@@ -18,6 +22,7 @@ Mỗi phần là một feature, có spec và PR riêng.
 - Chợ mua bán giữa người chơi, nuôi nhân vật lâu dài: bản sau.
 - Tài khoản, mật khẩu. Bản đầu vào chơi bằng biệt danh.
 - App trên App Store, Google Play. Bản đầu chỉ có web.
+- Bắn súng, đánh nhau, vũ khí.
 - Nạp tiền.
 - Chơi offline.
 - Nhiều thế giới, chọn máy chủ hay chọn kênh.
@@ -44,6 +49,7 @@ Mỗi phần là một feature, có spec và PR riêng.
 
 ### Open questions
 
+- Chỉ có biệt danh thì ai gõ đúng tên cũng vào được nhân vật của người khác. Tạm định: trình duyệt giữ một mã bí mật cho nhân vật. Chốt ở feature server.
 - Mạng chập chờn thì chờ bao lâu mới tính là thoát. Tạm định 30 giây, để rớt mạng ngắn không mất đồ. Chốt ở feature server.
 - Tên "Xóm Mây" chưa tra nhãn hiệu. Tạm dùng.
 - Mini game đầu tiên là gì. Tạm định: câu cá.
