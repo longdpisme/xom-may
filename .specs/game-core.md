@@ -24,8 +24,8 @@ CLI là một file chạy được, tên `game`. Lệnh thường: gõ một l�
 
 - Chỉ dành cho người làm game. Người chơi không có. Server cho người chơi sau này không nhận các lệnh này.
   - Tốc độ: cho thế giới chạy nhanh gấp 1 đến 3600 lần, số nguyên. Có tác dụng ngay, tắt thế giới thì quên, lần sau lấy lại theo cấu hình.
-  - Dừng và chạy tiếp. Đang dừng thì thời gian đứng yên, lệnh khác vẫn dùng được, kể cả tua. Dừng lúc đang dừng, hay chạy tiếp lúc đang chạy, thì báo lỗi. Mở thế giới thì luôn đang chạy.
-  - Tua: nhảy ngay một đoạn, nhận giây, phút hoặc giờ, mỗi lần từ 1 giây đến 24 giờ.
+  - Dừng và chạy tiếp. Đang dừng thì thời gian đứng yên, lệnh khác vẫn dùng được, kể cả lệnh chờ. Dừng lúc đang dừng, hay chạy tiếp lúc đang chạy, thì báo lỗi. Mở thế giới thì luôn đang chạy.
+  - Chờ: thế giới nhảy ngay qua một đoạn, không phải đợi thật. Nhận số nguyên giây, phút hoặc giờ, mỗi lần từ 1 giây đến 24 giờ.
   - Đặt chỉ số: đặt thẳng một chỉ số thành số nguyên từ 0 đến 100. Phần đang chờ ngấm giữ nguyên.
   - Làm lại: nhân vật về như lúc đầu, bỏ hết phần chờ ngấm. Đồng hồ game giữ nguyên.
 
@@ -67,6 +67,7 @@ stateDiagram-v2
 ```
 
 - Đang ngủ thì chỉ dậy được, trừ các lệnh để thử thì lúc nào cũng dùng được. Ăn, uống, đứng, đi bộ, chạy, ngủ lúc đó đều báo lỗi. Đang thức mà dậy thì báo lỗi.
+- Đang đứng mà đứng, đang đi bộ mà đi bộ, đang chạy mà chạy thì vẫn được, không đổi gì, không có sự kiện.
 - Lệnh sai hoặc không làm được: báo lý do bằng tiếng Việt, không gì thay đổi.
 
 **Sức khỏe**
@@ -103,6 +104,7 @@ stateDiagram-v2
   - Theo dõi giờ: đồng hồ game, ban ngày hay ban đêm.
   - Theo dõi cơ thể: đồng hồ game, hoạt động, và cho từng chỉ số là số điểm tới 2 số lẻ, tốc độ đang đổi tính ra điểm mỗi phút, số điểm còn chờ ngấm.
   - Theo dõi sự kiện: riêng lệnh này chỉ in khi có sự kiện mới, mỗi sự kiện một dòng, kèm đồng hồ game. Bắt đầu từ lúc gõ lệnh, không in sự kiện cũ.
+- Terminal 1 cũng in mọi sự kiện, từ lúc mở thế giới.
 
 **Sự kiện**
 
@@ -149,13 +151,13 @@ stateDiagram-v2
 
 ### Acceptance criteria
 
-Số tick mỗi giây là 1 và tốc độ là 1, trừ khi ghi khác.
+Số tick mỗi giây là 1 và tốc độ là 1, trừ khi ghi khác. "Chờ" trong các tiêu chí là lệnh chờ, trừ khi ghi "giây thật".
 
 **Thời gian**
 
 - [ ] Khi vừa mở thế giới mới, thì đồng hồ là `Ngày 1, 06:00, ban ngày`. Chờ 1 giây thì vẫn vậy. Chờ thêm 1 giây thì là `Ngày 1, 06:01`.
 - [ ] Khi vừa mở thế giới mới mà chờ 24 phút, thì là `Ngày 1, 18:00, ban đêm`. Chờ thêm 12 phút thì là `Ngày 2, 00:00`. Chờ thêm 12 phút thì là `Ngày 2, 06:00, ban ngày`.
-- [ ] Khi gõ lệnh chờ 0 giây hoặc 25 giờ, thì báo lỗi.
+- [ ] Khi gõ lệnh chờ 0 giây, 25 giờ, -5 giây hoặc 1,5 phút, thì báo lỗi.
 - [ ] Khi đang chạy và đang ngấm đồ ăn mà chờ 60 phút một lần, hoặc chờ 3600 lần, mỗi lần 1 giây, thì trạng thái và sự kiện y hệt nhau.
 - [ ] Khi tốc độ trong cấu hình là 60 và vừa mở thế giới mới, thì sau 2 giây thật đồng hồ là `Ngày 1, 07:00`, khát 79.
 - [ ] Khi đặt 20 tick mỗi giây, thì sau 20 phút các chỉ số và đồng hồ y như khi đặt 1 tick mỗi giây.
@@ -163,10 +165,10 @@ Số tick mỗi giây là 1 và tốc độ là 1, trừ khi ghi khác.
 **Lệnh để thử**
 
 - [ ] Khi đang chạy tốc độ 1 mà đặt 60, thì từ đó mỗi giây thật trôi 60 giây. Đặt 0 hoặc 3601 thì báo lỗi, tốc độ cũ giữ nguyên. Mở lại thế giới thì tốc độ về theo cấu hình.
-- [ ] Khi dừng, thì đồng hồ và chỉ số đứng yên. Tua 20 phút lúc đó thì vẫn trôi đúng 20 phút. Chạy tiếp thì trôi như cũ.
+- [ ] Khi dừng, thì đồng hồ và chỉ số đứng yên. Chờ 20 phút lúc đó thì vẫn trôi đúng 20 phút. Chạy tiếp thì trôi như cũ.
 - [ ] Khi đặt khát thành 5, thì khát là 5, chỉ số khác không đổi. Đặt 101, -1 hoặc 2,5 thì báo lỗi.
 - [ ] Khi đang ngủ và còn ngấm đồ ăn mà làm lại, thì đang đứng yên, no, khát, sức đều 80, hơi 100, không còn gì chờ ngấm, đồng hồ game không đổi.
-- [ ] Khi theo dõi sự kiện rồi ăn phở và chạy tới hết hơi, thì in lần lượt ăn phở, đổi sang chạy, hết hơi, mỗi dòng có đồng hồ game. Sự kiện có trước lúc gõ lệnh thì không in.
+- [ ] Khi theo dõi sự kiện rồi ăn phở và chạy tới hết hơi, thì in lần lượt ăn phở, đổi sang chạy, hết hơi, mỗi dòng có đồng hồ game. Sự kiện có trước lúc gõ lệnh thì không in. Terminal 1 in đủ mọi sự kiện.
 - [ ] Khi đặt khát thành 1 rồi chờ 2 phút, thì có đúng một sự kiện chạm 0. Chờ thêm thì không có nữa.
 
 **Cấu hình và hai terminal**
@@ -182,6 +184,7 @@ Số tick mỗi giây là 1 và tốc độ là 1, trừ khi ghi khác.
 
 - [ ] Khi mở thế giới mới, thì nhân vật chính đang đứng yên, no, khát, sức đều 80, hơi 100.
 - [ ] Khi thử từng lệnh ở từng hoạt động, thì đúng như luật ở phần Nhân vật. Lệnh bị lỗi không làm gì thay đổi.
+- [ ] Khi đang đứng mà gõ lệnh đứng, thì không báo lỗi, không đổi gì và không có sự kiện. Đi bộ và chạy cũng vậy.
 - [ ] Khi đang chạy mà ngủ rồi dậy, thì đang đứng yên.
 
 **Sức khỏe**
@@ -253,9 +256,8 @@ sequenceDiagram
 - Một địa chỉ `POST /command`, chỉ nhận `application/json`, và header `Host` phải là `127.0.0.1` hoặc `localhost` kèm đúng cổng, để trang web lạ mở trên cùng máy không gửi lệnh được. Sai thì từ chối, có test. Mọi yêu cầu được kiểm trước khi dùng.
 - Mở cổng xong mới đọc ghi file lưu. Cổng bận thì báo cổng đang có chương trình khác dùng, có thể là một thế giới đang chạy, rồi thoát mã 1. Đổi `PORT` để chạy hai thế giới thì phải đổi cả `SAVE`, vì không có khóa trên file lưu.
 - Mỗi giây thật có `tickRate` nhịp, mỗi nhịp gọi `advance` với `speed` tick. Nhịp trễ thì không bù. Tốc độ và việc dừng là của server, `core` không biết.
-- Server giữ 1000 sự kiện gần nhất trong bộ nhớ, đánh số tăng dần, không lưu ra file. `event monitor` mỗi giây hỏi các sự kiện sau số cuối đã thấy. `time monitor` và `body monitor` cũng hỏi mỗi giây một lần.
-- Server xử lý lần lượt từng lệnh và từng nhịp. Lúc đang tua thì lệnh khác phải đợi. Tua 24 giờ tối đa 1728000 tick cho một nhân vật, chấp nhận được.
-- Terminal 1 cũng in mọi sự kiện.
+- Server giữ 1000 sự kiện gần nhất trong bộ nhớ, đánh số tăng dần, không lưu ra file. `event monitor` mỗi giây hỏi các sự kiện sau số cuối đã thấy. Lần hỏi đầu chỉ lấy số mới nhất làm mốc, không in gì. `time monitor` và `body monitor` cũng hỏi mỗi giây một lần.
+- Server xử lý lần lượt từng lệnh và từng nhịp. Lúc đang chạy lệnh chờ thì lệnh khác phải đợi. Chờ 24 giờ tối đa 1728000 tick cho một nhân vật, chấp nhận được.
 
 **Dữ liệu**
 
@@ -367,7 +369,7 @@ Tốc độ nằm trong một bảng, tính bằng số phần mỗi 1/20 giây.
 | `game event monitor` | Theo dõi sự kiện |
 | `game world speed <số>` | Để thử: chạy nhanh gấp `<số>` lần |
 | `game world pause`, `resume` | Để thử: dừng, chạy tiếp |
-| `game world wait <số>s`, `<số>m`, `<số>h` | Để thử: tua giây, phút, giờ |
+| `game world wait <số>s`, `<số>m`, `<số>h` | Để thử: chờ giây, phút, giờ |
 
 Mẫu của `game body monitor` lúc vừa ăn phở và đang chạy. `ngấm` chỉ hiện khi còn:
 
