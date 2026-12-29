@@ -108,7 +108,7 @@ stateDiagram-v2
 **Thoát game và bệnh viện**
 
 - Bấm nút thoát hay mất kết nối đều là thoát, luật như nhau. Bên gọi báo cho Game Core. CLI có lệnh giả việc này.
-- Đang ngủ ở nhà mà thoát thì an toàn: ngủ tiếp, không bị lục soát. Mọi trường hợp khác thì xỉu tại chỗ, kể cả ở nhà mà chưa ngủ.
+- Đang ngủ ở nhà mà thoát thì an toàn: vẫn ở trạng thái ngủ, chỉ số đóng băng, không bị lục soát. Mọi trường hợp khác thì xỉu tại chỗ, kể cả ở nhà mà chưa ngủ.
 - Xỉu đủ 300 tick, tức 5 phút, thì xe cấp cứu chở vào bệnh viện. Nhân vật không còn trong phòng nào.
 - Từ lúc thoát đến lúc vào lại: chỉ số và đồ đang ngấm đóng băng, thế giới vẫn chạy, biệt danh vẫn được giữ.
 
@@ -129,7 +129,7 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 | Bị lấy đồ | Mỗi lần bị lấy một phần |
 | Nhập viện | Xe cấp cứu chở đi |
 | Xuất viện | Vào lại khi đang nằm viện |
-| Tỉnh dậy | Gọi dậy, hoặc vào lại khi đang ngủ hay đang xỉu |
+| Tỉnh dậy | Dùng lệnh dậy, hoặc vào lại khi đang ngủ hay đang xỉu |
 
 **Lưu**
 
@@ -199,7 +199,7 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 - [ ] Khi "Mận" xỉu ở chợ và "Tí" ở chợ lấy phở của Mận, thì Tí có 2 phở, Mận còn 0. Lấy lần nữa thì báo lỗi. Mận vào lại thì được báo Tí đã lấy phở.
 - [ ] Khi "Tí" lục soát chính mình, người đang thức, đang ngủ, đã nằm viện hoặc ở phòng khác, thì báo lỗi.
 - [ ] Khi một nhân vật xỉu, bị lấy một món, nhập viện, xuất viện, thì có đúng bốn sự kiện theo thứ tự đó.
-- [ ] Khi vào lại lúc đang xỉu, hoặc ngủ rồi gọi dậy, hoặc ngủ, thoát rồi vào lại, thì có đúng một sự kiện tỉnh dậy, không có xuất viện.
+- [ ] Khi vào lại lúc đang xỉu, hoặc ngủ rồi dậy, hoặc ngủ, thoát rồi vào lại, thì có đúng một sự kiện tỉnh dậy, không có xuất viện.
 
 **Lưu**
 
