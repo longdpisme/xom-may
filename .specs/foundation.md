@@ -14,13 +14,13 @@ Luật chơi nằm trong Game Core, tách hẳn khỏi giao diện.
 - Cơ thể: làm ngay sau Game Core, mở rộng bộ máy sức khỏe đã có trong Game Core. Có ba lớp, cùng đổi ở mỗi tick như mọi chỉ số, chỉ khác nhanh hay chậm. Lớp chậm quyết định lớp nhanh:
   - Hơi, đổi nhanh nhất: chạy tốn nhiều, đi bộ tốn ít, đứng yên thì hồi. Hết hơi thì chỉ đi bộ được.
   - No, khát, sức, đổi chậm hơn: có từ Game Core. Vận động nhiều như chạy, tập gym thì giảm nhanh hơn. Ngủ thì hồi sức dần, ăn uống thì ngấm dần.
-  - Vóc dáng, đổi rất chậm, nhiều ngày mới thấy rõ, gồm mỡ và cơ: bỏ ăn thì ốm, ăn nhiều mà ít vận động thì béo, tập gym thì to cơ. Người khác nhìn thấy.
+  - Vóc dáng, đổi rất chậm, nhiều ngày trong xóm mới thấy rõ, gồm mỡ và cơ: bỏ ăn thì ốm, ăn nhiều mà ít vận động thì béo, tập gym thì to cơ. Người khác nhìn thấy.
   - Vóc dáng quyết định hơi dài hay ngắn, hồi nhanh hay chậm, và tốc độ đói, khát, mệt, hồi sức của từng người.
   - Các tốc độ này tự tăng giảm theo thói quen: giữ thói quen tốt thì hồi ngày càng nhanh, bỏ bê lâu thì tụt ngày càng nhanh. Có mức trần và mức sàn.
   - Đồng hồ sinh học: mỗi nhân vật có nhịp ngày đêm riêng, là phần nặng nhất của feature này.
     - Đến giờ ngủ của mình mà còn thức thì sức giảm nhanh hơn. Ngủ đúng giờ thì hồi nhanh hơn ngủ lệch giờ.
-    - Nhịp dời dần theo giờ ngủ, thức thật của nhân vật, không đổi ngay trong một ngày.
-  - Thoát game thì cả ba lớp đóng băng. Đồng hồ sinh học vẫn theo giờ của xóm.
+    - Nhịp dời dần theo giờ ngủ, thức thật của nhân vật, không đổi ngay trong một ngày. Tính theo giờ trong xóm.
+  - Thoát game thì cả ba lớp đóng băng. Đồng hồ của xóm vẫn chạy.
 - Server: chạy một thế giới duy nhất, lưu dữ liệu vào DB. Ai đăng nhập cũng vào chung thế giới đó, là xóm.
 - Client làm bằng Godot: đi lại trên bản đồ, thấy và chat với người khác. Là app điện thoại, iOS và Android. Có thêm bản chạy trên trình duyệt để thử nhanh.
 - Một mini game.
@@ -46,9 +46,10 @@ Mỗi phần là một feature, có spec và PR riêng.
 
 - Game gốc. Không chép tên, nhân vật, bản đồ, hình, giao diện, nhạc của Avatar, Pokemon hay game khác. Không đưa ảnh game khác vào repo.
 - Pixel art, màu tươi, nhân vật nhỏ đầu to. Màn hình gốc 480 x 270, ô bản đồ 16 x 16, khung nhân vật 24 x 32. Phóng to theo số nguyên.
-- Game online. Server giữ trạng thái gốc và quyết định mọi kết quả, client chỉ gửi lệnh và vẽ. Thời gian trong game bằng thời gian ngoài đời, theo giờ Việt Nam, vẫn chạy kể cả khi có người thoát.
+- Game online. Server giữ trạng thái gốc và quyết định mọi kết quả, client chỉ gửi lệnh và vẽ.
+- Đồng hồ trong xóm nhanh gấp 10 lần ngoài đời, như nhịp của GTA 6: một ngày trong xóm dài 2 giờ 24 phút thật. Chung cho mọi người, vẫn chạy khi có người thoát, không ai tua được.
 - Thoát kiểu nào nhân vật cũng xỉu tại chỗ và bị lục đồ được, trừ khi đang ngủ ở nhà. Chi tiết: [game-core.md](game-core.md).
-- Mọi chỉ số chạy theo một tick chung của thế giới, mỗi giây một tick. Không chỉ số nào có đồng hồ riêng.
+- Mọi chỉ số chạy theo một tick chung của thế giới, mỗi giây thật một tick, không chạy theo đồng hồ của xóm. Không chỉ số nào có đồng hồ riêng.
 - Mọi chỉ số do một bộ máy sức khỏe riêng trong Game Core giữ, tăng giảm dần, không bị đặt thẳng thành một mức. Phần khác chỉ báo nhân vật đang làm gì, ăn uống gì.
 - Mọi chỉ số, kể cả hơi, mỡ và cơ, đều có thanh cho người chơi thấy mức hiện tại và đang tăng hay giảm.
 - Game Core không biết giao diện hay DB nào đang dùng. Đổi giao diện không sửa luật chơi. Đọc ghi file, DB, mạng là việc của CLI và server.
@@ -62,8 +63,8 @@ Mỗi phần là một feature, có spec và PR riêng.
 
 ### Open questions
 
-- Đồng hồ sinh học làm tới đâu. Tạm định: như ở [In scope](#in-scope), nhịp ban đầu là ngủ 22:00 đến 6:00, dời tối đa 1 giờ mỗi ngày, ảnh hưởng nhẹ để người chỉ chơi buổi tối không bị thiệt nhiều. Chốt ở feature cơ thể.
-- Hết đồ ăn thì kiếm ở đâu. Cơ thể cần ăn đều mỗi ngày, mà chợ mua bán để bản sau. Tạm định: chợ có quầy phát đồ ăn miễn phí, mỗi người vài phần một ngày, làm cùng feature cơ thể.
+- Đồng hồ sinh học làm tới đâu. Tạm định: như ở [In scope](#in-scope), nhịp ban đầu là ngủ 22:00 đến 6:00 trong xóm, tức 48 phút thật, dời tối đa 1 giờ mỗi ngày trong xóm, ảnh hưởng nhẹ. Chốt ở feature cơ thể.
+- Hết đồ ăn thì kiếm ở đâu. Cơ thể cần ăn đều mỗi ngày, mà chợ mua bán để bản sau. Tạm định: chợ có quầy phát đồ ăn miễn phí, mỗi người vài phần mỗi ngày trong xóm, làm cùng feature cơ thể.
 - Chỉ có biệt danh thì ai gõ đúng tên cũng vào được nhân vật của người khác. Tạm định: máy người chơi giữ một mã bí mật cho nhân vật. Chốt ở feature server.
 - Mạng chập chờn thì chờ bao lâu mới tính là thoát. Tạm định 30 giây, để rớt mạng ngắn không mất đồ. Chốt ở feature server.
 - Tên "Xóm Mây" chưa tra nhãn hiệu. Tạm dùng.

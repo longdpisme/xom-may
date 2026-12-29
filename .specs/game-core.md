@@ -9,10 +9,12 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 **Thế giới và thời gian**
 
 - Một thế giới, gọi là xóm. Mọi nhân vật ở chung.
-- Xóm có ngày giờ theo giờ Việt Nam (UTC+7). Lúc tạo xóm, bên gọi đặt ngày giờ ban đầu.
-- Thời gian trong game bằng ngoài đời, trôi chung cho cả xóm theo tick. Một tick là một giây. Không hành động nào của nhân vật làm thời gian trôi.
+- Thời gian trôi chung cho cả xóm theo tick. Một tick là một giây thật. Không hành động nào của nhân vật làm thời gian trôi, kể cả ngủ.
+- Xóm có đồng hồ riêng, nhanh gấp 10 lần ngoài đời: 6 tick là 1 phút trong xóm. Một ngày trong xóm dài 2 giờ 24 phút thật, nên chơi buổi tối vẫn gặp đủ sáng, trưa, chiều, tối.
+- Đồng hồ hiện số ngày và giờ phút, như `Ngày 3, 14:05`. Xóm mới tạo bắt đầu ở `Ngày 1, 06:00`.
+- Trong spec này, giây, phút, giờ là thời gian thật. Giờ của xóm thì ghi rõ "trong xóm".
 - Game Core không đọc đồng hồ thật. Bên gọi bảo chạy bao nhiêu tick, từ 1 trở lên, không có mức tối đa. Server sau này chạy mỗi giây một tick.
-- Mỗi tick làm theo thứ tự: ngày giờ, chỉ số, xe cấp cứu. Lệnh của nhân vật chạy giữa hai tick.
+- Mỗi tick làm theo thứ tự: đồng hồ xóm, chỉ số, xe cấp cứu. Lệnh của nhân vật chạy giữa hai tick.
 - CLI chạy tick bằng lệnh chờ, nhận giây, phút hoặc giờ. Riêng CLI giới hạn mỗi lần từ 1 giây đến 24 giờ, để tránh gõ nhầm. Người chơi không có lệnh này.
 - Chờ một lần dài hay chia thành nhiều lần ngắn thì kết quả y hệt, kể cả sự kiện.
 
@@ -147,7 +149,8 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 
 **Thế giới và thời gian**
 
-- [ ] Khi tạo xóm lúc 21:00 ngày 29/12/2026 rồi chờ 3 giờ, thì xóm là 00:00 ngày 30/12/2026.
+- [ ] Khi vừa tạo xóm, thì đồng hồ là `Ngày 1, 06:00`. Chờ 5 giây thì vẫn vậy. Chờ thêm 1 giây thì là `Ngày 1, 06:01`.
+- [ ] Khi vừa tạo xóm mà chờ 108 phút, thì là `Ngày 2, 00:00`. Chờ thêm 36 phút thì là `Ngày 2, 06:00`.
 - [ ] Khi gõ lệnh chờ 0 giây hoặc 24 giờ 1 giây trong CLI, thì báo lỗi. Khi bảo thẳng Game Core chạy 172800 tick, thì kết quả y như hai lần chờ 24 giờ.
 - [ ] Khi có người vừa xỉu mà chờ 60 phút một lần, hoặc chờ 3600 lần, mỗi lần 1 giây, thì trạng thái và sự kiện y hệt nhau.
 - [ ] Khi chạy cùng chuỗi lệnh từ cùng trạng thái, thì kết quả giống hệt nhau.
