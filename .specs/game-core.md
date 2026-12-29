@@ -23,7 +23,8 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 - Tạo bằng biệt danh. Cắt khoảng trắng hai đầu, chuẩn hóa Unicode NFC, rồi mới đếm: 2 đến 16 ký tự. Chỉ gồm chữ, số và dấu cách đơn ở giữa.
 - Trùng tên trong xóm thì báo lỗi. So tên không phân biệt hoa thường, có phân biệt dấu: "Mận" trùng "mận", không trùng "Man".
 - Lúc mới tạo: đang thức, ở nhà, ba chỉ số đều 80, túi có mỗi món một phần.
-- CLI điều khiển từng nhân vật một.
+- Mỗi lệnh của nhân vật đều ghi kèm biệt danh, ví dụ `eat Mận banh-mi`. Nhờ vậy một người thử được nhiều nhân vật xen kẽ. Tên lệnh chính xác chốt ở phần giải pháp.
+- Biệt danh không có trong xóm thì báo lỗi. So tên như lúc tạo: gõ "mận" cũng ra "Mận".
 
 **Sức khỏe**
 
@@ -68,7 +69,13 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 
 **Phòng**
 
-- Năm phòng: nhà, đường xóm, chợ, ao cá, cổng bệnh viện. Đường xóm thông với bốn phòng kia. Chỉ đi được sang phòng có lối thông.
+- Năm phòng:
+  - Nhà.
+  - Đường xóm.
+  - Chợ.
+  - Ao cá.
+  - Cổng bệnh viện.
+- Đường xóm thông với bốn phòng kia. Chỉ đi được sang phòng có lối thông.
 - Nhà là phòng chung của cả xóm.
 
 **Trạng thái**
@@ -102,7 +109,12 @@ stateDiagram-v2
 | Thoát | Được | Được | Lỗi |
 | Vào lại | Lỗi | Lỗi | Được |
 
-- Xem thấy: ngày giờ của xóm, phòng đang đứng, lối đi, thanh chỉ số, túi đồ của mình, và ai ở cùng phòng, đang thức, ngủ hay xỉu.
+- Xem thấy:
+  - Đồng hồ của xóm.
+  - Phòng đang đứng và lối đi.
+  - Thanh chỉ số của mình.
+  - Túi đồ của mình.
+  - Ai ở cùng phòng, và người đó đang thức, ngủ hay xỉu.
 - Lệnh sai hoặc không làm được: báo lý do bằng tiếng Việt, không gì thay đổi.
 
 **Thoát game và bệnh viện**
@@ -159,6 +171,7 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 
 - [ ] Khi tạo "Mận", thì Mận đang thức ở nhà, ba chỉ số đều 80, túi có mỗi món một phần.
 - [ ] Khi đã có "Mận" mà tạo "mận", kể cả gõ bằng Unicode NFD, thì báo lỗi trùng tên và không thêm nhân vật. Khi tạo "Man", thì được.
+- [ ] Khi có "Mận" và "Tí" mà gõ lệnh xen kẽ cho hai người, thì mỗi lệnh chỉ đổi đúng người được gọi tên. Khi gõ lệnh cho "Bòng" chưa tạo, thì báo lỗi.
 - [ ] Khi tên có 1 hoặc 17 ký tự, hoặc có ký tự lạ như "@", thì báo lỗi. Khi tên có 2 hoặc 16 ký tự, thì được.
 
 **Sức khỏe**
