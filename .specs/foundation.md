@@ -2,7 +2,7 @@
 
 ## Goals
 
-Xóm Mây: game online 2D, nhìn từ trên xuống, giả lập đời sống trong một xóm Việt Nam. Nhiều người chơi cùng sống trong một thế giới: ăn, uống, ngủ, đi lại, tán gẫu, chơi mini game. Việc mình làm ảnh hưởng tới người khác, như bỏ đi giữa chợ thì bị lục đồ. Về sau thêm mua bán ở chợ và nuôi nhân vật lâu dài.
+Xóm Mây: game online 2D, nhìn từ trên xuống, giả lập đời sống trong một xóm Việt Nam. Nhiều người chơi cùng sống trong một thế giới: ăn, uống, ngủ, đi lại, tán gẫu, chơi mini game. Việc mình làm ảnh hưởng tới người khác, như bỏ đi giữa chợ thì bị lục đồ. Ăn uống, tập luyện làm vóc dáng thay đổi theo ngày. Về sau thêm mua bán ở chợ.
 
 Cảm hứng: thế giới chung có luật như đời thật của các server nhập vai GTA, và không khí dễ thương của game xã hội 2D ngày xưa. Chỉ lấy ý tưởng chung, không chép, xem [Constraints](#constraints).
 
@@ -24,7 +24,7 @@ Mỗi phần là một feature, có spec và PR riêng.
 
 ### Out of scope
 
-- Chợ mua bán giữa người chơi, nuôi nhân vật lâu dài: bản sau.
+- Chợ mua bán giữa người chơi: bản sau.
 - Tài khoản, mật khẩu. Bản đầu vào chơi bằng biệt danh.
 - App trên App Store, Google Play. Bản đầu chỉ có web.
 - Bắn súng, đánh nhau, vũ khí.
