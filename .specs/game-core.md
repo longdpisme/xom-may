@@ -256,6 +256,7 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 - [ ] Khi no 20 mà ăn bánh mì và phở cùng lúc, thì sau 15 phút bánh mì ngấm hết, phở còn ngấm 10, no là 77.
 - [ ] Khi no 75 mà ăn bánh mì rồi ăn phở ngay, thì báo lỗi, vì 75 cộng 30 đã quá 100. Khi uống nước lọc lúc đó mà khát 70, thì được. Khi no 100, khát 50 mà dùng sữa đậu nành, thì được.
 - [ ] Khi đang ngấm đồ ăn mà ngủ, thì vẫn ngấm.
+- [ ] Khi món 1 điểm ngấm trong 120 phút, hoặc món 10 điểm ngấm trong 7 phút, thì ngấm hết đúng ở phút 120 và phút 7, không sớm hơn, tổng ngấm vào đúng bằng điểm của món.
 - [ ] Khi gõ `eat` hoặc `drink` thay cho `consume`, thì kết quả y hệt. Khi gõ mã món không có, thì báo lỗi.
 
 **Lưu**
@@ -324,8 +325,8 @@ classDiagram
   }
   class Digesting {
     item: mã món
-    food, water: số phần còn chờ ngấm
-    foodRate, waterRate: số phần ngấm mỗi 1/20 giây
+    food, water: tổng số phần của món
+    duration, elapsed: thời gian ngấm và đã ngấm, đếm bằng 1/20 giây
   }
   World "1" --> "*" Character
   Character --> Body
@@ -335,7 +336,7 @@ classDiagram
 - Một điểm là 14400 phần. Chỉ cộng trừ số phần nguyên.
 - Thời gian đếm bằng phần 1/20 giây. Một tick dài 20 chia `tickRate` phần đó. Đổi `tickRate` thì file lưu cũ vẫn đúng.
 - Đồng hồ game tính từ `time` và cài đặt: phút trong game = giờ bắt đầu + `time` x 24 chia (20 x `dayMinutes`), bỏ phần lẻ. Không lưu riêng. Đổi bất kỳ mục nào trong `[clock]` với file lưu cũ thì ngày, giờ, ngày đêm tính lại hết theo cài đặt mới.
-- Tốc độ ngấm tính lúc dùng món: số phần chia đều cho số phút, lẻ thì làm tròn lên, tick cuối ngấm nốt phần còn lại. Lưu kèm món đang ngấm, nên sửa file cấu hình không đổi món đã ăn.
+- Phần đã ngấm = tổng số phần × `elapsed` / `duration`, chia nguyên, bỏ lẻ. Một tick ngấm phần đã ngấm sau tick trừ phần đã ngấm trước tick. Không lưu tốc độ làm tròn, nên món nào cũng ngấm hết đúng số phút, chia tick kiểu nào cũng ra một kết quả. Tổng số phần và `duration` lưu kèm món đang ngấm, nên sửa file cấu hình không đổi món đã ăn.
 
 **Hàm của `core`**
 
