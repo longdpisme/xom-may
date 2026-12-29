@@ -182,7 +182,7 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 
 - Tắt `npm run dev` thì thế giới dừng, chạy lại thì tiếp từ chỗ cũ. Không tính là nhân vật thoát. Lệnh CLI xong thì nhân vật vẫn ở đó.
 - File lưu bị hỏng thì báo lỗi kèm đường dẫn, không ghi đè.
-- Chưa có thế giới đang chạy mà gõ CLI thì báo lỗi, nhắc chạy `npm run dev`. Chạy `npm run dev` lần hai cùng lúc thì báo lỗi, không đụng file lưu.
+- Chưa có thế giới đang chạy mà gõ CLI thì báo lỗi, nhắc chạy `npm run dev`. Chạy `npm run dev` lần hai cùng cổng thì báo lỗi, không đụng file lưu.
 - Cùng trạng thái, cùng chuỗi lệnh thì cùng kết quả. Không có gì ngẫu nhiên.
 - Game Core chỉ đổi trạng thái ra dữ liệu và ngược lại. Đọc ghi file là việc của server.
 
@@ -209,7 +209,7 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 - [ ] Khi `npm run dev` đang chạy và gõ một lệnh CLI ở terminal khác, thì lệnh tác động vào thế giới đó, in kết quả rồi thoát.
 - [ ] Khi đổi một ngày thành 24 phút và ban đêm từ 19:00, rồi mở thế giới mới, thì chờ 13 phút là `Ngày 1, 19:00, ban đêm`.
 - [ ] Khi cài đặt sai, như một ngày 0 phút, giờ `25:00` hoặc tên nhân vật chính là "@", thì `npm run dev` báo lỗi nêu đúng mục đó, không mở thế giới, file lưu không đổi.
-- [ ] Khi chưa có thế giới chạy mà gõ CLI, thì báo lỗi nhắc chạy `npm run dev`. Khi chạy `npm run dev` lần hai, thì báo lỗi và thế giới đầu vẫn chạy bình thường.
+- [ ] Khi chưa có thế giới chạy mà gõ CLI, thì báo lỗi nhắc chạy `npm run dev`. Khi chạy `npm run dev` lần hai cùng cổng, thì báo lỗi và thế giới đầu vẫn chạy bình thường.
 - [ ] Khi theo dõi giờ hoặc cơ thể, thì mỗi giây có thêm một dòng mới, dòng cũ còn nguyên.
 
 **Nhân vật**
@@ -315,7 +315,7 @@ sequenceDiagram
 - Server chỉ nghe ở `127.0.0.1`, cổng 4600, đổi bằng biến môi trường `PORT`. Máy khác không vào được.
 - Một địa chỉ `POST /command`, chỉ nhận `application/json`, để trang web lạ mở trên cùng máy không gửi lệnh được. Mọi yêu cầu được kiểm trước khi dùng.
 - Server xử lý lần lượt từng lệnh và từng nhịp tick, không có hai việc cùng lúc. Lúc đang tua thì lệnh khác phải đợi. Chấp nhận được, vì tối đa 86400 tick và chỉ có vài nhân vật thử.
-- Mở cổng xong mới đọc ghi file lưu. Cổng bận nghĩa là đã có thế giới chạy: báo lỗi, thoát mã 1.
+- Mở cổng xong mới đọc ghi file lưu. Cổng bận thì báo cổng đang có chương trình khác dùng, có thể là một thế giới đang chạy, rồi thoát mã 1. Đổi `PORT` để chạy hai thế giới thì phải đổi cả `SAVE`, vì không có khóa trên file lưu.
 - `ticksPerSecond` là số tick mỗi nhịp một giây. Nhịp trễ thì không bù.
 - Terminal 1 in sự kiện của thế giới, như ai xỉu, ai nhập viện.
 
@@ -362,7 +362,7 @@ classDiagram
 | `parseSettings(data)`, `parseItems(data)` | Kiểm dữ liệu cấu hình đã đọc từ TOML. Trả dữ liệu, hoặc lỗi kèm chỗ sai |
 | `apply(world, items, command)` | Chạy một lệnh. Trả thế giới mới và sự kiện, hoặc mã lỗi |
 | `advance(world, ticks)` | Chạy tick. Trả thế giới mới và sự kiện |
-| `look(world, name)` | Những gì nhân vật thấy |
+| `look(world, name)` | Những gì nhân vật thấy, hoặc mã lỗi khi đã thoát |
 | `search(world, name, target)` | Túi của người xỉu ở cùng phòng, hoặc mã lỗi. Không đổi thế giới |
 | `inspect(world, name)` | Số chính xác của cơ thể ở mọi trạng thái, cho lệnh theo dõi |
 | `encode(world)`, `decode(text, items)` | Đổi ra chữ JSON và ngược lại. Có trường `version`. `decode` kiểm từng trường, sai thì trả lỗi |
@@ -371,8 +371,8 @@ classDiagram
 - File lưu có món không còn trong cấu hình thì là file không đọc được, câu báo nêu mã món và nhắc thêm món đó lại vào cấu hình. File lưu còn nguyên, nên thêm lại là mở được. Món mới trong cấu hình mà túi cũ chưa có thì coi là 0 phần.
 - Không hàm nào sửa thế giới cũ hay ném lỗi khi lệnh sai. Lỗi là một nhánh của kết quả.
 - `core` không có `class`. Test quét mã ở phần Kiểm tra chặn luôn `class`.
-- Lệnh, trạng thái, sự kiện, lỗi và kết quả đều là union theo `kind`. Loại không kèm dữ liệu, như tình huống, phòng, là union các chuỗi. Mã món là chuỗi, vì danh sách món nằm ngoài code; món lạ thì báo lỗi. Trước khi vào `switch`, `apply` kiểm bảng ở phần Trạng thái một lần cho mọi lệnh.
-- Sự kiện vào lại mang theo danh sách ai đã lấy món gì.
+- Lệnh, trạng thái, sự kiện, lỗi và kết quả đều là union theo `kind`. Loại không kèm dữ liệu, như tình huống, phòng, là union các chuỗi. Mã món là chuỗi, vì danh sách món nằm ngoài code; món lạ thì báo lỗi. Trước khi vào `switch`, `apply` kiểm bảng ở phần Trạng thái một lần cho mọi lệnh. `look` và `search` dùng chung hàm kiểm đó.
+- Vào lại sau khi xỉu thì sự kiện tỉnh dậy, sau khi nằm viện thì sự kiện xuất viện, mang theo danh sách ai đã lấy món gì.
 
 Mẫu viết, áp dụng cho mọi union:
 
