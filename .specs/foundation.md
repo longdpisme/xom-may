@@ -10,7 +10,7 @@ Luật chơi nằm trong Game Core, tách hẳn khỏi giao diện.
 
 ### In scope
 
-- Game Core: luật chơi và trạng thái, không có giao diện. Chạy thành một thế giới sống trên máy, điều khiển bằng CLI từ terminal khác. Làm trước, xem [game-core.md](game-core.md).
+- Game Core: cơ chế sinh học và đồ ăn của một nhân vật, không có giao diện. Chạy thành một thế giới sống trên máy, điều khiển bằng CLI từ terminal khác. Làm trước, xem [game-core.md](game-core.md).
 - Cơ thể: làm ngay sau Game Core, mở rộng bộ máy sức khỏe đã có trong Game Core. Có ba lớp, cùng đổi ở mỗi tick như mọi chỉ số, chỉ khác nhanh hay chậm. Lớp chậm quyết định lớp nhanh:
   - Hơi, đổi nhanh nhất: có từ Game Core. Chạy tốn nhiều, đi bộ tốn ít, đứng yên thì hồi. Hết hơi thì chỉ đi bộ được.
   - No, khát, sức, đổi chậm hơn: có từ Game Core. Chạy thì giảm nhanh hơn, tập gym cũng vậy. Ngủ thì hồi sức dần, ăn uống thì ngấm dần.
@@ -21,6 +21,12 @@ Luật chơi nằm trong Game Core, tách hẳn khỏi giao diện.
     - Đến giờ ngủ của mình mà còn thức thì sức giảm nhanh hơn. Ngủ đúng giờ thì hồi nhanh hơn ngủ lệch giờ.
     - Nhịp dời dần theo giờ ngủ, thức thật của nhân vật, không đổi ngay trong một ngày. Tính theo giờ trong game.
   - Thoát game thì cả ba lớp đứng yên, trừ sức vẫn hồi nếu thoát lúc đang ngủ ở nhà. Đồng hồ game vẫn chạy.
+- Thành phố: làm sau cơ thể. Nơi chốn, nhiều nhân vật, túi đồ, và luật khi thoát game:
+  - Năm nơi: nhà, đường phố, chợ, ao cá, cổng bệnh viện. Đường phố thông với bốn nơi kia. Nhà là nơi chung.
+  - Ngủ chỉ được ở nhà. Mỗi người có túi đồ, ăn uống thì bớt đồ trong túi. Chợ có quầy phát đồ ăn miễn phí.
+  - Thoát kiểu nào cũng xỉu tại chỗ, trừ khi đang ngủ ở nhà. Vào lại trước khi xe tới thì tỉnh tại chỗ.
+  - Xỉu đủ 5 phút thì xe cấp cứu chở vào bệnh viện, vào lại thì đứng ở cổng bệnh viện.
+  - Người đang xỉu thì ai ở cùng nơi cũng lục soát được, mỗi lần lấy một phần của một món. Vào lại thì được báo ai đã lấy gì.
 - Server cho nhiều người: mở rộng server nhỏ đã có từ Game Core. Chạy một thế giới duy nhất, lưu dữ liệu vào DB. Ai đăng nhập cũng vào chung thế giới đó, là thành phố.
 - Client làm bằng Godot: đi lại trên bản đồ, thấy và chat với người khác. Là app điện thoại, iOS và Android. Có thêm bản chạy trên trình duyệt để thử nhanh.
 - Một mini game.
@@ -49,8 +55,8 @@ Mỗi phần là một feature, có spec và PR riêng.
 - Pixel art, màu tươi, nhân vật nhỏ đầu to. Màn hình gốc 480 x 270, ô bản đồ 16 x 16, khung nhân vật 24 x 32. Phóng to theo số nguyên.
 - Game online. Server giữ trạng thái gốc và quyết định mọi kết quả, client chỉ gửi lệnh và vẽ.
 - Đồng hồ trong game nhanh hơn ngoài đời: một ngày trong game dài 48 phút thật, chỉnh được trong file cài đặt. Dùng để hiện ngày đêm và cho các tính năng theo ngày đêm. Chung cho mọi người, vẫn chạy khi có người thoát, không ai tua được.
-- Thoát kiểu nào nhân vật cũng xỉu tại chỗ và bị lục đồ được, trừ khi đang ngủ ở nhà. Chi tiết: [game-core.md](game-core.md).
-- Mọi chỉ số chạy theo một tick chung của thế giới, mỗi giây thật một tick, không chạy theo đồng hồ game. Lúc làm game thì cài đặt cho nhanh hơn được để thử, người chơi không có. Không chỉ số nào có đồng hồ riêng.
+- Thoát kiểu nào nhân vật cũng xỉu tại chỗ và bị lục đồ được, trừ khi đang ngủ ở nhà. Chi tiết ở [In scope](#in-scope).
+- Mọi chỉ số chạy theo một tick chung của thế giới, mặc định mỗi giây thật một tick, không chạy theo đồng hồ game. Số tick mỗi giây chỉnh được mà không làm chỉ số nhanh hơn. Tốc độ thế giới cũng chỉnh được để thử, người chơi không có. Không chỉ số nào có đồng hồ riêng.
 - Mọi chỉ số do một bộ máy sức khỏe riêng trong Game Core giữ, tăng giảm dần, không bị đặt thẳng thành một mức. Phần khác chỉ báo nhân vật đang làm gì, ăn uống gì.
 - Mọi chỉ số, kể cả hơi, mỡ và cơ, đều có thanh cho người chơi thấy mức hiện tại và đang tăng hay giảm.
 - Game Core không biết giao diện hay DB nào đang dùng. Đổi giao diện không sửa luật chơi. Đọc ghi file, DB, mạng là việc của server.
@@ -58,14 +64,14 @@ Mỗi phần là một feature, có spec và PR riêng.
 
 ### Acceptance criteria
 
-- [ ] Khi clone mới và chạy các lệnh ở [AGENTS.md#commands](../AGENTS.md#commands), thì tạo được nhân vật, ăn bánh mì, ra đường phố, và xem thấy đúng phòng, chỉ số, túi đồ sau mỗi bước.
+- [ ] Khi clone mới và chạy các lệnh ở [AGENTS.md#commands](../AGENTS.md#commands), thì mở được thế giới, từ terminal khác cho nhân vật ăn bánh mì, chạy, ngủ, và theo dõi thấy chỉ số đổi đúng sau mỗi bước.
 - [ ] Khi mở PR, thì GitHub chạy lint, type check, test và build.
 - [ ] Khi code của Game Core import code giao diện, DB, mạng hoặc file, thì CI báo lỗi.
 
 ### Open questions
 
 - Đồng hồ sinh học làm tới đâu. Tạm định: như ở [In scope](#in-scope), nhịp ban đầu là ngủ 22:00 đến 6:00 trong game, tức 16 phút thật theo cài đặt mặc định, dời tối đa 1 giờ mỗi ngày trong game, ảnh hưởng nhẹ. Một ngày chỉ 48 phút thật, nên phải xem nhịp này có còn hợp hay nên bỏ. Chốt ở feature cơ thể.
-- Hết đồ ăn thì kiếm ở đâu. Cơ thể cần ăn đều mỗi ngày, mà chợ mua bán để bản sau. Tạm định: chợ có quầy phát đồ ăn miễn phí, mỗi người vài phần mỗi ngày trong game, làm cùng feature cơ thể.
+- Hết đồ ăn thì kiếm ở đâu. Cơ thể cần ăn đều mỗi ngày, mà chợ mua bán để bản sau. Tạm định: quầy miễn phí ở chợ phát mỗi người vài phần mỗi ngày trong game. Chốt ở feature thành phố.
 - Chỉ có biệt danh thì ai gõ đúng tên cũng vào được nhân vật của người khác. Tạm định: máy người chơi giữ một mã bí mật cho nhân vật. Chốt ở feature server.
 - Mạng chập chờn thì chờ bao lâu mới tính là thoát. Tạm định 30 giây, để rớt mạng ngắn không mất đồ. Chốt ở feature server.
 - Tên game chưa đặt. Tài liệu gọi chung là "thành phố". Khi có tên thì tra nhãn hiệu, rồi An đổi tên repo.
@@ -98,7 +104,7 @@ flowchart LR
 
 - Mũi tên giữa các thư mục code chỉ đi một chiều: `server` và `cli` dùng `core`, `core` không dùng ai. `cli` chỉ mượn kiểu dữ liệu, không tự chạy luật.
 - Client không chạy luật chơi. Nó gửi lệnh, nhận trạng thái và sự kiện, rồi vẽ. Muốn làm giao diện khác thì nói cùng giao thức với server.
-- Tick: `core` không có đồng hồ. Server gọi `core` mỗi giây một tick. Server tắt thì thế giới dừng, bật lại thì chạy tiếp từ tick đã lưu.
+- Tick: `core` không có đồng hồ. Server gọi `core` theo số tick mỗi giây trong cài đặt. Server tắt thì thế giới dừng, bật lại thì chạy tiếp từ tick đã lưu.
 - Chữ người chơi thấy nằm ở `cli` và `client`. `core` chỉ trả mã, như `not-hungry`.
 - Công cụ: Node 26 (bản LTS), npm workspaces, TypeScript, Vitest, Biome để lint và format. `core` không có thư viện ngoài.
 - CI chạy lint, type check, test, build trên mỗi PR.

@@ -8,9 +8,10 @@ Game online 2D, nhìn từ trên xuống, giả lập đời sống trong một 
 
 | Phần | Spec | Trạng thái |
 | --- | --- | --- |
-| Game Core, server nhỏ trên máy, CLI | [game-core.md](.specs/game-core.md) | Chờ duyệt mục tiêu và giải pháp |
+| Game Core: cơ chế sinh học, đồ ăn, CLI | [game-core.md](.specs/game-core.md) | Chờ duyệt mục tiêu và giải pháp |
 | Cơ thể: đồng hồ sinh học, vóc dáng, tập gym | Chưa có | Làm sau Game Core |
-| Server cho nhiều người, DB | Chưa có | Làm sau cơ thể |
+| Thành phố: nơi chốn, túi đồ, xỉu, bệnh viện | Chưa có | Làm sau cơ thể |
+| Server cho nhiều người, DB | Chưa có | Làm sau thành phố |
 | Client Godot: app điện thoại | Chưa có | Làm sau server |
 | Mini game | Chưa có | Làm sau client |
 
