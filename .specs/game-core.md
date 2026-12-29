@@ -11,8 +11,8 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 - Một thế giới, gọi là xóm. Mọi nhân vật ở chung.
 - Xóm có ngày giờ theo giờ Việt Nam (UTC+7). Lúc tạo xóm, bên gọi đặt ngày giờ ban đầu.
 - Thời gian trong game bằng ngoài đời, trôi chung cho cả xóm, tính bằng giây nguyên. Không hành động nào của nhân vật làm thời gian trôi.
-- Game Core không đọc đồng hồ thật. Bên gọi báo đã trôi bao nhiêu giây. Server sau này báo theo giờ thật.
-- CLI báo bằng lệnh chờ, mỗi lần từ 1 giây đến 24 giờ. Người chơi không có lệnh này.
+- Game Core không đọc đồng hồ thật. Bên gọi báo đã trôi bao nhiêu giây, từ 1 trở lên, không có mức tối đa. Server sau này báo theo giờ thật.
+- CLI báo bằng lệnh chờ. Riêng CLI giới hạn mỗi lần từ 1 giây đến 24 giờ, để tránh gõ nhầm. Người chơi không có lệnh này.
 - Chờ một lần dài hay chia thành nhiều lần ngắn thì kết quả y hệt, kể cả sự kiện.
 
 **Nhân vật**
@@ -33,7 +33,7 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 | Sức | Giảm 1 mỗi 12 phút | Tăng 1 mỗi 2 phút |
 
 - Thời gian lẻ chưa đủ 1 điểm thì cộng dồn cho lần sau, tính riêng từng chỉ số của từng nhân vật. Bằng 0 lúc mới tạo.
-- Thời gian lẻ của một chỉ số về 0 khi chỉ số đang giảm mà ở mức 0, hoặc đang tăng mà ở mức 100. Thời gian lẻ của sức còn về 0 lúc bắt đầu ngủ và lúc dậy.
+- Thời gian lẻ của một chỉ số về 0 khi chỉ số đang giảm mà ở mức 0, hoặc đang tăng mà ở mức 100. Thời gian lẻ của sức còn về 0 lúc bắt đầu ngủ và lúc hết ngủ, dù do gọi dậy hay do thoát rồi vào lại.
 - Có chỉ số bằng 0 thì hiện chữ "mệt". Chỉ để báo, không chặn việc gì. Nhân vật không chết.
 
 **Đồ ăn, đồ uống**
@@ -134,7 +134,7 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 **Thế giới và thời gian**
 
 - [ ] Khi tạo xóm lúc 21:00 ngày 29/12/2026 rồi chờ 3 giờ, thì xóm là 00:00 ngày 30/12/2026.
-- [ ] Khi chờ 0 giây hoặc 24 giờ 1 giây, thì báo lỗi.
+- [ ] Khi gõ lệnh chờ 0 giây hoặc 24 giờ 1 giây trong CLI, thì báo lỗi. Khi báo thẳng cho Game Core 48 giờ, thì kết quả y như hai lần 24 giờ.
 - [ ] Khi có người vừa xỉu mà chờ 60 phút một lần, hoặc chờ 3600 lần, mỗi lần 1 giây, thì trạng thái và sự kiện y hệt nhau.
 - [ ] Khi chạy cùng chuỗi lệnh từ cùng trạng thái, thì kết quả giống hệt nhau.
 
@@ -149,6 +149,7 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 - [ ] Khi chờ 60 phút từ lúc mới tạo, thì no 75, khát 70, sức 75.
 - [ ] Khi tạo "Mận", chờ 5 phút, tạo "Tí", rồi chờ 59 giây, thì khát của cả hai là 80. Chờ thêm 1 giây thì Mận 79, Tí vẫn 80.
 - [ ] Khi vừa tạo mà chờ 6 phút, ngủ, dậy ngay, rồi chờ 6 phút, thì sức là 80. Chờ thêm 6 phút thì là 79.
+- [ ] Khi vừa tạo mà ngủ, chờ 1 phút, thoát, vào lại, rồi chờ 11 phút 59 giây, thì sức là 80. Chờ thêm 1 giây thì là 79.
 - [ ] Khi sức 50 mà ngủ rồi chờ 60 phút, thì sức 80, no giảm 5, khát giảm 10. Người ở cùng nhà mà không ngủ thì sức giảm 5.
 - [ ] Khi sức 100 mà ngủ rồi chờ 60 phút, thì sức vẫn 100.
 - [ ] Khi chờ 24 giờ từ lúc mới tạo, thì ba chỉ số dừng ở 0, nhân vật hiện "mệt" và vẫn ăn, uống, ngủ, đi lại được.
