@@ -7,7 +7,7 @@ Cơ chế sinh học và đồ ăn chạy được, chưa cần hình, để An 
 - Terminal 1: `npm run dev` đọc cấu hình, mở thế giới và cho thế giới tự chạy.
 - Terminal 2: gõ lệnh `game` vào thế giới đang chạy, như `game char consume pho`. Tạo nhân vật, xem giờ trong game, theo dõi cơ thể, cho nhân vật ăn, uống, chạy, đi bộ, đứng, ngủ.
 
-CLI là một file chạy được, tên `game`. Lệnh thường: gõ một lệnh, in chữ, xong. Không phải TUI, không chiếm màn hình. Nó là công cụ thử cho người làm game. Người chơi sau này vào game bằng client.
+CLI là một file chạy được, tên `game`. Lệnh thường: gõ một lệnh, in chữ, xong. Riêng lệnh theo dõi thì chạy tới khi bấm Ctrl+C. Không phải TUI: không có phím bấm, không chiếm cả màn hình. Nó là công cụ thử cho người làm game. Người chơi sau này vào game bằng client.
 
 ### In scope
 
@@ -34,7 +34,7 @@ CLI là một file chạy được, tên `game`. Lệnh thường: gõ một l�
 - Có hai file cấu hình, tách khỏi code: cài đặt thế giới và danh sách món. Đọc lúc chạy `npm run dev`, sửa thì chạy lại mới có tác dụng.
 - Cài đặt thế giới gồm:
   - Tên nhân vật chính, theo cùng luật tên ở phần Nhân vật.
-  - Số tick mỗi giây: 1, 2, 4, 5, 10 hoặc 20. Mặc định 1. Tăng lên thì chỉ số nhích đều hơn, không nhanh hơn.
+  - Số tick mỗi giây: 1, 2, 4, 5, 10 hoặc 20. Mặc định 5, để theo dõi và biểu đồ chạy mượt. Tăng lên thì chỉ số nhích đều hơn, không nhanh hơn.
   - Tốc độ lúc mở thế giới: số nguyên từ 1 đến 3600, mặc định 1. Đặt 60 thì một phút trôi trong một giây.
   - Một ngày trong game dài bao nhiêu phút, số nguyên từ 1 đến 1440.
   - Giờ bắt đầu của thế giới mới.
@@ -107,12 +107,19 @@ stateDiagram-v2
 - Lệnh xem hiện đồng hồ game, tên, hoạt động và bốn thanh.
 - Thanh vẽ bằng chữ, 20 ô, mỗi ô 5 điểm, ô lẻ làm tròn lên. Kèm số điểm làm tròn lên, và chiều đang tăng, giảm hay đứng yên. Đứng yên là khi tick tới không làm chỉ số đổi, vì đã chạm 0 hoặc 100.
 - Còn đồ đang ngấm thì hiện thêm số điểm còn chờ, làm tròn lên. Ví dụ: `Khát [##############......] 70 giảm`, `No [###############.....] 75 tăng, còn ngấm 30`.
-- Theo dõi: CLI in thêm một dòng mỗi giây thật, tới khi bấm Ctrl+C. Không vẽ lại màn hình. Có ba lệnh:
+- Theo dõi có hai kiểu hiện:
+  - Vẽ đè tại chỗ như `top`: mặc định. Cập nhật theo số tick mỗi giây, tối đa 10 lần mỗi giây.
+  - Nhật ký: mỗi giây thật in thêm một dòng, dòng cũ còn nguyên, để cuộn lại xem. Tự dùng kiểu này khi kết quả không ra thẳng màn hình, như ghi vào file.
+- Có ba lệnh theo dõi:
   - Theo dõi giờ: đồng hồ game, ban ngày hay ban đêm.
-  - Theo dõi cơ thể: đồng hồ game, hoạt động, và cho từng chỉ số là số điểm tới 2 số lẻ, tốc độ đang đổi tính ra điểm mỗi phút, số điểm còn chờ ngấm. Theo dõi được nhiều nhân vật cùng lúc để so sánh: mỗi giây mỗi người một dòng, theo đúng thứ tự đã gõ.
-  - Theo dõi sự kiện: riêng lệnh này chỉ in khi có sự kiện mới, mỗi sự kiện một dòng, kèm đồng hồ game và tên nhân vật. Của mọi nhân vật, hoặc chỉ những người được ghi mã. Bắt đầu từ lúc gõ lệnh, không in sự kiện cũ.
+  - Theo dõi cơ thể: đồng hồ game, hoạt động, và cho từng chỉ số là số điểm tới 2 số lẻ, tốc độ đang đổi tính ra điểm mỗi phút, số điểm còn chờ ngấm. Kiểu vẽ đè có thêm thanh và biểu đồ cho từng chỉ số. Theo dõi được nhiều nhân vật cùng lúc để so sánh, xếp theo đúng thứ tự đã gõ.
+  - Theo dõi sự kiện: riêng lệnh này luôn theo kiểu nhật ký và chỉ in khi có sự kiện mới, mỗi sự kiện một dòng, kèm đồng hồ game và tên nhân vật. Của mọi nhân vật, hoặc chỉ những người được ghi mã. Bắt đầu từ lúc gõ lệnh, không in sự kiện cũ.
 - Terminal 1 cũng in mọi sự kiện, từ lúc mở thế giới.
 - Mọi sự kiện được ghi nối vào một file nhật ký, để tắt CLI rồi vẫn xem lại, tìm kiếm được. Mở lại thế giới thì ghi tiếp, không xóa dòng cũ.
+- Biểu đồ là một hàng ký tự cao thấp, mỗi cột một giây thật, tối đa 60 cột, mới nhất ở bên phải. Màn hình hẹp thì bớt cột.
+  - Vẽ từ lúc mở lệnh theo dõi, không có số liệu trước đó.
+  - Đáy và đỉnh là mức thấp nhất, cao nhất đang hiện trên biểu đồ, có ghi số. Chênh dưới 1 điểm thì lấy khoảng rộng 1 điểm: đáy là số nguyên ngay dưới nếu khoảng đó chứa đủ, không thì đáy là mức thấp nhất. Làm vậy để chỉ số đổi rất ít không trông như dao động.
+  - No, khát, sức đổi rất chậm, ở tốc độ thường biểu đồ gần như phẳng. Muốn thấy rõ thì tăng tốc độ thế giới.
 
 **Sự kiện**
 
@@ -195,7 +202,10 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 - [ ] Khi đổi một ngày thành 24 phút và ban đêm từ 19:00, rồi mở thế giới mới, thì chờ 13 phút là `Ngày 1, 19:00, ban đêm`.
 - [ ] Khi cài đặt sai, như một ngày 0 phút, giờ `25:00`, 3 tick mỗi giây hoặc tốc độ 0, thì `npm run dev` báo lỗi nêu đúng mục đó, không mở thế giới, file lưu không đổi.
 - [ ] Khi chưa có thế giới chạy mà gõ CLI, thì báo lỗi nhắc chạy `npm run dev`. Khi chạy `npm run dev` lần hai cùng cổng, thì báo lỗi và thế giới đầu vẫn chạy bình thường.
-- [ ] Khi theo dõi giờ hoặc cơ thể, thì mỗi giây có thêm một dòng mới, dòng cũ còn nguyên.
+- [ ] Khi theo dõi giờ hoặc cơ thể trên màn hình, thì số đổi ngay tại chỗ, không thêm dòng mới. Bấm Ctrl+C thì thoát, con trỏ hiện lại, số cuối còn trên màn hình.
+- [ ] Khi chọn kiểu nhật ký, hoặc ghi kết quả vào file, thì mỗi giây thật có thêm một dòng mới, dòng cũ còn nguyên, không có ký tự điều khiển màn hình.
+- [ ] Khi theo dõi một người đang chạy trong 10 giây thật, thì biểu đồ hơi có 10 cột đi xuống, đáy và đỉnh ghi đúng mức thấp nhất, cao nhất. Khi hơi đứng yên ở 100, thì biểu đồ phẳng.
+- [ ] Khi theo dõi quá 60 giây thật, thì biểu đồ giữ 60 cột mới nhất.
 
 **Nhân vật**
 
@@ -204,7 +214,7 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 - [ ] Khi tên có 1 hoặc 17 ký tự, hoặc có ký tự lạ như "@", thì báo lỗi. Khi tên có 2 hoặc 16 ký tự, thì được. Khi đã có 20 nhân vật mà tạo thêm, thì báo lỗi.
 - [ ] Khi có Na và Mận, chọn Mận rồi dùng bánh mì không ghi mã, thì chỉ Mận ngấm. Gõ lệnh ghi mã `na` thì chỉ Na đổi, và Mận vẫn là người đang chọn, kể cả ở terminal mới.
 - [ ] Khi chọn hoặc ghi mã `bong` chưa có, thì báo lỗi, người đang chọn không đổi. Khi thế giới mở lại từ đầu mà người đang chọn không còn, thì lệnh không ghi mã báo lỗi, nhắc chọn lại.
-- [ ] Khi theo dõi cơ thể của `na` và `man`, thì mỗi giây có hai dòng, Na trước, Mận sau, mỗi dòng có tên.
+- [ ] Khi theo dõi cơ thể của `na` và `man`, thì thấy cả hai, Na trước, Mận sau, có tên. Kiểu nhật ký thì mỗi giây có hai dòng.
 - [ ] Khi tạo Mận sau Na 1 phút, thì sau 59 giây nữa khát của cả hai là 80. Thêm 1 giây thì Na 79, Mận vẫn 80.
 - [ ] Khi thử từng lệnh ở từng hoạt động, thì đúng như luật ở phần Nhân vật. Lệnh bị lỗi không làm gì thay đổi.
 - [ ] Khi đang đứng mà gõ lệnh đứng, thì không báo lỗi, không đổi gì và không có sự kiện. Đi bộ và chạy cũng vậy.
@@ -223,7 +233,7 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 - [ ] Khi vừa tạo mà đi bộ 20 giây, thì hơi 99.
 - [ ] Khi chờ 24 giờ từ lúc mới tạo, thì no, khát, sức dừng ở 0, hơi 100, hiện "mệt" và vẫn dùng món, ngủ, chạy được.
 - [ ] Khi xem lúc khát 70 và đang đứng, thì hiện `Khát [##############......] 70 giảm`. Khi khát là 0, thì hiện "đứng yên". Khi hơi 100 mà đứng, thì thanh hơi hiện "đứng yên".
-- [ ] Khi theo dõi cơ thể lúc khát 69,50 và đang đứng, thì dòng in ra có `khát 69,50 (-0,50/phút)`.
+- [ ] Khi theo dõi cơ thể lúc khát 69,50 và đang đứng, thì có `69,50` và `-0,50/phút` ở chỉ số khát.
 
 **Đồ ăn, đồ uống**
 
@@ -282,7 +292,8 @@ sequenceDiagram
 - Mở cổng xong mới đọc ghi file lưu. Cổng bận thì báo cổng đang có chương trình khác dùng, có thể là một thế giới đang chạy, rồi thoát mã 1. Đổi `PORT` để chạy hai thế giới thì phải đổi cả `SAVE` và `EVENTS`, vì không có khóa trên file.
 - Mỗi giây thật có `tickRate` nhịp, mỗi nhịp gọi `advance` với `speed` tick. Nhịp trễ thì không bù. Tốc độ và việc dừng là của server, `core` không biết.
 - Server in mỗi sự kiện một dòng ở terminal 1, cùng mẫu với `game event monitor`. Hàm đổi sự kiện ra chữ nằm ở `cli/src`, server dùng chung.
-- Server giữ 1000 sự kiện gần nhất trong bộ nhớ, đánh số tăng dần, cho CLI hỏi. `event monitor` mỗi giây hỏi các sự kiện sau số cuối đã thấy. Lần hỏi đầu chỉ lấy số mới nhất làm mốc, không in gì. `time monitor` và `body monitor` cũng hỏi mỗi giây một lần.
+- Server giữ 1000 sự kiện gần nhất trong bộ nhớ, đánh số tăng dần, cho CLI hỏi. `event monitor` mỗi giây hỏi các sự kiện sau số cuối đã thấy. Lần hỏi đầu chỉ lấy số mới nhất làm mốc, không in gì. Kiểu nhật ký hỏi mỗi giây một lần. Kiểu vẽ đè hỏi theo số tick mỗi giây, tối đa 10 lần, và tự giữ số liệu biểu đồ trong bộ nhớ của CLI.
+- Kiểu vẽ đè đưa con trỏ lên đầu khối rồi viết lại từng dòng bằng mã ANSI, không dùng thư viện. Vẽ thành chữ là hàm thuần: vào là số liệu và độ rộng màn hình, ra là các dòng.
 - Server xử lý lần lượt từng lệnh và từng nhịp. Lúc đang chạy lệnh chờ thì lệnh khác phải đợi. Chờ 24 giờ tối đa 1728000 tick cho 20 nhân vật, mất vài giây, chấp nhận được.
 
 **Dữ liệu**
@@ -391,7 +402,7 @@ Tốc độ nằm trong một bảng, tính bằng số phần mỗi 1/20 giây.
 | Lệnh | Việc |
 | --- | --- |
 | `game time show` | Giờ trong game, ban ngày hay ban đêm |
-| `game time monitor` | Theo dõi giờ, mỗi giây một dòng |
+| `game time monitor` | Theo dõi giờ |
 | `game char create <tên>` | Tạo nhân vật, in mã |
 | `game char list` | Mọi nhân vật, dấu `*` ở người đang chọn |
 | `game char use <mã>` | Chọn nhân vật cho các lệnh sau |
@@ -400,7 +411,7 @@ Tốc độ nằm trong một bảng, tính bằng số phần mỗi 1/20 giây.
 | `game char run`, `walk`, `stand` | Chạy, đi bộ, đứng yên |
 | `game char sleep`, `wake` | Ngủ, dậy |
 | `game char reset` | Để thử: làm lại nhân vật |
-| `game body monitor` | Theo dõi cơ thể, mỗi giây một dòng mỗi người |
+| `game body monitor` | Theo dõi cơ thể, có thanh và biểu đồ |
 | `game body set <chỉ số> <số>` | Để thử: đặt `food`, `water`, `energy` hoặc `breath` |
 | `game item list` | Mọi món: mã, tên, no, khát, số phút ngấm |
 | `game event monitor` | Theo dõi sự kiện |
@@ -411,6 +422,8 @@ Tốc độ nằm trong một bảng, tính bằng số phần mỗi 1/20 giây.
 - `--char <mã>` dùng được với mọi lệnh `char` và `body` tác động lên một nhân vật, như `game char run --char man`. `body monitor` và `event monitor` nhận nhiều mã: `--char na,man`. `event monitor` không ghi mã thì theo dõi mọi người.
 - Người đang chọn lưu ở `~/.game-cli.json`, đổi bằng biến môi trường `GAME_CONFIG`. Chỉ có mã nhân vật, không có gì của thế giới. Server không biết ai đang được chọn.
 
+- `--log` dùng với `time monitor` và `body monitor`: theo kiểu nhật ký.
+
 Mẫu của `game char list`:
 
 ```text
@@ -418,7 +431,17 @@ Mẫu của `game char list`:
   man   Mận   chạy
 ```
 
-Mẫu của `game body monitor` lúc vừa ăn phở và đang chạy. `ngấm` chỉ hiện khi còn:
+Mẫu của `game body monitor`, đang chạy và vừa ăn phở. Số ở hai đầu biểu đồ là đáy và đỉnh:
+
+```text
+Ngày 1, 06:05  ban ngày        Na, chạy
+No   [#################...]  80,25   +1,50/phút  ngấm 39,66   80,00 ▁▁▁▁▁▂▂▂▂▂▃  81,00
+Khát [################....]  79,83   -1,00/phút               79,00 ████████▇▇▇  80,00
+Sức  [################....]  79,91   -0,50/phút               79,00 ███████████  80,00
+Hơi  [##################..]  90,00  -60,00/phút               90,00 ██▇▆▅▅▄▃▂▁▁ 100,00
+```
+
+Mẫu của `game body monitor --log`. `ngấm` chỉ hiện khi còn:
 
 ```text
 Ngày 1, 06:00 | Na | chạy | no 80,02 (+1,50/phút, ngấm 39,96) | khát 79,98 (-1,00/phút) | sức 79,99 (-0,50/phút) | hơi 99,00 (-60,00/phút)
@@ -447,7 +470,7 @@ Ngày 1, 06:52 | Na | hết hơi, chuyển sang đi bộ
 
 ```toml
 mainCharacter = "Na"
-tickRate = 1 # số tick mỗi giây: 1, 2, 4, 5, 10, 20. Tăng lên thì mượt hơn, không nhanh hơn
+tickRate = 5 # số tick mỗi giây: 1, 2, 4, 5, 10, 20. Tăng lên thì mượt hơn, không nhanh hơn
 speed = 1 # 60 là nhanh gấp 60 lần, để thử. Tối đa 3600
 
 [clock]
@@ -494,7 +517,8 @@ minutes = 10
 ### Decisions
 
 - **Chỉ số lưu bằng số nguyên, 14400 phần mỗi điểm.** Why: cộng số nguyên không có sai số, nên chờ một lần hay chia nhỏ đều ra y hệt. 14400 đủ để mọi tốc độ trong bảng là số nguyên ở cả 20 tick mỗi giây. Rejected: số thực, vì sai số cộng dồn làm hai cách chờ lệch nhau.
-- **Mặc định 1 tick mỗi giây, chỉnh được tới 20.** Why: chỉ số cơ thể đổi chậm, 1 là đủ và nhẹ. Rejected: 20 tick như Minecraft, vì game đó phải tính vật lý và quái vật, còn ở đây từng bước chân là việc của app.
+- **Mặc định 5 tick mỗi giây, chỉnh được tới 20.** Why: An cần theo dõi mượt, có biểu đồ, mà vẫn nhẹ. Rejected: 1 tick, vì số nhảy giật từng giây. 20 tick như Minecraft, vì game đó phải tính vật lý và quái vật, còn ở đây từng bước chân là việc của app.
+- **Theo dõi vẽ đè tại chỗ, có `--log` để in từng dòng.** Why: nhìn gọn như `top`, khi dò lỗi vẫn cuộn lại được. Rejected: thư viện giao diện terminal, vì chỉ vẽ lại vài dòng, và An muốn lệnh thường.
 - **Số tick và tốc độ là hai cài đặt riêng.** Why: tăng số tick để mượt không được làm nhân vật đói nhanh hơn. Rejected: một cài đặt cho cả hai.
 - **Chưa có túi và nơi chốn.** Why: An cần kiểm cơ chế sinh học trước. Giá phải trả: feature thành phố sẽ đổi dạng file lưu, file cũ không mở được, chấp nhận vì mới là bản thử.
 - **Nhân vật đang chọn lưu ở CLI, không ở thế giới.** Why: giống git, mỗi máy một lựa chọn, sau này nhiều người dùng chung thế giới không giẫm lên nhau. Rejected: ghi mã ở mọi lệnh, vì gõ dài. Lưu ở server, vì server không cần biết.
