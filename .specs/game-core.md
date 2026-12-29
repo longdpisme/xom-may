@@ -105,6 +105,7 @@ stateDiagram-v2
   - Theo dõi cơ thể: đồng hồ game, hoạt động, và cho từng chỉ số là số điểm tới 2 số lẻ, tốc độ đang đổi tính ra điểm mỗi phút, số điểm còn chờ ngấm.
   - Theo dõi sự kiện: riêng lệnh này chỉ in khi có sự kiện mới, mỗi sự kiện một dòng, kèm đồng hồ game. Bắt đầu từ lúc gõ lệnh, không in sự kiện cũ.
 - Terminal 1 cũng in mọi sự kiện, từ lúc mở thế giới.
+- Mọi sự kiện được ghi nối vào một file nhật ký, để tắt CLI rồi vẫn xem lại, tìm kiếm được. Mở lại thế giới thì ghi tiếp, không xóa dòng cũ.
 
 **Sự kiện**
 
@@ -169,6 +170,7 @@ Số tick mỗi giây là 1 và tốc độ là 1, trừ khi ghi khác. "Chờ" 
 - [ ] Khi đặt khát thành 5, thì khát là 5, chỉ số khác không đổi. Đặt 101, -1 hoặc 2,5 thì báo lỗi.
 - [ ] Khi đang ngủ và còn ngấm đồ ăn mà làm lại, thì đang đứng yên, no, khát, sức đều 80, hơi 100, không còn gì chờ ngấm, đồng hồ game không đổi.
 - [ ] Khi theo dõi sự kiện rồi ăn phở và chạy tới hết hơi, thì in lần lượt ăn phở, đổi sang chạy, hết hơi, mỗi dòng có đồng hồ game. Sự kiện có trước lúc gõ lệnh thì không in. Terminal 1 in đủ mọi sự kiện.
+- [ ] Khi không có CLI nào đang theo dõi mà có sự kiện, thì file nhật ký vẫn có đủ, đúng thứ tự, mỗi sự kiện một dòng. Mở lại thế giới thì dòng cũ còn nguyên, sự kiện mới nối tiếp.
 - [ ] Khi đặt khát thành 1 rồi chờ 2 phút, thì có đúng một sự kiện chạm 0. Chờ thêm thì không có nữa.
 
 **Cấu hình và hai terminal**
@@ -254,9 +256,9 @@ sequenceDiagram
 
 - Server chỉ nghe ở `127.0.0.1`, cổng 4600, đổi bằng biến môi trường `PORT`. Máy khác không vào được.
 - Một địa chỉ `POST /command`, chỉ nhận `application/json`, và header `Host` phải là `127.0.0.1` hoặc `localhost` kèm đúng cổng, để trang web lạ mở trên cùng máy không gửi lệnh được. Sai thì từ chối, có test. Mọi yêu cầu được kiểm trước khi dùng.
-- Mở cổng xong mới đọc ghi file lưu. Cổng bận thì báo cổng đang có chương trình khác dùng, có thể là một thế giới đang chạy, rồi thoát mã 1. Đổi `PORT` để chạy hai thế giới thì phải đổi cả `SAVE`, vì không có khóa trên file lưu.
+- Mở cổng xong mới đọc ghi file lưu. Cổng bận thì báo cổng đang có chương trình khác dùng, có thể là một thế giới đang chạy, rồi thoát mã 1. Đổi `PORT` để chạy hai thế giới thì phải đổi cả `SAVE` và `EVENTS`, vì không có khóa trên file.
 - Mỗi giây thật có `tickRate` nhịp, mỗi nhịp gọi `advance` với `speed` tick. Nhịp trễ thì không bù. Tốc độ và việc dừng là của server, `core` không biết.
-- Server giữ 1000 sự kiện gần nhất trong bộ nhớ, đánh số tăng dần, không lưu ra file. `event monitor` mỗi giây hỏi các sự kiện sau số cuối đã thấy. Lần hỏi đầu chỉ lấy số mới nhất làm mốc, không in gì. `time monitor` và `body monitor` cũng hỏi mỗi giây một lần.
+- Server giữ 1000 sự kiện gần nhất trong bộ nhớ, đánh số tăng dần, cho CLI hỏi. `event monitor` mỗi giây hỏi các sự kiện sau số cuối đã thấy. Lần hỏi đầu chỉ lấy số mới nhất làm mốc, không in gì. `time monitor` và `body monitor` cũng hỏi mỗi giây một lần.
 - Server xử lý lần lượt từng lệnh và từng nhịp. Lúc đang chạy lệnh chờ thì lệnh khác phải đợi. Chờ 24 giờ tối đa 1728000 tick cho một nhân vật, chấp nhận được.
 
 **Dữ liệu**
@@ -378,6 +380,12 @@ Ngày 1, 06:00 | chạy | no 80,02 (+1,50/phút, ngấm 39,96) | khát 79,98 (-1
 Ngày 1, 06:01 | chạy | no 80,05 (+1,50/phút, ngấm 39,93) | khát 79,96 (-1,00/phút) | sức 79,98 (-0,50/phút) | hơi 98,00 (-60,00/phút)
 ```
 
+Mẫu một dòng của file nhật ký:
+
+```json
+{"at":"2026-12-30T00:30:00Z","day":1,"time":"06:52","kind":"out-of-breath"}
+```
+
 Mẫu của `game event monitor`:
 
 ```text
@@ -388,7 +396,7 @@ Ngày 1, 06:52 | hết hơi, chuyển sang đi bộ
 
 - Số có 2 số lẻ thì bỏ phần lẻ còn lại, không làm tròn lên như trên thanh.
 
-**Cấu hình và file lưu**
+**Cấu hình, file lưu, nhật ký**
 
 `data/settings.toml` lúc đầu:
 
@@ -416,7 +424,9 @@ points = 40
 
 - File lưu là `city.save.json` ở thư mục gốc, đổi bằng biến môi trường `SAVE`. Không đưa vào git. Xóa file là có thế giới mới.
 - Lưu sau mỗi lệnh làm đổi thế giới, mỗi giây thật, và khi bấm Ctrl+C. Ghi ra file tạm rồi đổi tên, nên tắt giữa chừng không hỏng file.
-- File hỏng, hoặc `version` khác bản đang chạy, thì đều là file không đọc được: báo lỗi kèm đường dẫn, thoát với mã 1, không ghi gì.
+- File nhật ký là `data/events.log`, đổi bằng biến môi trường `EVENTS`. Không đưa vào git. Mỗi dòng một JSON: giờ thật, ngày và giờ trong game, loại sự kiện, dữ liệu kèm theo. Không tự xóa bớt, vì sự kiện thưa; muốn dọn thì xóa file.
+- Không ghi được file nhật ký thì in cảnh báo ở terminal 1, thế giới vẫn chạy.
+- File lưu hỏng, hoặc `version` khác bản đang chạy, thì đều là file không đọc được: báo lỗi kèm đường dẫn, thoát với mã 1, không ghi gì.
 
 **Kiểm tra**
 
