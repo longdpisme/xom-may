@@ -104,7 +104,7 @@ flowchart LR
 ### Decisions
 
 - **TypeScript cho `core`, `cli`, `server`.** Why: một ngôn ngữ cho cả luật chơi và server, test nhanh, không cần mở Godot. Rejected: viết luật bằng GDScript, vì luật sẽ dính vào Godot và khó dùng cho giao diện khác. C#, vì Godot 4 chưa xuất được bản web khi dùng C#.
-- **Client dùng GDScript.** Why: xuất được iOS, Android và web. Rejected: Unity, vì An đã chốt giữ Godot, xem [Constraints](#constraints) và lịch sử file này.
+- **Client dùng Godot, viết bằng GDScript.** Why: xuất được iOS, Android và web, miễn phí không điều kiện, file dự án là chữ nên sửa và review được trong repo. Rejected: Unity, vì có điều kiện giấy phép theo doanh thu và nhiều bước phải làm tay trong Unity Editor.
 - **WebSocket, tin nhắn JSON.** Why: Godot có sẵn, chạy được cả trên web, đọc log dễ. Rejected: UDP, vì game sống chậm không cần, và trình duyệt không dùng được.
 - **SQLite.** Why: một thế giới chạy trên một server, một file là đủ. Rejected: Postgres, vì thêm một máy chủ phải trông. Đổi khi cần nhiều server.
 - **Tick theo giây thật, đồng hồ xóm suy ra từ số tick.** Why: chỉ có một nguồn thời gian, nên lưu và thử lại đều chính xác. Rejected: hai đồng hồ riêng, vì có thể lệch nhau.

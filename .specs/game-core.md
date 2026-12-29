@@ -253,16 +253,16 @@ classDiagram
   class State {
     awake: phòng
     asleep
-    asleep-offline
+    away
     fainted: phòng, tick xỉu, ai lấy gì
-    in-hospital: ai lấy gì
+    hospital: ai lấy gì
   }
   World "1" --> "*" Character
   Character --> Body
   Character --> State
 ```
 
-- `State` là union theo `kind`. Trạng thái nào mới có dữ liệu của trạng thái đó, nên không thể vừa xỉu vừa ngủ.
+- `State` là union theo `kind`, tên trùng với sơ đồ ở phần Trạng thái. Trạng thái nào mới có dữ liệu của trạng thái đó, nên không thể vừa xỉu vừa ngủ.
 - Đồng hồ xóm tính từ `tick`: phút trong xóm = 360 + tick chia 6, bỏ phần lẻ. Không lưu riêng.
 
 **Hàm của `core`**
@@ -273,6 +273,7 @@ classDiagram
 | `run(world, command)` | Chạy một lệnh. Trả thế giới mới và sự kiện, hoặc mã lỗi |
 | `advance(world, ticks)` | Chạy tick. Trả thế giới mới và sự kiện |
 | `look(world, name)` | Những gì nhân vật thấy |
+| `search(world, name, target)` | Túi của người xỉu ở cùng phòng, hoặc mã lỗi. Không đổi thế giới |
 | `encode(world)`, `decode(text)` | Đổi ra chữ JSON và ngược lại. Có trường `version`. `decode` kiểm từng trường, sai thì trả lỗi |
 
 - Không hàm nào sửa thế giới cũ hay ném lỗi khi lệnh sai. Lỗi là một nhánh của kết quả.
@@ -310,10 +311,27 @@ classDiagram
 | `wait <số>s`, `wait <số>m`, `wait <số>h` | Chờ giây, phút, giờ |
 | `help`, `quit` | Trợ giúp, thoát CLI |
 
-- Mã món: `banh-mi`, `pho`, `xoi`, `nuoc-loc`, `tra-da`, `sua-dau-nanh`. Mã phòng: `home`, `street`, `market`, `pond`, `hospital-gate`.
+
+| Món | Mã |
+| --- | --- |
+| Bánh mì | `banh-mi` |
+| Phở | `pho` |
+| Xôi | `xoi` |
+| Nước lọc | `nuoc-loc` |
+| Trà đá | `tra-da` |
+| Sữa đậu nành | `sua-dau-nanh` |
+
+| Phòng | Mã |
+| --- | --- |
+| Nhà | `home` |
+| Đường xóm | `street` |
+| Chợ | `market` |
+| Ao cá | `pond` |
+| Cổng bệnh viện | `hospital-gate` |
+
 - File lưu mặc định `xom-may.save.json` ở thư mục đang đứng, đổi bằng `--save <đường dẫn>`. Không đưa vào git.
 - Lưu sau mỗi lệnh làm đổi thế giới. Ghi ra file tạm rồi đổi tên, nên tắt giữa chừng không hỏng file.
-- File hỏng, hoặc `version` khác bản đang chạy, thì báo lỗi kèm đường dẫn, thoát với mã 1, không ghi gì. Hai lỗi có hai câu báo khác nhau.
+- File hỏng, hoặc `version` khác bản đang chạy, thì đều là file không đọc được: báo lỗi kèm đường dẫn, thoát với mã 1, không ghi gì.
 
 **Kiểm tra**
 
