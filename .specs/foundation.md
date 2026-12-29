@@ -24,7 +24,7 @@ Mỗi phần là một feature, có spec và PR riêng.
 
 - Game gốc. Không chép tên, nhân vật, bản đồ, hình, giao diện, nhạc của Avatar, Pokemon hay game khác. Không đưa ảnh game khác vào repo.
 - Pixel art, màu tươi, nhân vật nhỏ đầu to. Màn hình gốc 480 x 270, ô bản đồ 16 x 16, khung nhân vật 24 x 32. Phóng to theo số nguyên.
-- Game Core không biết giao diện hay DB nào đang dùng. Đổi giao diện không sửa luật chơi.
+- Game Core không biết giao diện hay DB nào đang dùng. Đổi giao diện không sửa luật chơi. Đọc ghi file, DB, mạng là việc của CLI và server.
 
 ### Acceptance criteria
 
