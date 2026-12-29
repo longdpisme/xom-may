@@ -47,7 +47,7 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
   - Đồ uống: 720 phần mỗi tick, tức 1 điểm khát mỗi 10 giây.
   - Ăn thêm hay uống thêm thì phần chờ ngấm cộng dồn, tốc độ ngấm không đổi. Đồ ăn và đồ uống ngấm riêng.
   - Đang ngấm thì chỉ số vẫn giảm như thường, thanh đổi theo số chênh lệch. Đang ngủ vẫn ngấm. Đã thoát thì ngừng ngấm tới khi vào lại.
-- Dừng ở 0 và ở 100. Đã 100 mà vẫn còn đồ đang ngấm thì phần dư mất đi. Sau này phần dư thành mỡ, làm ở feature cơ thể.
+- Trong một tick, phần ngấm vào và phần giảm đi gộp thành một số, cộng vào chỉ số, rồi mới chặn ở 0 và 100 một lần. Đã 100 mà vẫn còn đồ đang ngấm thì phần dư mất đi. Sau này phần dư thành mỡ, làm ở feature cơ thể.
 - Thanh hiện số điểm làm tròn lên, và chiều đang tăng, giảm hay đứng yên. Đứng yên là khi tick tới không làm chỉ số đổi, vì đã chạm 0 hoặc 100. Còn đồ đang ngấm thì hiện thêm số điểm còn chờ, làm tròn lên.
 - CLI vẽ thanh bằng chữ, 20 ô, mỗi ô 5 điểm, ô lẻ làm tròn lên. Ví dụ: `Khát [##############......] 70 giảm`, `No [###############.....] 75 tăng, còn ngấm 30`.
 - Có chỉ số bằng 0 thì hiện chữ "mệt". Chỉ để báo, không chặn việc gì. Nhân vật không chết.
@@ -184,7 +184,7 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 - [ ] Khi vừa tạo mà ngủ, chờ 1 phút, thoát, vào lại, rồi chờ 5 phút 59 giây, thì sức là 80. Chờ thêm 1 giây thì là 79.
 - [ ] Khi sức 50 mà ngủ rồi chờ 60 phút, thì sức 80, no giảm 15, khát giảm 30. Người ở cùng nhà mà không ngủ thì sức giảm 15.
 - [ ] Khi xem lúc khát 70 và đang thức, thì CLI hiện `Khát [##############......] 70 giảm`. Khi đang ngủ mà sức dưới 100, thì thanh sức hiện "tăng". Khi khát là 0, thì hiện "đứng yên".
-- [ ] Khi hai nhân vật cùng thức, thì mỗi tick cả hai cùng đổi đủ ba chỉ số.
+- [ ] Khi tạo "Mận" và "Tí" liền nhau, thì sau 3 phút 59 giây cả hai vẫn hiện no 80, sức 80. Chờ thêm 1 giây thì cả hai cùng hiện no 79, khát 78, sức 79.
 - [ ] Khi sức 100 mà ngủ rồi chờ 60 phút, thì sức vẫn 100.
 - [ ] Khi chờ 24 giờ từ lúc mới tạo, thì ba chỉ số dừng ở 0, nhân vật hiện "mệt" và vẫn ăn, uống, ngủ, đi lại được.
 
