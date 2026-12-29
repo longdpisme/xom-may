@@ -258,6 +258,7 @@ sequenceDiagram
 - Một địa chỉ `POST /command`, chỉ nhận `application/json`, và header `Host` phải là `127.0.0.1` hoặc `localhost` kèm đúng cổng, để trang web lạ mở trên cùng máy không gửi lệnh được. Sai thì từ chối, có test. Mọi yêu cầu được kiểm trước khi dùng.
 - Mở cổng xong mới đọc ghi file lưu. Cổng bận thì báo cổng đang có chương trình khác dùng, có thể là một thế giới đang chạy, rồi thoát mã 1. Đổi `PORT` để chạy hai thế giới thì phải đổi cả `SAVE` và `EVENTS`, vì không có khóa trên file.
 - Mỗi giây thật có `tickRate` nhịp, mỗi nhịp gọi `advance` với `speed` tick. Nhịp trễ thì không bù. Tốc độ và việc dừng là của server, `core` không biết.
+- Server in mỗi sự kiện một dòng ở terminal 1, cùng mẫu với `game event monitor`. Hàm đổi sự kiện ra chữ nằm ở `cli/src`, server dùng chung.
 - Server giữ 1000 sự kiện gần nhất trong bộ nhớ, đánh số tăng dần, cho CLI hỏi. `event monitor` mỗi giây hỏi các sự kiện sau số cuối đã thấy. Lần hỏi đầu chỉ lấy số mới nhất làm mốc, không in gì. `time monitor` và `body monitor` cũng hỏi mỗi giây một lần.
 - Server xử lý lần lượt từng lệnh và từng nhịp. Lúc đang chạy lệnh chờ thì lệnh khác phải đợi. Chờ 24 giờ tối đa 1728000 tick cho một nhân vật, chấp nhận được.
 

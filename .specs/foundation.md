@@ -102,7 +102,7 @@ flowchart LR
   server --> file[(file lưu, sau này SQLite)]
 ```
 
-- Mũi tên giữa các thư mục code chỉ đi một chiều: `server` và `cli` dùng `core`, `core` không dùng ai. `cli` chỉ mượn kiểu dữ liệu, không tự chạy luật.
+- Mũi tên giữa các thư mục code chỉ đi một chiều: `server` và `cli` dùng `core`, `core` không dùng ai. `cli` chỉ mượn kiểu dữ liệu, không tự chạy luật. `server` mượn của `cli` đúng phần đổi sự kiện ra chữ.
 - Client không chạy luật chơi. Nó gửi lệnh, nhận trạng thái và sự kiện, rồi vẽ. Muốn làm giao diện khác thì nói cùng giao thức với server.
 - Tick: `core` không có đồng hồ. Server gọi `core` theo số tick mỗi giây trong cài đặt. Server tắt thì thế giới dừng, bật lại thì chạy tiếp từ tick đã lưu.
 - Chữ người chơi thấy nằm ở `cli` và `client`. `core` chỉ trả mã, như `not-hungry`.
