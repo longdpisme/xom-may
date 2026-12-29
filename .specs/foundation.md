@@ -11,10 +11,10 @@ Luật chơi nằm trong Game Core, tách hẳn khỏi giao diện.
 ### In scope
 
 - Game Core: luật chơi và trạng thái, không có giao diện, điều khiển được qua CLI. Làm trước, xem [game-core.md](game-core.md).
-- Cơ thể: làm ngay sau Game Core. Có ba lớp, lớp chậm quyết định lớp nhanh:
-  - Hơi, đổi theo giây: chạy tốn nhiều, đi bộ tốn ít, đứng yên thì hồi. Hết hơi thì chỉ đi bộ được.
-  - No, khát, sức, đổi theo giờ: có từ Game Core. Vận động nhiều như chạy, tập gym thì giảm nhanh hơn. Ngủ thì hồi sức.
-  - Vóc dáng, đổi theo ngày, gồm mỡ và cơ: bỏ ăn thì ốm, ăn nhiều mà ít vận động thì béo, tập gym thì to cơ. Người khác nhìn thấy.
+- Cơ thể: làm ngay sau Game Core. Có ba lớp, cùng đổi ở mỗi tick như mọi chỉ số, chỉ khác nhanh hay chậm. Lớp chậm quyết định lớp nhanh:
+  - Hơi, đổi nhanh nhất: chạy tốn nhiều, đi bộ tốn ít, đứng yên thì hồi. Hết hơi thì chỉ đi bộ được.
+  - No, khát, sức, đổi chậm hơn: có từ Game Core. Vận động nhiều như chạy, tập gym thì giảm nhanh hơn. Ngủ thì hồi sức.
+  - Vóc dáng, đổi rất chậm, nhiều ngày mới thấy rõ, gồm mỡ và cơ: bỏ ăn thì ốm, ăn nhiều mà ít vận động thì béo, tập gym thì to cơ. Người khác nhìn thấy.
   - Vóc dáng quyết định hơi dài hay ngắn, hồi nhanh hay chậm, và tốc độ đói, khát, mệt, hồi sức của từng người.
   - Các tốc độ này tự tăng giảm theo thói quen: giữ thói quen tốt thì hồi ngày càng nhanh, bỏ bê lâu thì tụt ngày càng nhanh. Có mức trần và mức sàn.
   - Thoát game thì cả ba lớp đóng băng.
@@ -45,6 +45,8 @@ Mỗi phần là một feature, có spec và PR riêng.
 - Pixel art, màu tươi, nhân vật nhỏ đầu to. Màn hình gốc 480 x 270, ô bản đồ 16 x 16, khung nhân vật 24 x 32. Phóng to theo số nguyên.
 - Game online. Server giữ trạng thái gốc và quyết định mọi kết quả, client chỉ gửi lệnh và vẽ. Thời gian trong game bằng thời gian ngoài đời, theo giờ Việt Nam, vẫn chạy kể cả khi có người thoát.
 - Thoát kiểu nào nhân vật cũng xỉu tại chỗ và bị lục đồ được, trừ khi đang ngủ ở nhà. Chi tiết: [game-core.md](game-core.md).
+- Mọi chỉ số chạy theo một tick chung của thế giới, mỗi giây một tick. Không chỉ số nào có đồng hồ riêng.
+- Mọi chỉ số, kể cả hơi, mỡ và cơ, đều có thanh cho người chơi thấy mức hiện tại và đang tăng hay giảm.
 - Game Core không biết giao diện hay DB nào đang dùng. Đổi giao diện không sửa luật chơi. Đọc ghi file, DB, mạng là việc của CLI và server.
 - Một trạng thái của Game Core là trọn một thế giới, không dùng chung gì với bên ngoài. Sau này thêm thế giới là thêm trạng thái, không sửa luật chơi.
 

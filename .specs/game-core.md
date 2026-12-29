@@ -10,9 +10,10 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 
 - Một thế giới, gọi là xóm. Mọi nhân vật ở chung.
 - Xóm có ngày giờ theo giờ Việt Nam (UTC+7). Lúc tạo xóm, bên gọi đặt ngày giờ ban đầu.
-- Thời gian trong game bằng ngoài đời, trôi chung cho cả xóm, tính bằng giây nguyên. Không hành động nào của nhân vật làm thời gian trôi.
-- Game Core không đọc đồng hồ thật. Bên gọi báo đã trôi bao nhiêu giây, từ 1 trở lên, không có mức tối đa. Server sau này báo theo giờ thật.
-- CLI báo bằng lệnh chờ. Riêng CLI giới hạn mỗi lần từ 1 giây đến 24 giờ, để tránh gõ nhầm. Người chơi không có lệnh này.
+- Thời gian trong game bằng ngoài đời, trôi chung cho cả xóm theo tick. Một tick là một giây. Không hành động nào của nhân vật làm thời gian trôi.
+- Game Core không đọc đồng hồ thật. Bên gọi bảo chạy bao nhiêu tick, từ 1 trở lên, không có mức tối đa. Server sau này chạy mỗi giây một tick.
+- Mỗi tick làm theo thứ tự: ngày giờ, chỉ số, xe cấp cứu. Lệnh của nhân vật chạy giữa hai tick.
+- CLI chạy tick bằng lệnh chờ, nhận giây, phút hoặc giờ. Riêng CLI giới hạn mỗi lần từ 1 giây đến 24 giờ, để tránh gõ nhầm. Người chơi không có lệnh này.
 - Chờ một lần dài hay chia thành nhiều lần ngắn thì kết quả y hệt, kể cả sự kiện.
 
 **Nhân vật**
@@ -24,16 +25,19 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 
 **Chỉ số**
 
-- Ba chỉ số nguyên từ 0 đến 100, cao là tốt. Tốc độ tùy nhân vật đang làm gì. Bản này có hai hoạt động, thức và ngủ, và tốc độ giống nhau cho mọi người:
+- Ba chỉ số no, khát, sức, từ 0 đến 100, cao là tốt. Mỗi chỉ số có một thanh.
+- Mọi chỉ số của mọi nhân vật đổi cùng lúc, ở mỗi tick. Không chỉ số nào có đồng hồ riêng.
+- Mỗi điểm chia thành 7200 phần. Game Core chỉ cộng trừ số phần nguyên, không dùng số lẻ. Mỗi tick đổi bao nhiêu tùy nhân vật đang làm gì. Bản này có hai hoạt động, và tốc độ giống nhau cho mọi người:
 
-| Chỉ số | Đang thức | Đang ngủ |
-| --- | --- | --- |
-| No | Giảm 1 mỗi 12 phút | Giảm 1 mỗi 12 phút |
-| Khát | Giảm 1 mỗi 6 phút | Giảm 1 mỗi 6 phút |
-| Sức | Giảm 1 mỗi 12 phút | Tăng 1 mỗi 2 phút |
+| Chỉ số | Thức, mỗi tick | Ngủ, mỗi tick | Tính ra |
+| --- | --- | --- | --- |
+| No | -10 phần | -10 phần | Giảm 1 điểm mỗi 12 phút |
+| Khát | -20 phần | -20 phần | Giảm 1 điểm mỗi 6 phút |
+| Sức | -10 phần | +60 phần | Thức: giảm 1 điểm mỗi 12 phút. Ngủ: tăng 1 điểm mỗi 2 phút |
 
-- Thời gian lẻ chưa đủ 1 điểm thì cộng dồn cho lần sau, tính riêng từng chỉ số của từng nhân vật. Bằng 0 lúc mới tạo.
-- Thời gian lẻ của một chỉ số về 0 khi chỉ số đang giảm mà ở mức 0, hoặc đang tăng mà ở mức 100. Thời gian lẻ của sức còn về 0 lúc bắt đầu ngủ và lúc hết ngủ, dù do gọi dậy hay do thoát rồi vào lại.
+- Dừng ở 0 và ở 100.
+- Thanh hiện số điểm làm tròn lên, và chiều đang tăng, giảm hay đứng yên. Đứng yên là khi đã chạm 0 hoặc 100.
+- CLI vẽ thanh bằng chữ, 20 ô, mỗi ô 5 điểm, ô lẻ làm tròn lên. Ví dụ: `Khát [##############......] 70 giảm`.
 - Có chỉ số bằng 0 thì hiện chữ "mệt". Chỉ để báo, không chặn việc gì. Nhân vật không chết.
 
 **Đồ ăn, đồ uống**
@@ -47,7 +51,7 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 | Trà đá | Uống | 25 khát |
 | Sữa đậu nành | Uống | 35 khát |
 
-- Ăn hoặc uống xong thì túi bớt một phần. Chỉ số không vượt 100. Chỉ số đang 100 thì báo lỗi.
+- Ăn hoặc uống xong thì túi bớt một phần. Chỉ số không vượt 100. Thanh đang hiện 100 thì báo lỗi.
 - Bản này chưa có cách kiếm thêm đồ, trừ lấy của người xỉu.
 
 **Phòng**
@@ -65,7 +69,7 @@ stateDiagram-v2
     state "Ngủ, đã thoát" as away
     state "Xỉu" as fainted
     state "Nằm viện" as hospital
-    fainted --> hospital: đủ 5 phút
+    fainted --> hospital: đủ 300 tick, 5 phút
   }
   [*] --> awake: tạo nhân vật
   awake --> asleep: ngủ, chỉ ở nhà
@@ -86,15 +90,15 @@ stateDiagram-v2
 | Thoát | Được | Được | Lỗi |
 | Vào lại | Lỗi | Lỗi | Được |
 
-- Xem thấy: ngày giờ của xóm, phòng đang đứng, lối đi, chỉ số, túi đồ của mình, và ai ở cùng phòng, đang thức, ngủ hay xỉu.
+- Xem thấy: ngày giờ của xóm, phòng đang đứng, lối đi, thanh chỉ số, túi đồ của mình, và ai ở cùng phòng, đang thức, ngủ hay xỉu.
 - Lệnh sai hoặc không làm được: báo lý do bằng tiếng Việt, không gì thay đổi.
 
 **Thoát game và bệnh viện**
 
 - Bấm nút thoát hay mất kết nối đều là thoát, luật như nhau. Bên gọi báo cho Game Core. CLI có lệnh giả việc này.
 - Đang ngủ ở nhà mà thoát thì an toàn: ngủ tiếp, không bị lục soát. Mọi trường hợp khác thì xỉu tại chỗ, kể cả ở nhà mà chưa ngủ.
-- Xỉu đủ 5 phút thì xe cấp cứu chở vào bệnh viện. Nhân vật không còn trong phòng nào.
-- Từ lúc thoát đến lúc vào lại: chỉ số và thời gian lẻ đóng băng, thế giới vẫn chạy, biệt danh vẫn được giữ.
+- Xỉu đủ 300 tick, tức 5 phút, thì xe cấp cứu chở vào bệnh viện. Nhân vật không còn trong phòng nào.
+- Từ lúc thoát đến lúc vào lại: chỉ số đóng băng, thế giới vẫn chạy, biệt danh vẫn được giữ.
 
 **Lục soát**
 
@@ -134,7 +138,7 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 **Thế giới và thời gian**
 
 - [ ] Khi tạo xóm lúc 21:00 ngày 29/12/2026 rồi chờ 3 giờ, thì xóm là 00:00 ngày 30/12/2026.
-- [ ] Khi gõ lệnh chờ 0 giây hoặc 24 giờ 1 giây trong CLI, thì báo lỗi. Khi báo thẳng cho Game Core 48 giờ, thì kết quả y như hai lần 24 giờ.
+- [ ] Khi gõ lệnh chờ 0 giây hoặc 24 giờ 1 giây trong CLI, thì báo lỗi. Khi bảo thẳng Game Core chạy 172800 tick, thì kết quả y như hai lần chờ 24 giờ.
 - [ ] Khi có người vừa xỉu mà chờ 60 phút một lần, hoặc chờ 3600 lần, mỗi lần 1 giây, thì trạng thái và sự kiện y hệt nhau.
 - [ ] Khi chạy cùng chuỗi lệnh từ cùng trạng thái, thì kết quả giống hệt nhau.
 
@@ -148,9 +152,11 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 
 - [ ] Khi chờ 60 phút từ lúc mới tạo, thì no 75, khát 70, sức 75.
 - [ ] Khi tạo "Mận", chờ 5 phút, tạo "Tí", rồi chờ 59 giây, thì khát của cả hai là 80. Chờ thêm 1 giây thì Mận 79, Tí vẫn 80.
-- [ ] Khi vừa tạo mà chờ 6 phút, ngủ, dậy ngay, rồi chờ 6 phút, thì sức là 80. Chờ thêm 6 phút thì là 79.
-- [ ] Khi vừa tạo mà ngủ, chờ 1 phút, thoát, vào lại, rồi chờ 11 phút 59 giây, thì sức là 80. Chờ thêm 1 giây thì là 79.
+- [ ] Khi vừa tạo mà chờ 6 phút, ngủ, dậy ngay, rồi chờ 5 phút 59 giây, thì sức là 80. Chờ thêm 1 giây thì là 79. Ngủ rồi dậy ngay không thêm bớt sức.
+- [ ] Khi vừa tạo mà ngủ, chờ 1 phút, thoát, vào lại, rồi chờ 17 phút 59 giây, thì sức là 80. Chờ thêm 1 giây thì là 79.
 - [ ] Khi sức 50 mà ngủ rồi chờ 60 phút, thì sức 80, no giảm 5, khát giảm 10. Người ở cùng nhà mà không ngủ thì sức giảm 5.
+- [ ] Khi xem lúc khát 70 và đang thức, thì CLI hiện `Khát [##############......] 70 giảm`. Khi đang ngủ mà sức dưới 100, thì thanh sức hiện "tăng". Khi khát là 0, thì hiện "đứng yên".
+- [ ] Khi hai nhân vật cùng thức, thì mỗi tick cả hai cùng đổi đủ ba chỉ số.
 - [ ] Khi sức 100 mà ngủ rồi chờ 60 phút, thì sức vẫn 100.
 - [ ] Khi chờ 24 giờ từ lúc mới tạo, thì ba chỉ số dừng ở 0, nhân vật hiện "mệt" và vẫn ăn, uống, ngủ, đi lại được.
 
@@ -180,5 +186,5 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 
 **Lưu**
 
-- [ ] Khi tắt CLI lúc có người thức, ngủ, xỉu và nằm viện rồi mở lại, thì mọi thứ y như trước khi tắt, kể cả thời gian lẻ.
+- [ ] Khi tắt CLI lúc có người thức, ngủ, xỉu và nằm viện rồi mở lại, thì mọi thứ y như trước khi tắt, kể cả phần chưa đủ 1 điểm.
 - [ ] Khi file lưu bị hỏng, thì CLI báo lỗi kèm đường dẫn và không ghi đè file đó.
