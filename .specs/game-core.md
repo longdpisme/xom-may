@@ -319,6 +319,7 @@ function activityOf(state: State): Activity {
 
 - Tốc độ nằm trong một bảng theo tình huống và chỉ số. Feature cơ thể sau này nhân thêm hệ số từng người vào bảng này.
 - `advance` gọi `step` một lần cho mỗi nhân vật với đủ số tick. Được vậy vì tình huống sức khỏe không đổi giữa chừng: xỉu và nằm viện đều đứng yên.
+- `step` lặp từng tick: ngấm, cộng trừ, rồi chặn ở 0 và 100. Không nhân gộp nhiều tick rồi mới chặn, vì sát 0 hay 100 sẽ ra kết quả khác.
 - Sự kiện của `advance` xếp theo tick, cùng tick thì theo thứ tự tạo nhân vật.
 
 **CLI**
@@ -363,6 +364,7 @@ function activityOf(state: State): Activity {
 **Kiểm tra**
 
 - Mỗi tiêu chí ở trên có ít nhất một test, tên test chép ý của tiêu chí. Luật chơi test ở `core`, phần chữ, lưu file test bằng cách chạy CLI thật.
+- Có test so chờ một lần 600 tick với 600 lần một tick, khi chỉ số sát 0, và khi sát 100 mà còn đồ đang ngấm. Kết quả phải y hệt.
 - Ranh giới kiểm bằng một test quét mã nguồn, chạy trong CI:
   - File trong `core/src` chỉ được import đường dẫn tương đối nằm trong `core/src`. Import gói ngoài, `node:` hay `../../cli` là lỗi.
   - File trong `core/src/health` chỉ được import trong thư mục đó.
@@ -372,7 +374,7 @@ function activityOf(state: State): Activity {
 
 ### Decisions
 
-- **Chỉ số lưu bằng số nguyên, 7200 phần mỗi điểm.** Why: cộng một lần 3600 tick hay 3600 lần một tick đều ra y hệt, và 7200 chia hết cho nhiều tốc độ. Rejected: số thực, vì sai số cộng dồn làm hai cách chờ lệch nhau.
+- **Chỉ số lưu bằng số nguyên, 7200 phần mỗi điểm.** Why: cộng số nguyên không có sai số, nên chờ một lần hay chia nhỏ đều ra y hệt, và 7200 chia hết cho nhiều tốc độ. Rejected: số thực, vì sai số cộng dồn làm hai cách chờ lệch nhau.
 - **Trả thế giới mới, không sửa cái cũ.** Why: lệnh lỗi chắc chắn không làm đổi gì, và test dễ so sánh. Rejected: sửa tại chỗ, nhanh hơn nhưng lỗi giữa chừng để lại trạng thái dở. Xem lại khi có số đo thật với nhiều người.
 - **Lưu cả thế giới, không lưu chuỗi lệnh.** Why: mở nhanh, đổi con số trong luật không làm hỏng file cũ. Giá phải trả: đổi dạng dữ liệu thì tăng `version`, file cũ không mở được. Chấp nhận khi mới có CLI. Từ lúc có server thì mỗi lần tăng phải kèm bước chuyển dữ liệu. Rejected: phát lại chuỗi lệnh, vì đổi một con số là mọi file cũ ra kết quả khác.
 - **CLI gõ từng dòng, không phải mỗi lệnh một lần chạy.** Why: gõ ngắn, thử hai nhân vật xen kẽ nhanh. Rejected: mỗi lệnh một lần chạy, vì phải gõ `npm run` trước từng lệnh.
