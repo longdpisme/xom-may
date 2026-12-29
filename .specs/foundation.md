@@ -45,6 +45,13 @@ Mỗi phần là một feature, có spec và PR riêng.
 
 ### Later
 
+- Bản nâng cấp cơ thể, thêm chỉ số sau khi An thử thấy bốn chỉ số đầu chạy hiệu quả. Chọn từ:
+  - Tinh thần: ăn ngon, ngủ đủ, trò chuyện thì tăng, đói mệt thì giảm.
+  - Vệ sinh: giảm dần, chạy thì giảm nhanh hơn, tắm thì hồi.
+  - Bàng quang: uống vào thì đầy dần, làm nhẹ để không gây phiền.
+  - Bệnh: đói khát lâu hoặc ở bẩn thì dễ ốm.
+  - Nhiệt độ cơ thể: theo ngày đêm, quần áo, thời tiết.
+  - Xã hội: lâu không gặp ai thì giảm.
 - Bản đồ mở rộng ra ngoài thành phố, đi sang được bản đồ khác.
 - Mỗi cung hoàng đạo là một thế giới, tổng cộng 12. Người chơi chọn cung khi đăng nhập.
 - Nhân vật và đồ đạc chỉ thuộc một thế giới. Sang cung mới là làm lại từ đầu, đồ ở cung cũ vẫn còn đó.
