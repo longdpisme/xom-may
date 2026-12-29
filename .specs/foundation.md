@@ -21,11 +21,17 @@ Mỗi phần là một feature, có spec và PR riêng.
 - Nạp tiền.
 - Nhiều thế giới, chọn máy chủ hay chọn kênh.
 
+### Later
+
+- Mỗi cung hoàng đạo là một thế giới, tổng cộng 12. Người chơi chọn cung khi đăng nhập.
+- Nhân vật và đồ đạc chỉ thuộc một thế giới. Sang cung mới là làm lại từ đầu, đồ ở cung cũ vẫn còn đó.
+
 ### Constraints
 
 - Game gốc. Không chép tên, nhân vật, bản đồ, hình, giao diện, nhạc của Avatar, Pokemon hay game khác. Không đưa ảnh game khác vào repo.
 - Pixel art, màu tươi, nhân vật nhỏ đầu to. Màn hình gốc 480 x 270, ô bản đồ 16 x 16, khung nhân vật 24 x 32. Phóng to theo số nguyên.
 - Game Core không biết giao diện hay DB nào đang dùng. Đổi giao diện không sửa luật chơi. Đọc ghi file, DB, mạng là việc của CLI và server.
+- Một trạng thái của Game Core là trọn một thế giới, không dùng chung gì với bên ngoài. Sau này thêm thế giới là thêm trạng thái, không sửa luật chơi.
 
 ### Acceptance criteria
 
