@@ -33,7 +33,7 @@ CLI là lệnh thường: gõ một lệnh, in chữ, xong. Không phải TUI, k
   - Giờ bắt đầu của thế giới mới.
   - Giờ bắt đầu ban ngày, giờ bắt đầu ban đêm. Ban ngày phải trước ban đêm.
   - Số tick mỗi giây thật.
-  - Tên nhân vật chính.
+  - Tên nhân vật chính, theo cùng luật tên ở phần Nhân vật.
 - File cấu hình sai thì `npm run dev` báo lỗi kèm chỗ sai, không mở thế giới, không đụng file lưu.
 
 **Nhân vật**
@@ -208,7 +208,7 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 
 - [ ] Khi `npm run dev` đang chạy và gõ một lệnh CLI ở terminal khác, thì lệnh tác động vào thế giới đó, in kết quả rồi thoát.
 - [ ] Khi đổi một ngày thành 24 phút và ban đêm từ 19:00, rồi mở thế giới mới, thì chờ 13 phút là `Ngày 1, 19:00, ban đêm`.
-- [ ] Khi cài đặt sai, như một ngày 0 phút hoặc giờ `25:00`, thì `npm run dev` báo lỗi nêu đúng mục đó, không mở thế giới, file lưu không đổi.
+- [ ] Khi cài đặt sai, như một ngày 0 phút, giờ `25:00` hoặc tên nhân vật chính là "@", thì `npm run dev` báo lỗi nêu đúng mục đó, không mở thế giới, file lưu không đổi.
 - [ ] Khi chưa có thế giới chạy mà gõ CLI, thì báo lỗi nhắc chạy `npm run dev`. Khi chạy `npm run dev` lần hai, thì báo lỗi và thế giới đầu vẫn chạy bình thường.
 - [ ] Khi theo dõi giờ hoặc cơ thể, thì mỗi giây có thêm một dòng mới, dòng cũ còn nguyên.
 
