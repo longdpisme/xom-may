@@ -148,7 +148,7 @@ stateDiagram-v2
   - Phòng đang đứng và lối đi.
   - Thanh chỉ số và kiểu đi của mình.
   - Túi đồ của mình.
-  - Ai ở cùng phòng, và người đó đang thức, ngủ hay xỉu.
+  - Ai ở cùng phòng, và người đó đang thức, ngủ hay xỉu. Ngủ rồi thoát thì vẫn hiện là đang ngủ.
 - Lệnh sai hoặc không làm được: báo lý do bằng tiếng Việt, không gì thay đổi.
 
 **Thoát game và bệnh viện**
@@ -257,6 +257,7 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 - [ ] Khi hai nhân vật ở cùng phòng, thì xem phòng thấy tên cả hai. Khi một người rời đi, thì không còn tên người đó.
 - [ ] Khi thử từng lệnh ở từng trạng thái, thì đúng như bảng ở phần Trạng thái. Lệnh bị lỗi không làm gì thay đổi.
 - [ ] Khi ngủ ở phòng khác nhà, thì báo lỗi.
+- [ ] Khi "Mận" ngủ ở nhà, thì Tí ở nhà thấy Mận đang ngủ. Mận thoát thì Tí vẫn thấy Mận đang ngủ.
 
 **Thoát, bệnh viện, lục soát**
 
@@ -272,6 +273,7 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 **Lưu**
 
 - [ ] Khi tắt `npm run dev` lúc có người thức, đang chạy, ngủ, xỉu và nằm viện rồi mở lại, thì mọi thứ y như lần lưu cuối, kể cả phần chưa đủ 1 điểm và đồ đang ngấm.
+- [ ] Khi thêm một món vào cấu hình rồi mở lại thế giới cũ, thì mở được, túi mọi người có 0 món đó. Khi xóa một món còn trong túi ai đó, thì báo lỗi nêu mã món, file lưu không đổi. Thêm món lại thì mở được.
 - [ ] Khi file lưu bị hỏng, thì `npm run dev` báo lỗi kèm đường dẫn và không ghi đè file đó.
 
 ## Solution
@@ -346,7 +348,8 @@ classDiagram
 ```
 
 - `State` là union theo `kind`, tên trùng với sơ đồ ở phần Trạng thái. Trạng thái nào mới có dữ liệu của trạng thái đó, nên không thể vừa xỉu vừa ngủ.
-- Đồng hồ game tính từ `tick` và cài đặt: phút trong game = giờ bắt đầu + tick x 24 chia `dayMinutes`, bỏ phần lẻ. Không lưu riêng. Đổi `dayMinutes` với file lưu cũ thì số ngày tính lại theo cài đặt mới.
+- `asleep` và `away` không ghi phòng, vì luôn ở `home`. Người khác ở nhà thấy cả hai là đang ngủ.
+- Đồng hồ game tính từ `tick` và cài đặt: phút trong game = giờ bắt đầu + tick x 24 chia `dayMinutes`, bỏ phần lẻ. Không lưu riêng. Đổi bất kỳ mục nào trong `[clock]` với file lưu cũ thì ngày, giờ, ngày đêm tính lại hết theo cài đặt mới.
 
 **Hàm của `core`**
 
@@ -363,7 +366,7 @@ classDiagram
 | `encode(world)`, `decode(text, items)` | Đổi ra chữ JSON và ngược lại. Có trường `version`. `decode` kiểm từng trường, sai thì trả lỗi |
 
 - `core` không đọc file, không biết TOML. Server đọc file, đổi TOML ra dữ liệu bằng `smol-toml`, rồi đưa `core` kiểm. Cấu hình không nằm trong thế giới, nên sửa số điểm của món có tác dụng với cả file lưu cũ.
-- File lưu có món không còn trong cấu hình thì là file không đọc được, câu báo nêu mã món.
+- File lưu có món không còn trong cấu hình thì là file không đọc được, câu báo nêu mã món và nhắc thêm món đó lại vào cấu hình. File lưu còn nguyên, nên thêm lại là mở được. Món mới trong cấu hình mà túi cũ chưa có thì coi là 0 phần.
 - Không hàm nào sửa thế giới cũ hay ném lỗi khi lệnh sai. Lỗi là một nhánh của kết quả.
 - `core` không có `class`. Test quét mã ở phần Kiểm tra chặn luôn `class`.
 - Lệnh, trạng thái, sự kiện, lỗi và kết quả đều là union theo `kind`. Loại không kèm dữ liệu, như tình huống, phòng, là union các chuỗi. Mã món là chuỗi, vì danh sách món nằm ngoài code; món lạ thì báo lỗi. Trước khi vào `switch`, `apply` kiểm bảng ở phần Trạng thái một lần cho mọi lệnh.
