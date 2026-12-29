@@ -11,6 +11,11 @@ Luật chơi nằm trong Game Core, tách hẳn khỏi giao diện.
 ### In scope
 
 - Game Core: luật chơi và trạng thái, không có giao diện, điều khiển được qua CLI. Làm trước, xem [game-core.md](game-core.md).
+- Cơ thể: làm ngay sau Game Core.
+  - Vóc dáng gồm mỡ và cơ, đổi dần theo việc nhân vật làm nhiều ngày. Bỏ ăn thì ốm, ăn nhiều mà ít vận động thì béo, tập gym thì to cơ.
+  - Vóc dáng quyết định tốc độ đói, khát, mệt và tốc độ hồi sức của từng người.
+  - Tốc độ tự tăng giảm theo thói quen: giữ thói quen tốt thì hồi ngày càng nhanh, bỏ bê lâu thì tụt ngày càng nhanh, có mức trần và mức sàn.
+  - Người khác nhìn thấy vóc dáng.
 - Server: chạy một thế giới duy nhất, lưu dữ liệu vào DB. Ai đăng nhập cũng vào chung thế giới đó, là xóm.
 - Client Godot: đi lại trên bản đồ, thấy và chat với người khác. Chạy trên trình duyệt, kể cả trên điện thoại.
 - Một mini game.

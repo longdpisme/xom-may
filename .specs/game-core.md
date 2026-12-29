@@ -18,7 +18,7 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 - Thời gian trong game bằng thời gian ngoài đời: 1 phút là 1 phút, trôi chung cho cả xóm. Xóm có ngày giờ riêng, theo giờ Việt Nam (UTC+7). Lúc tạo xóm, bên gọi đặt ngày giờ ban đầu.
 - Game Core không đọc đồng hồ thật, bên gọi báo đã trôi bao nhiêu phút. CLI báo bằng lệnh chờ. Server sau này báo đúng theo giờ thật. Không hành động nào của nhân vật làm thời gian trôi.
 - Lệnh chờ: mỗi lần 1 đến 1440 phút. Chỉ có trong CLI, để thử nhanh mà không phải đợi. Người chơi không có lệnh này.
-- Tốc độ giảm: no 1 điểm mỗi 12 phút, khát 1 điểm mỗi 6 phút, sức 1 điểm mỗi 12 phút. Phút lẻ cộng dồn cho lần sau, tính riêng từng chỉ số của từng nhân vật, bằng 0 lúc mới tạo. Chỉ số đang ở 0 thì phút lẻ của nó về 0.
+- Tốc độ giảm: no 1 điểm mỗi 12 phút, khát 1 điểm mỗi 6 phút, sức 1 điểm mỗi 12 phút. Ở bản này tốc độ giống nhau cho mọi nhân vật. Phút lẻ cộng dồn cho lần sau, tính riêng từng chỉ số của từng nhân vật, bằng 0 lúc mới tạo. Chỉ số đang ở 0 thì phút lẻ của nó về 0.
 - Ngủ là trạng thái, chỉ bắt đầu được ở nhà. Đang ngủ thì sức tăng 1 điểm mỗi 2 phút thay vì giảm. No, khát vẫn giảm. Người khác không bị ảnh hưởng.
 - Đang ngủ thì chỉ dậy được hoặc xem được. Muốn ăn, uống, đi, lục soát thì phải dậy trước, không thì báo lỗi. Không ngủ mà gọi dậy cũng báo lỗi.
 - Bắt đầu ngủ và lúc dậy thì phút lẻ của sức về 0. Sức đang 100 vẫn ngủ được, sức giữ ở 100 và phút lẻ bằng 0.
@@ -96,6 +96,7 @@ stateDiagram-v2
 ### Out of scope
 
 - Nhiều người chơi qua mạng, chat, DB: feature server.
+- Vóc dáng, tập gym, tốc độ riêng từng người: feature cơ thể, xem [foundation.md#in-scope](foundation.md#in-scope).
 - Phát hiện mất kết nối thật: feature server.
 - Tọa độ, đi từng ô trên bản đồ, hình ảnh, hoạt ảnh bác sĩ và xe cấp cứu: feature client.
 - Tiền, mua bán, kiếm thêm đồ, lên cấp, mini game.
