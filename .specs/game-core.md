@@ -41,6 +41,24 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 
 **Thoát game, xỉu và bệnh viện**
 
+```mermaid
+stateDiagram-v2
+  state "Thức" as awake
+  state "Ngủ" as asleep
+  state "Ngủ, đã thoát" as away
+  state "Xỉu" as fainted
+  state "Nằm viện" as hospital
+  [*] --> awake: tạo nhân vật
+  awake --> asleep: ngủ, chỉ ở nhà
+  asleep --> awake: dậy
+  asleep --> away: thoát
+  away --> awake: vào lại, ở nhà
+  awake --> fainted: thoát
+  fainted --> awake: vào lại, tại chỗ
+  fainted --> hospital: đủ 5 phút
+  hospital --> awake: vào lại, ở cổng bệnh viện
+```
+
 - Game Core nhận hai tin từ bên gọi: thoát và vào lại. Bấm nút thoát hay mất kết nối đều là thoát, luật như nhau. CLI có lệnh giả cả hai. Server sau này tự phát hiện.
 - Thoát khi đang ngủ ở nhà: an toàn. Nhân vật ngủ tiếp ở nhà, người khác thấy đang ngủ, không lục soát được. Vào lại thì tỉnh dậy ở nhà.
 - Thoát trong mọi trường hợp khác, kể cả ở nhà mà chưa ngủ: nhân vật xỉu tại chỗ, người cùng phòng thấy đang xỉu.
@@ -53,7 +71,7 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
   - Bị lấy đồ: mỗi lần có người lấy một phần.
   - Nhập viện: lúc xe cấp cứu chở đi.
   - Xuất viện: lúc vào lại sau khi đã nhập viện.
-  - Tỉnh dậy: lúc vào lại khi còn đang xỉu hoặc đang ngủ.
+  - Tỉnh dậy: lúc gọi lệnh dậy, hoặc vào lại khi còn đang xỉu hay đang ngủ.
 
 **Lục soát**
 
@@ -105,7 +123,7 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 - [ ] Khi "Mận" xỉu ở chợ và "Tí" ở chợ lấy phở của Mận, thì Tí có 2 phở, Mận còn 0. Lấy lần nữa thì báo lỗi. Mận vào lại thì được báo Tí đã lấy phở.
 - [ ] Khi "Tí" lục soát người đang thức, đang ngủ, đã nằm viện hoặc ở phòng khác, thì báo lỗi và không gì thay đổi.
 - [ ] Khi điều khiển nhân vật đang xỉu, nằm viện hoặc đã thoát, thì báo lỗi.
-- [ ] Khi một nhân vật xỉu, bị lấy một món, nhập viện, xuất viện, thì có đúng bốn sự kiện theo thứ tự đó. Khi vào lại lúc còn đang xỉu, thì có sự kiện tỉnh dậy, không có xuất viện.
+- [ ] Khi một nhân vật xỉu, bị lấy một món, nhập viện, xuất viện, thì có đúng bốn sự kiện theo thứ tự đó. Khi vào lại lúc còn đang xỉu, thì có sự kiện tỉnh dậy, không có xuất viện. Khi ngủ rồi gọi dậy, hoặc ngủ, thoát rồi vào lại, thì có đúng một sự kiện tỉnh dậy.
 - [ ] Khi dậy mà không ngủ, thoát khi đã thoát, vào lại khi đang chơi, hoặc lục soát chính mình, thì báo lỗi và không gì thay đổi.
 - [ ] Khi hai nhân vật ở cùng phòng, thì xem phòng thấy tên cả hai. Khi một người rời đi, thì không còn tên người đó.
 - [ ] Khi tắt CLI rồi mở lại, thì phòng, chỉ số, túi đồ và trạng thái như ngủ, xỉu, nằm viện y như trước khi tắt. Tắt CLI không tính là người chơi thoát.
