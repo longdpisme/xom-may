@@ -17,8 +17,8 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 - Ba chỉ số nguyên từ 0 đến 100: no, khát, sức. Số cao là tốt. Nhân vật mới có 80 mỗi chỉ số.
 - Thời gian trong game chỉ trôi khi có lệnh chờ hoặc nghỉ, tính bằng phút, trôi chung cho cả xóm. Các lệnh khác không tốn thời gian. Đồng hồ thật không ảnh hưởng.
 - Chờ: mỗi lần 1 đến 1440 phút.
-- Tốc độ giảm: no 1 điểm mỗi 12 phút, khát 1 điểm mỗi 6 phút, sức 1 điểm mỗi 12 phút. Phần phút lẻ cộng dồn cho lần sau.
-- Nghỉ: chỉ ở nhà, mỗi lần 60 phút. Người nghỉ được cộng 30 sức và không bị giảm sức trong lúc đó. No, khát vẫn giảm.
+- Tốc độ giảm: no 1 điểm mỗi 12 phút, khát 1 điểm mỗi 6 phút, sức 1 điểm mỗi 12 phút. Phút lẻ cộng dồn cho lần sau, tính riêng từng chỉ số của từng nhân vật, bằng 0 lúc mới tạo. Chỉ số đang ở 0 thì phút lẻ của nó về 0.
+- Nghỉ: chỉ ở nhà, mỗi lần 60 phút. Người nghỉ được cộng 30 sức và không bị giảm sức trong lúc đó, phút lẻ của sức giữ nguyên. No, khát của người nghỉ vẫn giảm. Nhân vật khác giảm như khi chờ 60 phút.
 - Có chỉ số bằng 0 thì hiện chữ "mệt". Chỉ để báo, không chặn việc gì. Nhân vật không chết.
 
 **Đồ ăn, đồ uống**
@@ -60,6 +60,8 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 - [ ] Khi đã có "Mận" mà tạo "mận", kể cả gõ bằng Unicode NFD, thì báo lỗi trùng tên và không thêm nhân vật. Khi tạo "Man", thì được.
 - [ ] Khi tên có 1 hoặc 17 ký tự, hoặc có ký tự lạ như "@", thì báo lỗi. Khi tên có 2 hoặc 16 ký tự, thì được.
 - [ ] Khi chờ 60 phút từ lúc mới tạo, thì no 75, khát 70, sức 75. Khi chờ 60 lần, mỗi lần 1 phút, thì kết quả y hệt.
+- [ ] Khi tạo "Mận", chờ 5 phút, tạo "Tí", rồi chờ 1 phút, thì khát của Mận là 79, của Tí là 80.
+- [ ] Khi chờ 6 phút, nghỉ, rồi chờ 6 phút từ lúc mới tạo, thì sức là 99.
 - [ ] Khi chờ 0 hoặc 1441 phút, thì báo lỗi.
 - [ ] Khi no 75 mà ăn bánh mì, thì no 100 và túi hết bánh mì. Khi ăn bánh mì lần nữa, thì báo lỗi và không gì thay đổi.
 - [ ] Khi khát 20 mà uống trà đá, thì khát 45 và túi hết trà đá.

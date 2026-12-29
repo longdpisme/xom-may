@@ -28,7 +28,7 @@ Mỗi phần là một feature, có spec và PR riêng.
 
 ### Acceptance criteria
 
-- [ ] Khi clone mới và chạy các lệnh ở [AGENTS.md#commands](../AGENTS.md#commands), thì chơi được qua CLI.
+- [ ] Khi clone mới và chạy các lệnh ở [AGENTS.md#commands](../AGENTS.md#commands), thì tạo được nhân vật, ăn bánh mì, ra đường xóm, và xem thấy đúng phòng, chỉ số, túi đồ sau mỗi bước.
 - [ ] Khi mở PR, thì GitHub chạy lint, type check, test và build.
 - [ ] Khi code của Game Core import code giao diện, DB, mạng hoặc file, thì CI báo lỗi.
 
