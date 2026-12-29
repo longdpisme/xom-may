@@ -23,8 +23,10 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 - Lúc mới tạo: đang thức, ở nhà, ba chỉ số đều 80, túi có mỗi món một phần.
 - CLI điều khiển từng nhân vật một.
 
-**Chỉ số**
+**Sức khỏe**
 
+- Bộ máy sức khỏe là phần riêng trong Game Core, giữ mọi chỉ số. Nó chỉ nhận hai loại tin: nhân vật đang làm gì, và vừa ăn hay uống bao nhiêu điểm. Nó không biết phòng, túi đồ, lục soát.
+- Chỉ bộ máy sức khỏe được đổi chỉ số, luôn bằng cách cộng trừ từ mức đang có. Trừ lúc tạo nhân vật, không lệnh nào đặt thẳng chỉ số thành một mức.
 - Ba chỉ số no, khát, sức, từ 0 đến 100, cao là tốt. Mỗi chỉ số có một thanh.
 - Mọi chỉ số của mọi nhân vật đổi cùng lúc, ở mỗi tick. Không chỉ số nào có đồng hồ riêng.
 - Mỗi chỉ số tính độc lập. No về 0 không làm khát hay sức giảm nhanh hơn.
@@ -36,6 +38,7 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 | Khát | -20 phần | -20 phần | Giảm 1 điểm mỗi 6 phút |
 | Sức | -10 phần | +60 phần | Thức: giảm 1 điểm mỗi 12 phút. Ngủ: tăng 1 điểm mỗi 2 phút |
 
+- Ngủ là hồi dần: sức nhích lên ở từng tick, dậy lúc nào thì giữ mức lúc đó. Không có chuyện ngủ dậy là đầy.
 - Dừng ở 0 và ở 100.
 - Thanh hiện số điểm làm tròn lên, và chiều đang tăng, giảm hay đứng yên. Đứng yên là khi đã chạm 0 hoặc 100.
 - CLI vẽ thanh bằng chữ, 20 ô, mỗi ô 5 điểm, ô lẻ làm tròn lên. Ví dụ: `Khát [##############......] 70 giảm`.
@@ -149,8 +152,10 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 - [ ] Khi đã có "Mận" mà tạo "mận", kể cả gõ bằng Unicode NFD, thì báo lỗi trùng tên và không thêm nhân vật. Khi tạo "Man", thì được.
 - [ ] Khi tên có 1 hoặc 17 ký tự, hoặc có ký tự lạ như "@", thì báo lỗi. Khi tên có 2 hoặc 16 ký tự, thì được.
 
-**Chỉ số**
+**Sức khỏe**
 
+- [ ] Khi chạy test cho bộ máy sức khỏe mà không tạo xóm, phòng hay túi đồ, thì vẫn chạy được. Khi nó import phần khác của Game Core, thì CI báo lỗi.
+- [ ] Khi sức 50 mà ngủ, thì sau 2 phút là 51, sau 4 phút là 52. Dậy lúc đó thì sức là 52.
 - [ ] Khi chờ 60 phút từ lúc mới tạo, thì no 75, khát 70, sức 75.
 - [ ] Khi tạo "Mận", chờ 5 phút, tạo "Tí", rồi chờ 59 giây, thì khát của cả hai là 80. Chờ thêm 1 giây thì Mận 79, Tí vẫn 80.
 - [ ] Khi vừa tạo mà chờ 6 phút, ngủ, dậy ngay, rồi chờ 5 phút 59 giây, thì sức là 80. Chờ thêm 1 giây thì là 79. Ngủ rồi dậy ngay không thêm bớt sức.
