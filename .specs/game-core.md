@@ -139,7 +139,7 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 ### Out of scope
 
 - Nhiều người chơi qua mạng, chat, DB, phát hiện mất kết nối thật: feature server.
-- Vóc dáng, tập gym, chạy, đi bộ, hơi, tốc độ riêng từng người: feature cơ thể, xem [foundation.md#in-scope](foundation.md#in-scope).
+- Đồng hồ sinh học, vóc dáng, tập gym, chạy, đi bộ, hơi, tốc độ riêng từng người: feature cơ thể, xem [foundation.md#in-scope](foundation.md#in-scope).
 - Tọa độ, đi từng ô trên bản đồ, hình ảnh, hoạt ảnh bác sĩ và xe cấp cứu: feature client.
 - Tiền, mua bán, lên cấp, mini game.
 

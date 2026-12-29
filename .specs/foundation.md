@@ -17,7 +17,10 @@ Luật chơi nằm trong Game Core, tách hẳn khỏi giao diện.
   - Vóc dáng, đổi rất chậm, nhiều ngày mới thấy rõ, gồm mỡ và cơ: bỏ ăn thì ốm, ăn nhiều mà ít vận động thì béo, tập gym thì to cơ. Người khác nhìn thấy.
   - Vóc dáng quyết định hơi dài hay ngắn, hồi nhanh hay chậm, và tốc độ đói, khát, mệt, hồi sức của từng người.
   - Các tốc độ này tự tăng giảm theo thói quen: giữ thói quen tốt thì hồi ngày càng nhanh, bỏ bê lâu thì tụt ngày càng nhanh. Có mức trần và mức sàn.
-  - Thoát game thì cả ba lớp đóng băng.
+  - Đồng hồ sinh học: mỗi nhân vật có nhịp ngày đêm riêng, là phần nặng nhất của feature này.
+    - Đến giờ ngủ của mình mà còn thức thì sức giảm nhanh hơn. Ngủ đúng giờ thì hồi nhanh hơn ngủ lệch giờ.
+    - Nhịp dời dần theo giờ ngủ, thức thật của nhân vật, không đổi ngay trong một ngày.
+  - Thoát game thì cả ba lớp đóng băng. Đồng hồ sinh học vẫn theo giờ của xóm.
 - Server: chạy một thế giới duy nhất, lưu dữ liệu vào DB. Ai đăng nhập cũng vào chung thế giới đó, là xóm.
 - Client làm bằng Godot: đi lại trên bản đồ, thấy và chat với người khác. Là app điện thoại, iOS và Android. Có thêm bản chạy trên trình duyệt để thử nhanh.
 - Một mini game.
@@ -59,6 +62,7 @@ Mỗi phần là một feature, có spec và PR riêng.
 
 ### Open questions
 
+- Đồng hồ sinh học làm tới đâu. Tạm định: như ở [In scope](#in-scope), nhịp ban đầu là ngủ 22:00 đến 6:00, dời tối đa 1 giờ mỗi ngày, ảnh hưởng nhẹ để người chỉ chơi buổi tối không bị thiệt nhiều. Chốt ở feature cơ thể.
 - Hết đồ ăn thì kiếm ở đâu. Cơ thể cần ăn đều mỗi ngày, mà chợ mua bán để bản sau. Tạm định: chợ có quầy phát đồ ăn miễn phí, mỗi người vài phần một ngày, làm cùng feature cơ thể.
 - Chỉ có biệt danh thì ai gõ đúng tên cũng vào được nhân vật của người khác. Tạm định: máy người chơi giữ một mã bí mật cho nhân vật. Chốt ở feature server.
 - Mạng chập chờn thì chờ bao lâu mới tính là thoát. Tạm định 30 giây, để rớt mạng ngắn không mất đồ. Chốt ở feature server.
