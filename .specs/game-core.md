@@ -10,11 +10,11 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 
 - Một thế giới, gọi là thành phố. Mọi nhân vật ở chung.
 - Thời gian trôi chung cho cả thành phố theo tick. Một tick là một giây thật. Không hành động nào của nhân vật làm thời gian trôi, kể cả ngủ.
-- Thành phố có đồng hồ riêng, nhanh gấp 10 lần ngoài đời: 6 tick là 1 phút trong thành phố. Một ngày trong thành phố dài 2 giờ 24 phút thật, nên chơi buổi tối vẫn gặp đủ sáng, trưa, chiều, tối.
+- Game có đồng hồ riêng, nhanh gấp 10 lần ngoài đời: 6 tick là 1 phút trong game. Một ngày trong game dài 2 giờ 24 phút thật, nên chơi buổi tối vẫn gặp đủ sáng, trưa, chiều, tối.
 - Đồng hồ hiện số ngày và giờ phút, như `Ngày 3, 14:05`. Thành phố mới tạo bắt đầu ở `Ngày 1, 06:00`.
-- Trong spec này, giây, phút, giờ là thời gian thật. Giờ của thành phố thì ghi rõ "trong thành phố".
+- Trong spec này, giây, phút, giờ là thời gian thật. Giờ của game thì ghi rõ "trong game".
 - Game Core không đọc đồng hồ thật. Bên gọi bảo chạy bao nhiêu tick, từ 1 trở lên, không có mức tối đa. Server sau này chạy mỗi giây một tick.
-- Mỗi tick làm theo thứ tự: đồng hồ thành phố, chỉ số, xe cấp cứu. Lệnh của nhân vật chạy giữa hai tick.
+- Mỗi tick làm theo thứ tự: đồng hồ game, chỉ số, xe cấp cứu. Lệnh của nhân vật chạy giữa hai tick.
 - CLI chạy tick bằng lệnh chờ, nhận giây, phút hoặc giờ. Riêng CLI giới hạn mỗi lần từ 1 giây đến 24 giờ, để tránh gõ nhầm. Người chơi không có lệnh này.
 - Chờ một lần dài hay chia thành nhiều lần ngắn thì kết quả y hệt, kể cả sự kiện.
 
@@ -110,7 +110,7 @@ stateDiagram-v2
 | Vào lại | Lỗi | Lỗi | Được |
 
 - Xem thấy:
-  - Đồng hồ của thành phố.
+  - Đồng hồ game.
   - Phòng đang đứng và lối đi.
   - Thanh chỉ số của mình.
   - Túi đồ của mình.
@@ -263,7 +263,7 @@ classDiagram
 ```
 
 - `State` là union theo `kind`, tên trùng với sơ đồ ở phần Trạng thái. Trạng thái nào mới có dữ liệu của trạng thái đó, nên không thể vừa xỉu vừa ngủ.
-- Đồng hồ thành phố tính từ `tick`: phút trong thành phố = 360 + tick chia 6, bỏ phần lẻ. Không lưu riêng.
+- Đồng hồ game tính từ `tick`: phút trong game = 360 + tick chia 6, bỏ phần lẻ. Không lưu riêng.
 
 **Hàm của `core`**
 
