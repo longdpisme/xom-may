@@ -96,7 +96,7 @@ stateDiagram-v2
 ### Out of scope
 
 - Nhiều người chơi qua mạng, chat, DB: feature server.
-- Vóc dáng, tập gym, tốc độ riêng từng người: feature cơ thể, xem [foundation.md#in-scope](foundation.md#in-scope).
+- Vóc dáng, tập gym, chạy, đi bộ, hơi, tốc độ riêng từng người: feature cơ thể, xem [foundation.md#in-scope](foundation.md#in-scope).
 - Phát hiện mất kết nối thật: feature server.
 - Tọa độ, đi từng ô trên bản đồ, hình ảnh, hoạt ảnh bác sĩ và xe cấp cứu: feature client.
 - Tiền, mua bán, kiếm thêm đồ, lên cấp, mini game.

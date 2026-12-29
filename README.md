@@ -7,7 +7,7 @@ Game online 2D, nhìn từ trên xuống, giả lập đời sống trong một 
 | Phần | Spec | Trạng thái |
 | --- | --- | --- |
 | Game Core và CLI | [game-core.md](.specs/game-core.md) | Chờ duyệt mục tiêu |
-| Cơ thể: vóc dáng, tập gym | Chưa có | Làm sau Game Core |
+| Cơ thể: vóc dáng, tập gym, chạy | Chưa có | Làm sau Game Core |
 | Server, DB | Chưa có | Làm sau cơ thể |
 | Client Godot | Chưa có | Làm sau server |
 | Mini game | Chưa có | Làm sau client |

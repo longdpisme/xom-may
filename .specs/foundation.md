@@ -16,6 +16,8 @@ Luật chơi nằm trong Game Core, tách hẳn khỏi giao diện.
   - Vóc dáng quyết định tốc độ đói, khát, mệt và tốc độ hồi sức của từng người.
   - Tốc độ tự tăng giảm theo thói quen: giữ thói quen tốt thì hồi ngày càng nhanh, bỏ bê lâu thì tụt ngày càng nhanh, có mức trần và mức sàn.
   - Người khác nhìn thấy vóc dáng.
+  - Hơi: thanh riêng cho vận động ngắn, tính bằng giây, khác với sức tính bằng giờ. Chạy tốn nhiều hơi, đi bộ tốn ít, đứng yên thì hồi. Hết hơi thì chỉ đi bộ được.
+  - Vóc dáng quyết định thanh hơi dài bao nhiêu và hồi nhanh chậm. Chạy nhiều cũng làm giảm sức, no, khát nhanh hơn.
 - Server: chạy một thế giới duy nhất, lưu dữ liệu vào DB. Ai đăng nhập cũng vào chung thế giới đó, là xóm.
 - Client Godot: đi lại trên bản đồ, thấy và chat với người khác. Chạy trên trình duyệt, kể cả trên điện thoại.
 - Một mini game.
