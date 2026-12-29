@@ -39,14 +39,19 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 | Sức | -10 phần | +60 phần | Thức: giảm 1 điểm mỗi 12 phút. Ngủ: tăng 1 điểm mỗi 2 phút |
 
 - Ngủ là hồi dần: sức nhích lên ở từng tick, dậy lúc nào thì giữ mức lúc đó. Không có chuyện ngủ dậy là đầy.
-- Dừng ở 0 và ở 100.
-- Thanh hiện số điểm làm tròn lên, và chiều đang tăng, giảm hay đứng yên. Đứng yên là khi đã chạm 0 hoặc 100.
-- CLI vẽ thanh bằng chữ, 20 ô, mỗi ô 5 điểm, ô lẻ làm tròn lên. Ví dụ: `Khát [##############......] 70 giảm`.
+- Ăn uống là ngấm dần, như tiêu hóa. Đồ ăn, đồ uống vào phần chờ ngấm, rồi mỗi tick ngấm một ít:
+  - Đồ ăn: 240 phần mỗi tick, tức 1 điểm no mỗi 30 giây.
+  - Đồ uống: 720 phần mỗi tick, tức 1 điểm khát mỗi 10 giây.
+  - Ăn thêm hay uống thêm thì phần chờ ngấm cộng dồn, tốc độ ngấm không đổi. Đồ ăn và đồ uống ngấm riêng.
+  - Đang ngấm thì chỉ số vẫn giảm như thường, thanh đổi theo số chênh lệch. Đang ngủ vẫn ngấm.
+- Dừng ở 0 và ở 100. Đã 100 mà vẫn còn đồ đang ngấm thì phần dư mất đi. Sau này phần dư thành mỡ, làm ở feature cơ thể.
+- Thanh hiện số điểm làm tròn lên, và chiều đang tăng, giảm hay đứng yên. Đứng yên là khi tick tới không làm chỉ số đổi, vì đã chạm 0 hoặc 100. Còn đồ đang ngấm thì hiện thêm số điểm còn chờ, làm tròn lên.
+- CLI vẽ thanh bằng chữ, 20 ô, mỗi ô 5 điểm, ô lẻ làm tròn lên. Ví dụ: `Khát [##############......] 70 giảm`, `No [###############.....] 75 tăng, còn ngấm 30`.
 - Có chỉ số bằng 0 thì hiện chữ "mệt". Chỉ để báo, không chặn việc gì. Nhân vật không chết.
 
 **Đồ ăn, đồ uống**
 
-| Món | Loại | Hồi |
+| Món | Loại | Hồi khi ngấm hết |
 | --- | --- | --- |
 | Bánh mì | Ăn | 30 no |
 | Phở | Ăn | 40 no |
@@ -55,7 +60,8 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 | Trà đá | Uống | 25 khát |
 | Sữa đậu nành | Uống | 35 khát |
 
-- Ăn hoặc uống xong thì túi bớt một phần. Chỉ số không vượt 100. Thanh đang hiện 100 thì báo lỗi.
+- Ăn hoặc uống thì túi bớt một phần ngay. Chỉ số tăng dần theo luật ngấm ở phần Sức khỏe.
+- Số trên thanh cộng số còn chờ ngấm mà từ 100 trở lên thì không ăn, uống thêm loại đó được, báo lỗi.
 - Bản này chưa có cách kiếm thêm đồ, trừ lấy của người xỉu.
 
 **Phòng**
@@ -102,7 +108,7 @@ stateDiagram-v2
 - Bấm nút thoát hay mất kết nối đều là thoát, luật như nhau. Bên gọi báo cho Game Core. CLI có lệnh giả việc này.
 - Đang ngủ ở nhà mà thoát thì an toàn: ngủ tiếp, không bị lục soát. Mọi trường hợp khác thì xỉu tại chỗ, kể cả ở nhà mà chưa ngủ.
 - Xỉu đủ 300 tick, tức 5 phút, thì xe cấp cứu chở vào bệnh viện. Nhân vật không còn trong phòng nào.
-- Từ lúc thoát đến lúc vào lại: chỉ số đóng băng, thế giới vẫn chạy, biệt danh vẫn được giữ.
+- Từ lúc thoát đến lúc vào lại: chỉ số và đồ đang ngấm đóng băng, thế giới vẫn chạy, biệt danh vẫn được giữ.
 
 **Lục soát**
 
@@ -168,8 +174,10 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 
 **Đồ ăn, đồ uống**
 
-- [ ] Khi no 75 mà ăn bánh mì, thì no 100 và túi hết bánh mì. Ăn bánh mì lần nữa thì báo lỗi.
-- [ ] Khi khát 20 mà uống trà đá, thì khát 45 và túi hết trà đá.
+- [ ] Khi no 75 mà ăn bánh mì, thì túi hết bánh mì ngay, no vẫn 75 và hiện còn ngấm 30. Sau 5 phút, no là 85. Sau 15 phút, no là 100 và không còn gì chờ ngấm.
+- [ ] Khi khát 20 mà uống trà đá, thì khát vẫn 20. Sau 1 phút là 26. Sau 4 phút 10 giây là 45.
+- [ ] Khi no 75 mà ăn bánh mì rồi ăn phở ngay, thì báo lỗi, vì 75 cộng 30 đã quá 100. Khi uống nước lọc lúc đó mà khát 70, thì được.
+- [ ] Khi đang ngấm đồ ăn mà ngủ, thì vẫn ngấm. Khi đang ngấm mà thoát, thì lúc vào lại số còn chờ ngấm y như lúc thoát.
 - [ ] Khi no 100 mà ăn phở, thì báo lỗi và túi vẫn còn phở.
 
 **Phòng và trạng thái**
@@ -192,5 +200,5 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 
 **Lưu**
 
-- [ ] Khi tắt CLI lúc có người thức, ngủ, xỉu và nằm viện rồi mở lại, thì mọi thứ y như trước khi tắt, kể cả phần chưa đủ 1 điểm.
+- [ ] Khi tắt CLI lúc có người thức, ngủ, xỉu và nằm viện rồi mở lại, thì mọi thứ y như trước khi tắt, kể cả phần chưa đủ 1 điểm và đồ đang ngấm.
 - [ ] Khi file lưu bị hỏng, thì CLI báo lỗi kèm đường dẫn và không ghi đè file đó.
