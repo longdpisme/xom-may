@@ -7,7 +7,7 @@ Xóm Mây: game mạng xã hội 2D, nhìn từ trên xuống. Người chơi đ
 ### In scope
 
 - Game Core: luật chơi và trạng thái, không có giao diện, điều khiển được qua CLI. Làm trước, xem [game-core.md](game-core.md).
-- Server: nhiều người cùng chơi một xóm, lưu dữ liệu vào DB.
+- Server: chạy một thế giới duy nhất, lưu dữ liệu vào DB. Ai đăng nhập cũng vào chung thế giới đó, là xóm.
 - Client Godot: đi lại trên bản đồ, thấy và chat với người khác. Chạy trên trình duyệt, kể cả trên điện thoại.
 - Một mini game.
 
@@ -19,6 +19,7 @@ Mỗi phần là một feature, có spec và PR riêng.
 - Tài khoản, mật khẩu. Bản đầu vào chơi bằng biệt danh.
 - App trên App Store, Google Play. Bản đầu chỉ có web.
 - Nạp tiền.
+- Nhiều thế giới, chọn máy chủ hay chọn kênh.
 
 ### Constraints
 

@@ -9,8 +9,8 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 **Nhân vật**
 
 - Tạo bằng biệt danh. Cắt khoảng trắng hai đầu, chuẩn hóa Unicode NFC, rồi mới đếm: 2 đến 16 ký tự. Chỉ gồm chữ, số và dấu cách đơn ở giữa.
-- Trùng tên trong cùng một xóm thì báo lỗi. So tên không phân biệt hoa thường, có phân biệt dấu: "Mận" trùng "mận", không trùng "Man".
-- Một xóm có nhiều nhân vật. CLI điều khiển từng nhân vật một.
+- Trùng tên trong xóm thì báo lỗi. So tên không phân biệt hoa thường, có phân biệt dấu: "Mận" trùng "mận", không trùng "Man".
+- Chỉ có một thế giới, gọi là xóm. Mọi nhân vật ở chung xóm. CLI điều khiển từng nhân vật một.
 
 **Chỉ số và thời gian**
 
