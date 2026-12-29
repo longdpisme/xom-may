@@ -32,7 +32,7 @@ Mỗi phần là một feature, có spec và PR riêng.
 - Game gốc. Không chép tên, nhân vật, bản đồ, hình, giao diện, nhạc của Avatar, Pokemon hay game khác. Không đưa ảnh game khác vào repo.
 - Pixel art, màu tươi, nhân vật nhỏ đầu to. Màn hình gốc 480 x 270, ô bản đồ 16 x 16, khung nhân vật 24 x 32. Phóng to theo số nguyên.
 - Game online. Server giữ trạng thái gốc và quyết định mọi kết quả, client chỉ gửi lệnh và vẽ. Thế giới chạy theo giờ thật, kể cả khi có người thoát. Chỉ số của người đã thoát thì đóng băng.
-- Thoát đột ngột thì nhân vật xỉu, được bác sĩ chở vào bệnh viện, lần sau vào game thì đứng ở cổng bệnh viện.
+- Thoát kiểu nào nhân vật cũng xỉu tại chỗ, người khác lục soát được đồ cho tới khi bác sĩ chở vào bệnh viện. Lần sau vào game thì đứng ở cổng bệnh viện. Muốn thoát an toàn thì về nhà ngủ.
 - Game Core không biết giao diện hay DB nào đang dùng. Đổi giao diện không sửa luật chơi. Đọc ghi file, DB, mạng là việc của CLI và server.
 - Một trạng thái của Game Core là trọn một thế giới, không dùng chung gì với bên ngoài. Sau này thêm thế giới là thêm trạng thái, không sửa luật chơi.
 
@@ -44,7 +44,7 @@ Mỗi phần là một feature, có spec và PR riêng.
 
 ### Open questions
 
-- Đóng tab trình duyệt tính là thoát đột ngột hay bình thường, và chờ mạng chập chờn bao lâu. Tạm định: đóng tab là đột ngột, chờ 30 giây cho nối lại. Chốt ở feature server.
+- Mạng chập chờn thì chờ bao lâu mới tính là thoát. Tạm định 30 giây, để rớt mạng ngắn không mất đồ. Chốt ở feature server.
 - Tên "Xóm Mây" chưa tra nhãn hiệu. Tạm dùng.
 - Mini game đầu tiên là gì. Tạm định: câu cá.
 - Client web trên Safari iPhone có mượt không. Thử ngay ở PR đầu tiên của client.
