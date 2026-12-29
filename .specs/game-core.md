@@ -48,7 +48,12 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 - Vào lại khi đã nằm viện: xuất hiện ở cổng bệnh viện. Vào lại khi còn đang xỉu: tỉnh dậy tại chỗ.
 - Từ lúc thoát đến lúc vào lại: ba chỉ số và phút lẻ đóng băng, thế giới vẫn chạy. Lệnh điều khiển nhân vật đó báo lỗi, trừ vào lại. Biệt danh vẫn được giữ.
 - Thoát khi đã thoát, vào lại khi đang chơi: báo lỗi.
-- Game Core báo ra sự kiện xỉu, bị lục soát, xe cấp cứu đến, xuất viện, để client vẽ hoạt ảnh.
+- Game Core báo ra sự kiện để client vẽ hoạt ảnh, mỗi việc một sự kiện:
+  - Xỉu: lúc thoát mà không ngủ.
+  - Bị lấy đồ: mỗi lần có người lấy một phần.
+  - Nhập viện: lúc xe cấp cứu chở đi.
+  - Xuất viện: lúc vào lại sau khi đã nhập viện.
+  - Tỉnh dậy: lúc vào lại khi còn đang xỉu hoặc đang ngủ.
 
 **Lục soát**
 
@@ -100,7 +105,8 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 - [ ] Khi "Mận" xỉu ở chợ và "Tí" ở chợ lấy phở của Mận, thì Tí có 2 phở, Mận còn 0. Lấy lần nữa thì báo lỗi. Mận vào lại thì được báo Tí đã lấy phở.
 - [ ] Khi "Tí" lục soát người đang thức, đang ngủ, đã nằm viện hoặc ở phòng khác, thì báo lỗi và không gì thay đổi.
 - [ ] Khi điều khiển nhân vật đang xỉu, nằm viện hoặc đã thoát, thì báo lỗi.
-- [ ] Khi một nhân vật xỉu, bị lấy một món, được chở đi, xuất viện, thì mỗi việc có đúng một sự kiện.
+- [ ] Khi một nhân vật xỉu, bị lấy một món, nhập viện, xuất viện, thì có đúng bốn sự kiện theo thứ tự đó. Khi vào lại lúc còn đang xỉu, thì có sự kiện tỉnh dậy, không có xuất viện.
+- [ ] Khi dậy mà không ngủ, thoát khi đã thoát, vào lại khi đang chơi, hoặc lục soát chính mình, thì báo lỗi và không gì thay đổi.
 - [ ] Khi hai nhân vật ở cùng phòng, thì xem phòng thấy tên cả hai. Khi một người rời đi, thì không còn tên người đó.
 - [ ] Khi tắt CLI rồi mở lại, thì phòng, chỉ số, túi đồ và trạng thái như ngủ, xỉu, nằm viện y như trước khi tắt. Tắt CLI không tính là người chơi thoát.
 - [ ] Khi file lưu bị hỏng, thì CLI báo lỗi và không ghi đè file đó.
