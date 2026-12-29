@@ -20,7 +20,7 @@ Luật chơi nằm trong Game Core, tách hẳn khỏi giao diện.
   - Đồng hồ sinh học: mỗi nhân vật có nhịp ngày đêm riêng, là phần nặng nhất của feature này.
     - Đến giờ ngủ của mình mà còn thức thì sức giảm nhanh hơn. Ngủ đúng giờ thì hồi nhanh hơn ngủ lệch giờ.
     - Nhịp dời dần theo giờ ngủ, thức thật của nhân vật, không đổi ngay trong một ngày. Tính theo giờ trong xóm.
-  - Thoát game thì cả ba lớp đóng băng. Đồng hồ của xóm vẫn chạy.
+  - Thoát game thì cả ba lớp đứng yên, trừ sức vẫn hồi nếu thoát lúc đang ngủ ở nhà. Đồng hồ của xóm vẫn chạy.
 - Server: chạy một thế giới duy nhất, lưu dữ liệu vào DB. Ai đăng nhập cũng vào chung thế giới đó, là xóm.
 - Client làm bằng Godot: đi lại trên bản đồ, thấy và chat với người khác. Là app điện thoại, iOS và Android. Có thêm bản chạy trên trình duyệt để thử nhanh.
 - Một mini game.

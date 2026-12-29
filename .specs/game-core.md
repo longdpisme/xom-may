@@ -32,20 +32,20 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 - Ba chỉ số no, khát, sức, từ 0 đến 100, cao là tốt. Mỗi chỉ số có một thanh.
 - Mọi chỉ số của mọi nhân vật đổi cùng lúc, ở mỗi tick. Không chỉ số nào có đồng hồ riêng.
 - Mỗi chỉ số tính độc lập. No về 0 không làm khát hay sức giảm nhanh hơn.
-- Mỗi điểm chia thành 7200 phần. Game Core chỉ cộng trừ số phần nguyên, không dùng số lẻ. Mỗi tick đổi bao nhiêu tùy nhân vật đang làm gì. Bản này có hai hoạt động, và tốc độ giống nhau cho mọi người:
+- Mỗi điểm chia thành 7200 phần. Game Core chỉ cộng trừ số phần nguyên, không dùng số lẻ. Mỗi tick đổi bao nhiêu tùy nhân vật đang làm gì. Bản này có bốn tình huống, và tốc độ giống nhau cho mọi người:
 
-| Chỉ số | Thức, mỗi tick | Ngủ, mỗi tick | Tính ra |
-| --- | --- | --- | --- |
-| No | -10 phần | -10 phần | Giảm 1 điểm mỗi 12 phút |
-| Khát | -20 phần | -20 phần | Giảm 1 điểm mỗi 6 phút |
-| Sức | -10 phần | +60 phần | Thức: giảm 1 điểm mỗi 12 phút. Ngủ: tăng 1 điểm mỗi 2 phút |
+| Chỉ số | Thức, mỗi tick | Ngủ, mỗi tick | Ngủ, đã thoát | Xỉu, nằm viện | Tính ra |
+| --- | --- | --- | --- | --- | --- |
+| No | -10 phần | -10 phần | Đứng yên | Đứng yên | Giảm 1 điểm mỗi 12 phút |
+| Khát | -20 phần | -20 phần | Đứng yên | Đứng yên | Giảm 1 điểm mỗi 6 phút |
+| Sức | -10 phần | +60 phần | +60 phần | Đứng yên | Thức: giảm 1 điểm mỗi 12 phút. Ngủ: tăng 1 điểm mỗi 2 phút |
 
 - Ngủ là hồi dần: sức nhích lên ở từng tick, dậy lúc nào thì giữ mức lúc đó. Không có chuyện ngủ dậy là đầy.
 - Ăn uống là ngấm dần, như tiêu hóa. Đồ ăn, đồ uống vào phần chờ ngấm, rồi mỗi tick ngấm một ít:
   - Đồ ăn: 240 phần mỗi tick, tức 1 điểm no mỗi 30 giây.
   - Đồ uống: 720 phần mỗi tick, tức 1 điểm khát mỗi 10 giây.
   - Ăn thêm hay uống thêm thì phần chờ ngấm cộng dồn, tốc độ ngấm không đổi. Đồ ăn và đồ uống ngấm riêng.
-  - Đang ngấm thì chỉ số vẫn giảm như thường, thanh đổi theo số chênh lệch. Đang ngủ vẫn ngấm.
+  - Đang ngấm thì chỉ số vẫn giảm như thường, thanh đổi theo số chênh lệch. Đang ngủ vẫn ngấm. Đã thoát thì ngừng ngấm tới khi vào lại.
 - Dừng ở 0 và ở 100. Đã 100 mà vẫn còn đồ đang ngấm thì phần dư mất đi. Sau này phần dư thành mỡ, làm ở feature cơ thể.
 - Thanh hiện số điểm làm tròn lên, và chiều đang tăng, giảm hay đứng yên. Đứng yên là khi tick tới không làm chỉ số đổi, vì đã chạm 0 hoặc 100. Còn đồ đang ngấm thì hiện thêm số điểm còn chờ, làm tròn lên.
 - CLI vẽ thanh bằng chữ, 20 ô, mỗi ô 5 điểm, ô lẻ làm tròn lên. Ví dụ: `Khát [##############......] 70 giảm`, `No [###############.....] 75 tăng, còn ngấm 30`.
@@ -108,9 +108,9 @@ stateDiagram-v2
 **Thoát game và bệnh viện**
 
 - Bấm nút thoát hay mất kết nối đều là thoát, luật như nhau. Bên gọi báo cho Game Core. CLI có lệnh giả việc này.
-- Đang ngủ ở nhà mà thoát thì an toàn: vẫn ở trạng thái ngủ, chỉ số đóng băng, không bị lục soát. Mọi trường hợp khác thì xỉu tại chỗ, kể cả ở nhà mà chưa ngủ.
+- Đang ngủ ở nhà mà thoát thì an toàn: ngủ tiếp, sức vẫn hồi, không bị lục soát. Nhờ vậy không phải treo máy để ngủ. Mọi trường hợp khác thì xỉu tại chỗ, kể cả ở nhà mà chưa ngủ.
 - Xỉu đủ 300 tick, tức 5 phút, thì xe cấp cứu chở vào bệnh viện. Nhân vật không còn trong phòng nào.
-- Từ lúc thoát đến lúc vào lại: chỉ số và đồ đang ngấm đóng băng, thế giới vẫn chạy, biệt danh vẫn được giữ.
+- Từ lúc thoát đến lúc vào lại: no, khát và đồ đang ngấm đứng yên. Sức chỉ hồi nếu thoát lúc đang ngủ, còn lại cũng đứng yên. Thế giới vẫn chạy, biệt danh vẫn được giữ.
 
 **Lục soát**
 
@@ -194,7 +194,7 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 
 - [ ] Khi "Mận" ở chợ thoát, thì người ở chợ thấy Mận đang xỉu. Chờ 4 phút 59 giây thì vẫn thấy. Chờ thêm 1 giây thì không còn. Mận vào lại thì đứng ở cổng bệnh viện, chỉ số y như lúc xỉu.
 - [ ] Khi "Mận" ở chợ thoát rồi vào lại ngay, thì Mận thức ở chợ.
-- [ ] Khi "Mận" ngủ ở nhà rồi thoát, chờ 60 phút, thì Mận vẫn ở nhà, không ai lục soát được. Mận vào lại thì thức ở nhà, chỉ số không đổi. Người đang chơi giảm chỉ số như thường.
+- [ ] Khi "Mận" có sức 50, ngủ ở nhà rồi thoát, chờ 60 phút, thì Mận vẫn ở nhà, không ai lục soát được. Mận vào lại thì thức ở nhà, sức 80, no và khát không đổi. Người đang chơi giảm chỉ số như thường.
 - [ ] Khi "Mận" ở nhà mà chưa ngủ rồi thoát, thì Mận xỉu ở nhà.
 - [ ] Khi "Mận" xỉu ở chợ và "Tí" ở chợ lấy phở của Mận, thì Tí có 2 phở, Mận còn 0. Lấy lần nữa thì báo lỗi. Mận vào lại thì được báo Tí đã lấy phở.
 - [ ] Khi "Tí" lục soát chính mình, người đang thức, đang ngủ, đã nằm viện hoặc ở phòng khác, thì báo lỗi.
