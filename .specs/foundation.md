@@ -2,7 +2,7 @@
 
 ## Goals
 
-Xóm Mây: game mạng xã hội 2D, nhìn từ trên xuống. Người chơi đi lại, ăn uống, tán gẫu và chơi mini game trong một xóm Việt Nam. Về sau thêm mua bán ở chợ và nuôi nhân vật lâu dài. Luật chơi nằm trong Game Core, tách hẳn khỏi giao diện.
+Xóm Mây: game mạng xã hội online 2D, nhìn từ trên xuống. Người chơi đi lại, ăn uống, tán gẫu và chơi mini game trong một xóm Việt Nam. Về sau thêm mua bán ở chợ và nuôi nhân vật lâu dài. Luật chơi nằm trong Game Core, tách hẳn khỏi giao diện.
 
 ### In scope
 
@@ -19,6 +19,7 @@ Mỗi phần là một feature, có spec và PR riêng.
 - Tài khoản, mật khẩu. Bản đầu vào chơi bằng biệt danh.
 - App trên App Store, Google Play. Bản đầu chỉ có web.
 - Nạp tiền.
+- Chơi offline.
 - Nhiều thế giới, chọn máy chủ hay chọn kênh.
 
 ### Later
@@ -30,6 +31,7 @@ Mỗi phần là một feature, có spec và PR riêng.
 
 - Game gốc. Không chép tên, nhân vật, bản đồ, hình, giao diện, nhạc của Avatar, Pokemon hay game khác. Không đưa ảnh game khác vào repo.
 - Pixel art, màu tươi, nhân vật nhỏ đầu to. Màn hình gốc 480 x 270, ô bản đồ 16 x 16, khung nhân vật 24 x 32. Phóng to theo số nguyên.
+- Game online. Server giữ trạng thái gốc và quyết định mọi kết quả, client chỉ gửi lệnh và vẽ. Thế giới chạy theo giờ thật, kể cả khi có người thoát.
 - Game Core không biết giao diện hay DB nào đang dùng. Đổi giao diện không sửa luật chơi. Đọc ghi file, DB, mạng là việc của CLI và server.
 - Một trạng thái của Game Core là trọn một thế giới, không dùng chung gì với bên ngoài. Sau này thêm thế giới là thêm trạng thái, không sửa luật chơi.
 
@@ -41,6 +43,7 @@ Mỗi phần là một feature, có spec và PR riêng.
 
 ### Open questions
 
+- Người chơi thoát thì chỉ số có giảm tiếp không. Tạm định: dừng giảm, để vào lại không bị đói sẵn. Chốt ở feature server.
 - Tên "Xóm Mây" chưa tra nhãn hiệu. Tạm dùng.
 - Mini game đầu tiên là gì. Tạm định: câu cá.
 - Client web trên Safari iPhone có mượt không. Thử ngay ở PR đầu tiên của client.

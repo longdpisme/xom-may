@@ -2,7 +2,7 @@
 
 ## Goals
 
-Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI để thử nhân vật ăn, uống, nghỉ và vào phòng, trước khi làm server và client.
+Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI để thử nhân vật ăn, uống, nghỉ và vào phòng, trước khi làm server và client. CLI là công cụ thử cho người làm game. Người chơi vào game online qua server và client.
 
 ### In scope
 
@@ -15,10 +15,12 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 **Chỉ số và thời gian**
 
 - Ba chỉ số nguyên từ 0 đến 100: no, khát, sức. Số cao là tốt. Nhân vật mới có 80 mỗi chỉ số.
-- Thời gian trong game chỉ trôi khi có lệnh chờ hoặc nghỉ, tính bằng phút, trôi chung cho cả xóm. Các lệnh khác không tốn thời gian. Đồng hồ thật không ảnh hưởng.
-- Chờ: mỗi lần 1 đến 1440 phút.
+- Thời gian trong game tính bằng phút, trôi chung cho cả xóm. Game Core không đọc đồng hồ thật, bên gọi báo đã trôi bao nhiêu phút. CLI báo bằng lệnh chờ. Server sau này báo theo giờ thật. Không hành động nào của nhân vật làm thời gian trôi.
+- Lệnh chờ: mỗi lần 1 đến 1440 phút.
 - Tốc độ giảm: no 1 điểm mỗi 12 phút, khát 1 điểm mỗi 6 phút, sức 1 điểm mỗi 12 phút. Phút lẻ cộng dồn cho lần sau, tính riêng từng chỉ số của từng nhân vật, bằng 0 lúc mới tạo. Chỉ số đang ở 0 thì phút lẻ của nó về 0.
-- Nghỉ: chỉ ở nhà, mỗi lần 60 phút. Người nghỉ được cộng 30 sức và không bị giảm sức trong lúc đó, phút lẻ của sức giữ nguyên. No, khát của người nghỉ vẫn giảm. Nhân vật khác giảm như khi chờ 60 phút.
+- Nghỉ là trạng thái, chỉ bắt đầu được ở nhà. Đang nghỉ thì sức tăng 1 điểm mỗi 2 phút thay vì giảm. No, khát vẫn giảm. Người khác không bị ảnh hưởng.
+- Hết nghỉ khi gọi lệnh dậy hoặc khi rời nhà. Đang nghỉ vẫn ăn, uống được. Đang nghỉ mà nghỉ nữa, hoặc không nghỉ mà gọi dậy, thì báo lỗi.
+- Bắt đầu nghỉ và hết nghỉ thì phút lẻ của sức về 0. Sức đang 100 vẫn nghỉ được, sức giữ ở 100 và phút lẻ bằng 0.
 - Có chỉ số bằng 0 thì hiện chữ "mệt". Chỉ để báo, không chặn việc gì. Nhân vật không chết.
 
 **Đồ ăn, đồ uống**
@@ -34,13 +36,13 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 | Trà đá | Uống | 25 khát |
 | Sữa đậu nành | Uống | 35 khát |
 
-- Ăn hoặc uống xong thì túi bớt một phần. Chỉ số không vượt 100.
+- Ăn hoặc uống xong thì túi bớt một phần. Chỉ số không vượt 100. Chỉ số đang 100 thì báo lỗi và giữ nguyên túi.
 - Hết đồ là hết, chủ ý như vậy ở bản này. Cách kiếm thêm làm cùng chợ.
 
 **Phòng**
 
 - Bốn phòng: nhà, đường xóm, chợ, ao cá. Đường xóm thông với ba phòng kia. Chỉ đi được sang phòng có lối thông.
-- Xem được: phòng đang đứng, ai ở cùng phòng, lối đi, chỉ số, túi đồ.
+- Xem được: phòng đang đứng, ai ở cùng phòng, lối đi, chỉ số, túi đồ, có đang nghỉ không.
 - Nhà là phòng chung của cả xóm.
 
 **Lưu và báo lỗi**
@@ -61,14 +63,17 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 - [ ] Khi tên có 1 hoặc 17 ký tự, hoặc có ký tự lạ như "@", thì báo lỗi. Khi tên có 2 hoặc 16 ký tự, thì được.
 - [ ] Khi chờ 60 phút từ lúc mới tạo, thì no 75, khát 70, sức 75. Khi chờ 60 lần, mỗi lần 1 phút, thì kết quả y hệt.
 - [ ] Khi tạo "Mận", chờ 5 phút, tạo "Tí", rồi chờ 1 phút, thì khát của Mận là 79, của Tí là 80.
-- [ ] Khi chờ 6 phút, nghỉ, rồi chờ 6 phút từ lúc mới tạo, thì sức là 99.
+- [ ] Khi vừa tạo mà chờ 6 phút, nghỉ, dậy ngay, rồi chờ 6 phút, thì sức là 80. Chờ thêm 6 phút thì là 79.
 - [ ] Khi chờ 0 hoặc 1441 phút, thì báo lỗi.
 - [ ] Khi no 75 mà ăn bánh mì, thì no 100 và túi hết bánh mì. Khi ăn bánh mì lần nữa, thì báo lỗi và không gì thay đổi.
 - [ ] Khi khát 20 mà uống trà đá, thì khát 45 và túi hết trà đá.
+- [ ] Khi no 100 mà ăn phở, thì báo lỗi và túi vẫn còn phở.
 - [ ] Khi chờ 1440 phút, thì ba chỉ số dừng ở 0, nhân vật hiện "mệt" và vẫn ăn, uống, nghỉ, đi lại được.
-- [ ] Khi sức 50 mà nghỉ ở nhà, thì sức 80, no giảm 5, khát giảm 10. Khi nghỉ ở phòng khác, thì báo lỗi.
+- [ ] Khi sức 50 mà nghỉ rồi chờ 60 phút, thì sức 80, no giảm 5, khát giảm 10. Người ở cùng nhà mà không nghỉ thì sức giảm 5.
+- [ ] Khi sức 100 mà nghỉ rồi chờ 60 phút, thì sức vẫn 100, no giảm 5, khát giảm 10.
+- [ ] Khi nghỉ ở phòng khác nhà, thì báo lỗi. Khi đang nghỉ mà ra đường xóm, thì hết nghỉ.
 - [ ] Khi đang ở nhà mà vào thẳng chợ, thì báo lỗi. Khi ra đường xóm rồi vào chợ, thì vào được.
 - [ ] Khi hai nhân vật ở cùng phòng, thì xem phòng thấy tên cả hai. Khi một người rời đi, thì không còn tên người đó.
-- [ ] Khi tắt CLI rồi mở lại, thì phòng, chỉ số và túi đồ y như trước khi tắt.
+- [ ] Khi tắt CLI rồi mở lại, thì phòng, chỉ số, túi đồ và trạng thái nghỉ y như trước khi tắt.
 - [ ] Khi file lưu bị hỏng, thì CLI báo lỗi và không ghi đè file đó.
 - [ ] Khi chạy cùng chuỗi lệnh từ cùng trạng thái, thì kết quả giống hệt nhau.
