@@ -57,7 +57,7 @@ Mỗi phần là một feature, có spec và PR riêng.
 - Đồng hồ trong game nhanh hơn ngoài đời: một ngày trong game dài 48 phút thật, chỉnh được trong file cài đặt. Dùng để hiện ngày đêm và cho các tính năng theo ngày đêm. Chung cho mọi người, vẫn chạy khi có người thoát, không ai tua được.
 - Thoát kiểu nào nhân vật cũng xỉu tại chỗ và bị lục đồ được, trừ khi đang ngủ ở nhà. Chi tiết ở [In scope](#in-scope).
 - Mọi chỉ số chạy theo một tick chung của thế giới, mặc định mỗi giây thật một tick, không chạy theo đồng hồ game. Số tick mỗi giây chỉnh được mà không làm chỉ số nhanh hơn. Tốc độ thế giới cũng chỉnh được để thử, người chơi không có. Không chỉ số nào có đồng hồ riêng.
-- Mọi chỉ số do một bộ máy sức khỏe riêng trong Game Core giữ, tăng giảm dần, không bị đặt thẳng thành một mức. Phần khác chỉ báo nhân vật đang làm gì, ăn uống gì.
+- Mọi chỉ số do một bộ máy sức khỏe riêng trong Game Core giữ, tăng giảm dần, không bị đặt thẳng thành một mức. Ngoại lệ: lúc tạo nhân vật, và lệnh để thử của người làm game. Phần khác chỉ báo nhân vật đang làm gì, ăn uống gì.
 - Mọi chỉ số, kể cả hơi, mỡ và cơ, đều có thanh cho người chơi thấy mức hiện tại và đang tăng hay giảm.
 - Game Core không biết giao diện hay DB nào đang dùng. Đổi giao diện không sửa luật chơi. Đọc ghi file, DB, mạng là việc của server.
 - Một trạng thái của Game Core là trọn một thế giới, không dùng chung gì với bên ngoài. Sau này thêm thế giới là thêm trạng thái, không sửa luật chơi.
@@ -87,7 +87,7 @@ Một repo, bốn phần code và một thư mục cấu hình. Mỗi phần m�
 ```text
 data/     Cấu hình: cài đặt thế giới, danh sách món. TOML.
 core/     Game Core: luật chơi, hàm thuần. TypeScript.
-cli/      Lệnh thử, gửi vào server đang chạy. TypeScript.
+cli/      Lệnh `game`, gửi vào server đang chạy. TypeScript.
 server/   Giữ thế giới đang chạy, đọc cấu hình, lưu. TypeScript. Sau này thêm WebSocket, DB.
 client/   App Godot. GDScript, sau này.
 ```

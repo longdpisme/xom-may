@@ -5,9 +5,9 @@
 Cơ chế sinh học và đồ ăn chạy được, chưa cần hình, để An thử xem luật có đúng không. Cần hai terminal:
 
 - Terminal 1: `npm run dev` đọc cấu hình, mở thế giới và cho thế giới tự chạy.
-- Terminal 2: gõ từng lệnh CLI vào thế giới đang chạy. Xem giờ trong game, theo dõi cơ thể, cho nhân vật ăn, uống, chạy, đi bộ, đứng, ngủ.
+- Terminal 2: gõ lệnh `game` vào thế giới đang chạy, như `game char eat pho`. Xem giờ trong game, theo dõi cơ thể, cho nhân vật ăn, uống, chạy, đi bộ, đứng, ngủ.
 
-CLI là lệnh thường: gõ một lệnh, in chữ, xong. Không phải TUI, không chiếm màn hình. Nó là công cụ thử cho người làm game. Người chơi sau này vào game bằng client.
+CLI là một file chạy được, tên `game`. Lệnh thường: gõ một lệnh, in chữ, xong. Không phải TUI, không chiếm màn hình. Nó là công cụ thử cho người làm game. Người chơi sau này vào game bằng client.
 
 ### In scope
 
@@ -18,10 +18,16 @@ CLI là lệnh thường: gõ một lệnh, in chữ, xong. Không phải TUI, k
 - Mặc định một ngày trong game dài 48 phút thật. Thế giới mới bắt đầu ở `Ngày 1, 06:00`. Ban ngày từ 06:00, ban đêm từ 18:00.
 - Trong spec này, giây, phút, giờ là thời gian thật ở tốc độ bình thường. Giờ của game thì ghi rõ "trong game".
 - Mỗi tick làm theo thứ tự: đồng hồ game, chỉ số, hết hơi. Lệnh của nhân vật chạy giữa hai tick.
-- Để thử nhanh có hai cách. Người chơi không có:
-  - Cấu hình cho thế giới chạy nhanh gấp nhiều lần.
-  - Lệnh chờ: tua ngay một đoạn, nhận giây, phút hoặc giờ, mỗi lần từ 1 giây đến 24 giờ.
 - Chờ một lần dài hay chia thành nhiều lần ngắn thì kết quả y hệt, kể cả sự kiện.
+
+**Lệnh để thử**
+
+- Chỉ dành cho người làm game. Người chơi không có. Server cho người chơi sau này không nhận các lệnh này.
+  - Tốc độ: cho thế giới chạy nhanh gấp 1 đến 3600 lần, số nguyên. Có tác dụng ngay, tắt thế giới thì quên, lần sau lấy lại theo cấu hình.
+  - Dừng và chạy tiếp. Đang dừng thì thời gian đứng yên, lệnh khác vẫn dùng được, kể cả tua. Dừng lúc đang dừng, hay chạy tiếp lúc đang chạy, thì báo lỗi. Mở thế giới thì luôn đang chạy.
+  - Tua: nhảy ngay một đoạn, nhận giây, phút hoặc giờ, mỗi lần từ 1 giây đến 24 giờ.
+  - Đặt chỉ số: đặt thẳng một chỉ số thành số nguyên từ 0 đến 100. Phần đang chờ ngấm giữ nguyên.
+  - Làm lại: nhân vật về như lúc đầu, bỏ hết phần chờ ngấm. Đồng hồ game giữ nguyên.
 
 **Cấu hình**
 
@@ -29,7 +35,7 @@ CLI là lệnh thường: gõ một lệnh, in chữ, xong. Không phải TUI, k
 - Cài đặt thế giới gồm:
   - Tên nhân vật chính, 2 đến 16 ký tự. Chỉ để hiện.
   - Số tick mỗi giây: 1, 2, 4, 5, 10 hoặc 20. Mặc định 1. Tăng lên thì chỉ số nhích đều hơn, không nhanh hơn.
-  - Tốc độ: số nguyên từ 1 đến 3600, mặc định 1. Đặt 60 thì một phút trôi trong một giây.
+  - Tốc độ lúc mở thế giới: số nguyên từ 1 đến 3600, mặc định 1. Đặt 60 thì một phút trôi trong một giây.
   - Một ngày trong game dài bao nhiêu phút, số nguyên từ 1 đến 1440.
   - Giờ bắt đầu của thế giới mới.
   - Giờ bắt đầu ban ngày, giờ bắt đầu ban đêm. Ban ngày phải trước ban đêm.
@@ -60,13 +66,13 @@ stateDiagram-v2
   sleep --> stand: dậy
 ```
 
-- Đang ngủ thì chỉ dậy được. Ăn, uống, đứng, đi bộ, chạy, ngủ lúc đó đều báo lỗi. Đang thức mà dậy thì báo lỗi.
+- Đang ngủ thì chỉ dậy được, trừ các lệnh để thử thì lúc nào cũng dùng được. Ăn, uống, đứng, đi bộ, chạy, ngủ lúc đó đều báo lỗi. Đang thức mà dậy thì báo lỗi.
 - Lệnh sai hoặc không làm được: báo lý do bằng tiếng Việt, không gì thay đổi.
 
 **Sức khỏe**
 
 - Bộ máy sức khỏe là phần riêng trong Game Core, giữ mọi chỉ số. Nó chỉ nhận hai loại tin: nhân vật đang làm gì, và vừa ăn hay uống bao nhiêu điểm.
-- Chỉ bộ máy sức khỏe được đổi chỉ số, luôn bằng cách cộng trừ từ mức đang có. Trừ lúc tạo nhân vật, không lệnh nào đặt thẳng chỉ số thành một mức.
+- Chỉ bộ máy sức khỏe được đổi chỉ số, luôn bằng cách cộng trừ từ mức đang có. Chỉ có ba ngoại lệ được đặt thẳng: lúc tạo nhân vật, lệnh đặt chỉ số và lệnh làm lại.
 - Bốn chỉ số no, khát, sức, hơi, từ 0 đến 100, cao là tốt. Mỗi chỉ số có một thanh. Hơi là sức chạy trước mắt, lên xuống nhanh.
 - Mọi chỉ số đổi cùng lúc, ở mỗi tick. Mỗi chỉ số tính độc lập: no về 0 không làm khát hay sức giảm nhanh hơn.
 - Tốc độ, tính ra điểm mỗi phút:
@@ -93,9 +99,21 @@ stateDiagram-v2
 - Lệnh xem hiện đồng hồ game, tên, hoạt động và bốn thanh.
 - Thanh vẽ bằng chữ, 20 ô, mỗi ô 5 điểm, ô lẻ làm tròn lên. Kèm số điểm làm tròn lên, và chiều đang tăng, giảm hay đứng yên. Đứng yên là khi tick tới không làm chỉ số đổi, vì đã chạm 0 hoặc 100.
 - Còn đồ đang ngấm thì hiện thêm số điểm còn chờ, làm tròn lên. Ví dụ: `Khát [##############......] 70 giảm`, `No [###############.....] 75 tăng, còn ngấm 30`.
-- Theo dõi: CLI in thêm một dòng mỗi giây thật, tới khi bấm Ctrl+C. Không vẽ lại màn hình. Có hai lệnh:
+- Theo dõi: CLI in thêm một dòng mỗi giây thật, tới khi bấm Ctrl+C. Không vẽ lại màn hình. Có ba lệnh:
   - Theo dõi giờ: đồng hồ game, ban ngày hay ban đêm.
   - Theo dõi cơ thể: đồng hồ game, hoạt động, và cho từng chỉ số là số điểm tới 2 số lẻ, tốc độ đang đổi tính ra điểm mỗi phút, số điểm còn chờ ngấm.
+  - Theo dõi sự kiện: riêng lệnh này chỉ in khi có sự kiện mới, mỗi sự kiện một dòng, kèm đồng hồ game. Bắt đầu từ lúc gõ lệnh, không in sự kiện cũ.
+
+**Sự kiện**
+
+| Sự kiện | Khi nào |
+| --- | --- |
+| Ăn, uống | Ăn hoặc uống được một món, bắt đầu ngấm |
+| Ngấm hết | Phần chờ ngấm của đồ ăn hoặc đồ uống về 0 |
+| Đổi hoạt động | Dùng lệnh đứng, đi bộ, chạy, ngủ, dậy và hoạt động có đổi |
+| Hết hơi | Đang chạy mà hơi về 0, tự chuyển sang đi bộ |
+| Chạm 0 | No, khát hoặc sức vừa giảm tới 0 |
+| Đặt chỉ số, làm lại | Dùng lệnh để thử |
 
 **Đồ ăn, đồ uống**
 
@@ -139,11 +157,21 @@ Số tick mỗi giây là 1 và tốc độ là 1, trừ khi ghi khác.
 - [ ] Khi vừa mở thế giới mới mà chờ 24 phút, thì là `Ngày 1, 18:00, ban đêm`. Chờ thêm 12 phút thì là `Ngày 2, 00:00`. Chờ thêm 12 phút thì là `Ngày 2, 06:00, ban ngày`.
 - [ ] Khi gõ lệnh chờ 0 giây hoặc 25 giờ, thì báo lỗi.
 - [ ] Khi đang chạy và đang ngấm đồ ăn mà chờ 60 phút một lần, hoặc chờ 3600 lần, mỗi lần 1 giây, thì trạng thái và sự kiện y hệt nhau.
-- [ ] Khi tốc độ là 60 và vừa mở thế giới mới, thì sau 2 giây thật đồng hồ là `Ngày 1, 07:00`, khát 79.
+- [ ] Khi tốc độ trong cấu hình là 60 và vừa mở thế giới mới, thì sau 2 giây thật đồng hồ là `Ngày 1, 07:00`, khát 79.
 - [ ] Khi đặt 20 tick mỗi giây, thì sau 20 phút các chỉ số và đồng hồ y như khi đặt 1 tick mỗi giây.
+
+**Lệnh để thử**
+
+- [ ] Khi đang chạy tốc độ 1 mà đặt 60, thì từ đó mỗi giây thật trôi 60 giây. Đặt 0 hoặc 3601 thì báo lỗi, tốc độ cũ giữ nguyên. Mở lại thế giới thì tốc độ về theo cấu hình.
+- [ ] Khi dừng, thì đồng hồ và chỉ số đứng yên. Tua 20 phút lúc đó thì vẫn trôi đúng 20 phút. Chạy tiếp thì trôi như cũ.
+- [ ] Khi đặt khát thành 5, thì khát là 5, chỉ số khác không đổi. Đặt 101, -1 hoặc 2,5 thì báo lỗi.
+- [ ] Khi đang ngủ và còn ngấm đồ ăn mà làm lại, thì đang đứng yên, no, khát, sức đều 80, hơi 100, không còn gì chờ ngấm, đồng hồ game không đổi.
+- [ ] Khi theo dõi sự kiện rồi ăn phở và chạy tới hết hơi, thì in lần lượt ăn phở, đổi sang chạy, hết hơi, mỗi dòng có đồng hồ game. Sự kiện có trước lúc gõ lệnh thì không in.
+- [ ] Khi đặt khát thành 1 rồi chờ 2 phút, thì có đúng một sự kiện chạm 0. Chờ thêm thì không có nữa.
 
 **Cấu hình và hai terminal**
 
+- [ ] Khi clone mới, cài đặt và build, thì file `dist/game.js` chạy được, và sau khi cài lệnh thì gõ `game time show` ở thư mục nào cũng được.
 - [ ] Khi `npm run dev` đang chạy và gõ một lệnh CLI ở terminal khác, thì lệnh tác động vào thế giới đó, in kết quả rồi thoát.
 - [ ] Khi đổi một ngày thành 24 phút và ban đêm từ 19:00, rồi mở thế giới mới, thì chờ 13 phút là `Ngày 1, 19:00, ban đêm`.
 - [ ] Khi cài đặt sai, như một ngày 0 phút, giờ `25:00`, 3 tick mỗi giây hoặc tốc độ 0, thì `npm run dev` báo lỗi nêu đúng mục đó, không mở thế giới, file lưu không đổi.
@@ -200,6 +228,7 @@ core/src/health/     Bộ máy sức khỏe. Không import gì ngoài thư mục
 core/src/            Thế giới, đồng hồ, lệnh, kiểm cấu hình, đổi dữ liệu.
 server/src/          Tiến trình của `npm run dev`: cấu hình, nhịp tick, HTTP, file lưu.
 cli/src/             Gửi một lệnh tới server, in chữ tiếng Việt.
+dist/game.js         File chạy của CLI, do `npm run build` tạo. Không đưa vào git.
 ```
 
 **Hai tiến trình**
@@ -223,9 +252,10 @@ sequenceDiagram
 - Server chỉ nghe ở `127.0.0.1`, cổng 4600, đổi bằng biến môi trường `PORT`. Máy khác không vào được.
 - Một địa chỉ `POST /command`, chỉ nhận `application/json`, và header `Host` phải là `127.0.0.1` hoặc `localhost` kèm đúng cổng, để trang web lạ mở trên cùng máy không gửi lệnh được. Sai thì từ chối, có test. Mọi yêu cầu được kiểm trước khi dùng.
 - Mở cổng xong mới đọc ghi file lưu. Cổng bận thì báo cổng đang có chương trình khác dùng, có thể là một thế giới đang chạy, rồi thoát mã 1. Đổi `PORT` để chạy hai thế giới thì phải đổi cả `SAVE`, vì không có khóa trên file lưu.
-- Mỗi giây thật có `tickRate` nhịp, mỗi nhịp gọi `advance` với `speed` tick. Nhịp trễ thì không bù.
+- Mỗi giây thật có `tickRate` nhịp, mỗi nhịp gọi `advance` với `speed` tick. Nhịp trễ thì không bù. Tốc độ và việc dừng là của server, `core` không biết.
+- Server giữ 1000 sự kiện gần nhất trong bộ nhớ, đánh số tăng dần, không lưu ra file. `event monitor` mỗi giây hỏi các sự kiện sau số cuối đã thấy. `time monitor` và `body monitor` cũng hỏi mỗi giây một lần.
 - Server xử lý lần lượt từng lệnh và từng nhịp. Lúc đang tua thì lệnh khác phải đợi. Tua 24 giờ tối đa 1728000 tick cho một nhân vật, chấp nhận được.
-- Terminal 1 in sự kiện, như hết hơi.
+- Terminal 1 cũng in mọi sự kiện.
 
 **Dữ liệu**
 
@@ -255,7 +285,7 @@ classDiagram
 | `createWorld()` | Thế giới mới |
 | `parseSettings(data)`, `parseItems(data)` | Kiểm dữ liệu cấu hình đã đọc từ TOML. Trả dữ liệu, hoặc lỗi kèm chỗ sai |
 | `clock(world, settings)` | Ngày, giờ phút, ban ngày hay ban đêm |
-| `apply(world, items, command)` | Chạy một lệnh. Trả thế giới mới, hoặc mã lỗi |
+| `apply(world, items, command)` | Chạy một lệnh. Trả thế giới mới và sự kiện, hoặc mã lỗi |
 | `advance(world, settings, ticks)` | Chạy tick. Trả thế giới mới và sự kiện |
 | `encode(world)`, `decode(text)` | Đổi ra chữ JSON và ngược lại. Có trường `version`. `decode` kiểm từng trường, sai thì trả lỗi |
 
@@ -272,7 +302,9 @@ type Command =
 	| { kind: "drink"; item: string }
 	| { kind: "move"; to: "stand" | "walk" | "run" }
 	| { kind: "sleep" }
-	| { kind: "wake" };
+	| { kind: "wake" }
+	| { kind: "set"; stat: Stat; points: number }
+	| { kind: "reset" };
 
 function applyAwake(world: World, items: Items, command: Command): Result {
 	switch (command.kind) {
@@ -285,6 +317,9 @@ function applyAwake(world: World, items: Items, command: Command): Result {
 			return ok({ ...world, activity: "sleep" });
 		case "wake":
 			return fail("already-awake");
+		case "set":
+		case "reset":
+			return applyDev(world, command);
 		default:
 			return unreachable(command); // param type is never: a missed kind fails type check
 	}
@@ -296,6 +331,7 @@ function applyAwake(world: World, items: Items, command: Command): Result {
 | Hàm | Việc |
 | --- | --- |
 | `newBody()` | No, khát, sức 80, hơi 100, không có gì chờ ngấm |
+| `setStat(body, stat, points)` | Đặt thẳng một chỉ số, cho lệnh để thử |
 | `eat(body, points)`, `drink(body, points)` | Thêm vào phần chờ ngấm, hoặc báo đã đủ |
 | `step(body, activity, units)` | Chạy một tick dài `units` phần 1/20 giây: ngấm, cộng trừ, rồi chặn ở 0 và 100 |
 | `gauges(body, activity, units)` | Cho từng chỉ số: số trên thanh, chiều, số chính xác, tốc độ, số còn chờ ngấm |
@@ -313,26 +349,39 @@ Tốc độ nằm trong một bảng, tính bằng số phần mỗi 1/20 giây.
 
 **CLI**
 
-- Mỗi lần gõ là một lệnh: `npm run cli <lệnh>`, ví dụ `npm run cli eat pho`. Thành công thì mã thoát 0, lỗi thì 1.
+- `npm run build` gộp CLI thành một file `dist/game.js`, chạy được luôn bằng Node. `npm link` một lần thì có lệnh `game` ở mọi thư mục.
+- Cú pháp: `game <thứ> <việc> [...]`. Thành công thì mã thoát 0, lỗi thì 1. `game` hay `game help` in trợ giúp, `game <thứ>` in các việc của thứ đó.
 
 | Lệnh | Việc |
 | --- | --- |
-| `time` | Giờ trong game, ban ngày hay ban đêm |
-| `monitor time` | Theo dõi giờ, mỗi giây một dòng |
-| `status` | Xem: giờ, hoạt động, bốn thanh |
-| `monitor body` | Theo dõi cơ thể, mỗi giây một dòng |
-| `list` | Mọi món: mã, tên, loại, số điểm |
-| `eat <món>`, `drink <món>` | Ăn, uống |
-| `run`, `walk`, `stand` | Chạy, đi bộ, đứng yên |
-| `sleep`, `wake` | Ngủ, dậy |
-| `wait <số>s`, `wait <số>m`, `wait <số>h` | Tua giây, phút, giờ |
-| `help` | Trợ giúp |
+| `game time show` | Giờ trong game, ban ngày hay ban đêm |
+| `game time monitor` | Theo dõi giờ, mỗi giây một dòng |
+| `game char show` | Xem: giờ, tên, hoạt động, bốn thanh |
+| `game char eat <món>`, `game char drink <món>` | Ăn, uống |
+| `game char run`, `walk`, `stand` | Chạy, đi bộ, đứng yên |
+| `game char sleep`, `wake` | Ngủ, dậy |
+| `game char reset` | Để thử: làm lại nhân vật |
+| `game body monitor` | Theo dõi cơ thể, mỗi giây một dòng |
+| `game body set <chỉ số> <số>` | Để thử: đặt `food`, `water`, `energy` hoặc `breath` |
+| `game item list` | Mọi món: mã, tên, loại, số điểm |
+| `game event monitor` | Theo dõi sự kiện |
+| `game world speed <số>` | Để thử: chạy nhanh gấp `<số>` lần |
+| `game world pause`, `resume` | Để thử: dừng, chạy tiếp |
+| `game world wait <số>s`, `<số>m`, `<số>h` | Để thử: tua giây, phút, giờ |
 
-Mẫu của `monitor body` lúc vừa ăn phở và đang chạy. `ngấm` chỉ hiện khi còn:
+Mẫu của `game body monitor` lúc vừa ăn phở và đang chạy. `ngấm` chỉ hiện khi còn:
 
 ```text
 Ngày 1, 06:00 | chạy | no 80,02 (+1,50/phút, ngấm 39,96) | khát 79,98 (-1,00/phút) | sức 79,99 (-0,50/phút) | hơi 99,00 (-60,00/phút)
 Ngày 1, 06:01 | chạy | no 80,05 (+1,50/phút, ngấm 39,93) | khát 79,96 (-1,00/phút) | sức 79,98 (-0,50/phút) | hơi 98,00 (-60,00/phút)
+```
+
+Mẫu của `game event monitor`:
+
+```text
+Ngày 1, 06:00 | ăn Phở, bắt đầu ngấm 40 điểm no
+Ngày 1, 06:02 | chuyển sang chạy
+Ngày 1, 06:52 | hết hơi, chuyển sang đi bộ
 ```
 
 - Số có 2 số lẻ thì bỏ phần lẻ còn lại, không làm tròn lên như trên thanh.
@@ -387,5 +436,6 @@ points = 40
 - **Trả thế giới mới, không sửa cái cũ.** Why: lệnh lỗi chắc chắn không làm đổi gì, và test dễ so sánh. Rejected: sửa tại chỗ, nhanh hơn nhưng lỗi giữa chừng để lại trạng thái dở. Xem lại khi có số đo thật với nhiều người.
 - **Lưu cả thế giới, không lưu chuỗi lệnh.** Why: mở nhanh, đổi con số trong luật không làm hỏng file cũ. Đổi dạng dữ liệu thì tăng `version`. Từ lúc có người chơi thật thì mỗi lần tăng phải kèm bước chuyển dữ liệu. Rejected: phát lại chuỗi lệnh, vì đổi một con số là mọi file cũ ra kết quả khác.
 - **Thế giới chạy riêng, CLI là lệnh gửi vào.** Why: thế giới sống liên tục như game online thật, và phần này là gốc của server sau này. Rejected: CLI tự giữ thế giới, vì tắt CLI là thế giới dừng. TUI, vì An muốn lệnh thường.
+- **CLI là một file JavaScript, cần có Node.** Why: máy An đã có Node để chạy thế giới, file nhỏ, build nhanh, chạy trên mọi hệ điều hành. `esbuild` gộp file, chỉ dùng lúc build. Rejected: file nhị phân kèm sẵn Node, vì nặng cả trăm MB và mỗi hệ điều hành một file. Làm khi cần đưa cho máy không có Node.
 - **Server và CLI nói qua HTTP trên cùng máy.** Why: mỗi lệnh một yêu cầu là vừa, Node có sẵn, không thêm thư viện. Rejected: WebSocket ngay lúc này, vì chỉ cần khi client phải nhận tin liên tục. Thêm vào ở feature server.
 - **Cấu hình viết bằng TOML, một kiểu cho cả hai file.** Why: ghi chú được ngay trong file, dễ sửa tay, ít bẫy. Giá phải trả: thêm một thư viện nhỏ ở server. Rejected: JSON, vì không ghi chú được và dễ sai dấu phẩy. YAML, vì sai thụt dòng là sai nghĩa, và giờ như `06:00` có thể bị hiểu thành số. DB, vì chưa cần.
