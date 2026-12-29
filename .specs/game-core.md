@@ -22,7 +22,7 @@ CLI là lệnh thường: gõ một lệnh, in chữ, xong. Không phải TUI, k
 - Mỗi tick làm theo thứ tự: đồng hồ game, chỉ số, hết hơi, xe cấp cứu. Lệnh của nhân vật chạy giữa hai tick.
 - Để thử nhanh có hai cách. Người chơi không có:
   - Cấu hình số tick mỗi giây thật, từ 1 đến 3600.
-  - Lệnh chờ: tua ngay một đoạn, nhận giây, phút hoặc giờ, mỗi lần từ 1 giây đến 24 giờ.
+  - Lệnh chờ: tua ngay một đoạn, nhận giây, phút hoặc giờ, mỗi lần từ 1 giây đến 24 giờ. Tính theo tốc độ bình thường: 1 giây là 1 tick, dù cấu hình đang chạy nhanh hơn. Vậy mỗi lần tối đa 86400 tick.
 - Chờ một lần dài hay chia thành nhiều lần ngắn thì kết quả y hệt, kể cả sự kiện.
 
 **Cấu hình**
@@ -310,7 +310,7 @@ sequenceDiagram
 
 - Server chỉ nghe ở `127.0.0.1`, cổng 4600, đổi bằng biến môi trường `PORT`. Máy khác không vào được.
 - Một địa chỉ `POST /command`, chỉ nhận `application/json`, để trang web lạ mở trên cùng máy không gửi lệnh được. Mọi yêu cầu được kiểm trước khi dùng.
-- Server xử lý lần lượt từng lệnh và từng nhịp tick, không có hai việc cùng lúc.
+- Server xử lý lần lượt từng lệnh và từng nhịp tick, không có hai việc cùng lúc. Lúc đang tua thì lệnh khác phải đợi. Chấp nhận được, vì tối đa 86400 tick và chỉ có vài nhân vật thử.
 - Mở cổng xong mới đọc ghi file lưu. Cổng bận nghĩa là đã có thế giới chạy: báo lỗi, thoát mã 1.
 - `ticksPerSecond` là số tick mỗi nhịp một giây. Nhịp trễ thì không bù.
 - Terminal 1 in sự kiện của thế giới, như ai xỉu, ai nhập viện.
