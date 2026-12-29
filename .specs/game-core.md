@@ -27,6 +27,7 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 
 - Ba chỉ số no, khát, sức, từ 0 đến 100, cao là tốt. Mỗi chỉ số có một thanh.
 - Mọi chỉ số của mọi nhân vật đổi cùng lúc, ở mỗi tick. Không chỉ số nào có đồng hồ riêng.
+- Mỗi chỉ số tính độc lập. No về 0 không làm khát hay sức giảm nhanh hơn.
 - Mỗi điểm chia thành 7200 phần. Game Core chỉ cộng trừ số phần nguyên, không dùng số lẻ. Mỗi tick đổi bao nhiêu tùy nhân vật đang làm gì. Bản này có hai hoạt động, và tốc độ giống nhau cho mọi người:
 
 | Chỉ số | Thức, mỗi tick | Ngủ, mỗi tick | Tính ra |
