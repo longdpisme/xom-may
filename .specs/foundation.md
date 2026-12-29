@@ -10,7 +10,7 @@ Luật chơi nằm trong Game Core, tách hẳn khỏi giao diện.
 
 ### In scope
 
-- Game Core: cơ chế sinh học và đồ ăn của một nhân vật, không có giao diện. Chạy thành một thế giới sống trên máy, điều khiển bằng CLI từ terminal khác. Làm trước, xem [game-core.md](game-core.md).
+- Game Core: cơ chế sinh học và đồ ăn của nhân vật, không có giao diện. Chạy thành một thế giới sống trên máy, điều khiển bằng CLI từ terminal khác. Làm trước, xem [game-core.md](game-core.md).
 - Cơ thể: làm ngay sau Game Core, mở rộng bộ máy sức khỏe đã có trong Game Core. Có ba lớp, cùng đổi ở mỗi tick như mọi chỉ số, chỉ khác nhanh hay chậm. Lớp chậm quyết định lớp nhanh:
   - Hơi, đổi nhanh nhất: có từ Game Core. Chạy tốn nhiều, đi bộ tốn ít, đứng yên thì hồi. Hết hơi thì chỉ đi bộ được.
   - No, khát, sức, đổi chậm hơn: có từ Game Core. Chạy thì giảm nhanh hơn, tập gym cũng vậy. Ngủ thì hồi sức dần, ăn uống thì ngấm dần.
@@ -21,7 +21,7 @@ Luật chơi nằm trong Game Core, tách hẳn khỏi giao diện.
     - Đến giờ ngủ của mình mà còn thức thì sức giảm nhanh hơn. Ngủ đúng giờ thì hồi nhanh hơn ngủ lệch giờ.
     - Nhịp dời dần theo giờ ngủ, thức thật của nhân vật, không đổi ngay trong một ngày. Tính theo giờ trong game.
   - Thoát game thì cả ba lớp đứng yên, trừ sức vẫn hồi nếu thoát lúc đang ngủ ở nhà. Đồng hồ game vẫn chạy.
-- Thành phố: làm sau cơ thể. Nơi chốn, nhiều nhân vật, túi đồ, và luật khi thoát game:
+- Thành phố: làm sau cơ thể. Nơi chốn, túi đồ, và luật khi thoát game:
   - Năm nơi: nhà, đường phố, chợ, ao cá, cổng bệnh viện. Đường phố thông với bốn nơi kia. Nhà là nơi chung.
   - Ngủ chỉ được ở nhà. Mỗi người có túi đồ, ăn uống thì bớt đồ trong túi. Chợ có quầy phát đồ ăn miễn phí.
   - Thoát kiểu nào cũng xỉu tại chỗ, trừ khi đang ngủ ở nhà. Vào lại trước khi xe tới thì tỉnh tại chỗ.
