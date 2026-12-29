@@ -50,7 +50,7 @@ Mỗi phần là một feature, có spec và PR riêng.
 - Game online. Server giữ trạng thái gốc và quyết định mọi kết quả, client chỉ gửi lệnh và vẽ.
 - Đồng hồ trong game nhanh hơn ngoài đời: một ngày trong game dài 48 phút thật, chỉnh được trong file cài đặt. Dùng để hiện ngày đêm và cho các tính năng theo ngày đêm. Chung cho mọi người, vẫn chạy khi có người thoát, không ai tua được.
 - Thoát kiểu nào nhân vật cũng xỉu tại chỗ và bị lục đồ được, trừ khi đang ngủ ở nhà. Chi tiết: [game-core.md](game-core.md).
-- Mọi chỉ số chạy theo một tick chung của thế giới, mỗi giây thật một tick, không chạy theo đồng hồ game. Không chỉ số nào có đồng hồ riêng.
+- Mọi chỉ số chạy theo một tick chung của thế giới, mỗi giây thật một tick, không chạy theo đồng hồ game. Lúc làm game thì cài đặt cho nhanh hơn được để thử, người chơi không có. Không chỉ số nào có đồng hồ riêng.
 - Mọi chỉ số do một bộ máy sức khỏe riêng trong Game Core giữ, tăng giảm dần, không bị đặt thẳng thành một mức. Phần khác chỉ báo nhân vật đang làm gì, ăn uống gì.
 - Mọi chỉ số, kể cả hơi, mỡ và cơ, đều có thanh cho người chơi thấy mức hiện tại và đang tăng hay giảm.
 - Game Core không biết giao diện hay DB nào đang dùng. Đổi giao diện không sửa luật chơi. Đọc ghi file, DB, mạng là việc của server.

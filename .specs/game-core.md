@@ -214,7 +214,7 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 
 **Nhân vật**
 
-- [ ] Khi mở thế giới mới, thì có sẵn nhân vật chính. Khi gõ lệnh ăn không kèm tên, thì nhân vật chính ăn.
+- [ ] Khi mở thế giới mới với cài đặt lúc đầu, thì có sẵn nhân vật chính là "Na". Khi gõ lệnh ăn không kèm tên, thì nhân vật chính ăn.
 - [ ] Khi tạo "Mận", thì Mận đang thức, đứng yên ở nhà, no, khát, sức đều 80, hơi 100, túi có mỗi món một phần.
 - [ ] Khi đã có "Mận" mà tạo "mận", kể cả gõ bằng Unicode NFD, thì báo lỗi trùng tên và không thêm nhân vật. Khi tạo "Man", thì được.
 - [ ] Khi có "Mận" và "Tí" mà gõ lệnh xen kẽ cho hai người, thì mỗi lệnh chỉ đổi đúng người được gọi tên. Khi gõ lệnh cho "Bòng" chưa tạo, thì báo lỗi.
@@ -463,7 +463,7 @@ points = 40
 `data/settings.toml` lúc đầu:
 
 ```toml
-mainCharacter = "Mận"
+mainCharacter = "Na"
 ticksPerSecond = 1 # tăng lên để thử nhanh, tối đa 3600
 
 [clock]
