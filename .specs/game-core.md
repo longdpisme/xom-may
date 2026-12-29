@@ -104,19 +104,21 @@ stateDiagram-v2
 
 **Xem và theo dõi**
 
-- Lệnh xem hiện đồng hồ game, tên, hoạt động và bốn thanh.
+- Ba thứ xem được: giờ, cơ thể, sự kiện. Mỗi thứ một lệnh: gõ không thì xem một lần, thêm `--watch` thì theo dõi liên tục tới khi bấm Ctrl+C.
+- Xem cơ thể một lần thì hiện đồng hồ game, tên, hoạt động và bốn thanh.
 - Thanh vẽ bằng chữ, 20 ô, mỗi ô 5 điểm, ô lẻ làm tròn lên. Kèm số điểm làm tròn lên, và chiều đang tăng, giảm hay đứng yên. Đứng yên là khi tick tới không làm chỉ số đổi, vì đã chạm 0 hoặc 100.
 - Còn đồ đang ngấm thì hiện thêm số điểm còn chờ, làm tròn lên. Ví dụ: `Khát [##############......] 70 giảm`, `No [###############.....] 75 tăng, còn ngấm 30`.
 - Theo dõi có hai kiểu hiện:
-  - Vẽ đè tại chỗ như `top`: mặc định. Cập nhật theo số tick mỗi giây, tối đa 10 lần mỗi giây.
+  - Vẽ đè tại chỗ, trông như `htop`: mặc định. Có khung cho từng nhân vật, đầu khung ghi tên, hoạt động và đồng hồ game. Cập nhật theo số tick mỗi giây, tối đa 10 lần mỗi giây.
   - Nhật ký: mỗi giây thật in thêm một dòng, dòng cũ còn nguyên, để cuộn lại xem. Tự dùng kiểu này khi kết quả không ra thẳng màn hình, như ghi vào file.
-- Có ba lệnh theo dõi:
+- Thanh và biểu đồ có màu theo mức của chỉ số: xanh từ 50 trở lên, vàng từ 20 tới dưới 50, đỏ dưới 20. Tắt màu khi có biến môi trường `NO_COLOR`, hoặc khi kết quả không ra thẳng màn hình.
+- Theo dõi từng thứ:
   - Theo dõi giờ: đồng hồ game, ban ngày hay ban đêm.
   - Theo dõi cơ thể: đồng hồ game, hoạt động, và cho từng chỉ số là số điểm tới 2 số lẻ, tốc độ đang đổi tính ra điểm mỗi phút, số điểm còn chờ ngấm. Kiểu vẽ đè có thêm thanh và biểu đồ cho từng chỉ số. Theo dõi được nhiều nhân vật cùng lúc để so sánh, xếp theo đúng thứ tự đã gõ.
-  - Theo dõi sự kiện: riêng lệnh này luôn theo kiểu nhật ký và chỉ in khi có sự kiện mới, mỗi sự kiện một dòng, kèm đồng hồ game và tên nhân vật. Của mọi nhân vật, hoặc chỉ những người được ghi mã. Bắt đầu từ lúc gõ lệnh, không in sự kiện cũ.
+  - Theo dõi sự kiện: riêng lệnh này luôn theo kiểu nhật ký và chỉ in khi có sự kiện mới, mỗi sự kiện một dòng, kèm đồng hồ game và tên nhân vật. Của mọi nhân vật, hoặc chỉ những người được ghi mã. Bắt đầu từ lúc gõ lệnh, không in sự kiện cũ. Xem một lần thì in 20 sự kiện gần nhất từ lúc mở thế giới.
 - Terminal 1 cũng in mọi sự kiện, từ lúc mở thế giới.
 - Mọi sự kiện được ghi nối vào một file nhật ký, để tắt CLI rồi vẫn xem lại, tìm kiếm được. Mở lại thế giới thì ghi tiếp, không xóa dòng cũ.
-- Biểu đồ là một hàng ký tự cao thấp, mỗi cột một giây thật, tối đa 60 cột, mới nhất ở bên phải. Màn hình hẹp thì bớt cột.
+- Biểu đồ là một hàng ký tự cao thấp, mỗi cột một giây thật, tối đa 60 cột, mới nhất ở bên phải. Màn hình hẹp thì bớt cột, hẹp quá thì bỏ biểu đồ, thanh và số vẫn còn đủ.
   - Vẽ từ lúc mở lệnh theo dõi, không có số liệu trước đó.
   - Đáy và đỉnh là mức thấp nhất, cao nhất đang hiện trên biểu đồ, có ghi số. Chênh dưới 1 điểm thì lấy khoảng rộng 1 điểm: đáy là số nguyên ngay dưới nếu khoảng đó chứa đủ, không thì đáy là mức thấp nhất. Làm vậy để chỉ số đổi rất ít không trông như dao động.
   - No, khát, sức đổi rất chậm, ở tốc độ thường biểu đồ gần như phẳng. Muốn thấy rõ thì tăng tốc độ thế giới.
@@ -191,13 +193,13 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 - [ ] Khi dừng, thì đồng hồ và chỉ số đứng yên. Chờ 20 phút lúc đó thì vẫn trôi đúng 20 phút. Chạy tiếp thì trôi như cũ.
 - [ ] Khi đặt khát thành 5, thì khát là 5, chỉ số khác không đổi. Đặt 101, -1 hoặc 2,5 thì báo lỗi.
 - [ ] Khi đang ngủ và còn ngấm đồ ăn mà làm lại, thì đang đứng yên, no, khát, sức đều 80, hơi 100, không còn gì chờ ngấm, đồng hồ game không đổi.
-- [ ] Khi theo dõi sự kiện rồi dùng phở và chạy tới hết hơi, thì in lần lượt dùng phở, đổi sang chạy, hết hơi, mỗi dòng có đồng hồ game và tên. Ghi mã người khác thì không in các dòng đó. Sự kiện có trước lúc gõ lệnh thì không in. Terminal 1 in đủ mọi sự kiện.
+- [ ] Khi theo dõi sự kiện rồi dùng phở và chạy tới hết hơi, thì in lần lượt dùng phở, đổi sang chạy, hết hơi, mỗi dòng có đồng hồ game và tên. Ghi mã người khác thì không in các dòng đó. Sự kiện có trước lúc gõ lệnh thì không in. Xem sự kiện một lần sau đó thì thấy lại đúng ba sự kiện ấy. Terminal 1 in đủ mọi sự kiện.
 - [ ] Khi không có CLI nào đang theo dõi mà có sự kiện, thì file nhật ký vẫn có đủ, đúng thứ tự, mỗi sự kiện một dòng. Mở lại thế giới thì dòng cũ còn nguyên, sự kiện mới nối tiếp.
 - [ ] Khi đặt khát thành 1 rồi chờ 2 phút, thì có đúng một sự kiện chạm 0. Chờ thêm thì không có nữa.
 
 **Cấu hình và hai terminal**
 
-- [ ] Khi clone mới, cài đặt và build, thì file `dist/game.js` chạy được, và sau khi cài lệnh thì gõ `game time show` ở thư mục nào cũng được.
+- [ ] Khi clone mới, cài đặt và build, thì file `dist/game.js` chạy được, và sau khi cài lệnh thì gõ `game time` ở thư mục nào cũng được.
 - [ ] Khi `npm run dev` đang chạy và gõ một lệnh CLI ở terminal khác, thì lệnh tác động vào thế giới đó, in kết quả rồi thoát.
 - [ ] Khi đổi một ngày thành 24 phút và ban đêm từ 19:00, rồi mở thế giới mới, thì chờ 13 phút là `Ngày 1, 19:00, ban đêm`.
 - [ ] Khi cài đặt sai, như một ngày 0 phút, giờ `25:00`, 3 tick mỗi giây hoặc tốc độ 0, thì `npm run dev` báo lỗi nêu đúng mục đó, không mở thế giới, file lưu không đổi.
@@ -205,6 +207,8 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 - [ ] Khi theo dõi giờ hoặc cơ thể trên màn hình, thì số đổi ngay tại chỗ, không thêm dòng mới. Bấm Ctrl+C thì thoát, con trỏ hiện lại, số cuối còn trên màn hình.
 - [ ] Khi chọn kiểu nhật ký, hoặc ghi kết quả vào file, thì mỗi giây thật có thêm một dòng mới, dòng cũ còn nguyên, không có ký tự điều khiển màn hình.
 - [ ] Khi theo dõi một người đang chạy trong 10 giây thật, thì biểu đồ hơi có 10 cột đi xuống, đáy và đỉnh ghi đúng mức thấp nhất, cao nhất. Khi hơi đứng yên ở 100, thì biểu đồ phẳng.
+- [ ] Khi khát là 50, 49, 20, 19 trên màn hình có màu, thì thanh khát lần lượt xanh, vàng, vàng, đỏ. Khi có `NO_COLOR` hoặc ghi vào file, thì không có mã màu.
+- [ ] Khi màn hình rộng 60 cột, thì không dòng nào bị gãy, thanh và số vẫn đủ.
 - [ ] Khi theo dõi quá 60 giây thật, thì biểu đồ giữ 60 cột mới nhất.
 
 **Nhân vật**
@@ -291,8 +295,8 @@ sequenceDiagram
 - Một địa chỉ `POST /command`, chỉ nhận `application/json`, và header `Host` phải là `127.0.0.1` hoặc `localhost` kèm đúng cổng, để trang web lạ mở trên cùng máy không gửi lệnh được. Sai thì từ chối, có test. Mọi yêu cầu được kiểm trước khi dùng.
 - Mở cổng xong mới đọc ghi file lưu. Cổng bận thì báo cổng đang có chương trình khác dùng, có thể là một thế giới đang chạy, rồi thoát mã 1. Đổi `PORT` để chạy hai thế giới thì phải đổi cả `SAVE` và `EVENTS`, vì không có khóa trên file.
 - Mỗi giây thật có `tickRate` nhịp, mỗi nhịp gọi `advance` với `speed` tick. Nhịp trễ thì không bù. Tốc độ và việc dừng là của server, `core` không biết.
-- Server in mỗi sự kiện một dòng ở terminal 1, cùng mẫu với `game event monitor`. Hàm đổi sự kiện ra chữ nằm ở `cli/src`, server dùng chung.
-- Server giữ 1000 sự kiện gần nhất trong bộ nhớ, đánh số tăng dần, cho CLI hỏi. `event monitor` mỗi giây hỏi các sự kiện sau số cuối đã thấy. Lần hỏi đầu chỉ lấy số mới nhất làm mốc, không in gì. Kiểu nhật ký hỏi mỗi giây một lần. Kiểu vẽ đè hỏi theo số tick mỗi giây, tối đa 10 lần, và tự giữ số liệu biểu đồ trong bộ nhớ của CLI.
+- Server in mỗi sự kiện một dòng ở terminal 1, cùng mẫu với `game event`. Hàm đổi sự kiện ra chữ nằm ở `cli/src`, server dùng chung.
+- Server giữ 1000 sự kiện gần nhất trong bộ nhớ, đánh số tăng dần, cho CLI hỏi. `game event --watch` mỗi giây hỏi các sự kiện sau số cuối đã thấy. Lần hỏi đầu chỉ lấy số mới nhất làm mốc, không in gì. Kiểu nhật ký hỏi mỗi giây một lần. Kiểu vẽ đè hỏi theo số tick mỗi giây, tối đa 10 lần, và tự giữ số liệu biểu đồ trong bộ nhớ của CLI.
 - Kiểu vẽ đè đưa con trỏ lên đầu khối rồi viết lại từng dòng bằng mã ANSI, không dùng thư viện. Vẽ thành chữ là hàm thuần: vào là số liệu và độ rộng màn hình, ra là các dòng.
 - Server xử lý lần lượt từng lệnh và từng nhịp. Lúc đang chạy lệnh chờ thì lệnh khác phải đợi. Chờ 24 giờ tối đa 1728000 tick cho 20 nhân vật, mất vài giây, chấp nhận được.
 
@@ -401,28 +405,28 @@ Tốc độ nằm trong một bảng, tính bằng số phần mỗi 1/20 giây.
 
 | Lệnh | Việc |
 | --- | --- |
-| `game time show` | Giờ trong game, ban ngày hay ban đêm |
-| `game time monitor` | Theo dõi giờ |
+| `game time` | Giờ trong game, ban ngày hay ban đêm |
 | `game char create <tên>` | Tạo nhân vật, in mã |
 | `game char list` | Mọi nhân vật, dấu `*` ở người đang chọn |
 | `game char use <mã>` | Chọn nhân vật cho các lệnh sau |
-| `game char show` | Xem: giờ, tên, hoạt động, bốn thanh |
 | `game char consume <món>` | Ăn hoặc uống. `eat` và `drink` là tên gọi khác, y hệt |
 | `game char run`, `walk`, `stand` | Chạy, đi bộ, đứng yên |
 | `game char sleep`, `wake` | Ngủ, dậy |
 | `game char reset` | Để thử: làm lại nhân vật |
-| `game body monitor` | Theo dõi cơ thể, có thanh và biểu đồ |
+| `game body` | Cơ thể: giờ, tên, hoạt động, bốn thanh |
 | `game body set <chỉ số> <số>` | Để thử: đặt `food`, `water`, `energy` hoặc `breath` |
 | `game item list` | Mọi món: mã, tên, no, khát, số phút ngấm |
-| `game event monitor` | Theo dõi sự kiện |
+| `game event` | 20 sự kiện gần nhất |
 | `game world speed <số>` | Để thử: chạy nhanh gấp `<số>` lần |
 | `game world pause`, `resume` | Để thử: dừng, chạy tiếp |
 | `game world wait <số>s`, `<số>m`, `<số>h` | Để thử: chờ giây, phút, giờ |
 
-- `--char <mã>` dùng được với mọi lệnh `char` và `body` tác động lên một nhân vật, như `game char run --char man`. `body monitor` và `event monitor` nhận nhiều mã: `--char na,man`. `event monitor` không ghi mã thì theo dõi mọi người.
+- `--char <mã>` dùng được với mọi lệnh `char` và `body` tác động lên một nhân vật, như `game char run --char man`. `game body` và `game event` nhận nhiều mã: `--char na,man`. `game event` không ghi mã thì là mọi người.
 - Người đang chọn lưu ở `~/.game-cli.json`, đổi bằng biến môi trường `GAME_CONFIG`. Chỉ có mã nhân vật, không có gì của thế giới. Server không biết ai đang được chọn.
 
-- `--log` dùng với `time monitor` và `body monitor`: theo kiểu nhật ký.
+- `--watch` dùng với `game time`, `game body`, `game event`: theo dõi liên tục.
+- `--log` dùng thêm với `--watch` ở `game time` và `game body`: theo kiểu nhật ký. Có `--log` mà thiếu `--watch` thì báo lỗi.
+- Hành động luôn là động từ, `--` chỉ dành cho tùy chọn.
 
 Mẫu của `game char list`:
 
@@ -431,17 +435,18 @@ Mẫu của `game char list`:
   man   Mận   chạy
 ```
 
-Mẫu của `game body monitor`, đang chạy và vừa ăn phở. Số ở hai đầu biểu đồ là đáy và đỉnh:
+Mẫu của `game body --watch`, đang chạy và vừa ăn phở. Số ở hai đầu biểu đồ là đáy và đỉnh:
 
 ```text
-Ngày 1, 06:05  ban ngày        Na, chạy
-No   [#################...]  80,25   +1,50/phút  ngấm 39,66   80,00 ▁▁▁▁▁▂▂▂▂▂▃  81,00
-Khát [################....]  79,83   -1,00/phút               79,00 ████████▇▇▇  80,00
-Sức  [################....]  79,91   -0,50/phút               79,00 ███████████  80,00
-Hơi  [##################..]  90,00  -60,00/phút               90,00 ██▇▆▅▅▄▃▂▁▁ 100,00
+┌ Na, chạy ────────────────────────────────────────────────── Ngày 1, 06:05, ban ngày ─┐
+│ No   [#################...]  80,25  +1,50/phút  ngấm 39,66   80,00 ▁▁▁▁▁▂▂▂▂▂▃  81,00│
+│ Khát [################....]  79,83  -1,00/phút               79,00 ████████▇▇▇  80,00│
+│ Sức  [################....]  79,91  -0,50/phút               79,00 ███████████  80,00│
+│ Hơi  [##################..]  90,00 -60,00/phút               90,00 ██▇▆▅▅▄▃▂▁▁ 100,00│
+└──────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-Mẫu của `game body monitor --log`. `ngấm` chỉ hiện khi còn:
+Mẫu của `game body --watch --log`. `ngấm` chỉ hiện khi còn:
 
 ```text
 Ngày 1, 06:00 | Na | chạy | no 80,02 (+1,50/phút, ngấm 39,96) | khát 79,98 (-1,00/phút) | sức 79,99 (-0,50/phút) | hơi 99,00 (-60,00/phút)
@@ -454,7 +459,7 @@ Mẫu một dòng của file nhật ký:
 {"at":"2026-12-30T00:30:00Z","day":1,"time":"06:52","char":"na","kind":"out-of-breath"}
 ```
 
-Mẫu của `game event monitor`:
+Mẫu của `game event`:
 
 ```text
 Ngày 1, 06:00 | Na | dùng Phở, bắt đầu ngấm 40 no
@@ -518,7 +523,8 @@ minutes = 10
 
 - **Chỉ số lưu bằng số nguyên, 14400 phần mỗi điểm.** Why: cộng số nguyên không có sai số, nên chờ một lần hay chia nhỏ đều ra y hệt. 14400 đủ để mọi tốc độ trong bảng là số nguyên ở cả 20 tick mỗi giây. Rejected: số thực, vì sai số cộng dồn làm hai cách chờ lệch nhau.
 - **Mặc định 5 tick mỗi giây, chỉnh được tới 20.** Why: An cần theo dõi mượt, có biểu đồ, mà vẫn nhẹ. Rejected: 1 tick, vì số nhảy giật từng giây. 20 tick như Minecraft, vì game đó phải tính vật lý và quái vật, còn ở đây từng bước chân là việc của app.
-- **Theo dõi vẽ đè tại chỗ, có `--log` để in từng dòng.** Why: nhìn gọn như `top`, khi dò lỗi vẫn cuộn lại được. Rejected: thư viện giao diện terminal, vì chỉ vẽ lại vài dòng, và An muốn lệnh thường.
+- **Một lệnh cho một thứ, thêm `--watch` để theo dõi.** Why: ít lệnh phải nhớ, giống `kubectl get -w`. Rejected: `show` và `monitor` riêng, vì cùng một nội dung.
+- **Theo dõi vẽ đè tại chỗ, có `--log` để in từng dòng.** Why: nhìn gọn như `htop`, khi dò lỗi vẫn cuộn lại được. Rejected: thư viện giao diện terminal, vì chỉ vẽ lại vài dòng, và An muốn lệnh thường.
 - **Số tick và tốc độ là hai cài đặt riêng.** Why: tăng số tick để mượt không được làm nhân vật đói nhanh hơn. Rejected: một cài đặt cho cả hai.
 - **Chưa có túi và nơi chốn.** Why: An cần kiểm cơ chế sinh học trước. Giá phải trả: feature thành phố sẽ đổi dạng file lưu, file cũ không mở được, chấp nhận vì mới là bản thử.
 - **Nhân vật đang chọn lưu ở CLI, không ở thế giới.** Why: giống git, mỗi máy một lựa chọn, sau này nhiều người dùng chung thế giới không giẫm lên nhau. Rejected: ghi mã ở mọi lệnh, vì gõ dài. Lưu ở server, vì server không cần biết.

@@ -45,6 +45,7 @@ Mỗi phần là một feature, có spec và PR riêng.
 
 ### Later
 
+- Trang web theo dõi trên máy người làm game: biểu đồ, nhiều nhân vật cùng lúc, cập nhật trực tiếp. Làm cùng kênh WebSocket của server.
 - Bản nâng cấp cơ thể, thêm chỉ số sau khi An thử thấy bốn chỉ số đầu chạy hiệu quả. Chọn từ:
   - Tinh thần: ăn ngon, ngủ đủ, trò chuyện thì tăng, đói mệt thì giảm.
   - Vệ sinh: giảm dần, chạy thì giảm nhanh hơn, tắm thì hồi.
