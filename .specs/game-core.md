@@ -118,7 +118,7 @@ stateDiagram-v2
   - Theo dõi sự kiện: riêng lệnh này luôn theo kiểu nhật ký và chỉ in khi có sự kiện mới, mỗi sự kiện một dòng, kèm đồng hồ game và tên nhân vật. Của mọi nhân vật, hoặc chỉ những người được ghi mã. Bắt đầu từ lúc gõ lệnh, không in sự kiện cũ. Xem một lần thì in 20 sự kiện gần nhất từ lúc mở thế giới.
 - Terminal 1 cũng in mọi sự kiện, từ lúc mở thế giới.
 - Mọi sự kiện được ghi nối vào một file nhật ký, để tắt CLI rồi vẫn xem lại, tìm kiếm được. Mở lại thế giới thì ghi tiếp, không xóa dòng cũ.
-- Biểu đồ là một hàng ký tự cao thấp, mỗi cột một giây thật, tối đa 60 cột, mới nhất ở bên phải. Màn hình hẹp thì bớt cột, hẹp quá thì bỏ biểu đồ, thanh và số vẫn còn đủ.
+- Biểu đồ là một hàng ký tự cao thấp, mỗi cột một giây thật, tối đa 60 cột, mới nhất ở bên phải. Màn hình hẹp thì bớt cột, hẹp quá thì bỏ biểu đồ, thanh và số vẫn còn đủ. Cần màn hình rộng ít nhất 70 cột.
   - Vẽ từ lúc mở lệnh theo dõi, không có số liệu trước đó.
   - Đáy và đỉnh là mức thấp nhất, cao nhất đang hiện trên biểu đồ, có ghi số. Chênh dưới 1 điểm thì lấy khoảng rộng 1 điểm: đáy là số nguyên ngay dưới nếu khoảng đó chứa đủ, không thì đáy là mức thấp nhất. Làm vậy để chỉ số đổi rất ít không trông như dao động.
   - No, khát, sức đổi rất chậm, ở tốc độ thường biểu đồ gần như phẳng. Muốn thấy rõ thì tăng tốc độ thế giới.
@@ -127,7 +127,7 @@ stateDiagram-v2
 
 | Sự kiện | Khi nào |
 | --- | --- |
-| Tạo nhân vật | Có nhân vật mới |
+| Tạo nhân vật | Có nhân vật mới, kể cả nhân vật chính tự tạo |
 | Dùng món | Ăn hoặc uống được một món, bắt đầu ngấm |
 | Ngấm hết | Một món đã ngấm xong |
 | Đổi hoạt động | Dùng lệnh đứng, đi bộ, chạy, ngủ, dậy và hoạt động có đổi |
@@ -193,7 +193,7 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 - [ ] Khi dừng, thì đồng hồ và chỉ số đứng yên. Chờ 20 phút lúc đó thì vẫn trôi đúng 20 phút. Chạy tiếp thì trôi như cũ.
 - [ ] Khi đặt khát thành 5, thì khát là 5, chỉ số khác không đổi. Đặt 101, -1 hoặc 2,5 thì báo lỗi.
 - [ ] Khi đang ngủ và còn ngấm đồ ăn mà làm lại, thì đang đứng yên, no, khát, sức đều 80, hơi 100, không còn gì chờ ngấm, đồng hồ game không đổi.
-- [ ] Khi theo dõi sự kiện rồi dùng phở và chạy tới hết hơi, thì in lần lượt dùng phở, đổi sang chạy, hết hơi, mỗi dòng có đồng hồ game và tên. Ghi mã người khác thì không in các dòng đó. Sự kiện có trước lúc gõ lệnh thì không in. Xem sự kiện một lần sau đó thì thấy lại đúng ba sự kiện ấy. Terminal 1 in đủ mọi sự kiện.
+- [ ] Khi theo dõi sự kiện rồi dùng phở và chạy tới hết hơi, thì in lần lượt dùng phở, đổi sang chạy, hết hơi, mỗi dòng có đồng hồ game và tên. Ghi mã người khác thì không in các dòng đó. Sự kiện có trước lúc gõ lệnh thì không in. Xem sự kiện một lần sau đó thì thấy sự kiện tạo Na, rồi đúng ba sự kiện ấy. Terminal 1 in đủ mọi sự kiện.
 - [ ] Khi không có CLI nào đang theo dõi mà có sự kiện, thì file nhật ký vẫn có đủ, đúng thứ tự, mỗi sự kiện một dòng. Mở lại thế giới thì dòng cũ còn nguyên, sự kiện mới nối tiếp.
 - [ ] Khi đặt khát thành 1 rồi chờ 2 phút, thì có đúng một sự kiện chạm 0. Chờ thêm thì không có nữa.
 
@@ -203,12 +203,12 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 - [ ] Khi `npm run dev` đang chạy và gõ một lệnh CLI ở terminal khác, thì lệnh tác động vào thế giới đó, in kết quả rồi thoát.
 - [ ] Khi đổi một ngày thành 24 phút và ban đêm từ 19:00, rồi mở thế giới mới, thì chờ 13 phút là `Ngày 1, 19:00, ban đêm`.
 - [ ] Khi cài đặt sai, như một ngày 0 phút, giờ `25:00`, 3 tick mỗi giây hoặc tốc độ 0, thì `npm run dev` báo lỗi nêu đúng mục đó, không mở thế giới, file lưu không đổi.
-- [ ] Khi chưa có thế giới chạy mà gõ CLI, thì báo lỗi nhắc chạy `npm run dev`. Khi chạy `npm run dev` lần hai cùng cổng, thì báo lỗi và thế giới đầu vẫn chạy bình thường.
+- [ ] Khi chưa có thế giới chạy mà gõ CLI, thì báo lỗi nhắc chạy `npm run dev`. Khi chạy `npm run dev` lần hai cùng cổng, thì báo lỗi và thế giới đầu vẫn chạy bình thường. Khi chạy hai thế giới khác `PORT`, khác file, thì lệnh CLI có `PORT` nào chỉ tác động vào thế giới đó.
 - [ ] Khi theo dõi giờ hoặc cơ thể trên màn hình, thì số đổi ngay tại chỗ, không thêm dòng mới. Bấm Ctrl+C thì thoát, con trỏ hiện lại, số cuối còn trên màn hình.
 - [ ] Khi chọn kiểu nhật ký, hoặc ghi kết quả vào file, thì mỗi giây thật có thêm một dòng mới, dòng cũ còn nguyên, không có ký tự điều khiển màn hình.
 - [ ] Khi theo dõi một người đang chạy trong 10 giây thật, thì biểu đồ hơi có 10 cột đi xuống, đáy và đỉnh ghi đúng mức thấp nhất, cao nhất. Khi hơi đứng yên ở 100, thì biểu đồ phẳng.
 - [ ] Khi khát là 50, 49, 20, 19 trên màn hình có màu, thì thanh khát lần lượt xanh, vàng, vàng, đỏ. Khi có `NO_COLOR` hoặc ghi vào file, thì không có mã màu.
-- [ ] Khi màn hình rộng 60 cột, thì không dòng nào bị gãy, thanh và số vẫn đủ.
+- [ ] Khi màn hình rộng 70 cột, thì không dòng nào bị gãy, thanh và số vẫn đủ.
 - [ ] Khi theo dõi quá 60 giây thật, thì biểu đồ giữ 60 cột mới nhất.
 
 **Nhân vật**
@@ -291,7 +291,7 @@ sequenceDiagram
   T2->>T2: in chữ rồi thoát
 ```
 
-- Server chỉ nghe ở `127.0.0.1`, cổng 4600, đổi bằng biến môi trường `PORT`. Máy khác không vào được.
+- Server chỉ nghe ở `127.0.0.1`, cổng 4600, đổi bằng biến môi trường `PORT`. CLI cũng đọc `PORT` để biết gửi vào thế giới nào. Máy khác không vào được.
 - Một địa chỉ `POST /command`, chỉ nhận `application/json`, và header `Host` phải là `127.0.0.1` hoặc `localhost` kèm đúng cổng, để trang web lạ mở trên cùng máy không gửi lệnh được. Sai thì từ chối, có test. Mọi yêu cầu được kiểm trước khi dùng.
 - Mở cổng xong mới đọc ghi file lưu. Cổng bận thì báo cổng đang có chương trình khác dùng, có thể là một thế giới đang chạy, rồi thoát mã 1. Đổi `PORT` để chạy hai thế giới thì phải đổi cả `SAVE` và `EVENTS`, vì không có khóa trên file.
 - Mỗi giây thật có `tickRate` nhịp, mỗi nhịp gọi `advance` với `speed` tick. Nhịp trễ thì không bù. Tốc độ và việc dừng là của server, `core` không biết.
@@ -462,6 +462,7 @@ Mẫu một dòng của file nhật ký:
 Mẫu của `game event`:
 
 ```text
+Ngày 1, 06:00 | Na | được tạo
 Ngày 1, 06:00 | Na | dùng Phở, bắt đầu ngấm 40 no
 Ngày 1, 06:02 | Na | chuyển sang chạy
 Ngày 1, 06:52 | Na | hết hơi, chuyển sang đi bộ
