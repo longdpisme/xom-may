@@ -275,7 +275,7 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 **Lưu**
 
 - [ ] Khi tắt `npm run dev` lúc có người thức, đang chạy, ngủ, xỉu và nằm viện rồi mở lại, thì mọi thứ y như lần lưu cuối, kể cả phần chưa đủ 1 điểm và đồ đang ngấm.
-- [ ] Khi thêm một món vào cấu hình rồi mở lại thế giới cũ, thì mở được, túi mọi người có 0 món đó. Khi xóa một món còn trong túi ai đó, thì báo lỗi nêu mã món, file lưu không đổi. Thêm món lại thì mở được.
+- [ ] Khi thêm một món vào cấu hình rồi mở lại thế giới cũ, thì mở được, túi mọi người có 0 món đó. Khi xóa một món không ai còn, thì mở được. Khi xóa một món còn trong túi ai đó, hoặc vừa bị lấy của người chưa vào lại, thì báo lỗi nêu mã món, file lưu không đổi. Thêm món lại thì mở được.
 - [ ] Khi file lưu bị hỏng, thì `npm run dev` báo lỗi kèm đường dẫn và không ghi đè file đó.
 
 ## Solution
@@ -313,7 +313,7 @@ sequenceDiagram
 ```
 
 - Server chỉ nghe ở `127.0.0.1`, cổng 4600, đổi bằng biến môi trường `PORT`. Máy khác không vào được.
-- Một địa chỉ `POST /command`, chỉ nhận `application/json`, để trang web lạ mở trên cùng máy không gửi lệnh được. Mọi yêu cầu được kiểm trước khi dùng.
+- Một địa chỉ `POST /command`, chỉ nhận `application/json`, và header `Host` phải là `127.0.0.1` hoặc `localhost` kèm đúng cổng, để trang web lạ mở trên cùng máy không gửi lệnh được. Sai thì từ chối, có test. Mọi yêu cầu được kiểm trước khi dùng.
 - Server xử lý lần lượt từng lệnh và từng nhịp tick, không có hai việc cùng lúc. Lúc đang tua thì lệnh khác phải đợi. Chấp nhận được, vì tối đa 86400 tick và chỉ có vài nhân vật thử.
 - Mở cổng xong mới đọc ghi file lưu. Cổng bận thì báo cổng đang có chương trình khác dùng, có thể là một thế giới đang chạy, rồi thoát mã 1. Đổi `PORT` để chạy hai thế giới thì phải đổi cả `SAVE`, vì không có khóa trên file lưu.
 - `ticksPerSecond` là số tick mỗi nhịp một giây. Nhịp trễ thì không bù.
@@ -368,7 +368,7 @@ classDiagram
 | `encode(world)`, `decode(text, items)` | Đổi ra chữ JSON và ngược lại. Có trường `version`. `decode` kiểm từng trường, sai thì trả lỗi |
 
 - `core` không đọc file, không biết TOML. Server đọc file, đổi TOML ra dữ liệu bằng `smol-toml`, rồi đưa `core` kiểm. Cấu hình không nằm trong thế giới, nên sửa số điểm của món có tác dụng với cả file lưu cũ.
-- File lưu có món không còn trong cấu hình thì là file không đọc được, câu báo nêu mã món và nhắc thêm món đó lại vào cấu hình. File lưu còn nguyên, nên thêm lại là mở được. Món mới trong cấu hình mà túi cũ chưa có thì coi là 0 phần.
+- Túi chỉ lưu món còn từ 1 phần. File lưu có món không còn trong cấu hình, trong túi hay trong danh sách bị lấy, thì là file không đọc được, câu báo nêu mã món và nhắc thêm món đó lại vào cấu hình. File lưu còn nguyên, nên thêm lại là mở được. Món mới trong cấu hình mà túi cũ chưa có thì coi là 0 phần.
 - Không hàm nào sửa thế giới cũ hay ném lỗi khi lệnh sai. Lỗi là một nhánh của kết quả.
 - `core` không có `class`. Test quét mã ở phần Kiểm tra chặn luôn `class`.
 - Lệnh, trạng thái, sự kiện, lỗi và kết quả đều là union theo `kind`. Loại không kèm dữ liệu, như tình huống, phòng, là union các chuỗi. Mã món là chuỗi, vì danh sách món nằm ngoài code; món lạ thì báo lỗi. Trước khi vào `switch`, `apply` kiểm bảng ở phần Trạng thái một lần cho mọi lệnh. `look` và `search` dùng chung hàm kiểm đó.
@@ -463,7 +463,7 @@ kind = "food"
 points = 40
 ```
 
-- Số điểm chính xác thì bỏ phần lẻ sau 2 số, không làm tròn lên như trên thanh.
+- Số điểm chính xác thì bỏ phần lẻ sau 2 số, không làm tròn lên như trên thanh. Ví dụ 80 điểm trừ 120 phần là 79,983, in `79,98`.
 
 `data/settings.toml` lúc đầu:
 
