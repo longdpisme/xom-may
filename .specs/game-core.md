@@ -63,7 +63,7 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 | Sữa đậu nành | Uống | 35 khát |
 
 - Ăn hoặc uống thì túi bớt một phần ngay. Chỉ số tăng dần theo luật ngấm ở phần Sức khỏe.
-- Số trên thanh cộng số còn chờ ngấm mà từ 100 trở lên thì không ăn, uống thêm loại đó được, báo lỗi.
+- Số trên thanh cộng số còn chờ ngấm mà từ 100 trở lên thì không ăn, uống thêm loại đó được, báo lỗi. Cộng hai số đang hiện, đã làm tròn lên, để người chơi tự tính được.
 - Bản này chưa có cách kiếm thêm đồ, trừ lấy của người xỉu.
 
 **Phòng**
@@ -180,6 +180,7 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 - [ ] Khi no 75 mà ăn bánh mì, thì túi hết bánh mì ngay, no vẫn 75 và hiện còn ngấm 30. Sau 5 phút, no là 85. Sau 15 phút, no là 100 và không còn gì chờ ngấm.
 - [ ] Khi khát 20 mà uống trà đá, thì khát vẫn 20. Sau 1 phút là 26. Sau 4 phút 10 giây là 45.
 - [ ] Khi no 75 mà ăn bánh mì rồi ăn phở ngay, thì báo lỗi, vì 75 cộng 30 đã quá 100. Khi uống nước lọc lúc đó mà khát 70, thì được.
+- [ ] Khi vừa tạo mà chờ 61 phút rồi ăn xôi, thì hiện no 75, còn ngấm 25. Ăn phở ngay thì báo lỗi, dù no thật chưa tới 75.
 - [ ] Khi đang ngấm đồ ăn mà ngủ, thì vẫn ngấm. Khi đang ngấm mà thoát, thì lúc vào lại số còn chờ ngấm y như lúc thoát.
 - [ ] Khi no 100 mà ăn phở, thì báo lỗi và túi vẫn còn phở.
 
