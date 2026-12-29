@@ -278,7 +278,7 @@ classDiagram
 
 - Không hàm nào sửa thế giới cũ hay ném lỗi khi lệnh sai. Lỗi là một nhánh của kết quả.
 - `core` không có `class`. Test quét mã ở phần Kiểm tra chặn luôn `class`.
-- Lệnh, trạng thái, tình huống, sự kiện, lỗi và kết quả đều là union theo `kind`. Trước khi vào `switch`, `run` kiểm bảng ở phần Trạng thái một lần cho mọi lệnh.
+- Lệnh, trạng thái, sự kiện, lỗi và kết quả đều là union theo `kind`. Loại không kèm dữ liệu, như tình huống, phòng, món, là union các chuỗi. Trước khi vào `switch`, `run` kiểm bảng ở phần Trạng thái một lần cho mọi lệnh.
 - Sự kiện vào lại mang theo danh sách ai đã lấy món gì.
 
 Mẫu viết, áp dụng cho mọi union:
@@ -338,7 +338,6 @@ function activityOf(state: State): Activity {
 | `take <tên> <người xỉu> <món>` | Lấy một phần |
 | `wait <số>s`, `wait <số>m`, `wait <số>h` | Chờ giây, phút, giờ |
 | `help`, `quit` | Trợ giúp, thoát CLI |
-
 
 | Món | Mã |
 | --- | --- |
