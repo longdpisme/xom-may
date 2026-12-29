@@ -2,41 +2,38 @@
 
 ## Goals
 
-[What it is, who it is for, what problem it solves. One or two sentences.]
+Xóm Mây: game mạng xã hội 2D, nhìn từ trên xuống. Người chơi nuôi nhân vật, đi chợ, tán gẫu và chơi mini game trong một xóm Việt Nam. Luật chơi nằm trong Game Core, tách hẳn khỏi giao diện.
 
 ### In scope
 
-<!-- Version 1 only. Details live in .specs/<feat>.md. -->
+- Game Core: luật chơi và trạng thái, không có giao diện, điều khiển được qua CLI. Làm trước, xem [game-core.md](game-core.md).
+- Server: nhiều người cùng chơi một xóm, lưu dữ liệu vào DB.
+- Client Godot: đi lại trên bản đồ, thấy và chat với người khác. Chạy trên trình duyệt, kể cả trên điện thoại.
+- Một mini game.
 
-- [A feature that version 1 must have.]
+Mỗi phần là một feature, có spec và PR riêng.
 
 ### Out of scope
 
-- [What version 1 leaves out on purpose.]
+- Chợ mua bán giữa người chơi, nuôi nhân vật lâu dài: bản sau.
+- Tài khoản, mật khẩu. Bản đầu vào chơi bằng biệt danh.
+- App trên App Store, Google Play. Bản đầu chỉ có web.
+- Nạp tiền.
 
 ### Constraints
 
-- [For example: free to run, stores no personal data.]
+- Game gốc. Không chép tên, nhân vật, bản đồ, hình, giao diện, nhạc của Avatar, Pokemon hay game khác. Không đưa ảnh game khác vào repo.
+- Pixel art, màu tươi, nhân vật nhỏ đầu to. Màn hình gốc 480 x 270, ô bản đồ 16 x 16, khung nhân vật 24 x 32. Phóng to theo số nguyên.
+- Game Core không biết giao diện hay DB nào đang dùng. Đổi giao diện không sửa luật chơi.
 
 ### Acceptance criteria
 
-<!-- No code? Replace these two. -->
-
-- [ ] A fresh clone runs with the commands listed in [AGENTS.md#commands](../AGENTS.md#commands).
-- [ ] GitHub runs lint, type check, tests and build on every PR.
+- [ ] Khi clone mới và chạy các lệnh ở [AGENTS.md#commands](../AGENTS.md#commands), thì chơi được qua CLI.
+- [ ] Khi mở PR, thì GitHub chạy lint, type check, test và build.
+- [ ] Khi code của Game Core import code giao diện, DB, mạng hoặc file, thì CI báo lỗi.
 
 ### Open questions
 
-- [What is undecided, and what is assumed for now.]
-
-## Solution
-
-### Approach
-
-[Parts of the product, how they fit together. Code: where they run, where the data lives.]
-
-### Decisions
-
-<!-- Choices for the whole project. A choice for one feature goes in its own spec. -->
-
-- **[Format, tools, style, or language, framework and hosting].** Why: [reason]. Rejected: [alternative, and why].
+- Tên "Xóm Mây" chưa tra nhãn hiệu. Tạm dùng.
+- Mini game đầu tiên là gì. Tạm định: câu cá.
+- Client web trên Safari iPhone có mượt không. Thử ngay ở PR đầu tiên của client.
