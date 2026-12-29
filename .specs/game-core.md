@@ -118,6 +118,8 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 **Lưu**
 
 - Tắt CLI rồi mở lại thì chơi tiếp được. Tắt CLI không tính là nhân vật thoát.
+- File lưu bị hỏng thì báo lỗi kèm đường dẫn, không ghi đè.
+- Cùng trạng thái, cùng chuỗi lệnh thì cùng kết quả. Không có gì ngẫu nhiên.
 - Game Core chỉ đổi trạng thái ra dữ liệu và ngược lại. CLI đọc và ghi file.
 
 ### Out of scope
@@ -178,4 +180,4 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 **Lưu**
 
 - [ ] Khi tắt CLI lúc có người thức, ngủ, xỉu và nằm viện rồi mở lại, thì mọi thứ y như trước khi tắt, kể cả thời gian lẻ.
-- [ ] Khi file lưu bị hỏng, thì CLI báo lỗi và không ghi đè file đó.
+- [ ] Khi file lưu bị hỏng, thì CLI báo lỗi kèm đường dẫn và không ghi đè file đó.

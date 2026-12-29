@@ -19,7 +19,7 @@ Luật chơi nằm trong Game Core, tách hẳn khỏi giao diện.
   - Các tốc độ này tự tăng giảm theo thói quen: giữ thói quen tốt thì hồi ngày càng nhanh, bỏ bê lâu thì tụt ngày càng nhanh. Có mức trần và mức sàn.
   - Thoát game thì cả ba lớp đóng băng.
 - Server: chạy một thế giới duy nhất, lưu dữ liệu vào DB. Ai đăng nhập cũng vào chung thế giới đó, là xóm.
-- Client Godot: đi lại trên bản đồ, thấy và chat với người khác. Chạy trên trình duyệt, kể cả trên điện thoại.
+- Client: đi lại trên bản đồ, thấy và chat với người khác. Là app điện thoại, iOS và Android. Có thêm bản chạy trên trình duyệt để thử nhanh.
 - Một mini game.
 
 Mỗi phần là một feature, có spec và PR riêng.
@@ -28,7 +28,7 @@ Mỗi phần là một feature, có spec và PR riêng.
 
 - Chợ mua bán giữa người chơi: bản sau.
 - Tài khoản, mật khẩu. Bản đầu vào chơi bằng biệt danh.
-- App trên App Store, Google Play. Bản đầu chỉ có web.
+- Đưa app lên App Store, Google Play. Bản đầu cài thử trực tiếp.
 - Bắn súng, đánh nhau, vũ khí.
 - Nạp tiền.
 - Chơi offline.
@@ -57,8 +57,9 @@ Mỗi phần là một feature, có spec và PR riêng.
 ### Open questions
 
 - Hết đồ ăn thì kiếm ở đâu. Cơ thể cần ăn đều mỗi ngày, mà chợ mua bán để bản sau. Tạm định: chợ có quầy phát đồ ăn miễn phí, mỗi người vài phần một ngày, làm cùng feature cơ thể.
-- Chỉ có biệt danh thì ai gõ đúng tên cũng vào được nhân vật của người khác. Tạm định: trình duyệt giữ một mã bí mật cho nhân vật. Chốt ở feature server.
+- Chỉ có biệt danh thì ai gõ đúng tên cũng vào được nhân vật của người khác. Tạm định: máy người chơi giữ một mã bí mật cho nhân vật. Chốt ở feature server.
 - Mạng chập chờn thì chờ bao lâu mới tính là thoát. Tạm định 30 giây, để rớt mạng ngắn không mất đồ. Chốt ở feature server.
 - Tên "Xóm Mây" chưa tra nhãn hiệu. Tạm dùng.
 - Mini game đầu tiên là gì. Tạm định: câu cá.
-- Client web trên Safari iPhone có mượt không. Thử ngay ở PR đầu tiên của client.
+- Client làm bằng Godot hay Unity. Cả hai xuất được app iOS và Android. Đang chờ An chọn. Game Core không phụ thuộc lựa chọn này.
+- App có mượt trên iPhone và máy Android rẻ không. Thử ngay ở PR đầu tiên của client.
