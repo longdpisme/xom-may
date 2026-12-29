@@ -2,7 +2,7 @@
 
 ## Goals
 
-Xóm Mây: game online 2D, nhìn từ trên xuống, giả lập đời sống trong một xóm Việt Nam. Nhiều người chơi cùng sống trong một thế giới: ăn, uống, ngủ, đi lại, tán gẫu, chơi mini game. Việc mình làm ảnh hưởng tới người khác, như bỏ đi giữa chợ thì bị lục đồ. Ăn uống, tập luyện làm vóc dáng thay đổi theo ngày. Về sau thêm mua bán ở chợ.
+Game online 2D, nhìn từ trên xuống, giả lập đời sống trong một thành phố. Nhiều người chơi cùng sống trong một thế giới: ăn, uống, ngủ, đi lại, tán gẫu, chơi mini game. Việc mình làm ảnh hưởng tới người khác, như bỏ đi giữa chợ thì bị lục đồ. Ăn uống, tập luyện làm vóc dáng thay đổi theo ngày. Về sau thêm mua bán ở chợ, và bản đồ mở rộng ra ngoài thành phố.
 
 Cảm hứng: thế giới chung có luật như đời thật của các server nhập vai GTA, và không khí dễ thương của game xã hội 2D ngày xưa. Chỉ lấy ý tưởng chung, không chép, xem [Constraints](#constraints).
 
@@ -14,14 +14,14 @@ Luật chơi nằm trong Game Core, tách hẳn khỏi giao diện.
 - Cơ thể: làm ngay sau Game Core, mở rộng bộ máy sức khỏe đã có trong Game Core. Có ba lớp, cùng đổi ở mỗi tick như mọi chỉ số, chỉ khác nhanh hay chậm. Lớp chậm quyết định lớp nhanh:
   - Hơi, đổi nhanh nhất: chạy tốn nhiều, đi bộ tốn ít, đứng yên thì hồi. Hết hơi thì chỉ đi bộ được.
   - No, khát, sức, đổi chậm hơn: có từ Game Core. Vận động nhiều như chạy, tập gym thì giảm nhanh hơn. Ngủ thì hồi sức dần, ăn uống thì ngấm dần.
-  - Vóc dáng, đổi rất chậm, nhiều ngày trong xóm mới thấy rõ, gồm mỡ và cơ: bỏ ăn thì ốm, ăn nhiều mà ít vận động thì béo, tập gym thì to cơ. Người khác nhìn thấy.
+  - Vóc dáng, đổi rất chậm, nhiều ngày trong thành phố mới thấy rõ, gồm mỡ và cơ: bỏ ăn thì ốm, ăn nhiều mà ít vận động thì béo, tập gym thì to cơ. Người khác nhìn thấy.
   - Vóc dáng quyết định hơi dài hay ngắn, hồi nhanh hay chậm, và tốc độ đói, khát, mệt, hồi sức của từng người.
   - Các tốc độ này tự tăng giảm theo thói quen: giữ thói quen tốt thì hồi ngày càng nhanh, bỏ bê lâu thì tụt ngày càng nhanh. Có mức trần và mức sàn.
   - Đồng hồ sinh học: mỗi nhân vật có nhịp ngày đêm riêng, là phần nặng nhất của feature này.
     - Đến giờ ngủ của mình mà còn thức thì sức giảm nhanh hơn. Ngủ đúng giờ thì hồi nhanh hơn ngủ lệch giờ.
-    - Nhịp dời dần theo giờ ngủ, thức thật của nhân vật, không đổi ngay trong một ngày. Tính theo giờ trong xóm.
-  - Thoát game thì cả ba lớp đứng yên, trừ sức vẫn hồi nếu thoát lúc đang ngủ ở nhà. Đồng hồ của xóm vẫn chạy.
-- Server: chạy một thế giới duy nhất, lưu dữ liệu vào DB. Ai đăng nhập cũng vào chung thế giới đó, là xóm.
+    - Nhịp dời dần theo giờ ngủ, thức thật của nhân vật, không đổi ngay trong một ngày. Tính theo giờ trong thành phố.
+  - Thoát game thì cả ba lớp đứng yên, trừ sức vẫn hồi nếu thoát lúc đang ngủ ở nhà. Đồng hồ của thành phố vẫn chạy.
+- Server: chạy một thế giới duy nhất, lưu dữ liệu vào DB. Ai đăng nhập cũng vào chung thế giới đó, là thành phố.
 - Client làm bằng Godot: đi lại trên bản đồ, thấy và chat với người khác. Là app điện thoại, iOS và Android. Có thêm bản chạy trên trình duyệt để thử nhanh.
 - Một mini game.
 
@@ -39,6 +39,7 @@ Mỗi phần là một feature, có spec và PR riêng.
 
 ### Later
 
+- Bản đồ mở rộng ra ngoài thành phố, đi sang được bản đồ khác.
 - Mỗi cung hoàng đạo là một thế giới, tổng cộng 12. Người chơi chọn cung khi đăng nhập.
 - Nhân vật và đồ đạc chỉ thuộc một thế giới. Sang cung mới là làm lại từ đầu, đồ ở cung cũ vẫn còn đó.
 
@@ -47,9 +48,9 @@ Mỗi phần là một feature, có spec và PR riêng.
 - Game gốc. Không chép tên, nhân vật, bản đồ, hình, giao diện, nhạc của Avatar, Pokemon hay game khác. Không đưa ảnh game khác vào repo.
 - Pixel art, màu tươi, nhân vật nhỏ đầu to. Màn hình gốc 480 x 270, ô bản đồ 16 x 16, khung nhân vật 24 x 32. Phóng to theo số nguyên.
 - Game online. Server giữ trạng thái gốc và quyết định mọi kết quả, client chỉ gửi lệnh và vẽ.
-- Đồng hồ trong xóm nhanh gấp 10 lần ngoài đời, như nhịp của GTA 6: một ngày trong xóm dài 2 giờ 24 phút thật. Chung cho mọi người, vẫn chạy khi có người thoát, không ai tua được.
+- Đồng hồ trong thành phố nhanh gấp 10 lần ngoài đời, như nhịp của GTA 6: một ngày trong thành phố dài 2 giờ 24 phút thật. Chung cho mọi người, vẫn chạy khi có người thoát, không ai tua được.
 - Thoát kiểu nào nhân vật cũng xỉu tại chỗ và bị lục đồ được, trừ khi đang ngủ ở nhà. Chi tiết: [game-core.md](game-core.md).
-- Mọi chỉ số chạy theo một tick chung của thế giới, mỗi giây thật một tick, không chạy theo đồng hồ của xóm. Không chỉ số nào có đồng hồ riêng.
+- Mọi chỉ số chạy theo một tick chung của thế giới, mỗi giây thật một tick, không chạy theo đồng hồ của thành phố. Không chỉ số nào có đồng hồ riêng.
 - Mọi chỉ số do một bộ máy sức khỏe riêng trong Game Core giữ, tăng giảm dần, không bị đặt thẳng thành một mức. Phần khác chỉ báo nhân vật đang làm gì, ăn uống gì.
 - Mọi chỉ số, kể cả hơi, mỡ và cơ, đều có thanh cho người chơi thấy mức hiện tại và đang tăng hay giảm.
 - Game Core không biết giao diện hay DB nào đang dùng. Đổi giao diện không sửa luật chơi. Đọc ghi file, DB, mạng là việc của CLI và server.
@@ -57,17 +58,17 @@ Mỗi phần là một feature, có spec và PR riêng.
 
 ### Acceptance criteria
 
-- [ ] Khi clone mới và chạy các lệnh ở [AGENTS.md#commands](../AGENTS.md#commands), thì tạo được nhân vật, ăn bánh mì, ra đường xóm, và xem thấy đúng phòng, chỉ số, túi đồ sau mỗi bước.
+- [ ] Khi clone mới và chạy các lệnh ở [AGENTS.md#commands](../AGENTS.md#commands), thì tạo được nhân vật, ăn bánh mì, ra đường phố, và xem thấy đúng phòng, chỉ số, túi đồ sau mỗi bước.
 - [ ] Khi mở PR, thì GitHub chạy lint, type check, test và build.
 - [ ] Khi code của Game Core import code giao diện, DB, mạng hoặc file, thì CI báo lỗi.
 
 ### Open questions
 
-- Đồng hồ sinh học làm tới đâu. Tạm định: như ở [In scope](#in-scope), nhịp ban đầu là ngủ 22:00 đến 6:00 trong xóm, tức 48 phút thật, dời tối đa 1 giờ mỗi ngày trong xóm, ảnh hưởng nhẹ. Chốt ở feature cơ thể.
-- Hết đồ ăn thì kiếm ở đâu. Cơ thể cần ăn đều mỗi ngày, mà chợ mua bán để bản sau. Tạm định: chợ có quầy phát đồ ăn miễn phí, mỗi người vài phần mỗi ngày trong xóm, làm cùng feature cơ thể.
+- Đồng hồ sinh học làm tới đâu. Tạm định: như ở [In scope](#in-scope), nhịp ban đầu là ngủ 22:00 đến 6:00 trong thành phố, tức 48 phút thật, dời tối đa 1 giờ mỗi ngày trong thành phố, ảnh hưởng nhẹ. Chốt ở feature cơ thể.
+- Hết đồ ăn thì kiếm ở đâu. Cơ thể cần ăn đều mỗi ngày, mà chợ mua bán để bản sau. Tạm định: chợ có quầy phát đồ ăn miễn phí, mỗi người vài phần mỗi ngày trong thành phố, làm cùng feature cơ thể.
 - Chỉ có biệt danh thì ai gõ đúng tên cũng vào được nhân vật của người khác. Tạm định: máy người chơi giữ một mã bí mật cho nhân vật. Chốt ở feature server.
 - Mạng chập chờn thì chờ bao lâu mới tính là thoát. Tạm định 30 giây, để rớt mạng ngắn không mất đồ. Chốt ở feature server.
-- Tên "Xóm Mây" chưa tra nhãn hiệu. Tạm dùng.
+- Tên game chưa đặt. Tài liệu gọi chung là "thành phố". Khi có tên thì tra nhãn hiệu, rồi An đổi tên repo.
 - Mini game đầu tiên là gì. Tạm định: câu cá.
 - App có mượt trên iPhone và máy Android rẻ không. Thử ngay ở PR đầu tiên của client.
 
@@ -108,4 +109,4 @@ flowchart LR
 - **Client dùng Godot, viết bằng GDScript.** Why: xuất được iOS, Android và web, miễn phí không điều kiện, file dự án là chữ nên sửa và review được trong repo. Rejected: Unity, vì có điều kiện giấy phép theo doanh thu và nhiều bước phải làm tay trong Unity Editor.
 - **WebSocket, tin nhắn JSON.** Why: Godot có sẵn, chạy được cả trên web, đọc log dễ. Rejected: UDP, vì game sống chậm không cần, và trình duyệt không dùng được.
 - **SQLite.** Why: một thế giới chạy trên một server, một file là đủ. Rejected: Postgres, vì thêm một máy chủ phải trông. Đổi khi cần nhiều server.
-- **Tick theo giây thật, đồng hồ xóm suy ra từ số tick.** Why: chỉ có một nguồn thời gian, nên lưu và thử lại đều chính xác. Rejected: hai đồng hồ riêng, vì có thể lệch nhau.
+- **Tick theo giây thật, đồng hồ thành phố suy ra từ số tick.** Why: chỉ có một nguồn thời gian, nên lưu và thử lại đều chính xác. Rejected: hai đồng hồ riêng, vì có thể lệch nhau.

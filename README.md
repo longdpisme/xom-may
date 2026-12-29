@@ -1,6 +1,8 @@
-# Xóm Mây
+# Thành phố
 
-Game online 2D, nhìn từ trên xuống, giả lập đời sống trong một xóm Việt Nam. Luật chơi nằm trong Game Core, tách khỏi giao diện.
+Tên tạm, chưa đặt tên game.
+
+Game online 2D, nhìn từ trên xuống, giả lập đời sống trong một thành phố. Luật chơi nằm trong Game Core, tách khỏi giao diện.
 
 ## Đang ở đâu
 

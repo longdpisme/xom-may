@@ -8,23 +8,23 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 
 **Thế giới và thời gian**
 
-- Một thế giới, gọi là xóm. Mọi nhân vật ở chung.
-- Thời gian trôi chung cho cả xóm theo tick. Một tick là một giây thật. Không hành động nào của nhân vật làm thời gian trôi, kể cả ngủ.
-- Xóm có đồng hồ riêng, nhanh gấp 10 lần ngoài đời: 6 tick là 1 phút trong xóm. Một ngày trong xóm dài 2 giờ 24 phút thật, nên chơi buổi tối vẫn gặp đủ sáng, trưa, chiều, tối.
-- Đồng hồ hiện số ngày và giờ phút, như `Ngày 3, 14:05`. Xóm mới tạo bắt đầu ở `Ngày 1, 06:00`.
-- Trong spec này, giây, phút, giờ là thời gian thật. Giờ của xóm thì ghi rõ "trong xóm".
+- Một thế giới, gọi là thành phố. Mọi nhân vật ở chung.
+- Thời gian trôi chung cho cả thành phố theo tick. Một tick là một giây thật. Không hành động nào của nhân vật làm thời gian trôi, kể cả ngủ.
+- Thành phố có đồng hồ riêng, nhanh gấp 10 lần ngoài đời: 6 tick là 1 phút trong thành phố. Một ngày trong thành phố dài 2 giờ 24 phút thật, nên chơi buổi tối vẫn gặp đủ sáng, trưa, chiều, tối.
+- Đồng hồ hiện số ngày và giờ phút, như `Ngày 3, 14:05`. Thành phố mới tạo bắt đầu ở `Ngày 1, 06:00`.
+- Trong spec này, giây, phút, giờ là thời gian thật. Giờ của thành phố thì ghi rõ "trong thành phố".
 - Game Core không đọc đồng hồ thật. Bên gọi bảo chạy bao nhiêu tick, từ 1 trở lên, không có mức tối đa. Server sau này chạy mỗi giây một tick.
-- Mỗi tick làm theo thứ tự: đồng hồ xóm, chỉ số, xe cấp cứu. Lệnh của nhân vật chạy giữa hai tick.
+- Mỗi tick làm theo thứ tự: đồng hồ thành phố, chỉ số, xe cấp cứu. Lệnh của nhân vật chạy giữa hai tick.
 - CLI chạy tick bằng lệnh chờ, nhận giây, phút hoặc giờ. Riêng CLI giới hạn mỗi lần từ 1 giây đến 24 giờ, để tránh gõ nhầm. Người chơi không có lệnh này.
 - Chờ một lần dài hay chia thành nhiều lần ngắn thì kết quả y hệt, kể cả sự kiện.
 
 **Nhân vật**
 
 - Tạo bằng biệt danh. Cắt khoảng trắng hai đầu, chuẩn hóa Unicode NFC, rồi mới đếm: 2 đến 16 ký tự. Chỉ gồm chữ, số và dấu cách đơn ở giữa.
-- Trùng tên trong xóm thì báo lỗi. So tên không phân biệt hoa thường, có phân biệt dấu: "Mận" trùng "mận", không trùng "Man".
+- Trùng tên trong thành phố thì báo lỗi. So tên không phân biệt hoa thường, có phân biệt dấu: "Mận" trùng "mận", không trùng "Man".
 - Lúc mới tạo: đang thức, ở nhà, ba chỉ số đều 80, túi có mỗi món một phần.
 - Mỗi lệnh của nhân vật đều ghi kèm biệt danh, ví dụ `eat Mận banh-mi`. Nhờ vậy một người thử được nhiều nhân vật xen kẽ. Tên lệnh chính xác chốt ở phần giải pháp.
-- Biệt danh không có trong xóm thì báo lỗi. So tên như lúc tạo: gõ "mận" cũng ra "Mận".
+- Biệt danh không có trong thành phố thì báo lỗi. So tên như lúc tạo: gõ "mận" cũng ra "Mận".
 
 **Sức khỏe**
 
@@ -71,12 +71,12 @@ Luật chơi chạy được mà chưa cần hình. An gõ lệnh trong CLI đ�
 
 - Năm phòng:
   - Nhà.
-  - Đường xóm.
+  - Đường phố.
   - Chợ.
   - Ao cá.
   - Cổng bệnh viện.
-- Đường xóm thông với bốn phòng kia. Chỉ đi được sang phòng có lối thông.
-- Nhà là phòng chung của cả xóm.
+- Đường phố thông với bốn phòng kia. Chỉ đi được sang phòng có lối thông.
+- Nhà là phòng chung, ai cũng vào được.
 
 **Trạng thái**
 
@@ -110,7 +110,7 @@ stateDiagram-v2
 | Vào lại | Lỗi | Lỗi | Được |
 
 - Xem thấy:
-  - Đồng hồ của xóm.
+  - Đồng hồ của thành phố.
   - Phòng đang đứng và lối đi.
   - Thanh chỉ số của mình.
   - Túi đồ của mình.
@@ -161,8 +161,8 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 
 **Thế giới và thời gian**
 
-- [ ] Khi vừa tạo xóm, thì đồng hồ là `Ngày 1, 06:00`. Chờ 5 giây thì vẫn vậy. Chờ thêm 1 giây thì là `Ngày 1, 06:01`.
-- [ ] Khi vừa tạo xóm mà chờ 108 phút, thì là `Ngày 2, 00:00`. Chờ thêm 36 phút thì là `Ngày 2, 06:00`.
+- [ ] Khi vừa tạo thành phố, thì đồng hồ là `Ngày 1, 06:00`. Chờ 5 giây thì vẫn vậy. Chờ thêm 1 giây thì là `Ngày 1, 06:01`.
+- [ ] Khi vừa tạo thành phố mà chờ 108 phút, thì là `Ngày 2, 00:00`. Chờ thêm 36 phút thì là `Ngày 2, 06:00`.
 - [ ] Khi gõ lệnh chờ 0 giây hoặc 24 giờ 1 giây trong CLI, thì báo lỗi. Khi bảo thẳng Game Core chạy 172800 tick, thì kết quả y như hai lần chờ 24 giờ.
 - [ ] Khi có người vừa xỉu mà chờ 60 phút một lần, hoặc chờ 3600 lần, mỗi lần 1 giây, thì trạng thái và sự kiện y hệt nhau.
 - [ ] Khi chạy cùng chuỗi lệnh từ cùng trạng thái, thì kết quả giống hệt nhau.
@@ -176,7 +176,7 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 
 **Sức khỏe**
 
-- [ ] Khi chạy test cho bộ máy sức khỏe mà không tạo xóm, phòng hay túi đồ, thì vẫn chạy được. Khi nó import phần khác của Game Core, thì CI báo lỗi.
+- [ ] Khi chạy test cho bộ máy sức khỏe mà không tạo thành phố, phòng hay túi đồ, thì vẫn chạy được. Khi nó import phần khác của Game Core, thì CI báo lỗi.
 - [ ] Khi sức 50 mà ngủ, thì sau 2 phút là 51, sau 4 phút là 52. Dậy lúc đó thì sức là 52.
 - [ ] Khi chờ 20 phút từ lúc mới tạo, thì no 75, khát 70, sức 75.
 - [ ] Khi tạo "Mận", chờ 1 phút, tạo "Tí", rồi chờ 59 giây, thì khát của cả hai là 80. Chờ thêm 1 giây thì Mận 79, Tí vẫn 80.
@@ -199,7 +199,7 @@ Game Core báo ra sự kiện để client vẽ hoạt ảnh:
 
 **Phòng và trạng thái**
 
-- [ ] Khi đang ở nhà mà vào thẳng chợ, thì báo lỗi. Khi ra đường xóm rồi vào chợ, thì vào được.
+- [ ] Khi đang ở nhà mà vào thẳng chợ, thì báo lỗi. Khi ra đường phố rồi vào chợ, thì vào được.
 - [ ] Khi hai nhân vật ở cùng phòng, thì xem phòng thấy tên cả hai. Khi một người rời đi, thì không còn tên người đó.
 - [ ] Khi thử từng lệnh ở từng trạng thái, thì đúng như bảng ở phần Trạng thái. Lệnh bị lỗi không làm gì thay đổi.
 - [ ] Khi ngủ ở phòng khác nhà, thì báo lỗi.
@@ -237,7 +237,7 @@ cli/src/           Đọc lệnh, in chữ tiếng Việt, đọc ghi file.
 ```mermaid
 classDiagram
   class World {
-    tick: số tick từ lúc tạo xóm
+    tick: số tick từ lúc tạo thành phố
     characters: theo thứ tự tạo
   }
   class Character {
@@ -263,13 +263,13 @@ classDiagram
 ```
 
 - `State` là union theo `kind`, tên trùng với sơ đồ ở phần Trạng thái. Trạng thái nào mới có dữ liệu của trạng thái đó, nên không thể vừa xỉu vừa ngủ.
-- Đồng hồ xóm tính từ `tick`: phút trong xóm = 360 + tick chia 6, bỏ phần lẻ. Không lưu riêng.
+- Đồng hồ thành phố tính từ `tick`: phút trong thành phố = 360 + tick chia 6, bỏ phần lẻ. Không lưu riêng.
 
 **Hàm của `core`**
 
 | Hàm | Việc |
 | --- | --- |
-| `createWorld()` | Xóm trống, `Ngày 1, 06:00` |
+| `createWorld()` | Thành phố trống, `Ngày 1, 06:00` |
 | `run(world, command)` | Chạy một lệnh. Trả thế giới mới và sự kiện, hoặc mã lỗi |
 | `advance(world, ticks)` | Chạy tick. Trả thế giới mới và sự kiện |
 | `look(world, name)` | Những gì nhân vật thấy |
@@ -351,12 +351,12 @@ function activityOf(state: State): Activity {
 | Phòng | Mã |
 | --- | --- |
 | Nhà | `home` |
-| Đường xóm | `street` |
+| Đường phố | `street` |
 | Chợ | `market` |
 | Ao cá | `pond` |
 | Cổng bệnh viện | `hospital-gate` |
 
-- File lưu mặc định `xom-may.save.json` ở thư mục đang đứng, đổi bằng `--save <đường dẫn>`. Không đưa vào git.
+- File lưu mặc định `city.save.json` ở thư mục đang đứng, đổi bằng `--save <đường dẫn>`. Không đưa vào git.
 - Lưu sau mỗi lệnh làm đổi thế giới. Ghi ra file tạm rồi đổi tên, nên tắt giữa chừng không hỏng file.
 - File hỏng, hoặc `version` khác bản đang chạy, thì đều là file không đọc được: báo lỗi kèm đường dẫn, thoát với mã 1, không ghi gì.
 
