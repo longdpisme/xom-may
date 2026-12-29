@@ -277,8 +277,36 @@ classDiagram
 | `encode(world)`, `decode(text)` | Đổi ra chữ JSON và ngược lại. Có trường `version`. `decode` kiểm từng trường, sai thì trả lỗi |
 
 - Không hàm nào sửa thế giới cũ hay ném lỗi khi lệnh sai. Lỗi là một nhánh của kết quả.
-- `command` là union theo `kind`, `run` có một `switch` đủ nhánh. Trước đó kiểm bảng ở phần Trạng thái một lần cho mọi lệnh.
+- `core` không có `class`. Test quét mã ở phần Kiểm tra chặn luôn `class`.
+- Lệnh, trạng thái, tình huống, sự kiện, lỗi và kết quả đều là union theo `kind`. Trước khi vào `switch`, `run` kiểm bảng ở phần Trạng thái một lần cho mọi lệnh.
 - Sự kiện vào lại mang theo danh sách ai đã lấy món gì.
+
+Mẫu viết, áp dụng cho mọi union:
+
+```ts
+type State =
+	| { kind: "awake"; room: Room }
+	| { kind: "asleep" }
+	| { kind: "away" }
+	| { kind: "fainted"; room: Room; sinceTick: number; taken: Taken[] }
+	| { kind: "hospital"; taken: Taken[] };
+
+function activityOf(state: State): Activity {
+	switch (state.kind) {
+		case "awake":
+			return "awake";
+		case "asleep":
+			return "asleep";
+		case "away":
+			return "away";
+		case "fainted":
+		case "hospital":
+			return "still";
+		default:
+			return unreachable(state); // param type is never: a missed kind fails type check
+	}
+}
+```
 
 **Bộ máy sức khỏe**
 
@@ -339,7 +367,7 @@ classDiagram
 - Ranh giới kiểm bằng một test quét mã nguồn, chạy trong CI:
   - File trong `core/src` chỉ được import đường dẫn tương đối nằm trong `core/src`. Import gói ngoài, `node:` hay `../../cli` là lỗi.
   - File trong `core/src/health` chỉ được import trong thư mục đó.
-  - Không file nào trong `core/src` dùng `Date`, `Math.random` hay `import()` động.
+  - Không file nào trong `core/src` dùng `Date`, `Math.random` hay `import()` động, và không khai báo `class`.
   - Chính test này có các mẫu sai cố ý, mỗi loại một mẫu, và phải bắt được hết.
 - Ngoài ra `core/package.json` không có dependency, và type check của `core` không có kiểu của Node hay trình duyệt.
 
