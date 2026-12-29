@@ -2,7 +2,7 @@
 
 ## Goals
 
-Xóm Mây: game mạng xã hội 2D, nhìn từ trên xuống. Người chơi nuôi nhân vật, đi chợ, tán gẫu và chơi mini game trong một xóm Việt Nam. Luật chơi nằm trong Game Core, tách hẳn khỏi giao diện.
+Xóm Mây: game mạng xã hội 2D, nhìn từ trên xuống. Người chơi đi lại, ăn uống, tán gẫu và chơi mini game trong một xóm Việt Nam. Về sau thêm mua bán ở chợ và nuôi nhân vật lâu dài. Luật chơi nằm trong Game Core, tách hẳn khỏi giao diện.
 
 ### In scope
 
