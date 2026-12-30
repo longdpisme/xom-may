@@ -53,7 +53,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 - File lưu là `city.db`, thay cho `city.save.json`.
 - Đổi `PORT` mà quên đổi `SAVE` thì giờ báo lỗi, hai thế giới không còn ghi đè lên nhau. `EVENTS` vẫn phải đổi như cũ, vì file nhật ký không có khóa.
 - Danh sách món viết bằng CSV. Cài đặt thế giới vẫn viết bằng TOML.
-- File lưu của bản cũ hơn thì được nâng cấp, không còn bị từ chối.
+- File `city.db` có số phiên bản cũ hơn thì được nâng cấp, không còn bị từ chối.
 
 ### Out of scope
 
