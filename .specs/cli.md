@@ -30,6 +30,7 @@ CLI là một file chạy được, tên `game`. Lệnh thường: gõ một l�
 | Hết hơi, chạm 0 | `out of stamina`, `depleted` |
 | Mệt | `tired` |
 | Ban ngày, ban đêm | `daytime`, `nighttime` |
+| File lưu thế giới | `save file` |
 
 - Ba thứ xem được: giờ, cơ thể, sự kiện. Mỗi thứ một lệnh: gõ không thì xem một lần, thêm `--watch` thì theo dõi liên tục tới khi bấm Ctrl+C.
 - Xem cơ thể một lần thì hiện đồng hồ game, tên, hoạt động và bốn thanh.

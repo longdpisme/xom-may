@@ -29,6 +29,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
   - `consumables.csv`: tính năng ăn uống được. Cột `code`, `food`, `water`, `minutes`. Điểm để trống là 0.
 - Hai file này thay [items.toml](../data/items.toml). Sáu món đang có giữ nguyên mã, tên, điểm và thứ tự.
 - Các luật kiểm món đang có giữ nguyên. Thêm: `kind` phải là một loại game biết, bản này chỉ có `food`, để trống hay khác là lỗi; tính năng phải trỏ tới món có trong `items.csv`, và món nào cũng phải có ít nhất một tính năng.
+- Thiếu một trong hai file, file rỗng, hoặc danh sách không có món nào thì báo lỗi, không coi là xóa hết món.
 - Món có phần chung là mã, tên, loại chính, cộng các tính năng. Bản này chỉ có loại `food` và tính năng ăn uống được.
 - Mỗi lần chạy `npm run dev`, DB được làm cho giống file: món mới thì thêm, món đổi thì sửa, món bị xóa khỏi file thì xóa. Sửa tay trong DB sẽ bị ghi đè.
 - Nạp món cũng trọn vẹn: tắt ngang giữa chừng thì DB còn nguyên danh sách cũ, không nửa cũ nửa mới.
@@ -73,13 +74,14 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 - [ ] Khi sửa tay một món trong DB rồi chạy lại, thì món đó trở về như file cấu hình.
 - [ ] Khi file cấu hình món sai, như điểm là chữ, trùng mã, `kind` để trống hay lạ, tính năng trỏ tới món không có, hoặc món không có tính năng nào, thì `npm run dev` báo tên file, số dòng, tên cột và lý do, không mở thế giới, DB không đổi.
 - [ ] Khi file món có BOM, xuống dòng kiểu Windows, đổi thứ tự cột, có dòng trống, hoặc tên món có dấu phẩy, thì vẫn đọc đúng.
+- [ ] Khi thiếu `items.csv` hoặc `consumables.csv`, file rỗng, hoặc chỉ có dòng tiêu đề, thì báo lỗi, không mở thế giới, và món trong DB còn nguyên.
 - [ ] Khi file món phân cách bằng dấu chấm phẩy, thiếu cột, thừa cột, trùng cột, hoặc không phải UTF-8, thì báo lỗi nói rõ lý do và không mở thế giới.
 - [ ] Khi chuyển sang CSV xong, thì `game item list` in ra y hệt trước đó.
 - [ ] Khi nạp món bị ngắt giữa chừng rồi mở lại, thì DB không bao giờ có danh sách nửa cũ nửa mới.
 - [ ] Khi có nhiều nhân vật đang chạy, ngủ, ngấm đồ ăn mà tắt rồi mở lại, thì mọi thứ y như lần lưu cuối, kể cả phần lẻ chưa đủ 1 điểm.
 - [ ] Khi tắt ngang bằng `kill -9` lúc đang chạy rồi mở lại, thì mở được, và thế giới đúng như lần lưu xong gần nhất. Test truyền nhịp vào, không chờ đồng hồ thật.
-- [ ] Khi đang chạy mà không lưu được, thì có cảnh báo ở terminal 1 và thế giới vẫn chạy. Hết lỗi thì lần lưu sau có đủ dữ liệu.
-- [ ] Khi file lưu hỏng, không phải SQLite, hoặc có số phiên bản mới hơn, thì báo lỗi kèm đường dẫn, và file không đổi.
+- [ ] Khi đang chạy mà không lưu được, kể cả vì công cụ khác đang giữ quyền ghi, thì có cảnh báo ở terminal 1 và thế giới vẫn chạy. Hết lỗi thì lần lưu sau có đủ dữ liệu.
+- [ ] Khi file lưu hỏng, không phải SQLite, là SQLite của chương trình khác, hoặc có số phiên bản mới hơn, thì báo lỗi kèm đường dẫn, và file không đổi.
 - [ ] Khi file lưu là SQLite đúng phiên bản hoặc cũ hơn, nhưng có dữ liệu sai như chỉ số âm, thì báo lỗi kèm đường dẫn và chỗ sai, file không đổi một byte. Tính với file của lần tắt bình thường.
 - [ ] Khi mở file có số phiên bản cũ hơn, thì file được nâng cấp và thế giới còn nguyên. Chưa có bản cũ thật thì thử bằng một bước nâng cấp mẫu trong test.
 - [ ] Khi thế giới đang chạy và sau khi tắt ngang, thì `git status` không hiện file lưu hay file phụ nào.
@@ -195,7 +197,7 @@ erDiagram
 - `containers`: thứ gì đựng được đồ, như túi, cốp xe, tủ nhà. Chuyển đồ là đổi `container_id`.
 - `item_stacks`: món cái nào cũng như cái nào, gộp theo số lượng, như đồ ăn.
 - `item_instances`: món mỗi cái một khác, mỗi cái một dòng có mã riêng, như súng, xe, chìa khóa. Trạng thái riêng nằm ở bảng theo tính năng, như `firearm_states`.
-- Túi chỉ trỏ tới `items`, nên không phải sửa khi thêm loại hay tính năng. Đã thử các bảng này trên SQLite thật: bia có hai tính năng cùng lúc, hai khẩu súng cùng loại có số đạn khác nhau, và không xóa được món đang có người giữ.
+- Túi chỉ trỏ tới `items`, nên không phải sửa khi thêm loại hay tính năng. Đã thử các bảng này trên SQLite thật: bia có hai tính năng cùng lúc, hai khẩu súng cùng loại có số đạn khác nhau, và DB chặn việc xóa món đang có người giữ. Khi đó bỏ món khỏi CSV thì không mở thế giới và báo tên món, để đồ của người chơi không tự mất. Bản này chưa có túi nên chưa gặp, spec của túi đồ sẽ chốt lại.
 
 - Hình của món không nằm trong `core`, server hay DB. Mỗi giao diện tự giữ hình và tra theo `code`, chưa có hình thì hiện hình mặc định. Nhờ vậy mỗi giao diện vẽ một kiểu được.
 
@@ -232,7 +234,7 @@ flowchart TD
 - **Đọc và kiểm**: dữ liệu đọc lên được `core` kiểm như bây giờ. Sai thì hủy cả giao dịch, báo `Save file <path> is corrupted at: <where>`.
 - Nâng cấp, nạp món và kiểm nằm chung một giao dịch, nên file có dữ liệu sai không bị đổi một byte. Đã thử trên SQLite thật. Bật chế độ `WAL` sau khi giao dịch xong, vì bật là đã ghi vào file.
 - Ngoại lệ: lần trước bị tắt ngang thì SQLite được gộp phần đã lưu ở file phụ vào `city.db` khi mở, kể cả khi sau đó file bị từ chối. Đó là dữ liệu đã lưu từ trước, không phải thay đổi mới.
-- Chữ in ra theo bảng từ ở [cli.md](cli.md). Thêm một từ: file lưu là `save file`.
+- Chữ in ra theo bảng từ ở [cli.md](cli.md). File lưu là `save file`.
 
 **Lưu**
 
@@ -260,4 +262,4 @@ flowchart TD
 - **Mỗi thứ một cột, không nhét JSON vào một ô.** Why: xem và tìm được bằng công cụ SQLite, sau này túi đồ trỏ tới nhân vật được. Rejected: một ô JSON cho cả thế giới, vì chỉ là file cũ đặt trong DB.
 - **Mỗi lần lưu ghi cả thế giới.** Why: ít code, không thể quên một thay đổi, và đủ nhanh cho 20 nhân vật. Rejected: chỉ ghi phần đổi, vì phức tạp mà chưa cần. Xem lại ở feature thành phố, khi có túi đồ, và khi làm server nhiều người.
 - **Khóa bằng file SQLite riêng.** Why: tự nhả khi tiến trình chết. Rejected: ghi mã tiến trình vào file, vì `kill -9` để lại khóa cũ. Khóa thẳng `city.db`, vì công cụ khác không đọc được nữa.
-- **File CSV là bản gốc, DB là bản nạp.** Why: An chốt. Thay đổi món xem được trong PR, thế giới nào cũng chung một bộ món. Rejected: sửa thẳng trong DB, vì chưa có trang quản trị và phải sửa từng file. Xem lại khi có trang đó.
+- **File CSV là bản gốc, DB là bản nạp.** Why: An chốt. Thay đổi món xem được trong PR, thế giới nào cũng chung một bộ món. Rejected: sửa thẳng trong DB, vì chưa có trang quản trị và phải sửa từng file. Giá phải trả: khi có túi đồ, không bỏ được món đang có người giữ khỏi CSV. Xem lại khi có trang đó.
