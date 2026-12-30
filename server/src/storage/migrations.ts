@@ -46,9 +46,9 @@ export const MIGRATIONS: readonly string[] = [
 
 	INSERT INTO world (id, time) VALUES (1, 0);
 	`,
-	// Character ids become numbers. One point is 1000 times more parts than
-	// before. Old characters get the fat, muscle and blood of a new one: 30,
-	// 30 and 100 points.
+	// Character ids become numbers. One point is 1000 times more parts
+	// than before. Old characters get the fat, muscle and blood of a new
+	// one: 30, 30 and 100 points.
 	`
 	ALTER TABLE characters RENAME TO old_characters;
 	ALTER TABLE digesting RENAME TO old_digesting;

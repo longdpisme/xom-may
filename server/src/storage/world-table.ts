@@ -148,38 +148,22 @@ function writeMeals(db: DatabaseSync, characters: readonly Character[]): void {
 }
 
 export function readWorld(db: DatabaseSync): DecodeResult {
-	const meals = db
-		.prepare(`
-			SELECT character_id AS id, item, food_parts AS food,
-				water_parts AS water, duration, elapsed
-			FROM digesting ORDER BY character_id, position
-		`)
-		.all();
-	const injuries = db
-		.prepare(`
-			SELECT character_id AS owner, id, part, bleed,
-				healing_left AS left
-			FROM injuries ORDER BY character_id, id
-		`)
-		.all()
-		.map(({ owner, id, part, bleed, left }) => ({
-			owner,
-			id,
-			part,
-			bleed,
-			care:
-				left === null
-					? { kind: "open" }
-					: { kind: "bandaged", left },
-		}));
-	const characters = db
+	const row = db.prepare("SELECT time FROM world").get();
+	return decode({ time: row?.time, characters: readCharacters(db) });
+}
+
+function readCharacters(db: DatabaseSync) {
+	const meals = readMeals(db);
+	const injuries = readInjuries(db);
+	return db
 		.prepare(`
 			SELECT id, name, activity, life, life_since AS since,
 				life_cause AS cause, aided,
 				sleep_start AS start, asleep_at AS asleepAt,
 				sleep_shifted_at AS shiftedAt,
 				food_parts AS food, water_parts AS water,
-				energy_parts AS energy, stamina_parts AS stamina,
+				energy_parts AS energy,
+				stamina_parts AS stamina,
 				fat_parts AS fat, muscle_parts AS muscle,
 				blood_parts AS blood, dry_units AS dry
 			FROM characters
@@ -208,8 +192,36 @@ export function readWorld(db: DatabaseSync): DecodeResult {
 				rhythm: row,
 			},
 		}));
-	const row = db.prepare("SELECT time FROM world").get();
-	return decode({ time: row?.time, characters });
+}
+
+function readMeals(db: DatabaseSync) {
+	return db
+		.prepare(`
+			SELECT character_id AS id, item, food_parts AS food,
+				water_parts AS water, duration, elapsed
+			FROM digesting ORDER BY character_id, position
+		`)
+		.all();
+}
+
+function readInjuries(db: DatabaseSync) {
+	return db
+		.prepare(`
+			SELECT character_id AS owner, id, part, bleed,
+				healing_left AS left
+			FROM injuries ORDER BY character_id, id
+		`)
+		.all()
+		.map(({ owner, id, part, bleed, left }) => ({
+			owner,
+			id,
+			part,
+			bleed,
+			care:
+				left === null
+					? { kind: "open" }
+					: { kind: "bandaged", left },
+		}));
 }
 
 // SQLite has no booleans. Anything else stays as it is, for the decoder
