@@ -79,6 +79,18 @@ function liveDays(habit: Habit, days: number, until?: string) {
 const bar = (world: World, stat: Stat) => Math.ceil(points(world, stat));
 const shape = (world: World) => physique(character(world).body);
 
+test("a new one who drinks but never eats: unconscious after 524 minutes", () => {
+	let world = fresh;
+	let minute = 0;
+	while (character(world).life.kind === "alive" && minute < 600) {
+		const isDry = points(world, "water") < 50;
+		world = wait(isDry ? act(world, eat("nuoc-loc")) : world, 60);
+		minute += 1;
+	}
+	expect(minute).toBe(524);
+	expect(character(world).life).toMatchObject({ cause: "hunger" });
+});
+
 test("eating when hungry: fat and muscle stay 30 for 30 days", () => {
 	const { world } = liveDays({ eatsUnder: 50, trains: false }, 30);
 	expect(character(world).life.kind).toBe("alive");

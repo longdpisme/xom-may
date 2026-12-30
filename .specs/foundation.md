@@ -20,9 +20,9 @@ Luật chơi nằm trong Game Core, tách hẳn khỏi giao diện.
   - Đồng hồ sinh học: mỗi nhân vật có nhịp ngày đêm riêng, là phần nặng nhất của feature này.
     - Đến giờ ngủ của mình mà còn thức thì sức giảm nhanh hơn. Ngủ đúng giờ thì hồi nhanh hơn ngủ lệch giờ.
     - Nhịp dời dần theo giờ ngủ, thức thật của nhân vật, không đổi ngay trong một ngày. Tính theo giờ trong game.
-  - Thoát game thì cả ba lớp đứng yên, trừ sức vẫn hồi nếu thoát lúc đang ngủ ở nhà. Đồng hồ game vẫn chạy.
 - Thành phố: làm sau cơ thể. Nơi chốn, túi đồ, và luật khi thoát game:
-  - Năm nơi: nhà, đường phố, chợ, ao cá, cổng bệnh viện. Đường phố thông với bốn nơi kia. Nhà là nơi chung.
+  - Sáu nơi: nhà, đường phố, chợ, ao cá, phòng gym, cổng bệnh viện. Đường phố thông với năm nơi kia. Nhà là nơi chung.
+  - Thoát game thì cơ thể đứng yên, trừ sức vẫn hồi nếu thoát lúc đang ngủ ở nhà. Đồng hồ game vẫn chạy.
   - Ngủ chỉ được ở nhà. Mỗi người có túi đồ, ăn uống thì bớt đồ trong túi. Chợ có quầy phát đồ ăn miễn phí.
   - Thoát kiểu nào cũng xỉu tại chỗ, trừ khi đang ngủ ở nhà. Vào lại trước khi xe tới thì tỉnh tại chỗ.
   - Xỉu đủ 5 phút thì xe cấp cứu chở vào bệnh viện, vào lại thì đứng ở cổng bệnh viện.
