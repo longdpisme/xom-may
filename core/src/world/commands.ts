@@ -1,4 +1,9 @@
-import { type Item, isIntegerBetween } from "./config.ts";
+import {
+	type Character,
+	makeId,
+	parseName,
+	sameName,
+} from "../characters/index.ts";
 import {
 	type Activity,
 	consume,
@@ -6,11 +11,10 @@ import {
 	newBody,
 	type Stat,
 	setStat,
-} from "./health/index.ts";
-import { makeId, parseName, sameName } from "./names.ts";
-import { unreachable } from "./unreachable.ts";
+} from "../health/index.ts";
+import type { Item } from "../items/index.ts";
+import { isIntegerBetween, unreachable } from "../shared/index.ts";
 import {
-	type Character,
 	type EventBody,
 	toEvents,
 	type World,
