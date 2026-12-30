@@ -1,12 +1,3 @@
-import type {
-	BodyView,
-	CharacterView,
-	CharRef,
-	EventView,
-	Request,
-	Response,
-	ServerError,
-} from "@city/cli";
 import {
 	advance,
 	apply,
@@ -25,6 +16,15 @@ import {
 	type World,
 	type WorldEvent,
 } from "@city/core";
+import type {
+	BodyView,
+	CharacterView,
+	CharRef,
+	EventView,
+	Request,
+	Response,
+	ServerError,
+} from "@city/protocol";
 import { emptyHistory, type History, missedSince, record } from "./history.ts";
 
 const RECENT_COUNT = 20;
@@ -41,10 +41,17 @@ export type Game = {
 	readonly history: History;
 };
 
-export type Change = { readonly game: Game; readonly fresh: readonly EventView[] };
+export type Change = {
+	readonly game: Game;
+	readonly fresh: readonly EventView[];
+};
 export type Handled = Change & { readonly response: Response };
 
-export function openGame(settings: Settings, items: readonly Item[], world: World): Change {
+export function openGame(
+	settings: Settings,
+	items: readonly Item[],
+	world: World,
+): Change {
 	const game: Game = {
 		settings,
 		items,
@@ -56,8 +63,13 @@ export function openGame(settings: Settings, items: readonly Item[], world: Worl
 	if (world.characters.length > 0) {
 		return { game, fresh: [] };
 	}
-	const result = apply(world, items, { kind: "create", name: settings.mainCharacter });
-	return result.kind === "ok" ? commit(game, result) : { game, fresh: [] };
+	const result = apply(world, items, {
+		kind: "create",
+		name: settings.mainCharacter,
+	});
+	return result.kind === "ok"
+		? commit(game, result)
+		: { game, fresh: [] };
 }
 
 export function beat(game: Game): Change {
@@ -65,7 +77,10 @@ export function beat(game: Game): Change {
 		case "paused":
 			return { game, fresh: [] };
 		case "running":
-			return commit(game, advance(game.world, game.settings, game.speed));
+			return commit(
+				game,
+				advance(game.world, game.settings, game.speed),
+			);
 		default:
 			return unreachable(game.pace);
 	}
@@ -80,11 +95,16 @@ export function handle(game: Game, request: Request): Handled {
 				tickRate: game.settings.tickRate,
 			});
 		case "items":
-			return reply(game, { kind: "items", items: game.items });
+			return reply(game, {
+				kind: "items",
+				items: game.items,
+			});
 		case "characters":
 			return reply(game, {
 				kind: "characters",
-				characters: game.world.characters.map(toCharacterView),
+				characters: game.world.characters.map(
+					toCharacterView,
+				),
 			});
 		case "bodies":
 			return reply(game, viewBodies(game, request.chars));
@@ -136,15 +156,27 @@ function viewBodies(game: Game, chars: readonly CharRef[]): Response {
 function recentEvents(game: Game, chars: readonly string[]): Response {
 	const found = filterEvents(game, chars, 0);
 	return found.kind === "events"
-		? { ...found, events: found.events.slice(-RECENT_COUNT), missed: 0 }
+		? {
+				...found,
+				events: found.events.slice(-RECENT_COUNT),
+				missed: 0,
+			}
 		: found;
 }
 
-function eventsAfter(game: Game, after: number, chars: readonly string[]): Response {
+function eventsAfter(
+	game: Game,
+	after: number,
+	chars: readonly string[],
+): Response {
 	return filterEvents(game, chars, after);
 }
 
-function filterEvents(game: Game, chars: readonly string[], after: number): Response {
+function filterEvents(
+	game: Game,
+	chars: readonly string[],
+	after: number,
+): Response {
 	for (const char of chars) {
 		const found = findCharacter(game, char);
 		if (found.kind === "error") {
@@ -153,7 +185,8 @@ function filterEvents(game: Game, chars: readonly string[], after: number): Resp
 	}
 	const events = game.history.events.filter(
 		({ seq, event }) =>
-			seq > after && (chars.length === 0 || chars.includes(event.char)),
+			seq > after &&
+			(chars.length === 0 || chars.includes(event.char)),
 	);
 	return {
 		kind: "events",
@@ -193,7 +226,9 @@ function act(game: Game, char: CharRef, command: CharacterCommand): Handled {
 		return refuse(game, result.error);
 	}
 	const change = commit(game, result);
-	const after = change.game.world.characters.find((character) => character.id === id);
+	const after = change.game.world.characters.find(
+		(character) => character.id === id,
+	);
 	return {
 		...change,
 		response: {
@@ -213,13 +248,19 @@ function setSpeed(game: Game, speed: number): Handled {
 function pause(game: Game): Handled {
 	return game.pace.kind === "paused"
 		? refuse(game, { kind: "already-paused" })
-		: reply({ ...game, pace: { kind: "paused" } }, { kind: "paused" });
+		: reply(
+				{ ...game, pace: { kind: "paused" } },
+				{ kind: "paused" },
+			);
 }
 
 function resume(game: Game): Handled {
 	return game.pace.kind === "running"
 		? refuse(game, { kind: "not-paused" })
-		: reply({ ...game, pace: { kind: "running" } }, { kind: "resumed" });
+		: reply(
+				{ ...game, pace: { kind: "running" } },
+				{ kind: "resumed" },
+			);
 }
 
 function wait(game: Game, seconds: number): Handled {
@@ -227,7 +268,10 @@ function wait(game: Game, seconds: number): Handled {
 		return refuse(game, { kind: "bad-wait" });
 	}
 	const { settings } = game;
-	const change = commit(game, advance(game.world, settings, seconds * settings.tickRate));
+	const change = commit(
+		game,
+		advance(game.world, settings, seconds * settings.tickRate),
+	);
 	return {
 		...change,
 		response: {
@@ -238,8 +282,16 @@ function wait(game: Game, seconds: number): Handled {
 	};
 }
 
-function commit(game: Game, next: { world: World; events: readonly WorldEvent[] }): Change {
-	const { history, fresh } = record(game.history, next.events, game.settings, game.items);
+function commit(
+	game: Game,
+	next: { world: World; events: readonly WorldEvent[] },
+): Change {
+	const { history, fresh } = record(
+		game.history,
+		next.events,
+		game.settings,
+		game.items,
+	);
 	return { game: { ...game, world: next.world, history }, fresh };
 }
 
@@ -258,9 +310,17 @@ type Found =
 function findCharacter(game: Game, char: CharRef): Found {
 	const { characters } = game.world;
 	const character =
-		char === null ? characters[0] : characters.find((entry) => entry.id === char);
+		char === null
+			? characters[0]
+			: characters.find((entry) => entry.id === char);
 	return character === undefined
-		? { kind: "error", error: { kind: "unknown-character", id: char ?? "" } }
+		? {
+				kind: "error",
+				error: {
+					kind: "unknown-character",
+					id: char ?? "",
+				},
+			}
 		: { kind: "ok", character };
 }
 
@@ -272,6 +332,10 @@ function toBodyView(character: Character, settings: Settings): BodyView {
 	return {
 		...toCharacterView(character),
 		tired: isTired(character.body),
-		gauges: gauges(character.body, character.activity, unitsPerTick(settings)),
+		gauges: gauges(
+			character.body,
+			character.activity,
+			unitsPerTick(settings),
+		),
 	};
 }

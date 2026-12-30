@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { BAD_PORT_TEXT, parsePort } from "@city/protocol";
 import { createSend } from "./client.ts";
-import { parsePort } from "./protocol.ts";
 import { run } from "./run.ts";
-import { BAD_PORT_TEXT } from "./text/errors.ts";
 import type { Screen } from "./watch/screen.ts";
 
 const TIMEOUT_MS = 60_000;
@@ -16,13 +15,11 @@ function openScreen(): Screen {
 	process.once("SIGTERM", () => stopper.abort());
 	// A closed pipe, like "| head", is a normal way to stop.
 	stdout.on("error", () => process.exit(0));
-	const live = stdout.isTTY === true;
 	return {
 		write: (text) => stdout.write(text),
 		columns: () => stdout.columns,
 		rows: () => stdout.rows,
-		live,
-		color: live && !env.NO_COLOR,
+		live: stdout.isTTY === true,
 		now: () => performance.now(),
 		wait: (ms) => waitFor(ms, stopper.signal),
 		stop: stopper.signal,
@@ -53,7 +50,8 @@ if (port === null) {
 } else {
 	process.exitCode = await run(process.argv.slice(2), {
 		port,
-		selectionPath: env.GAME_CONFIG || join(homedir(), ".game-cli.json"),
+		selectionPath:
+			env.GAME_CONFIG || join(homedir(), ".game-cli.json"),
 		send: createSend(port, () => AbortSignal.timeout(TIMEOUT_MS)),
 		screen: openScreen(),
 		printError: (line) => console.error(line),

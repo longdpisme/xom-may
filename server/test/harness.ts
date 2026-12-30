@@ -9,18 +9,21 @@ import type { Screen } from "../../cli/src/watch/screen.ts";
 import { type Paths, type StartResult, start } from "../src/index.ts";
 
 export const DATA = fileURLToPath(new URL("../../data", import.meta.url));
-export const SETTINGS = `mainCharacter = "Na"
-tickRate = 1
+export const SETTINGS = `main_character = "Na"
+tick_rate = 1
 speed = 1
 [clock]
-dayMinutes = 48
-startTime = "06:00"
-dayStart = "06:00"
-nightStart = "18:00"
+day_minutes = 48
+start_time = "06:00"
+day_start = "06:00"
+night_start = "18:00"
 `;
 const MS_PER_SECOND = 1000;
 
-export type Folder = Paths & { readonly dir: string; readonly selection: string };
+export type Folder = Paths & {
+	readonly dir: string;
+	readonly selection: string;
+};
 
 export function makeFolder(
 	settings = SETTINGS,
@@ -48,16 +51,22 @@ export type City = {
 	readonly elapse: (ms: number) => void;
 	readonly stop: () => Promise<void>;
 	readonly game: (...args: string[]) => Promise<Output>;
-	readonly watch: (args: readonly string[], options?: WatchOptions) => Promise<Output>;
+	readonly watch: (
+		args: readonly string[],
+		options?: WatchOptions,
+	) => Promise<Output>;
 };
 
-export type Output = { readonly code: number; readonly out: string; readonly err: string };
+export type Output = {
+	readonly code: number;
+	readonly out: string;
+	readonly err: string;
+};
 
 export type WatchOptions = {
 	readonly seconds?: number;
 	readonly columns?: number | ((second: number) => number);
 	readonly live?: boolean;
-	readonly color?: boolean;
 	readonly at?: Readonly<Record<number, () => Promise<unknown>>>;
 	readonly send?: Send;
 };
@@ -112,61 +121,67 @@ export async function openCity(folder = makeFolder()): Promise<City> {
 	};
 }
 
-// The fake screen owns time: every wait moves the clock and the world, nothing really sleeps.
 export async function runCli(
 	args: readonly string[],
 	port: number,
 	selectionPath: string,
 	elapse: (ms: number) => void,
-	{
-		seconds = 1,
-		columns = 120,
-		live = true,
-		color = false,
-		at = {},
-		send,
-	}: WatchOptions = {},
+	options: WatchOptions = {},
 ): Promise<Output> {
+	const never = () => new AbortController().signal;
+	const { send = createSend(port, never) } = options;
 	let out = "";
 	let err = "";
+	const write = (text: string) => {
+		out += text;
+	};
+	const printError = (line: string) => {
+		err += `${line}\n`;
+	};
+	const screen = createFakeScreen(write, elapse, options);
+	const context = { port, selectionPath, send, screen, printError };
+	const code = await run(args, context);
+	return { code, out, err };
+}
+
+// Owns time: every wait moves the clock and the world, nothing really sleeps.
+function createFakeScreen(
+	write: Screen["write"],
+	elapse: (ms: number) => void,
+	{ seconds = 1, columns = 120, live = true, at = {} }: WatchOptions,
+): Screen {
 	let time = 0;
 	const stopper = new AbortController();
-	const pending = new Map(Object.entries(at).map(([second, work]) => [Number(second), work]));
 	const second = () => Math.floor(time / MS_PER_SECOND);
-	const screen: Screen = {
-		write: (text) => {
-			out += text;
-		},
-		columns: () => (typeof columns === "number" ? columns : columns(second())),
+	const pending = new Map(Object.entries(at));
+	const runDue = async () => {
+		const due = [...pending].filter(
+			([key]) => Number(key) <= second(),
+		);
+		for (const [key, work] of due) {
+			pending.delete(key);
+			await work();
+		}
+	};
+	return {
+		write,
+		columns: () =>
+			typeof columns === "number"
+				? columns
+				: columns(second()),
 		rows: () => 40,
 		live,
-		color,
 		now: () => time,
 		wait: async (ms) => {
 			time += ms;
 			elapse(ms);
-			for (const [due, work] of pending) {
-				if (due <= second()) {
-					pending.delete(due);
-					await work();
-				}
-			}
+			await runDue();
 			if (time >= seconds * MS_PER_SECOND) {
 				stopper.abort();
 			}
 		},
 		stop: stopper.signal,
 	};
-	const code = await run(args, {
-		port,
-		selectionPath,
-		send: send ?? createSend(port, () => new AbortController().signal),
-		screen,
-		printError: (line) => {
-			err += `${line}\n`;
-		},
-	});
-	return { code, out, err };
 }
 
 // What is left on a real screen after the control codes ran.

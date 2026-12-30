@@ -14,12 +14,18 @@ export const ACTIVITY_LABELS: Readonly<Record<Activity, string>> = {
 	sleep: "sleeping",
 };
 
+// The stat inside a sentence.
+export function statName(stat: Stat): string {
+	return STAT_LABELS[stat].toLowerCase();
+}
+
 export function dayTimeText(clock: Clock): string {
 	return `Day ${clock.day}, ${timeText(clock)}`;
 }
 
 export function clockText(clock: Clock): string {
-	return `${dayTimeText(clock)}, ${clock.period === "day" ? "daytime" : "nighttime"}`;
+	const period = clock.period === "day" ? "daytime" : "nighttime";
+	return `${dayTimeText(clock)}, ${period}`;
 }
 
 export function timeText(clock: Clock): string {

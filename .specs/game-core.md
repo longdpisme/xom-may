@@ -120,10 +120,11 @@ stateDiagram-v2
 - Xem cơ thể một lần thì hiện đồng hồ game, tên, hoạt động và bốn thanh.
 - Thanh vẽ bằng khối, 20 ô, mỗi ô 5 điểm, ô lẻ làm tròn lên: `█` là phần đang có, `░` là phần còn trống. Kèm số điểm làm tròn lên, và chiều đang tăng, giảm hay đứng yên. Đứng yên là khi tick tới không làm chỉ số đổi, vì đã chạm 0 hoặc 100.
 - Còn đồ đang ngấm thì hiện thêm số điểm còn chờ, làm tròn lên. Ví dụ: `Water   ██████████████░░░░░░ 70 falling`, `Food    ███████████████░░░░░ 75 rising, digesting 30`.
-- Theo dõi có hai kiểu hiện:
+- Theo dõi có ba kiểu hiện:
   - Vẽ đè tại chỗ, trông như `htop`: mặc định. Có khung cho từng nhân vật, đầu khung ghi tên, hoạt động và đồng hồ game. Cập nhật theo số tick mỗi giây, tối đa 10 lần mỗi giây.
+  - Vẽ đè, bỏ biểu đồ: thêm `--compact`, chỉ cho cơ thể. Khung chỉ còn thanh và số, dù màn hình rộng bao nhiêu. Màn hình quá hẹp, thiếu dòng, hay ghi vào file thì tự chuyển sang từng dòng như kiểu mặc định. Không dùng cùng `--log`.
   - Từng dòng: mỗi giây thật in thêm một dòng, dòng cũ còn nguyên, để cuộn lại xem. Tự dùng kiểu này khi kết quả không ra thẳng màn hình, như ghi vào file.
-- Thanh và biểu đồ có màu theo số chính xác của chỉ số, chưa làm tròn: xanh từ 50 trở lên, vàng từ 20 tới dưới 50, đỏ dưới 20. Tắt màu khi có biến môi trường `NO_COLOR`, hoặc khi kết quả không ra thẳng màn hình.
+- Không dùng màu. Mọi thứ đọc được bằng chữ và khối.
 - Đang theo dõi mà thế giới tắt, hay tắt rồi mở lại, thì lệnh báo mất kết nối và thoát với lỗi. Muốn xem tiếp thì gõ lại.
 - Theo dõi sự kiện mà bị lỡ, vì có quá nhiều sự kiện một lúc, thì báo số sự kiện bị lỡ và nhắc xem file nhật ký.
 - Có lệnh trợ giúp liệt kê mọi lệnh kèm một dòng giải thích.
@@ -133,9 +134,9 @@ stateDiagram-v2
   - Theo dõi sự kiện: riêng lệnh này luôn theo kiểu từng dòng và chỉ in khi có sự kiện mới, mỗi sự kiện một dòng, kèm đồng hồ game và tên nhân vật. Của mọi nhân vật, hoặc chỉ những người được ghi mã. Bắt đầu từ lúc gõ lệnh, không in sự kiện cũ. Xem một lần thì in 20 sự kiện gần nhất từ lúc mở thế giới.
 - Terminal 1 cũng in mọi sự kiện, từ lúc mở thế giới.
 - Mọi sự kiện được ghi nối vào một file nhật ký, để tắt CLI rồi vẫn xem lại, tìm kiếm được. Mở lại thế giới thì ghi tiếp, không xóa dòng cũ.
-- Biểu đồ là một hàng ký tự cao thấp, mỗi cột một giây thật, lấy số cuối cùng nhận được trong giây đó, tối đa 60 cột, mới nhất ở bên phải. Màn hình hẹp thì bớt cột, hẹp quá thì bỏ biểu đồ, thanh và số vẫn còn đủ. Màn hình hẹp hơn 70 cột, hoặc không đủ dòng cho mọi khung, thì báo một câu rồi tự chuyển sang kiểu từng dòng, kể cả khi bị thu hẹp giữa chừng.
+- Biểu đồ là một hàng ký tự cao thấp, mỗi cột một giây thật, lấy số cuối cùng nhận được trong giây đó, tối đa 60 cột, mới nhất ở bên phải. Màn hình hẹp thì bớt cột, không đủ 10 cột thì bỏ biểu đồ, thanh và số vẫn còn đủ. Màn hình hẹp hơn 70 cột, hoặc không đủ dòng cho mọi khung, thì báo một câu rồi tự chuyển sang kiểu từng dòng, kể cả khi bị thu hẹp giữa chừng.
   - Vẽ từ lúc mở lệnh theo dõi, không có số liệu trước đó.
-  - Đáy và đỉnh là mức thấp nhất, cao nhất đang hiện trên biểu đồ, có ghi số. Chênh dưới 1 điểm thì lấy khoảng rộng 1 điểm: đáy là số nguyên ngay dưới nếu khoảng đó chứa đủ, không thì đáy là mức thấp nhất. Làm vậy để chỉ số đổi rất ít không trông như dao động.
+  - Đáy và đỉnh là mức thấp nhất, cao nhất đang hiện trên biểu đồ, có ghi số: đáy bên trái, đỉnh bên phải. Chênh dưới 1 điểm thì lấy khoảng rộng 1 điểm: đáy là số nguyên ngay dưới nếu khoảng đó chứa đủ, không thì đáy là mức thấp nhất. Làm vậy để chỉ số đổi rất ít không trông như dao động.
   - No, khát, sức đổi rất chậm, ở tốc độ thường biểu đồ gần như phẳng. Muốn thấy rõ thì tăng tốc độ thế giới.
 
 **Sự kiện**
@@ -221,11 +222,13 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 - [x] Khi `npm run dev` đang chạy và gõ một lệnh CLI ở terminal khác, thì lệnh tác động vào thế giới đó, in kết quả rồi thoát.
 - [x] Khi đổi một ngày thành 24 phút và ban đêm từ 19:00, rồi mở thế giới mới, thì chờ 13 phút là `Day 1, 19:00, nighttime`.
 - [x] Khi cài đặt sai, như một ngày 0 phút, giờ `25:00`, 3 tick mỗi giây hoặc tốc độ 0, thì `npm run dev` báo lỗi nêu đúng mục đó, không mở thế giới, file lưu không đổi.
+- [x] Khi file cài đặt còn tên mục cũ `tickRate`, thì `npm run dev` báo `invalid tickRate: unknown key` và không mở thế giới.
 - [x] Khi chưa có thế giới chạy mà gõ CLI, thì báo lỗi nhắc chạy `npm run dev`. Khi chạy `npm run dev` lần hai cùng cổng, thì báo lỗi và thế giới đầu vẫn chạy bình thường. Khi chạy hai thế giới khác `PORT`, khác file, thì lệnh CLI có `PORT` nào chỉ tác động vào thế giới đó, và chọn nhân vật ở thế giới này không đổi người đang chọn ở thế giới kia.
 - [x] Khi theo dõi giờ hoặc cơ thể trên màn hình, thì số đổi ngay tại chỗ, không thêm dòng mới. Bấm Ctrl+C thì thoát, con trỏ hiện lại, số cuối còn trên màn hình.
 - [x] Khi chọn kiểu từng dòng, hoặc ghi kết quả vào file, thì mỗi giây thật có thêm một dòng mới, dòng cũ còn nguyên, không có ký tự điều khiển màn hình.
 - [x] Khi theo dõi một người đang chạy trong 10 giây thật, thì biểu đồ hơi có 10 cột đi xuống, đáy và đỉnh ghi đúng mức thấp nhất, cao nhất. Khi hơi đứng yên ở 100, thì biểu đồ phẳng.
-- [x] Khi khát là 50, 49,5, 20, 19,5 trên màn hình có màu, thì thanh khát lần lượt xanh, vàng, vàng, đỏ. Khi có `NO_COLOR` hoặc ghi vào file, thì không có mã màu.
+- [x] Khi theo dõi cơ thể trên màn hình rộng 95 cột, thì có biểu đồ, bên trái ghi đáy, bên phải ghi đỉnh. Rộng 94 cột thì không có biểu đồ. Không lần nào có mã màu.
+- [x] Khi theo dõi cơ thể với `--compact` trên màn hình rộng 200 cột, thì có đủ thanh và số, không có biểu đồ. Rộng 69 cột hoặc ghi vào file thì in từng dòng. Khi dùng `--compact` mà thiếu `--watch`, dùng cùng `--log`, hoặc dùng với `game time`, thì báo lỗi.
 - [x] Khi màn hình rộng 70 cột, thì không dòng nào bị gãy, thanh và số vẫn đủ. Khi màn hình rộng 69 cột, hoặc đang theo dõi mà thu xuống 69, thì báo một câu và in từng dòng.
 - [x] Khi đang theo dõi mà tắt `npm run dev`, thì lệnh báo mất kết nối, thoát với lỗi, con trỏ hiện lại.
 - [x] Khi yêu cầu gửi tới server có header `Host` lạ hoặc không phải `application/json`, hoặc nội dung quá 16 KB, thì bị từ chối, thế giới không đổi.
@@ -233,7 +236,9 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 - [x] Khi đang theo dõi sự kiện mà có 1200 sự kiện giữa hai lần hỏi, thì in 1000 cái mới nhất và một dòng báo lỡ 200.
 - [x] Khi gõ `game help`, thì thấy mọi lệnh. Khi dùng `--log` mà thiếu `--watch`, thì báo lỗi.
 - [x] Khi theo dõi quá 60 giây thật, thì biểu đồ giữ 60 cột mới nhất.
-- [x] Khi có chữ tiếng Việt trong code của CLI hoặc server, thì test báo lỗi.
+- [x] Khi có chữ tiếng Việt trong code của CLI, server hoặc phần dùng chung, thì test báo lỗi.
+- [x] Khi in sự kiện hoặc cơ thể từng dòng của Na và Mận, thì dấu `|` sau tên nằm cùng một cột.
+- [x] Khi `cli` import `server`, hoặc `server` import `cli`, thì test báo lỗi.
 
 **Nhân vật**
 
@@ -294,6 +299,7 @@ data/settings.toml   Cài đặt thế giới, sửa bằng tay.
 data/items.toml      Danh sách món, sửa bằng tay.
 core/src/health/     Bộ máy sức khỏe. Không import gì ngoài thư mục này.
 core/src/            Thế giới, đồng hồ, lệnh, kiểm cấu hình, đổi dữ liệu.
+protocol/src/        Kiểu tin nhắn giữa CLI và server, và phần chữ cả hai cùng in.
 server/src/          Tiến trình của `npm run dev`: cấu hình, nhịp tick, HTTP, file lưu.
 cli/src/             Gửi một lệnh tới server, in chữ tiếng Anh.
 dist/game.js         File chạy của CLI, do `npm run build` tạo. Không đưa vào git.
@@ -327,9 +333,9 @@ sequenceDiagram
 - Mở cổng xong mới đọc ghi file lưu.
 - Cổng bận thì báo cổng đang có chương trình khác dùng, có thể là một thế giới đang chạy, rồi thoát mã 1.
 - Đổi `PORT` để chạy hai thế giới thì phải đổi cả `SAVE` và `EVENTS`, vì không có khóa trên file.
-- Mỗi giây thật có `tickRate` nhịp, mỗi nhịp gọi `advance` với `speed` tick. Nhịp trễ thì không bù. Tốc độ và việc dừng là của server, `core` không biết.
-- Kiểu của yêu cầu và câu trả lời nằm ở [protocol.ts](../cli/src/protocol.ts), server dùng chung.
-- Server in mỗi sự kiện một dòng ở terminal 1, cùng mẫu với `game event`. Hàm đổi sự kiện ra chữ nằm ở [cli/src/](../cli/src/), server dùng chung.
+- Mỗi giây thật có `tick_rate` nhịp, mỗi nhịp gọi `advance` với `speed` tick. Nhịp trễ thì không bù. Tốc độ và việc dừng là của server, `core` không biết.
+- Kiểu của yêu cầu và câu trả lời nằm ở [messages.ts](../protocol/src/messages.ts). CLI và server đều dùng.
+- Server in mỗi sự kiện một dòng ở terminal 1, cùng mẫu với `game event`. Hàm đổi sự kiện ra chữ nằm ở [events.ts](../protocol/src/events.ts).
 - Server giữ 1000 sự kiện gần nhất trong bộ nhớ, đánh số tăng dần. `game event --watch` hỏi như sau:
   - Lần đầu chỉ lấy số mới nhất làm mốc, không in gì.
   - Sau đó mỗi giây hỏi các sự kiện sau số cuối đã thấy.
@@ -337,6 +343,7 @@ sequenceDiagram
 - Mỗi lần mở, server có một mã phiên ngẫu nhiên, gửi kèm mọi câu trả lời. CLI đang theo dõi thấy mã đổi thì coi là mất kết nối.
 - Kiểu từng dòng hỏi mỗi giây một lần. Kiểu vẽ đè hỏi theo số tick mỗi giây, tối đa 10 lần.
 - Số liệu biểu đồ nằm trong bộ nhớ của CLI, server không giữ.
+- Khung cơ thể rộng 68 cột: thanh, số, tốc độ, phần chờ ngấm. Biểu đồ thêm 16 cột cho hai số và ít nhất 10 cột vẽ. Luôn chừa cột cuối, vì có terminal tự xuống dòng khi đầy. Vì vậy có biểu đồ từ 95 cột.
 - Kiểu vẽ đè đưa con trỏ lên đầu khối rồi viết lại từng dòng bằng mã ANSI, không dùng thư viện. Vẽ thành chữ là hàm thuần: vào là số liệu và độ rộng màn hình, ra là các dòng.
 - Server xử lý lần lượt từng lệnh và từng nhịp. Lúc đang chạy lệnh chờ thì lệnh khác phải đợi. Chờ 24 giờ tối đa 1728000 tick cho 20 nhân vật, mất vài giây, chấp nhận được.
 
@@ -367,8 +374,8 @@ classDiagram
 ```
 
 - Một điểm là 14400 phần. Chỉ cộng trừ số phần nguyên.
-- Thời gian đếm bằng phần 1/20 giây. Một tick dài 20 chia `tickRate` phần đó. Đổi `tickRate` thì file lưu cũ vẫn đúng.
-- Đồng hồ game tính từ `time` và cài đặt: phút trong game = giờ bắt đầu + `time` x 24 chia (20 x `dayMinutes`), bỏ phần lẻ. Không lưu riêng. Đổi bất kỳ mục nào trong `[clock]` với file lưu cũ thì ngày, giờ, ngày đêm tính lại hết theo cài đặt mới.
+- Thời gian đếm bằng phần 1/20 giây. Một tick dài 20 chia `tick_rate` phần đó. Đổi `tick_rate` thì file lưu cũ vẫn đúng.
+- Đồng hồ game tính từ `time` và cài đặt: phút trong game = giờ bắt đầu + `time` x 24 chia (20 x `day_minutes`), bỏ phần lẻ. Không lưu riêng. Đổi bất kỳ mục nào trong `[clock]` với file lưu cũ thì ngày, giờ, ngày đêm tính lại hết theo cài đặt mới.
 - Phần đã ngấm = tổng số phần × `elapsed` / `duration`, chia nguyên, bỏ lẻ. Một tick ngấm phần đã ngấm sau tick trừ phần đã ngấm trước tick. Không lưu tốc độ làm tròn, nên món nào cũng ngấm hết đúng số phút, chia tick kiểu nào cũng ra một kết quả. Tổng số phần và `duration` lưu kèm món đang ngấm, nên sửa file cấu hình không đổi món đã ăn.
 
 **Hàm của `core`**
@@ -466,6 +473,7 @@ Tốc độ nằm trong một bảng, tính bằng số phần mỗi 1/20 giây.
 
 - `--watch` dùng với `game time`, `game body`, `game event`: theo dõi liên tục.
 - `--log` dùng thêm với `--watch` ở `game time` và `game body`: theo kiểu từng dòng. Có `--log` mà thiếu `--watch` thì báo lỗi.
+- `--compact` dùng thêm với `--watch` ở `game body`: bỏ biểu đồ. Thiếu `--watch` hoặc có cả `--log` thì báo lỗi.
 - Hành động luôn là động từ, `--` chỉ dành cho tùy chọn.
 
 Mẫu của `game char list`:
@@ -489,8 +497,8 @@ Mẫu của `game body --watch`, đang chạy và vừa ăn phở. Số ở hai 
 Mẫu của `game body --watch --log`, ở giây thật thứ 1 và thứ 2 sau khi mở thế giới, tốc độ 1. Một phút trong game là 2 giây thật, nên giây thứ 1 còn là 06:00, giây thứ 2 sang 06:01. `digesting` chỉ hiện khi còn:
 
 ```text
-Day 1, 06:00 | Na | running | food 80.02 (+1.50/min, digesting 39.96) | water 79.98 (-1.00/min) | energy 79.99 (-0.50/min) | stamina 99.00 (-60.00/min)
-Day 1, 06:01 | Na | running | food 80.05 (+1.50/min, digesting 39.93) | water 79.96 (-1.00/min) | energy 79.98 (-0.50/min) | stamina 98.00 (-60.00/min)
+Day 1, 06:00 | Na               | running | food 80.02 (+1.50/min, digesting 39.96) | water 79.98 (-1.00/min) | energy 79.99 (-0.50/min) | stamina 99.00 (-60.00/min)
+Day 1, 06:01 | Na               | running | food 80.05 (+1.50/min, digesting 39.93) | water 79.96 (-1.00/min) | energy 79.98 (-0.50/min) | stamina 98.00 (-60.00/min)
 ```
 
 Mẫu một dòng của file nhật ký:
@@ -502,11 +510,14 @@ Mẫu một dòng của file nhật ký:
 Mẫu của `game event`:
 
 ```text
-Day 1, 06:00 | Na | created
-Day 1, 06:00 | Na | consumed Phở, digesting 40 food
-Day 1, 06:02 | Na | started running
-Day 1, 06:52 | Na | out of stamina, slowed to a walk
+Day 1, 06:00 | Na               | created
+Day 1, 06:00 | Mận              | created
+Day 1, 06:00 | Na               | consumed Phở, digesting 40 food
+Day 1, 06:02 | Na               | started running
+Day 1, 06:52 | Na               | out of stamina, slowed to a walk
 ```
+
+Tên luôn chiếm 16 cột, bằng tên dài nhất được đặt, nên các dấu `|` thẳng hàng. Tính theo số cột trên màn hình, vì một chữ Hán chiếm hai cột. Tên có hơn 8 chữ Hán vượt 16 cột thì in đủ, dòng đó lệch.
 
 - Số có 2 số lẻ thì bỏ phần lẻ còn lại, không làm tròn lên như trên thanh.
 
@@ -515,15 +526,19 @@ Day 1, 06:52 | Na | out of stamina, slowed to a walk
 [settings.toml](../data/settings.toml) lúc đầu:
 
 ```toml
-mainCharacter = "Na"
-tickRate = 5 # số tick mỗi giây: 1, 2, 4, 5, 10, 20. Tăng lên thì mượt hơn, không nhanh hơn
-speed = 1 # 60 là nhanh gấp 60 lần, để thử. Tối đa 3600
+main_character = "Na"
+# số tick mỗi giây: 1, 2, 4, 5, 10, 20
+# tăng lên thì mượt hơn, không nhanh hơn
+tick_rate = 5
+# 60 là nhanh gấp 60 lần, để thử. Tối đa 3600
+speed = 1
 
 [clock]
-dayMinutes = 48 # một ngày trong game dài bao nhiêu phút thật
-startTime = "06:00"
-dayStart = "06:00"
-nightStart = "18:00"
+# một ngày trong game dài bao nhiêu phút thật
+day_minutes = 48
+start_time = "06:00"
+day_start = "06:00"
+night_start = "18:00"
 ```
 
 [items.toml](../data/items.toml), mỗi món một khối. Điểm nào không ghi thì là 0:
@@ -554,7 +569,7 @@ minutes = 10
 - Mỗi tiêu chí ở trên có ít nhất một test, tên test chép ý của tiêu chí. Luật chơi test ở `core`. Hai tiến trình, chữ in ra và file lưu test bằng server và CLI thật trong cùng máy, cổng tự chọn, nhịp truyền vào từ test chứ không chờ đồng hồ thật.
 - Test chạy `node dist/game.js` ở một thư mục khác. Riêng `npm link` kiểm tay một lần trước khi xong: `npm link`, `cd /tmp`, `game time`. Kết quả ghi trong mô tả PR.
 - Phần theo dõi nhận màn hình từ ngoài đưa vào: hàm ghi chữ, độ rộng, có phải màn hình thật không, tin báo đổi độ rộng, tin báo Ctrl+C. Vì vậy test đưa vào một màn hình giả, không cần thư viện:
-  - Vẽ đè, 70 và 69 cột, thu hẹp giữa chừng, màu, ghi vào file: so chữ và mã ANSI mà màn hình giả nhận được.
+  - Vẽ đè, 70 và 69 cột, thu hẹp giữa chừng, `--compact`, ghi vào file: so chữ và mã ANSI mà màn hình giả nhận được.
   - Ctrl+C và mất kết nối: màn hình giả nhận được mã hiện lại con trỏ ở cuối.
   - Trước khi xong, kiểm tay một lần trên terminal thật: `game body --watch`, thu hẹp cửa sổ, bấm Ctrl+C. Kết quả ghi trong mô tả PR.
 - Có test so chờ một lần 600 tick với 600 lần một tick, khi chỉ số sát 0, và khi sát 100 mà còn đồ đang ngấm. Kết quả phải y hệt.
@@ -572,6 +587,7 @@ minutes = 10
 - **Chữ trên terminal là tiếng Anh.** Why: An yêu cầu. Từ khớp với tên lệnh và code, dễ tra, dễ tìm trong nhật ký. Rejected: tiếng Việt, chỉ dành cho chữ người chơi thấy trong client.
 - **Một lệnh cho một thứ, thêm `--watch` để theo dõi.** Why: ít lệnh phải nhớ, giống `kubectl get -w`. Rejected: `show` và `monitor` riêng, vì cùng một nội dung.
 - **Theo dõi vẽ đè tại chỗ, có `--log` để in từng dòng.** Why: nhìn gọn như `htop`, khi dò lỗi vẫn cuộn lại được. Rejected: thư viện giao diện terminal, vì chỉ vẽ lại vài dòng, và An muốn lệnh thường.
+- **Không dùng màu.** Why: An muốn CLI đơn giản. Thanh và số đã đủ rõ. Rejected: màu theo mức, vì thêm code và phải xét từng loại terminal.
 - **Số tick và tốc độ là hai cài đặt riêng.** Why: tăng số tick để mượt không được làm nhân vật đói nhanh hơn. Rejected: một cài đặt cho cả hai.
 - **Chưa có túi và nơi chốn.** Why: An cần kiểm cơ chế sinh học trước. Giá phải trả: feature thành phố sẽ đổi dạng file lưu, file cũ không mở được, chấp nhận vì mới là bản thử.
 - **Nhân vật đang chọn lưu ở CLI, không ở thế giới.** Why: giống git, mỗi máy một lựa chọn, sau này nhiều người dùng chung thế giới không giẫm lên nhau. Rejected: ghi mã ở mọi lệnh, vì gõ dài. Lưu ở server, vì server không cần biết.
@@ -581,4 +597,5 @@ minutes = 10
 - **Thế giới chạy riêng, CLI là lệnh gửi vào.** Why: thế giới sống liên tục như game online thật, và phần này là gốc của server sau này. Rejected: CLI tự giữ thế giới, vì tắt CLI là thế giới dừng. TUI, vì An muốn lệnh thường.
 - **CLI là một file JavaScript, cần có Node.** Why: máy An đã có Node để chạy thế giới, file nhỏ, build nhanh, một file cho mọi hệ điều hành. Giá phải trả: CI chỉ kiểm trên Linux, không kiểm macOS và Windows. `esbuild` gộp file, chỉ dùng lúc build. Rejected: file nhị phân kèm sẵn Node, vì nặng cả trăm MB và mỗi hệ điều hành một file. Làm khi cần đưa cho máy không có Node.
 - **Server và CLI nói qua HTTP trên cùng máy.** Why: mỗi lệnh một yêu cầu là vừa, Node có sẵn, không thêm thư viện. Rejected: WebSocket ngay lúc này, vì chỉ cần khi client phải nhận tin liên tục. Thêm vào ở feature server.
+- **Tên mục trong TOML viết snake_case, tên trong code vẫn camelCase.** Why: snake_case là kiểu quen dùng của TOML, camelCase là của TypeScript. Chỗ đổi tên duy nhất là hàm kiểm cấu hình. Giá phải trả: file cài đặt còn tên cũ thì `npm run dev` không mở thế giới và báo mục đó, như `invalid tickRate: unknown key`.
 - **Cấu hình viết bằng TOML, một kiểu cho cả hai file.** Why: ghi chú được ngay trong file, dễ sửa tay, ít bẫy. Giá phải trả: thêm một thư viện nhỏ ở server. Rejected: JSON, vì không ghi chú được và dễ sai dấu phẩy. YAML, vì sai thụt dòng là sai nghĩa, và giờ như `06:00` có thể bị hiểu thành số. DB, vì chưa cần.

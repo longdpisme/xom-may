@@ -1,5 +1,5 @@
-import type { CharRef, Request } from "@city/cli";
 import { type CharacterCommand, STATS, type Stat } from "@city/core";
+import type { CharRef, Request } from "@city/protocol";
 
 type Fields = Readonly<Record<string, unknown>>;
 type Parser = (fields: Fields) => Request | null;
@@ -8,42 +8,58 @@ const PARSERS: Readonly<Record<Request["kind"], Parser>> = {
 	time: () => ({ kind: "time" }),
 	items: () => ({ kind: "items" }),
 	characters: () => ({ kind: "characters" }),
-	bodies: ({ chars }) => (isListOf(chars, isCharRef) ? { kind: "bodies", chars } : null),
+	bodies: ({ chars }) =>
+		isListOf(chars, isCharRef) ? { kind: "bodies", chars } : null,
 	"recent-events": ({ chars }) =>
-		isListOf(chars, isString) ? { kind: "recent-events", chars } : null,
+		isListOf(chars, isString)
+			? { kind: "recent-events", chars }
+			: null,
 	"events-after": ({ after, chars }) =>
 		isListOf(chars, isString) && (after === null || isNumber(after))
 			? { kind: "events-after", after, chars }
 			: null,
-	create: ({ name }) => (isString(name) ? { kind: "create", name } : null),
+	create: ({ name }) =>
+		isString(name) ? { kind: "create", name } : null,
 	act: ({ char, command }) => {
 		const parsed = parseCharacterCommand(command);
 		return isCharRef(char) && parsed !== null
 			? { kind: "act", char, command: parsed }
 			: null;
 	},
-	speed: ({ speed }) => (isNumber(speed) ? { kind: "speed", speed } : null),
+	speed: ({ speed }) =>
+		isNumber(speed) ? { kind: "speed", speed } : null,
 	pause: () => ({ kind: "pause" }),
 	resume: () => ({ kind: "resume" }),
-	wait: ({ seconds }) => (isNumber(seconds) ? { kind: "wait", seconds } : null),
+	wait: ({ seconds }) =>
+		isNumber(seconds) ? { kind: "wait", seconds } : null,
 };
 
 const COMMAND_PARSERS: Readonly<
-	Record<CharacterCommand["kind"], (fields: Fields) => CharacterCommand | null>
+	Record<
+		CharacterCommand["kind"],
+		(fields: Fields) => CharacterCommand | null
+	>
 > = {
-	consume: ({ item }) => (isString(item) ? { kind: "consume", item } : null),
+	consume: ({ item }) =>
+		isString(item) ? { kind: "consume", item } : null,
 	move: ({ to }) =>
-		to === "stand" || to === "walk" || to === "run" ? { kind: "move", to } : null,
+		to === "stand" || to === "walk" || to === "run"
+			? { kind: "move", to }
+			: null,
 	sleep: () => ({ kind: "sleep" }),
 	wake: () => ({ kind: "wake" }),
 	set: ({ stat, points }) =>
-		isStat(stat) && isNumber(points) ? { kind: "set", stat, points } : null,
+		isStat(stat) && isNumber(points)
+			? { kind: "set", stat, points }
+			: null,
 	reset: () => ({ kind: "reset" }),
 };
 
 export function parseRequest(text: string): Request | null {
 	const data = parseJson(text);
-	return isFields(data) && isKeyOf(PARSERS, data.kind) ? PARSERS[data.kind](data) : null;
+	return isFields(data) && isKeyOf(PARSERS, data.kind)
+		? PARSERS[data.kind](data)
+		: null;
 }
 
 function parseCharacterCommand(data: unknown): CharacterCommand | null {
@@ -61,15 +77,25 @@ function parseJson(text: string): unknown {
 }
 
 // Own keys only: "toString" must not reach a parser.
-function isKeyOf<K extends string>(table: Readonly<Record<K, unknown>>, key: unknown): key is K {
+function isKeyOf<K extends string>(
+	table: Readonly<Record<K, unknown>>,
+	key: unknown,
+): key is K {
 	return isString(key) && Object.hasOwn(table, key);
 }
 
 function isFields(value: unknown): value is Fields {
-	return typeof value === "object" && value !== null && !Array.isArray(value);
+	return (
+		typeof value === "object" &&
+		value !== null &&
+		!Array.isArray(value)
+	);
 }
 
-function isListOf<T>(value: unknown, check: (entry: unknown) => entry is T): value is readonly T[] {
+function isListOf<T>(
+	value: unknown,
+	check: (entry: unknown) => entry is T,
+): value is readonly T[] {
 	return Array.isArray(value) && value.every(check);
 }
 

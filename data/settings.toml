@@ -1,9 +1,13 @@
-mainCharacter = "Na"
-tickRate = 5 # số tick mỗi giây: 1, 2, 4, 5, 10, 20. Tăng lên thì mượt hơn, không nhanh hơn
-speed = 1 # 60 là nhanh gấp 60 lần, để thử. Tối đa 3600
+main_character = "Na"
+# số tick mỗi giây: 1, 2, 4, 5, 10, 20
+# tăng lên thì mượt hơn, không nhanh hơn
+tick_rate = 5
+# 60 là nhanh gấp 60 lần, để thử. Tối đa 3600
+speed = 1
 
 [clock]
-dayMinutes = 48 # một ngày trong game dài bao nhiêu phút thật
-startTime = "06:00"
-dayStart = "06:00"
-nightStart = "18:00"
+# một ngày trong game dài bao nhiêu phút thật
+day_minutes = 48
+start_time = "06:00"
+day_start = "06:00"
+night_start = "18:00"

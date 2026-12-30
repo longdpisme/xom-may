@@ -1,11 +1,20 @@
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import { COMMAND_PATH } from "@city/cli";
+import {
+	createServer,
+	type IncomingMessage,
+	type Server,
+	type ServerResponse,
+} from "node:http";
+import { COMMAND_PATH } from "@city/protocol";
 
 const MAX_BODY_BYTES = 16 * 1024;
 const HOST = "127.0.0.1";
 
-export type ListenResult = { kind: "ok"; server: Server; port: number } | { kind: "busy" };
-type BodyResult = { kind: "ok"; text: string } | { kind: "too-large" } | { kind: "aborted" };
+export type ListenResult =
+	{ kind: "ok"; server: Server; port: number } | { kind: "busy" };
+type BodyResult =
+	| { kind: "ok"; text: string }
+	| { kind: "too-large" }
+	| { kind: "aborted" };
 
 export async function listen(port: number): Promise<ListenResult> {
 	const server = createServer();
@@ -28,7 +37,11 @@ export async function listen(port: number): Promise<ListenResult> {
 	});
 }
 
-export function serve(server: Server, port: number, answer: (text: string) => string): void {
+export function serve(
+	server: Server,
+	port: number,
+	answer: (text: string) => string,
+): void {
 	server.on("request", async (request, response) => {
 		const status = checkHeaders(request, port);
 		if (status !== null) {
@@ -43,13 +56,16 @@ export function serve(server: Server, port: number, answer: (text: string) => st
 				reject(request, response, 413);
 				return;
 			case "ok":
-				response.writeHead(200, { "content-type": "application/json" });
+				response.writeHead(200, {
+					"content-type": "application/json",
+				});
 				response.end(answer(body.text));
 		}
 	});
 }
 
-// Host and content type block other web pages open on this machine from sending commands.
+// Host and content type block other web pages open on this machine
+// from sending commands.
 function checkHeaders(request: IncomingMessage, port: number): number | null {
 	const { host, "content-type": contentType } = request.headers;
 	if (host !== `${HOST}:${port}` && host !== `localhost:${port}`) {
@@ -61,7 +77,9 @@ function checkHeaders(request: IncomingMessage, port: number): number | null {
 	if (request.method !== "POST") {
 		return 405;
 	}
-	return contentType?.split(";")[0]?.trim() === "application/json" ? null : 415;
+	return contentType?.split(";")[0]?.trim() === "application/json"
+		? null
+		: 415;
 }
 
 async function readBody(request: IncomingMessage): Promise<BodyResult> {
@@ -81,14 +99,21 @@ async function readBody(request: IncomingMessage): Promise<BodyResult> {
 			chunks.push(chunk);
 		});
 		request.on("end", () =>
-			resolve({ kind: "ok", text: Buffer.concat(chunks).toString() }),
+			resolve({
+				kind: "ok",
+				text: Buffer.concat(chunks).toString(),
+			}),
 		);
 		request.on("error", () => resolve({ kind: "aborted" }));
 		request.on("close", () => resolve({ kind: "aborted" }));
 	});
 }
 
-function reject(request: IncomingMessage, response: ServerResponse, status: number): void {
+function reject(
+	request: IncomingMessage,
+	response: ServerResponse,
+	status: number,
+): void {
 	response.writeHead(status, { connection: "close" });
 	response.end(() => request.destroy());
 }

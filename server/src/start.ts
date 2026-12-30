@@ -1,8 +1,20 @@
 import { randomUUID } from "node:crypto";
 import type { Server } from "node:http";
-import { clockText, type Envelope, type EventView, eventLine, type Response } from "@city/cli";
 import { clock } from "@city/core";
-import { appendEvents, loadItems, loadSettings, loadWorld, saveWorld } from "./files.ts";
+import {
+	clockText,
+	type Envelope,
+	type EventView,
+	eventLine,
+	type Response,
+} from "@city/protocol";
+import {
+	appendEvents,
+	loadItems,
+	loadSettings,
+	loadWorld,
+	saveWorld,
+} from "./files.ts";
 import { beat, type Change, type Game, handle, openGame } from "./game.ts";
 import { listen, serve } from "./http.ts";
 import { parseRequest } from "./request.ts";
@@ -19,12 +31,17 @@ export type StartOptions = {
 	readonly paths: Paths;
 	readonly print: (line: string) => void;
 	readonly now: () => Date;
-	// Calls back every `ms` until the returned function is called. Tests beat by hand.
+	// Calls back every `ms` until the returned function is called.
+	// Tests beat by hand.
 	readonly every: (ms: number, work: () => void) => () => void;
 };
 
-export type Running = { readonly port: number; readonly stop: () => Promise<void> };
-export type StartResult = { kind: "ok"; running: Running } | { kind: "error"; message: string };
+export type Running = {
+	readonly port: number;
+	readonly stop: () => Promise<void>;
+};
+export type StartResult =
+	{ kind: "ok"; running: Running } | { kind: "error"; message: string };
 
 const MS_PER_SECOND = 1000;
 
@@ -38,7 +55,8 @@ export async function start(options: StartOptions): Promise<StartResult> {
 	if (items.kind === "error") {
 		return items;
 	}
-	// Port first, save second: a second world on the same port must not touch the save.
+	// Port first, save second: a second world on the same port
+	// must not touch the save.
 	const listening = await listen(port);
 	if (listening.kind === "busy") {
 		return { kind: "error", message: busyText(port) };
@@ -104,7 +122,10 @@ function save(game: Game, { paths, print }: StartOptions): void {
 	}
 }
 
-function announce(fresh: readonly EventView[], { paths, print, now }: StartOptions): void {
+function announce(
+	fresh: readonly EventView[],
+	{ paths, print, now }: StartOptions,
+): void {
 	if (fresh.length === 0) {
 		return;
 	}
@@ -113,14 +134,23 @@ function announce(fresh: readonly EventView[], { paths, print, now }: StartOptio
 	}
 	const logged = appendEvents(paths.events, fresh, now());
 	if (logged.kind === "error") {
-		print(`Warning: cannot write ${paths.events}: ${logged.message}`);
+		print(
+			`Warning: cannot write ${paths.events}: ${logged.message}`,
+		);
 	}
 }
 
 function respond(game: Game, text: string): Change & { response: Response } {
 	const request = parseRequest(text);
 	return request === null
-		? { game, fresh: [], response: { kind: "error", error: { kind: "bad-request" } } }
+		? {
+				game,
+				fresh: [],
+				response: {
+					kind: "error",
+					error: { kind: "bad-request" },
+				},
+			}
 		: handle(game, request);
 }
 

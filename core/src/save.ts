@@ -1,13 +1,20 @@
 import { MAX_CHARACTERS } from "./commands.ts";
 import { isIntegerBetween } from "./config.ts";
-import { ACTIVITIES, type Activity, type Body, type Digesting, FULL } from "./health/index.ts";
+import {
+	ACTIVITIES,
+	type Activity,
+	type Body,
+	type Digesting,
+	FULL,
+} from "./health/index.ts";
 import { parseName } from "./names.ts";
 import type { Character, World } from "./world.ts";
 
 const VERSION = 1;
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-export type DecodeResult = { kind: "ok"; world: World } | { kind: "error"; where: string };
+export type DecodeResult =
+	{ kind: "ok"; world: World } | { kind: "error"; where: string };
 
 export function encode(world: World): string {
 	return JSON.stringify({ version: VERSION, ...world });
@@ -31,7 +38,10 @@ export function decode(text: string): DecodeResult {
 	const decoded: Character[] = [];
 	for (const [index, entry] of characters.entries()) {
 		const character = decodeCharacter(entry);
-		if (character === null || decoded.some((other) => other.id === character.id)) {
+		if (
+			character === null ||
+			decoded.some((other) => other.id === character.id)
+		) {
 			return { kind: "error", where: `characters[${index}]` };
 		}
 		decoded.push(character);
@@ -40,13 +50,21 @@ export function decode(text: string): DecodeResult {
 }
 
 function decodeCharacter(data: unknown): Character | null {
-	if (!isRecord(data) || typeof data.id !== "string" || !ID_PATTERN.test(data.id)) {
+	if (
+		!isRecord(data) ||
+		typeof data.id !== "string" ||
+		!ID_PATTERN.test(data.id)
+	) {
 		return null;
 	}
 	const { id, name, activity } = data;
 	const parsedName = typeof name === "string" ? parseName(name) : null;
 	const body = decodeBody(data.body);
-	if (parsedName?.kind !== "ok" || !isActivity(activity) || body === null) {
+	if (
+		parsedName?.kind !== "ok" ||
+		!isActivity(activity) ||
+		body === null
+	) {
 		return null;
 	}
 	return { id, name: parsedName.name, activity, body };
@@ -57,7 +75,9 @@ function decodeBody(data: unknown): Body | null {
 		return null;
 	}
 	const { food, water, energy, stamina } = data;
-	const digesting = data.digesting.map(decodeDigesting).filter((meal) => meal !== null);
+	const digesting = data.digesting
+		.map(decodeDigesting)
+		.filter((meal) => meal !== null);
 	const valid =
 		isParts(food) &&
 		isParts(water) &&
@@ -91,7 +111,11 @@ function parseJson(text: string): unknown {
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return typeof value === "object" && value !== null && !Array.isArray(value);
+	return (
+		typeof value === "object" &&
+		value !== null &&
+		!Array.isArray(value)
+	);
 }
 
 function isActivity(value: unknown): value is Activity {

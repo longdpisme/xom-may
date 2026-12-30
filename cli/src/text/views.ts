@@ -1,7 +1,19 @@
-import { type Clock, type Gauge, type Item, type Trend, toWholePoints } from "@city/core";
-import type { BodyView, CharacterView } from "../protocol.ts";
-import { barText, paint } from "./bar.ts";
-import { ACTIVITY_LABELS, dayTimeText, STAT_LABELS } from "./labels.ts";
+import {
+	type Clock,
+	type Gauge,
+	type Item,
+	type Trend,
+	toWholePoints,
+} from "@city/core";
+import type { BodyView, CharacterView } from "@city/protocol";
+import {
+	ACTIVITY_LABELS,
+	dayTimeText,
+	padName,
+	STAT_LABELS,
+	statName,
+} from "@city/protocol";
+import { barText } from "./bar.ts";
 import { decimalText, rateText } from "./numbers.ts";
 
 const TREND_LABELS: Readonly<Record<Trend, string>> = {
@@ -12,31 +24,43 @@ const TREND_LABELS: Readonly<Record<Trend, string>> = {
 const LABEL_WIDTH = 7;
 
 export function stateText(body: BodyView): string {
-	return `${ACTIVITY_LABELS[body.activity]}${body.tired ? ", tired" : ""}`;
+	const activity = ACTIVITY_LABELS[body.activity];
+	return body.tired ? `${activity}, tired` : activity;
 }
 
-export function bodyLines(body: BodyView, color: boolean): readonly string[] {
+export function bodyLines(body: BodyView): readonly string[] {
 	return [
 		`${body.name}, ${stateText(body)}`,
-		...body.gauges.map((gauge) => gaugeLine(gauge, color)),
+		...body.gauges.map(gaugeLine),
 	];
 }
 
-function gaugeLine(gauge: Gauge, color: boolean): string {
+function gaugeLine(gauge: Gauge): string {
 	const label = STAT_LABELS[gauge.stat].padEnd(LABEL_WIDTH);
-	const bar = paint(barText(gauge), gauge.parts, color);
-	const pending = gauge.pending > 0 ? `, digesting ${toWholePoints(gauge.pending)}` : "";
-	return `${label} ${bar} ${gauge.points} ${TREND_LABELS[gauge.trend]}${pending}`;
+	const pending =
+		gauge.pending > 0
+			? `, digesting ${toWholePoints(gauge.pending)}`
+			: "";
+	const trend = TREND_LABELS[gauge.trend];
+	return `${label} ${barText(gauge)} ${gauge.points} ${trend}${pending}`;
 }
 
 export function bodyLogLine(clock: Clock, body: BodyView): string {
 	const gauges = body.gauges.map((gauge) => {
 		const pending =
-			gauge.pending > 0 ? `, digesting ${decimalText(gauge.pending)}` : "";
-		const label = STAT_LABELS[gauge.stat].toLowerCase();
-		return `${label} ${decimalText(gauge.parts)} (${rateText(gauge)}${pending})`;
+			gauge.pending > 0
+				? `, digesting ${decimalText(gauge.pending)}`
+				: "";
+		const value = decimalText(gauge.parts);
+		const change = `${rateText(gauge)}${pending}`;
+		return `${statName(gauge.stat)} ${value} (${change})`;
 	});
-	return [dayTimeText(clock), body.name, stateText(body), ...gauges].join(" | ");
+	return [
+		dayTimeText(clock),
+		padName(body.name),
+		stateText(body),
+		...gauges,
+	].join(" | ");
 }
 
 export function characterLines(
@@ -60,10 +84,16 @@ export function itemLines(items: readonly Item[]): readonly string[] {
 		String(water),
 		`${minutes} min`,
 	]);
-	return alignColumns([["CODE", "NAME", "FOOD", "WATER", "DIGESTS IN"], ...rows], "  ");
+	return alignColumns(
+		[["CODE", "NAME", "FOOD", "WATER", "DIGESTS IN"], ...rows],
+		"  ",
+	);
 }
 
-function alignColumns(rows: readonly (readonly string[])[], gap: string): readonly string[] {
+function alignColumns(
+	rows: readonly (readonly string[])[],
+	gap: string,
+): readonly string[] {
 	const widths = (rows[0] ?? []).map((_, column) =>
 		Math.max(...rows.map((row) => (row[column] ?? "").length)),
 	);

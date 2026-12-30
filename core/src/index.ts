@@ -1,6 +1,11 @@
 export { advance, unitsPerTick } from "./advance.ts";
 export { type Clock, clock, clockAt } from "./clock.ts";
-export { apply, type CharacterCommand, type Command, type CommandError } from "./commands.ts";
+export {
+	apply,
+	type CharacterCommand,
+	type Command,
+	type CommandError,
+} from "./commands.ts";
 export {
 	type ConfigError,
 	type ConfigRule,
@@ -22,6 +27,7 @@ export {
 	type Trend,
 	toWholePoints,
 } from "./health/index.ts";
+export { MAX_NAME_LENGTH } from "./names.ts";
 export { decode, encode } from "./save.ts";
 export { unreachable } from "./unreachable.ts";
 export {

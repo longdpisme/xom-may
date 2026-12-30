@@ -10,6 +10,7 @@ import type {
 
 export const DEFAULT_PORT = 4600;
 export const COMMAND_PATH = "/command";
+export const BAD_PORT_TEXT = "PORT must be an integer from 1 to 65535.";
 const MAX_PORT = 65535;
 
 // null: PORT is set but is not a port.
@@ -18,7 +19,9 @@ export function parsePort(text: string | undefined): number | null {
 		return DEFAULT_PORT;
 	}
 	const port = Number(text);
-	return Number.isInteger(port) && port >= 1 && port <= MAX_PORT ? port : null;
+	return Number.isInteger(port) && port >= 1 && port <= MAX_PORT
+		? port
+		: null;
 }
 
 // null: the character created first. Only the CLI knows who is selected.
@@ -30,7 +33,11 @@ export type Request =
 	| { kind: "characters" }
 	| { kind: "bodies"; chars: readonly CharRef[] }
 	| { kind: "recent-events"; chars: readonly string[] }
-	| { kind: "events-after"; after: number | null; chars: readonly string[] }
+	| {
+			kind: "events-after";
+			after: number | null;
+			chars: readonly string[];
+	  }
 	| { kind: "create"; name: string }
 	| { kind: "act"; char: CharRef; command: CharacterCommand }
 	| { kind: "speed"; speed: number }
@@ -69,13 +76,30 @@ export type Response =
 	| { kind: "time"; clock: Clock; tickRate: number }
 	| { kind: "items"; items: readonly Item[] }
 	| { kind: "characters"; characters: readonly CharacterView[] }
-	| { kind: "bodies"; clock: Clock; tickRate: number; bodies: readonly BodyView[] }
-	| { kind: "events"; events: readonly EventView[]; last: number; missed: number }
+	| {
+			kind: "bodies";
+			clock: Clock;
+			tickRate: number;
+			bodies: readonly BodyView[];
+	  }
+	| {
+			kind: "events";
+			events: readonly EventView[];
+			last: number;
+			missed: number;
+	  }
 	| { kind: "created"; character: CharacterView }
-	| { kind: "acted"; character: CharacterView; events: readonly EventView[] }
+	| {
+			kind: "acted";
+			character: CharacterView;
+			events: readonly EventView[];
+	  }
 	| { kind: "speed"; speed: number }
 	| { kind: "paused" }
 	| { kind: "resumed" };
 
 // A new session id means the world was restarted.
-export type Envelope = { readonly session: string; readonly response: Response };
+export type Envelope = {
+	readonly session: string;
+	readonly response: Response;
+};

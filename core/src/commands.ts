@@ -1,8 +1,21 @@
 import { type Item, isIntegerBetween } from "./config.ts";
-import { type Activity, consume, MAX_POINTS, newBody, type Stat, setStat } from "./health/index.ts";
+import {
+	type Activity,
+	consume,
+	MAX_POINTS,
+	newBody,
+	type Stat,
+	setStat,
+} from "./health/index.ts";
 import { makeId, parseName, sameName } from "./names.ts";
 import { unreachable } from "./unreachable.ts";
-import { type Character, type EventBody, toEvents, type World, type WorldEvent } from "./world.ts";
+import {
+	type Character,
+	type EventBody,
+	toEvents,
+	type World,
+	type WorldEvent,
+} from "./world.ts";
 
 export const MAX_CHARACTERS = 20;
 
@@ -40,12 +53,21 @@ type CharacterResult =
 	| { kind: "ok"; character: Character; events: readonly EventBody[] }
 	| { kind: "error"; error: CommandError };
 
-export function apply(world: World, items: readonly Item[], command: Command): ApplyResult {
+export function apply(
+	world: World,
+	items: readonly Item[],
+	command: Command,
+): ApplyResult {
 	switch (command.kind) {
 		case "create":
 			return create(world, command.name);
 		case "character":
-			return applyTo(world, items, command.id, command.command);
+			return applyTo(
+				world,
+				items,
+				command.id,
+				command.command,
+			);
 		default:
 			return unreachable(command);
 	}
@@ -61,7 +83,10 @@ function create(world: World, rawName: string): ApplyResult {
 		return fail({ kind: "duplicate-name", name });
 	}
 	if (world.characters.length >= MAX_CHARACTERS) {
-		return fail({ kind: "too-many-characters", max: MAX_CHARACTERS });
+		return fail({
+			kind: "too-many-characters",
+			max: MAX_CHARACTERS,
+		});
 	}
 	const taken = world.characters.map((other) => other.id);
 	const character: Character = {
@@ -72,7 +97,10 @@ function create(world: World, rawName: string): ApplyResult {
 	};
 	return {
 		kind: "ok",
-		world: { ...world, characters: [...world.characters, character] },
+		world: {
+			...world,
+			characters: [...world.characters, character],
+		},
 		events: toEvents(world.time, character, [{ kind: "created" }]),
 	};
 }
@@ -83,7 +111,9 @@ function applyTo(
 	id: string,
 	command: CharacterCommand,
 ): ApplyResult {
-	const target = world.characters.find((character) => character.id === id);
+	const target = world.characters.find(
+		(character) => character.id === id,
+	);
 	if (target === undefined) {
 		return fail({ kind: "unknown-character", id });
 	}
@@ -106,7 +136,10 @@ function applyTo(
 	};
 }
 
-function applyAsleep(character: Character, command: CharacterCommand): CharacterResult {
+function applyAsleep(
+	character: Character,
+	command: CharacterCommand,
+): CharacterResult {
 	switch (command.kind) {
 		case "wake":
 			return changeActivity(character, "stand");
@@ -144,7 +177,11 @@ function applyAwake(
 	}
 }
 
-function consumeItem(character: Character, items: readonly Item[], code: string): CharacterResult {
+function consumeItem(
+	character: Character,
+	items: readonly Item[],
+	code: string,
+): CharacterResult {
 	const item = items.find((entry) => entry.code === code);
 	if (item === undefined) {
 		return fail({ kind: "unknown-item", code });
@@ -167,11 +204,16 @@ function consumeItem(character: Character, items: readonly Item[], code: string)
 	}
 }
 
-function move(character: Character, to: "stand" | "walk" | "run"): CharacterResult {
+function move(
+	character: Character,
+	to: "stand" | "walk" | "run",
+): CharacterResult {
 	if (to === "run" && character.body.stamina === 0) {
 		return fail({ kind: "no-stamina" });
 	}
-	return character.activity === to ? done(character, []) : changeActivity(character, to);
+	return character.activity === to
+		? done(character, [])
+		: changeActivity(character, to);
 }
 
 function changeActivity(character: Character, to: Activity): CharacterResult {
@@ -183,28 +225,47 @@ function changeActivity(character: Character, to: Activity): CharacterResult {
 function applyDev(character: Character, command: DevCommand): CharacterResult {
 	switch (command.kind) {
 		case "set":
-			return setPoints(character, command.stat, command.points);
+			return setPoints(
+				character,
+				command.stat,
+				command.points,
+			);
 		case "reset":
-			return done({ ...character, activity: "stand", body: newBody() }, [
-				{ kind: "reset" },
-			]);
+			return done(
+				{
+					...character,
+					activity: "stand",
+					body: newBody(),
+				},
+				[{ kind: "reset" }],
+			);
 		default:
 			return unreachable(command);
 	}
 }
 
-function setPoints(character: Character, stat: Stat, points: number): CharacterResult {
+function setPoints(
+	character: Character,
+	stat: Stat,
+	points: number,
+): CharacterResult {
 	if (!isIntegerBetween(points, 0, MAX_POINTS)) {
 		return fail({ kind: "bad-points" });
 	}
 	const { body, emptied } = setStat(character.body, stat, points);
 	return done({ ...character, body }, [
 		{ kind: "stat-set", stat, points },
-		...emptied.map((empty) => ({ kind: "empty" as const, stat: empty })),
+		...emptied.map((empty) => ({
+			kind: "empty" as const,
+			stat: empty,
+		})),
 	]);
 }
 
-function done(character: Character, events: readonly EventBody[]): CharacterResult {
+function done(
+	character: Character,
+	events: readonly EventBody[],
+): CharacterResult {
 	return { kind: "ok", character, events };
 }
 

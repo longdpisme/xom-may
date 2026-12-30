@@ -15,7 +15,9 @@ beforeAll(async () => {
 
 async function freePort(): Promise<number> {
 	const server = createServer();
-	await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+	await new Promise<void>((resolve) =>
+		server.listen(0, "127.0.0.1", resolve),
+	);
 	const { port } = server.address() as AddressInfo;
 	await new Promise((resolve) => server.close(resolve));
 	return port;
@@ -30,17 +32,28 @@ test("the dev process and dist/game.js, run from another folder, work together",
 		EVENTS: folder.events,
 		GAME_CONFIG: folder.selection,
 	};
-	const world = spawn(process.execPath, ["server/src/main.ts"], { cwd: ROOT, env });
+	const world = spawn(process.execPath, ["server/src/main.ts"], {
+		cwd: ROOT,
+		env,
+	});
 	onTestFinished(() => {
 		world.kill("SIGKILL");
 	});
 	await new Promise((resolve) => world.stdout.once("data", resolve));
 	const game = (...args: string[]) =>
-		exec(process.execPath, [`${ROOT}dist/game.js`, ...args], { cwd: folder.dir, env });
-	expect((await game("char", "eat", "pho")).stdout).toContain("consumed Phở");
+		exec(process.execPath, [`${ROOT}dist/game.js`, ...args], {
+			cwd: folder.dir,
+			env,
+		});
+	expect((await game("char", "eat", "pho")).stdout).toContain(
+		"consumed Phở",
+	);
 	expect((await game("body")).stdout).toContain("digesting 40");
 
-	const second = exec(process.execPath, ["server/src/main.ts"], { cwd: ROOT, env });
+	const second = exec(process.execPath, ["server/src/main.ts"], {
+		cwd: ROOT,
+		env,
+	});
 	await expect(second).rejects.toMatchObject({
 		code: 1,
 		stderr: expect.stringContaining("Port"),
