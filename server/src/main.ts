@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+import { unreachable } from "@city/core";
 import { BAD_PORT_TEXT, parsePort } from "@city/protocol";
 import { type StartResult, start } from "./start.ts";
 
@@ -41,5 +42,8 @@ switch (result.kind) {
 		};
 		process.once("SIGINT", quit);
 		process.once("SIGTERM", quit);
+		break;
 	}
+	default:
+		unreachable(result);
 }
