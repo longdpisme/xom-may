@@ -48,17 +48,20 @@ test("core imports nothing outside core, health nothing outside health", () => {
 });
 
 test.each([
-	["world.ts", 'import x from "smol-toml";'],
-	["world.ts", 'import { readFileSync } from "node:fs";'],
-	["world.ts", 'import type { X } from "../../cli/src/protocol.ts";'],
-	["world.ts", 'export * from "../../server/src/game.ts";'],
-	["world.ts", 'import "node:net";'],
-	["health/step.ts", 'import { clock } from "../clock.ts";'],
-	["world.ts", "const at = new Date();"],
-	["world.ts", "const at = Date.now();"],
-	["world.ts", "const x = Math.random();"],
-	["world.ts", 'const x = await import("./clock.ts");'],
-	["world.ts", "class World {}"],
+	["world/world.ts", 'import x from "smol-toml";'],
+	["world/world.ts", 'import { readFileSync } from "node:fs";'],
+	[
+		"world/world.ts",
+		'import type { X } from "../../../cli/src/args.ts";',
+	],
+	["world/world.ts", 'export * from "../../../server/src/game/game.ts";'],
+	["world/world.ts", 'import "node:net";'],
+	["health/step.ts", 'import { clockAt } from "../time/index.ts";'],
+	["world/world.ts", "const at = new Date();"],
+	["world/world.ts", "const at = Date.now();"],
+	["world/world.ts", "const x = Math.random();"],
+	["world/world.ts", 'const x = await import("./clock.ts");'],
+	["world/world.ts", "class World {}"],
 ])("the check catches %s: %s", (file, source) => {
 	expect(violations(join(CORE, file), source)).toHaveLength(1);
 });

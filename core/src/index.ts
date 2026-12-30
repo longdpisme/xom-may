@@ -1,21 +1,4 @@
-export { advance, unitsPerTick } from "./advance.ts";
-export { type Clock, clock, clockAt } from "./clock.ts";
-export {
-	apply,
-	type CharacterCommand,
-	type Command,
-	type CommandError,
-} from "./commands.ts";
-export {
-	type ConfigError,
-	type ConfigRule,
-	type Item,
-	isIntegerBetween,
-	MAX_SPEED,
-	parseItems,
-	parseSettings,
-	type Settings,
-} from "./config.ts";
+export { type Character, MAX_NAME_LENGTH } from "./characters/index.ts";
 export {
 	type Activity,
 	type Gauge,
@@ -27,13 +10,12 @@ export {
 	type Trend,
 	toWholePoints,
 } from "./health/index.ts";
-export { MAX_NAME_LENGTH } from "./names.ts";
-export { decode, encode } from "./save.ts";
-export { unreachable } from "./unreachable.ts";
+export { type Item, parseItems } from "./items/index.ts";
 export {
-	type Character,
-	createWorld,
-	type EventBody,
-	type World,
-	type WorldEvent,
-} from "./world.ts";
+	type ConfigError,
+	type ConfigRule,
+	isIntegerBetween,
+	unreachable,
+} from "./shared/index.ts";
+export { type Clock, clockAt } from "./time/index.ts";
+export * from "./world/index.ts";

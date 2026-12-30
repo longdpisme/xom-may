@@ -62,8 +62,14 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 ```text
 data/settings.toml   Cài đặt thế giới, sửa bằng tay.
 data/items.toml      Danh sách món, sửa bằng tay.
-server/src/          Tiến trình của `npm run dev`: cấu hình, nhịp tick, HTTP, DB.
+server/src/start.ts  Mở mọi thứ theo thứ tự rồi nối các phần dưới đây lại.
+server/src/game/     Thế giới đang chạy: nhịp tick, trả lời lệnh, sự kiện gần đây.
+server/src/http/     Nhận và kiểm yêu cầu.
+server/src/storage/  Đọc cấu hình, lưu thế giới, ghi nhật ký.
 ```
+
+- `game` không biết dữ liệu nằm ở file hay DB. Nó chỉ cần hai kiểu trong [ports.ts](../server/src/game/ports.ts): đọc và lưu thế giới, ghi sự kiện. `storage` làm theo hai kiểu đó, `start.ts` đưa vào. Đổi cách lưu thì chỉ sửa `storage` và một dòng ở [start.ts](../server/src/start.ts).
+- `http` và `game` không biết nhau. Test kiểm các ranh giới này, xem [parts.test.ts](../e2e/parts.test.ts).
 
 **Hai tiến trình**
 

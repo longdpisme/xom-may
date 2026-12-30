@@ -17,7 +17,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 | Nhân vật đang chọn | File riêng của CLI, như cũ |
 | Tốc độ của chỉ số, chỉ số lúc đầu, số nhân vật tối đa | Trong code, như cũ |
 
-- Mỗi thế giới một DB, là một file. Món, nhân vật, và túi đồ sau này nằm chung file đó, để liên kết và lưu cùng lúc được. Tắt thế giới rồi chép hoặc xóa file đó là sao lưu hoặc làm lại. Sau này có nhiều thế giới thì mỗi thế giới một file riêng.
+- Mỗi thế giới một DB, là một file. Món, nhân vật, và túi đồ sau này nằm chung file đó, để liên kết và lưu cùng lúc được. Tắt thế giới bằng Ctrl+C rồi chép hoặc xóa file đó là sao lưu hoặc làm lại. Sau này có nhiều thế giới thì mỗi thế giới một file riêng.
 - File mặc định là `city.db` ở thư mục gốc, đổi bằng biến môi trường `SAVE`. Tắt rồi xóa `city.db` là có thế giới mới, kể cả khi file phụ cũ còn sót lại.
 - `city.db` và mọi file phụ SQLite tạo cạnh nó không vào git.
 - Game Core không biết có DB. Chỉ server đọc và ghi.
@@ -55,7 +55,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 - Đọc `city.save.json` của bản cũ. Bản này mở thế giới mới và không đụng file cũ, vì mới là bản thử.
 - Trang quản trị, sửa món lúc đang chạy.
 - Loại món, túi đồ, đồ đạc: feature thành phố.
-- Nhiều thế giới cùng lúc, DB tài khoản dùng chung cho mọi thế giới: chưa thuộc feature nào, mới là ý sau này trong [foundation.md](foundation.md).
+- Nhiều thế giới cùng lúc: chưa thuộc feature nào, mới là ý sau này trong [foundation.md](foundation.md).
 - Nhiều người chơi, Postgres, sao lưu tự động.
 
 ### Acceptance criteria
@@ -86,13 +86,14 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 **Thư mục**
 
 ```text
-server/src/database.ts     Mở, khóa, nạp món, đọc và ghi thế giới.
-server/src/migrations.ts   Các bước tạo và nâng cấp bảng, theo thứ tự.
-core/src/save.ts           Kiểm dữ liệu đọc lên có thành thế giới hợp lệ không. Không còn JSON.
+server/src/storage/database.ts     Mở, khóa, nạp món, đọc và ghi thế giới.
+server/src/storage/migrations.ts   Các bước tạo và nâng cấp bảng, theo thứ tự.
+core/src/world/save.ts             Kiểm dữ liệu đọc lên có thành thế giới hợp lệ không. Không còn JSON.
 ```
 
 - Dùng `node:sqlite` có sẵn trong Node 26. Không thêm thư viện.
 - `core` nhận dữ liệu thường, trả thế giới hoặc chỗ sai. Nó không biết dữ liệu đến từ đâu.
+- `game` vẫn chỉ biết kiểu đọc và lưu thế giới trong [ports.ts](../server/src/game/ports.ts). [start.ts](../server/src/start.ts) mở DB lúc đầu và đóng lúc cuối. Bảng trong [parts.test.ts](../e2e/parts.test.ts) cho thêm `node:sqlite`, chỉ cho `storage`.
 
 **Bảng**
 
@@ -160,22 +161,23 @@ flowchart TD
 
 **Lưu**
 
-- Một giao dịch: ghi `world.time`, xóa `characters` và `digesting`, ghi lại hết. Thử trên máy này với 20 nhân vật, mỗi người 20 món đang ngấm: thường dưới 1 ms, chậm nhất 5 ms.
+- Một giao dịch: ghi `world.time`, thêm hoặc sửa từng dòng `characters` theo `id`, xóa nhân vật không còn, rồi xóa và ghi lại `digesting`. Không xóa rồi tạo lại nhân vật, để sau này túi đồ trỏ tới nhân vật mà không bị mất theo. Thử cách xóa hết rồi ghi lại, nặng hơn cách này, trên máy này với 20 nhân vật, mỗi người 20 món đang ngấm: thường dưới 1 ms, chậm nhất 5 ms.
 - Chế độ `WAL`, để công cụ khác đọc lâu cũng không chặn việc lưu. `synchronous = FULL`, để mất điện không mất lần đã lưu.
 - Công cụ khác đang giữ quyền ghi thì chờ tối đa 200 ms, rồi in cảnh báo và để lần sau. Lâu hơn thì nhịp game bị khựng.
-- Tắt bằng Ctrl+C thì lưu, đóng DB, gộp hết vào `city.db`. Sao lưu lúc này là chép một file. Đang chạy thì đừng chép, vì dữ liệu mới có thể còn ở file phụ.
+- Tắt bằng Ctrl+C thì lưu, đóng DB, gộp hết vào `city.db`. Sao lưu lúc này là chép một file. Đang chạy, hoặc vừa bị tắt ngang, thì đừng chép riêng `city.db`, vì dữ liệu mới có thể còn ở file phụ. Mở lại rồi tắt bằng Ctrl+C, sau đó mới chép. Ghi điều này vào [README.md](../README.md).
 - [.gitignore](../.gitignore) bỏ qua `*.db` và `*.db-*`.
 
 **Kiểm**
 
 - Test chạy trên file thật trong thư mục tạm. Nhịp do test gọi.
 - Tiêu chí `kill -9` và mở lần hai chạy bằng tiến trình thật, vì khóa là của tiến trình.
+- Nạp món bị ngắt: test đưa vào danh sách mà món cuối có điểm lẻ 1,5. Bảng `STRICT` từ chối giữa giao dịch, rồi test xem danh sách cũ còn nguyên.
 - Nâng cấp: hàm mở DB nhận danh sách bước, test đưa vào danh sách có thêm một bước mẫu.
 
 ### Decisions
 
 - **`node:sqlite`.** Why: có sẵn, không phải biên dịch gì khi cài. Giá phải trả: Node 26 mới xếp phần này là bản gần chính thức (release candidate), nên mọi lệnh gọi nằm gọn trong `database.ts`. Rejected: `better-sqlite3`, vì thêm một thư viện phải biên dịch theo từng máy. ORM, vì mới có bốn bảng.
 - **Mỗi thứ một cột, không nhét JSON vào một ô.** Why: xem và tìm được bằng công cụ SQLite, sau này túi đồ trỏ tới nhân vật được. Rejected: một ô JSON cho cả thế giới, vì chỉ là file cũ đặt trong DB.
-- **Mỗi lần lưu ghi lại cả thế giới.** Why: ít code, không thể quên một thay đổi, và đủ nhanh cho 20 nhân vật. Rejected: chỉ ghi phần đổi, vì phức tạp mà chưa cần. Xem lại khi làm server nhiều người.
+- **Mỗi lần lưu ghi cả thế giới.** Why: ít code, không thể quên một thay đổi, và đủ nhanh cho 20 nhân vật. Rejected: chỉ ghi phần đổi, vì phức tạp mà chưa cần. Xem lại ở feature thành phố, khi có túi đồ, và khi làm server nhiều người.
 - **Khóa bằng file SQLite riêng.** Why: tự nhả khi tiến trình chết. Rejected: ghi mã tiến trình vào file, vì `kill -9` để lại khóa cũ. Khóa thẳng `city.db`, vì công cụ khác không đọc được nữa.
 - **[items.toml](../data/items.toml) là bản gốc, DB là bản nạp.** Why: An chốt. Thay đổi món xem được trong PR, thế giới nào cũng chung một bộ món. Rejected: sửa thẳng trong DB, vì chưa có trang quản trị và phải sửa từng file. Xem lại khi có trang đó.

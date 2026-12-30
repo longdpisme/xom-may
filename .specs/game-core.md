@@ -193,9 +193,17 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 **Thư mục**
 
 ```text
-core/src/health/     Bộ máy sức khỏe. Không import gì ngoài thư mục này.
-core/src/            Thế giới, đồng hồ, lệnh, kiểm cấu hình, đổi dữ liệu.
+core/src/health/      Bộ máy sức khỏe: chỉ số, tiêu hóa. Không import gì ngoài thư mục này.
+core/src/time/        Đồng hồ, ngày đêm.
+core/src/items/       Món là gì, kiểm danh sách món.
+core/src/characters/  Nhân vật, tên.
+core/src/world/       Ghép các phần trên: lệnh, tick, sự kiện, cài đặt, đổi dữ liệu.
+core/src/shared/      Hàm kiểm dữ liệu và `unreachable`, phần nào cũng dùng được trừ `health`.
 ```
+
+- Mỗi thư mục là một lĩnh vực. Lĩnh vực mới, như túi đồ, là một thư mục mới, tạo khi làm tới.
+- Chỉ `world` được ghép các lĩnh vực với nhau. `time`, `items`, `characters` chỉ được dùng `health` và `shared`.
+- Phần này gọi phần kia qua `index.ts`, không gọi thẳng file bên trong.
 
 **Dữ liệu**
 
@@ -302,12 +310,14 @@ Tốc độ nằm trong một bảng, tính bằng số phần mỗi 1/20 giây.
 - Ranh giới kiểm bằng một test quét mã nguồn, chạy trong CI:
   - File trong [core/src/](../core/src/) chỉ được import đường dẫn tương đối nằm trong thư mục đó. Import gói ngoài, `node:`, `../../cli` hay `../../server` là lỗi.
   - File trong [core/src/health/](../core/src/health/) chỉ được import trong thư mục đó.
+  - Các thư mục khác chỉ được import đúng những phần đã cho phép, qua `index.ts`. Bảng cho phép nằm ở [parts.test.ts](../e2e/parts.test.ts). Thêm thư mục mà không khai trong bảng là lỗi.
   - Không file nào trong [core/src/](../core/src/) dùng `Date`, `Math.random` hay `import()` động, và không khai báo `class`.
   - Chính test này có các mẫu sai cố ý, mỗi loại một mẫu, và phải bắt được hết.
 - Ngoài ra [core/package.json](../core/package.json) không có dependency, và type check của `core` không có kiểu của Node hay trình duyệt.
 
 ### Decisions
 
+- **Chia thư mục theo lĩnh vực, như bounded context của DDD.** Why: túi đồ, đồ đạc, nơi chốn sắp vào, mỗi thứ có một chỗ riêng và không dính nhau. Rejected: DDD đầy đủ, có class Entity, Repository và ba tầng thư mục trong từng phần, vì code còn nhỏ, thêm nhiều file mà luật không rõ hơn.
 - **Chỉ số lưu bằng số nguyên, 14400 phần mỗi điểm.** Why: cộng số nguyên không có sai số, nên chờ một lần hay chia nhỏ đều ra y hệt. 14400 đủ để mọi tốc độ trong bảng là số nguyên ở cả 20 tick mỗi giây. Rejected: số thực, vì sai số cộng dồn làm hai cách chờ lệch nhau.
 - **Chưa có túi và nơi chốn.** Why: An cần kiểm cơ chế sinh học trước. Giá phải trả: feature thành phố sẽ đổi dạng file lưu, phải kèm một bước nâng cấp, xem [database.md](database.md).
 - **Một lệnh dùng món, dữ liệu quyết định tác dụng.** Why: thêm món vừa no vừa đỡ khát không phải sửa code. Rejected: hai luật ăn và uống riêng, vì cơ chế giống nhau.
