@@ -17,7 +17,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 | Nhân vật đang chọn | File riêng của CLI, như cũ |
 | Tốc độ của chỉ số, chỉ số lúc đầu, số nhân vật tối đa | Trong code, như cũ |
 
-- Mỗi thế giới là một file, mặc định `city.db` ở thư mục gốc, đổi bằng biến môi trường `SAVE`. Xóa file là có thế giới mới.
+- Mỗi thế giới là một file, mặc định `city.db` ở thư mục gốc, đổi bằng biến môi trường `SAVE`. Tắt rồi xóa `city.db` là có thế giới mới, kể cả khi file phụ cũ còn sót lại.
 - `city.db` và mọi file phụ SQLite tạo cạnh nó không vào git.
 - Game Core không biết có DB. Chỉ server đọc và ghi.
 
@@ -43,7 +43,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 **Đổi so với Game Core**
 
 - File lưu là `city.db`, thay cho `city.save.json`.
-- Đổi `PORT` mà quên đổi `SAVE` thì giờ báo lỗi, không còn ghi đè lên nhau.
+- Đổi `PORT` mà quên đổi `SAVE` thì giờ báo lỗi, hai thế giới không còn ghi đè lên nhau. `EVENTS` vẫn phải đổi như cũ, vì file nhật ký không có khóa.
 - DB được dùng cho dữ liệu, không thay TOML. File cấu hình vẫn viết bằng TOML.
 - Chỗ nào trong [game-core.md](game-core.md) và [foundation.md](foundation.md) nói khác các điều trên thì file này đúng. Sửa các chỗ đó cùng lúc với code, để spec luôn khớp bản đang chạy.
 
@@ -59,7 +59,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 
 - [ ] Khi chạy `npm run dev` lần đầu, thì có file `city.db`, trong đó có đủ món của file cấu hình và nhân vật Na.
 - [ ] Khi đặt `SAVE`, thì file nằm đúng đường dẫn đó và không có `city.db` ở thư mục gốc.
-- [ ] Khi xóa `city.db` rồi chạy lại, thì có thế giới mới với Na ở chỉ số lúc đầu.
+- [ ] Khi xóa `city.db` rồi chạy lại, dù còn file phụ của lần bị tắt ngang, thì có thế giới mới với Na ở chỉ số lúc đầu.
 - [ ] Khi thêm món "Chuối", đổi điểm của phở và xóa xôi trong file cấu hình rồi chạy lại, thì `game item list` và DB đều đúng như file.
 - [ ] Khi Na đang ngấm phở mà đổi điểm hoặc xóa phở trong file cấu hình rồi chạy lại, thì phần đang ngấm không đổi.
 - [ ] Khi sửa tay một món trong DB rồi chạy lại, thì món đó trở về như file cấu hình.
