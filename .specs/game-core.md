@@ -259,7 +259,7 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 - [x] Khi chạy test cho bộ máy sức khỏe mà không tạo thế giới, thì vẫn chạy được. Khi nó import phần khác của Game Core, thì CI báo lỗi.
 - [x] Khi chờ 20 phút từ lúc mới tạo, thì no 75, khát 70, sức 75.
 - [x] Khi sức 50 mà ngủ, thì sau 2 phút là 51, sau 4 phút là 52. Dậy lúc đó thì sức là 52.
-- [x] Khi sức 50 mà ngủ rồi chờ 60 phút, thì sức 80, no giảm 15, khát giảm 30.
+- [ ] Khi sức 50 mà ngủ rồi chờ 60 phút, thì sức 84, no giảm 15, khát giảm 30.
 - [x] Khi ngủ rồi dậy ngay, thì không chỉ số nào đổi.
 - [x] Khi sức 100 mà ngủ rồi chờ 60 phút, thì sức vẫn 100.
 - [x] Khi vừa tạo mà chạy 60 giây, thì hơi 40, khát 79. Đứng lại 60 giây thì hơi 70.
