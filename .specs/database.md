@@ -25,6 +25,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 
 - [items.toml](../data/items.toml) vẫn là bản gốc, để mọi thay đổi xem lại được trong PR. Sửa món ở file này, không sửa trong DB.
 - Mỗi lần chạy `npm run dev`, DB được làm cho giống file: món mới thì thêm, món đổi thì sửa, món bị xóa khỏi file thì xóa. Sửa tay trong DB sẽ bị ghi đè.
+- Nạp món cũng trọn vẹn: tắt ngang giữa chừng thì DB còn nguyên danh sách cũ, không nửa cũ nửa mới.
 - Sau khi nạp, server chỉ dùng danh sách trong DB.
 - Món đang ngấm giữ số điểm lúc ăn. Sửa hay xóa món không đổi phần đang ngấm.
 - File sai thì báo lỗi kèm chỗ sai như bây giờ, không mở thế giới, DB không đổi.
@@ -44,7 +45,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 - File lưu là `city.db`, thay cho `city.save.json`.
 - Đổi `PORT` mà quên đổi `SAVE` thì giờ báo lỗi, không còn ghi đè lên nhau.
 - DB được dùng cho dữ liệu, không thay TOML. File cấu hình vẫn viết bằng TOML.
-- Chỗ nào trong [game-core.md](game-core.md) nói khác ba điều trên thì file này đúng. Sửa các chỗ đó cùng lúc với code, để spec luôn khớp bản đang chạy.
+- Chỗ nào trong [game-core.md](game-core.md) và [foundation.md](foundation.md) nói khác các điều trên thì file này đúng. Sửa các chỗ đó cùng lúc với code, để spec luôn khớp bản đang chạy.
 
 ### Out of scope
 
@@ -57,12 +58,15 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 ### Acceptance criteria
 
 - [ ] Khi chạy `npm run dev` lần đầu, thì có file `city.db`, trong đó có đủ món của file cấu hình và nhân vật Na.
+- [ ] Khi đặt `SAVE`, thì file nằm đúng đường dẫn đó và không có `city.db` ở thư mục gốc.
+- [ ] Khi xóa `city.db` rồi chạy lại, thì có thế giới mới với Na ở chỉ số lúc đầu.
 - [ ] Khi thêm món "Chuối", đổi điểm của phở và xóa xôi trong file cấu hình rồi chạy lại, thì `game item list` và DB đều đúng như file.
 - [ ] Khi Na đang ngấm phở mà đổi điểm hoặc xóa phở trong file cấu hình rồi chạy lại, thì phần đang ngấm không đổi.
 - [ ] Khi sửa tay một món trong DB rồi chạy lại, thì món đó trở về như file cấu hình.
 - [ ] Khi file cấu hình món sai, thì `npm run dev` báo lỗi nêu chỗ sai, không mở thế giới, DB không đổi.
-- [ ] Khi có nhiều nhân vật đang chạy, ngủ, ngấm đồ ăn mà tắt rồi mở lại, thì mọi thứ y như lần lưu cuối.
-- [ ] Khi tắt ngang bằng `kill -9` lúc đang chạy rồi mở lại, thì mở được, và thế giới lùi lại không quá một giây thật ở tốc độ 1.
+- [ ] Khi nạp món bị ngắt giữa chừng rồi mở lại, thì DB không bao giờ có danh sách nửa cũ nửa mới.
+- [ ] Khi có nhiều nhân vật đang chạy, ngủ, ngấm đồ ăn mà tắt rồi mở lại, thì mọi thứ y như lần lưu cuối, kể cả phần lẻ chưa đủ 1 điểm.
+- [ ] Khi tắt ngang bằng `kill -9` lúc đang chạy rồi mở lại, thì mở được, và thế giới đúng như lần lưu xong gần nhất. Test truyền nhịp vào, không chờ đồng hồ thật.
 - [ ] Khi file lưu hỏng, không phải SQLite, hoặc có số phiên bản mới hơn, thì báo lỗi kèm đường dẫn, và file không đổi.
 - [ ] Khi mở file có số phiên bản cũ hơn, thì file được nâng cấp và thế giới còn nguyên. Chưa có bản cũ thật thì thử bằng một bước nâng cấp mẫu trong test.
 - [ ] Khi thế giới đang chạy và sau khi tắt ngang, thì `git status` không hiện file lưu hay file phụ nào.
