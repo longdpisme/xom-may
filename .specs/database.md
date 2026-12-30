@@ -17,7 +17,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 | Nhân vật đang chọn | File riêng của CLI, như cũ |
 | Tốc độ của chỉ số, chỉ số lúc đầu, số nhân vật tối đa | Trong code, như cũ |
 
-- Mỗi thế giới một DB, là một file. Món, nhân vật, và túi đồ sau này nằm chung file đó, để liên kết và lưu cùng lúc được. Sao lưu hay làm lại thế giới chỉ là chép hoặc xóa một file. Sau này có nhiều thế giới thì mỗi thế giới một file riêng.
+- Mỗi thế giới một DB, là một file. Món, nhân vật, và túi đồ sau này nằm chung file đó, để liên kết và lưu cùng lúc được. Tắt thế giới rồi chép hoặc xóa file đó là sao lưu hoặc làm lại. Sau này có nhiều thế giới thì mỗi thế giới một file riêng.
 - File mặc định là `city.db` ở thư mục gốc, đổi bằng biến môi trường `SAVE`. Tắt rồi xóa `city.db` là có thế giới mới, kể cả khi file phụ cũ còn sót lại.
 - `city.db` và mọi file phụ SQLite tạo cạnh nó không vào git.
 - Game Core không biết có DB. Chỉ server đọc và ghi.
@@ -48,7 +48,6 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 - Đổi `PORT` mà quên đổi `SAVE` thì giờ báo lỗi, hai thế giới không còn ghi đè lên nhau. `EVENTS` vẫn phải đổi như cũ, vì file nhật ký không có khóa.
 - DB được dùng cho dữ liệu, không thay TOML. File cấu hình vẫn viết bằng TOML.
 - File lưu của bản cũ hơn thì được nâng cấp, không còn bị từ chối.
-- [server.md](server.md) và [foundation.md](foundation.md) đang tả cách lưu cũ. Viết phần Solution của file này thì sửa luôn hai file đó, trong cùng PR.
 
 ### Out of scope
 
@@ -79,3 +78,104 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 - [ ] Khi thế giới đang chạy, thì công cụ SQLite khác đọc được tên và chỉ số của Na.
 - [ ] Khi code của Game Core import DB, thì CI báo lỗi.
 - [ ] Khi chạy lại toàn bộ test cũ, thì vẫn qua. Chỉ sửa test đọc thẳng file `city.save.json`.
+
+## Solution
+
+### Approach
+
+**Thư mục**
+
+```text
+server/src/database.ts     Mở, khóa, nạp món, đọc và ghi thế giới.
+server/src/migrations.ts   Các bước tạo và nâng cấp bảng, theo thứ tự.
+core/src/save.ts           Kiểm dữ liệu đọc lên có thành thế giới hợp lệ không. Không còn JSON.
+```
+
+- Dùng `node:sqlite` có sẵn trong Node 26. Không thêm thư viện.
+- `core` nhận dữ liệu thường, trả thế giới hoặc chỗ sai. Nó không biết dữ liệu đến từ đâu.
+
+**Bảng**
+
+```mermaid
+erDiagram
+  items {
+    text code PK
+    int position "thứ tự trong items.toml"
+    text name
+    int food_points
+    int water_points
+    int minutes
+  }
+  world {
+    int id PK "luôn là 1"
+    int time "số tick đã qua"
+  }
+  characters {
+    text id PK
+    int position "thứ tự tạo"
+    text name
+    text activity
+    int food_parts
+    int water_parts
+    int energy_parts
+    int stamina_parts
+  }
+  digesting {
+    text character_id PK, FK
+    int position PK "thứ tự ăn"
+    text item "mã món lúc ăn"
+    int food_parts
+    int water_parts
+    int duration
+    int elapsed
+  }
+  characters ||--o{ digesting : "đang ngấm"
+```
+
+- Bảng nào cũng `STRICT`: sai kiểu là SQLite từ chối. Mọi cột `NOT NULL`.
+- Chỉ số lưu bằng phần nhỏ, số nguyên, nên không mất phần lẻ.
+- `digesting.item` không trỏ tới `items`, vì món đang ngấm phải còn dù món đã bị xóa khỏi file cấu hình.
+
+**Mở thế giới**
+
+```mermaid
+flowchart TD
+  toml[Đọc và kiểm hai file TOML] --> port[Mở cổng]
+  port --> lock[Khóa]
+  lock --> check[Kiểm file, chỉ đọc]
+  check --> migrate[Tạo hoặc nâng cấp bảng]
+  migrate --> items[Nạp món]
+  items --> load[Đọc món và thế giới]
+  load --> run[Chạy]
+```
+
+- Bước nào lỗi thì in lỗi, thoát mã 1, các bước sau không chạy. File cấu hình sai thì chưa đụng tới DB.
+- **Khóa**: mở file `city.db-lock` cạnh DB và giữ giao dịch `EXCLUSIVE` trên đó tới khi tắt. Hệ điều hành tự nhả khi tiến trình chết, kể cả `kill -9`, nên không có khóa cũ còn sót. Khóa nằm ở file riêng để công cụ khác vẫn đọc được `city.db`. Bị khóa thì báo `Save file <path> is already in use by another world.`
+- **Kiểm file**: chưa có file, hoặc file 0 byte, là thế giới mới. Có file thì mở chỉ đọc, xem hai số trong đầu file:
+  - `application_id` khác số của game: không phải file của game, từ chối.
+  - `user_version` lớn hơn bản đang chạy: do bản mới hơn tạo, từ chối.
+- **Nâng cấp**: `migrations.ts` là một danh sách. Bước thứ n đưa file từ phiên bản n-1 lên n. Mọi bước còn thiếu chạy trong một giao dịch, lỗi thì file còn nguyên bản cũ. Bước đã vào `main` thì không sửa nữa, chỉ thêm bước mới.
+- **Nạp món**: một giao dịch, xóa hết bảng `items` rồi ghi lại theo file.
+- **Đọc**: dữ liệu đọc lên được `core` kiểm như bây giờ. Sai thì báo `Save file <path> is corrupted at: <where>`.
+
+**Lưu**
+
+- Một giao dịch: ghi `world.time`, xóa `characters` và `digesting`, ghi lại hết. Thử trên máy này với 20 nhân vật, mỗi người 20 món đang ngấm: thường dưới 1 ms, chậm nhất 5 ms.
+- Chế độ `WAL`, để công cụ khác đọc lâu cũng không chặn việc lưu. `synchronous = FULL`, để mất điện không mất lần đã lưu.
+- Công cụ khác đang giữ quyền ghi thì chờ tối đa 200 ms, rồi in cảnh báo và để lần sau. Lâu hơn thì nhịp game bị khựng.
+- Tắt bằng Ctrl+C thì lưu, đóng DB, gộp hết vào `city.db`. Sao lưu lúc này là chép một file. Đang chạy thì đừng chép, vì dữ liệu mới có thể còn ở file phụ.
+- [.gitignore](../.gitignore) bỏ qua `*.db` và `*.db-*`.
+
+**Kiểm**
+
+- Test chạy trên file thật trong thư mục tạm. Nhịp do test gọi.
+- Tiêu chí `kill -9` và mở lần hai chạy bằng tiến trình thật, vì khóa là của tiến trình.
+- Nâng cấp: hàm mở DB nhận danh sách bước, test đưa vào danh sách có thêm một bước mẫu.
+
+### Decisions
+
+- **`node:sqlite`.** Why: có sẵn, không phải biên dịch gì khi cài. Giá phải trả: Node 26 mới xếp phần này là bản gần chính thức (release candidate), nên mọi lệnh gọi nằm gọn trong `database.ts`. Rejected: `better-sqlite3`, vì thêm một thư viện phải biên dịch theo từng máy. ORM, vì mới có bốn bảng.
+- **Mỗi thứ một cột, không nhét JSON vào một ô.** Why: xem và tìm được bằng công cụ SQLite, sau này túi đồ trỏ tới nhân vật được. Rejected: một ô JSON cho cả thế giới, vì chỉ là file cũ đặt trong DB.
+- **Mỗi lần lưu ghi lại cả thế giới.** Why: ít code, không thể quên một thay đổi, và đủ nhanh cho 20 nhân vật. Rejected: chỉ ghi phần đổi, vì phức tạp mà chưa cần. Xem lại khi làm server nhiều người.
+- **Khóa bằng file SQLite riêng.** Why: tự nhả khi tiến trình chết. Rejected: ghi mã tiến trình vào file, vì `kill -9` để lại khóa cũ. Khóa thẳng `city.db`, vì công cụ khác không đọc được nữa.
+- **`items.toml` là bản gốc, DB là bản nạp.** Why: An chốt. Thay đổi món xem được trong PR, thế giới nào cũng chung một bộ món. Rejected: sửa thẳng trong DB, vì chưa có trang quản trị và phải sửa từng file. Xem lại khi có trang đó.
