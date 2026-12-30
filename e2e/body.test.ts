@@ -40,10 +40,10 @@ test("fainting, first aid, death and the hospital, as the terminal tells it", as
 	const refused = await city.game("char", "walk");
 	expect(refused.err).toContain("game char revive");
 	expect((await city.game("char", "revive")).out).toMatch(
-		/received first aid\n$/,
+		/being revived\n$/,
 	);
 	expect((await city.game("body")).out).toMatch(
-		/Na, unconscious from blood loss, receiving first aid\n[\s\S]*Blood .* rising\n/,
+		/Na, unconscious from blood loss, being revived\n[\s\S]*Blood .* rising\n/,
 	);
 	city.seconds(1);
 	expect((await city.game("char", "list")).out).toContain(

@@ -56,7 +56,7 @@ export function bodyLines(body: BodyView): readonly string[] {
 	const { life } = body;
 	const aided = life.kind === "unconscious" && life.aided;
 	return [
-		`${body.name}, ${stateText(body)}${aided ? ", receiving first aid" : ""}`,
+		`${body.name}, ${stateText(body)}${aided ? ", being revived" : ""}`,
 		`${signsText(body)}, ${windowText(body)}`,
 		...body.gauges.map(gaugeLine),
 		...body.injuries.map(injuryLine),

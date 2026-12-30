@@ -28,7 +28,7 @@ const ENTRIES: readonly Entry[] = [
 	["char", "game char sleep | wake", "Sleep, wake up"],
 	["char", "game char injuries", "List injuries with their numbers"],
 	["char", "game char bandage <n>", "Bandage injury n"],
-	["char", "game char revive", "Give first aid to who is unconscious"],
+	["char", "game char revive", "Revive an unconscious character"],
 	[
 		"char",
 		"game char hurt <part> <bleed>",

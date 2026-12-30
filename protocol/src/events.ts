@@ -40,7 +40,7 @@ export function eventText(body: EventBody, itemName: string | null): string {
 		case "fainted":
 			return `fell unconscious from ${CAUSE_LABELS[body.cause]}`;
 		case "aided":
-			return "received first aid";
+			return "being revived";
 		case "came-to":
 			return "regained consciousness";
 		case "died":

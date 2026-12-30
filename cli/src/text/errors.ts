@@ -36,13 +36,13 @@ export function serverErrorText(error: ServerError): string {
 		case "too-weak":
 			return "Too weak to run or train: lost too much blood.";
 		case "unconscious":
-			return 'Character is unconscious. Help with "game char revive".';
+			return 'Character is unconscious. Run "game char revive" to help.';
 		case "dead":
 			return "Character is dead and will respawn at the hospital soon.";
 		case "not-unconscious":
 			return "Character is not unconscious.";
 		case "already-aided":
-			return "Character is already receiving first aid.";
+			return "Character is already being revived.";
 		case "unknown-injury":
 			return `Injury not found: ${error.injury}. Run "game char injuries" to see all injuries.`;
 		case "already-bandaged":

@@ -145,6 +145,8 @@ stateDiagram-v2
 | Đói, khát, mệt: no, khát, sức bằng 0 | `hungry`, `thirsty`, `tired` |
 | Choáng, yếu | `dizzy`, `weak` |
 | Xỉu, chết | `unconscious`, `dead` |
+| Cứu, đang được cứu | `revive`, `being revived` |
+| Hồi sinh, bệnh viện | `respawn`, `hospital` |
 | Mất máu, khát, đói, khi là nguyên nhân | `blood loss`, `thirst`, `hunger` |
 
 **Đổi so với Game Core**
