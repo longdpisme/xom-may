@@ -10,7 +10,7 @@ Luật chơi nằm trong Game Core, tách hẳn khỏi giao diện.
 
 ### In scope
 
-- Game Core: cơ chế sinh học và đồ ăn của nhân vật, không có giao diện. Chạy thành một thế giới sống trên máy, điều khiển bằng CLI từ terminal khác. Làm trước, xem [game-core.md](game-core.md).
+- Game Core: cơ chế sinh học và đồ ăn của nhân vật, không có giao diện. Chạy thành một thế giới sống trên máy, điều khiển bằng CLI từ terminal khác. Làm trước, xem [game-core.md](game-core.md), [server.md](server.md), [cli.md](cli.md).
 - Cơ thể: làm ngay sau Game Core, mở rộng bộ máy sức khỏe đã có trong Game Core. Có ba lớp, cùng đổi ở mỗi tick như mọi chỉ số, chỉ khác nhanh hay chậm. Lớp chậm quyết định lớp nhanh:
   - Hơi, đổi nhanh nhất: có từ Game Core. Chạy tốn nhiều, đi bộ tốn ít, đứng yên thì hồi. Hết hơi thì chỉ đi bộ được.
   - No, khát, sức, đổi chậm hơn: có từ Game Core. Chạy thì giảm nhanh hơn, tập gym cũng vậy. Ngủ thì hồi sức dần, ăn uống thì ngấm dần.
