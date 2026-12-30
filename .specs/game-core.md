@@ -467,7 +467,7 @@ Mẫu của `game body --watch`, đang chạy và vừa ăn phở. Số ở hai 
 └──────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-Mẫu của `game body --watch --log`. `ngấm` chỉ hiện khi còn:
+Mẫu của `game body --watch --log`, ở giây thật thứ 1 và thứ 2 sau khi mở thế giới, tốc độ 1. Một phút trong game là 2 giây thật, nên giây thứ 1 còn là 06:00, giây thứ 2 sang 06:01. `ngấm` chỉ hiện khi còn:
 
 ```text
 Ngày 1, 06:00 | Na | chạy | no 80,02 (+1,50/phút, ngấm 39,96) | khát 79,98 (-1,00/phút) | sức 79,99 (-0,50/phút) | hơi 99,00 (-60,00/phút)
