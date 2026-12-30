@@ -73,7 +73,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 - [ ] Khi tắt ngang bằng `kill -9` lúc đang chạy rồi mở lại, thì mở được, và thế giới đúng như lần lưu xong gần nhất. Test truyền nhịp vào, không chờ đồng hồ thật.
 - [ ] Khi đang chạy mà không lưu được, thì có cảnh báo ở terminal 1 và thế giới vẫn chạy. Hết lỗi thì lần lưu sau có đủ dữ liệu.
 - [ ] Khi file lưu hỏng, không phải SQLite, hoặc có số phiên bản mới hơn, thì báo lỗi kèm đường dẫn, và file không đổi.
-- [ ] Khi file lưu là SQLite đúng phiên bản hoặc cũ hơn, nhưng có dữ liệu sai như chỉ số âm, thì báo lỗi kèm đường dẫn và chỗ sai, file không đổi một byte.
+- [ ] Khi file lưu là SQLite đúng phiên bản hoặc cũ hơn, nhưng có dữ liệu sai như chỉ số âm, thì báo lỗi kèm đường dẫn và chỗ sai, file không đổi một byte. Tính với file của lần tắt bình thường.
 - [ ] Khi mở file có số phiên bản cũ hơn, thì file được nâng cấp và thế giới còn nguyên. Chưa có bản cũ thật thì thử bằng một bước nâng cấp mẫu trong test.
 - [ ] Khi thế giới đang chạy và sau khi tắt ngang, thì `git status` không hiện file lưu hay file phụ nào.
 - [ ] Khi mở lần hai cùng file nhưng khác cổng, thì lần hai báo lỗi, thế giới đầu vẫn chạy và vẫn lưu. Có sửa file cấu hình món trước lần hai thì danh sách món của thế giới đầu cũng không đổi.
@@ -168,7 +168,6 @@ type Item = {
 
 - Thêm một tính năng: một bước nâng cấp tạo bảng, một nhánh trong `Ability`. Type check chỉ ra mọi `switch` chưa xử lý. Không sửa bảng `items` và các bảng cũ.
 - Lệnh dùng món tìm tính năng `consumable`. Món không có thì sẽ là một mã lỗi mới, thêm khi có món như vậy.
-- Bản này `core` bắt lỗi nếu món đọc lên không có tính năng nào, vì món đó không làm được gì.
 - Bộ máy sức khỏe vẫn chỉ nhận mã, điểm no, điểm khát, số phút. Nó không biết có loại hay tính năng.
 
 Hướng cho túi đồ sau này. Không làm ở bản này, chi tiết chốt lúc làm:
@@ -215,6 +214,8 @@ flowchart TD
 - **Nạp món**: thêm hoặc sửa từng món và tính năng của nó theo `code`, bỏ tính năng món không còn có, rồi xóa món không còn trong file. Xóa món thì các dòng tính năng mất theo (`ON DELETE CASCADE`). Không xóa hết rồi ghi lại, để sau này túi đồ trỏ tới món mà không bị gãy.
 - **Đọc và kiểm**: dữ liệu đọc lên được `core` kiểm như bây giờ. Sai thì hủy cả giao dịch, báo `Save file <path> is corrupted at: <where>`.
 - Nâng cấp, nạp món và kiểm nằm chung một giao dịch, nên file có dữ liệu sai không bị đổi một byte. Đã thử trên SQLite thật. Bật chế độ `WAL` sau khi giao dịch xong, vì bật là đã ghi vào file.
+- Ngoại lệ: lần trước bị tắt ngang thì SQLite được gộp phần đã lưu ở file phụ vào `city.db` khi mở, kể cả khi sau đó file bị từ chối. Đó là dữ liệu đã lưu từ trước, không phải thay đổi mới.
+- Chữ in ra theo bảng từ ở [cli.md](cli.md). Thêm một từ: file lưu là `save file`.
 
 **Lưu**
 
@@ -222,7 +223,8 @@ flowchart TD
 - Chế độ `WAL`, để công cụ khác đọc lâu cũng không chặn việc lưu. `synchronous = FULL`, để mất điện không mất lần đã lưu.
 - Công cụ khác đang giữ quyền ghi thì chờ tối đa 200 ms, rồi in cảnh báo và để lần sau. Lâu hơn thì nhịp game bị khựng.
 - Tắt bằng Ctrl+C thì lưu, đóng DB, gộp hết vào `city.db`. Sao lưu lúc này là chép một file. Đang chạy, hoặc vừa bị tắt ngang, thì đừng chép riêng `city.db`, vì dữ liệu mới có thể còn ở file phụ. Mở lại rồi tắt bằng Ctrl+C, sau đó mới chép. Ghi điều này vào [README.md](../README.md).
-- [.gitignore](../.gitignore) bỏ qua `*.db` và `*.db-*`.
+- [.gitignore](../.gitignore) bỏ qua `*.db` và `*.db-*`. Giữ dòng `*.save.json`, vì file lưu cũ còn nằm trên máy.
+- [README.md](../README.md) đang dặn xóa `city.save.json` để làm lại từ đầu: đổi thành `city.db`.
 
 **Kiểm**
 
