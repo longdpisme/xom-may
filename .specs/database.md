@@ -46,7 +46,8 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 - File lưu là `city.db`, thay cho `city.save.json`.
 - Đổi `PORT` mà quên đổi `SAVE` thì giờ báo lỗi, hai thế giới không còn ghi đè lên nhau. `EVENTS` vẫn phải đổi như cũ, vì file nhật ký không có khóa.
 - DB được dùng cho dữ liệu, không thay TOML. File cấu hình vẫn viết bằng TOML.
-- Chỗ nào trong [server.md](server.md) và [foundation.md](foundation.md) nói khác các điều trên thì file này đúng. Sửa các chỗ đó cùng lúc với code, để spec luôn khớp bản đang chạy.
+- File lưu của bản cũ hơn thì được nâng cấp, không còn bị từ chối.
+- [server.md](server.md) và [foundation.md](foundation.md) đang tả cách lưu cũ. Viết phần Solution của file này thì sửa luôn hai file đó, trong cùng PR.
 
 ### Out of scope
 
