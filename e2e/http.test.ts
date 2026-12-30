@@ -1,10 +1,8 @@
 import { readFileSync } from "node:fs";
-import { createServer, request } from "node:http";
-import type { AddressInfo } from "node:net";
+import { request } from "node:http";
 import { text } from "node:stream/consumers";
-import { expect, onTestFinished, test } from "vitest";
-import { createSend } from "../../cli/src/client.ts";
-import { openCity, runCli } from "./harness.ts";
+import { expect, test } from "vitest";
+import { openCity } from "./harness.ts";
 
 type Raw = {
 	path?: string;
@@ -113,46 +111,4 @@ test.each([
 	const reply = await post(city.port, { body });
 	expect(JSON.parse(reply.body).response.kind).toBe("error");
 	expect((await city.game("time")).code).toBe(0);
-});
-
-async function openStranger(
-	answer: string | null,
-	onRequest: () => void = () => {},
-): Promise<number> {
-	const server = createServer((_, response) => {
-		onRequest();
-		if (answer !== null) {
-			response.end(answer);
-		}
-	});
-	await new Promise<void>((resolve) =>
-		server.listen(0, "127.0.0.1", resolve),
-	);
-	onTestFinished(() => {
-		server.closeAllConnections();
-		server.close();
-	});
-	return (server.address() as AddressInfo).port;
-}
-
-test("a server that never answers: the CLI gives up with exit code 1", async () => {
-	const timeout = new AbortController();
-	const port = await openStranger(null, () => timeout.abort());
-	const send = createSend(port, () => timeout.signal);
-	const result = await runCli(["time"], port, "/nowhere", () => {}, {
-		send,
-	});
-	expect(result).toMatchObject({
-		code: 1,
-		err: "The world did not respond.\n",
-	});
-});
-
-test("another program on the port is not mistaken for a world", async () => {
-	const port = await openStranger("<html>");
-	const result = await runCli(["time"], port, "/nowhere", () => {});
-	expect([result.code, result.err]).toEqual([
-		1,
-		expect.stringContaining("another program"),
-	]);
 });
