@@ -1,0 +1,90 @@
+import type { CharRef, Request } from "@city/cli";
+import { type CharacterCommand, STATS, type Stat } from "@city/core";
+
+type Fields = Readonly<Record<string, unknown>>;
+type Parser = (fields: Fields) => Request | null;
+
+const PARSERS: Readonly<Record<Request["kind"], Parser>> = {
+	time: () => ({ kind: "time" }),
+	items: () => ({ kind: "items" }),
+	characters: () => ({ kind: "characters" }),
+	bodies: ({ chars }) => (isListOf(chars, isCharRef) ? { kind: "bodies", chars } : null),
+	"recent-events": ({ chars }) =>
+		isListOf(chars, isString) ? { kind: "recent-events", chars } : null,
+	"events-after": ({ after, chars }) =>
+		isListOf(chars, isString) && (after === null || isNumber(after))
+			? { kind: "events-after", after, chars }
+			: null,
+	create: ({ name }) => (isString(name) ? { kind: "create", name } : null),
+	act: ({ char, command }) => {
+		const parsed = parseCharacterCommand(command);
+		return isCharRef(char) && parsed !== null
+			? { kind: "act", char, command: parsed }
+			: null;
+	},
+	speed: ({ speed }) => (isNumber(speed) ? { kind: "speed", speed } : null),
+	pause: () => ({ kind: "pause" }),
+	resume: () => ({ kind: "resume" }),
+	wait: ({ seconds }) => (isNumber(seconds) ? { kind: "wait", seconds } : null),
+};
+
+const COMMAND_PARSERS: Readonly<
+	Record<CharacterCommand["kind"], (fields: Fields) => CharacterCommand | null>
+> = {
+	consume: ({ item }) => (isString(item) ? { kind: "consume", item } : null),
+	move: ({ to }) =>
+		to === "stand" || to === "walk" || to === "run" ? { kind: "move", to } : null,
+	sleep: () => ({ kind: "sleep" }),
+	wake: () => ({ kind: "wake" }),
+	set: ({ stat, points }) =>
+		isStat(stat) && isNumber(points) ? { kind: "set", stat, points } : null,
+	reset: () => ({ kind: "reset" }),
+};
+
+export function parseRequest(text: string): Request | null {
+	const data = parseJson(text);
+	return isFields(data) && isKeyOf(PARSERS, data.kind) ? PARSERS[data.kind](data) : null;
+}
+
+function parseCharacterCommand(data: unknown): CharacterCommand | null {
+	return isFields(data) && isKeyOf(COMMAND_PARSERS, data.kind)
+		? COMMAND_PARSERS[data.kind](data)
+		: null;
+}
+
+function parseJson(text: string): unknown {
+	try {
+		return JSON.parse(text);
+	} catch {
+		return null;
+	}
+}
+
+// Own keys only: "toString" must not reach a parser.
+function isKeyOf<K extends string>(table: Readonly<Record<K, unknown>>, key: unknown): key is K {
+	return isString(key) && Object.hasOwn(table, key);
+}
+
+function isFields(value: unknown): value is Fields {
+	return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isListOf<T>(value: unknown, check: (entry: unknown) => entry is T): value is readonly T[] {
+	return Array.isArray(value) && value.every(check);
+}
+
+function isString(value: unknown): value is string {
+	return typeof value === "string";
+}
+
+function isNumber(value: unknown): value is number {
+	return typeof value === "number";
+}
+
+function isCharRef(value: unknown): value is CharRef {
+	return value === null || isString(value);
+}
+
+function isStat(value: unknown): value is Stat {
+	return STATS.some((stat) => stat === value);
+}

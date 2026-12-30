@@ -1,0 +1,81 @@
+import type {
+	Activity,
+	CharacterCommand,
+	Clock,
+	CommandError,
+	Gauge,
+	Item,
+	WorldEvent,
+} from "@city/core";
+
+export const DEFAULT_PORT = 4600;
+export const COMMAND_PATH = "/command";
+const MAX_PORT = 65535;
+
+// null: PORT is set but is not a port.
+export function parsePort(text: string | undefined): number | null {
+	if (text === undefined || text === "") {
+		return DEFAULT_PORT;
+	}
+	const port = Number(text);
+	return Number.isInteger(port) && port >= 1 && port <= MAX_PORT ? port : null;
+}
+
+// null: the character created first. Only the CLI knows who is selected.
+export type CharRef = string | null;
+
+export type Request =
+	| { kind: "time" }
+	| { kind: "items" }
+	| { kind: "characters" }
+	| { kind: "bodies"; chars: readonly CharRef[] }
+	| { kind: "recent-events"; chars: readonly string[] }
+	| { kind: "events-after"; after: number | null; chars: readonly string[] }
+	| { kind: "create"; name: string }
+	| { kind: "act"; char: CharRef; command: CharacterCommand }
+	| { kind: "speed"; speed: number }
+	| { kind: "pause" }
+	| { kind: "resume" }
+	| { kind: "wait"; seconds: number };
+
+export type CharacterView = {
+	readonly id: string;
+	readonly name: string;
+	readonly activity: Activity;
+};
+
+export type BodyView = CharacterView & {
+	readonly tired: boolean;
+	readonly gauges: readonly Gauge[];
+};
+
+export type EventView = {
+	readonly seq: number;
+	readonly clock: Clock;
+	readonly event: WorldEvent;
+	readonly itemName: string | null;
+};
+
+export type ServerError =
+	| CommandError
+	| { kind: "bad-speed" }
+	| { kind: "bad-wait" }
+	| { kind: "already-paused" }
+	| { kind: "not-paused" }
+	| { kind: "bad-request" };
+
+export type Response =
+	| { kind: "error"; error: ServerError }
+	| { kind: "time"; clock: Clock; tickRate: number }
+	| { kind: "items"; items: readonly Item[] }
+	| { kind: "characters"; characters: readonly CharacterView[] }
+	| { kind: "bodies"; clock: Clock; tickRate: number; bodies: readonly BodyView[] }
+	| { kind: "events"; events: readonly EventView[]; last: number; missed: number }
+	| { kind: "created"; character: CharacterView }
+	| { kind: "acted"; character: CharacterView; events: readonly EventView[] }
+	| { kind: "speed"; speed: number }
+	| { kind: "paused" }
+	| { kind: "resumed" };
+
+// A new session id means the world was restarted.
+export type Envelope = { readonly session: string; readonly response: Response };

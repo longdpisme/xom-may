@@ -8,8 +8,6 @@ Specs live in `.specs/`, a hidden folder that many search tools skip. List it wi
 - [.specs/rules/](.specs/rules/): rules for every feature. **Read all before writing specs or output.**
 - `.specs/<feat>.md`: one file per feature. Goals: what, and when it is done. Solution: how, and why. The plan lives in the PR description; nobody needs it after the merge.
 
-[foundation.md](.specs/foundation.md) still has `[...]` blanks? Do [Start a new project](#start-a-new-project) first.
-
 Start every session by listing open PRs. One may already hold the spec for your task.
 
 ## When sources disagree
@@ -26,20 +24,6 @@ Order: **spec, then rules, then existing output.**
 - New rule: add a line to the right file in [.specs/rules/](.specs/rules/), or add a file. A reader of the diff must be able to tell if it was broken.
 - AI review and human reviewer check the rules. If a tool can check one, run it on every PR.
 - Good reason to break a rule? Change the rule in the same PR, say so in the description. No workarounds.
-
-## Start a new project
-
-The user describes the idea. The AI does the rest:
-
-1. Interview the user about the project and its first feature, as in step 1 of [Build a feature](#build-a-feature). Ask: one repo or several? Suggest one. Several: follow [Several repos](#several-repos). Everything else: pick the simple option, note it under Open questions in [foundation.md](.specs/foundation.md).
-2. Open one draft PR for `foundation` and the first feature together. Take it through the phases of [Build a feature](#build-a-feature). It contains:
-   - [foundation.md](.specs/foundation.md), filled in. Lines already there: translate to the project's language.
-   - `.specs/<feat>.md` for the first feature: the smallest useful one.
-   - [writing.md](.specs/rules/writing.md) set to the user's language. Rules in [.specs/rules/](.specs/rules/) that do not fit: deleted.
-   - [README.md](README.md) rewritten. Template's `LICENSE` deleted.
-3. Before the first merge, remind the user once of settings only they can make: squash merging only, delete merged branches, ruleset for `main`, optional `AI_REVIEW_TOKEN`. Link the template's [setup checklist](https://github.com/longdpisme/sdd-template#start-a-new-project). Do not wait for the answer.
-4. Start the plan with what the rest builds on, like an outline or a style sheet. Code: first tasks are in [Code projects](#code-projects).
-5. Last task: delete this section and the line near the top that points here. No code? Also delete [Code projects](#code-projects) and [code.md](.specs/rules/code.md).
 
 ## Small changes
 
@@ -109,10 +93,22 @@ Like server and web app, or a book and its translation:
 On top of the rules above:
 
 - [code.md](.specs/rules/code.md): rules for code and tests.
-- First tasks of the first PR: smallest app skeleton that runs; `.github/workflows/ci.yml` with lint, type check, tests and build on every PR; fill in [Commands](#commands).
 - A criterion's check is a test. CI runs it.
 - Several repos: the one with data and business rules leads. Its spec holds the API.
 
 ### Commands
 
-[Commands to install, run, lint, type check, test, build. Run every check before you push.]
+Needs Node 26 ([.nvmrc](.nvmrc)).
+
+```sh
+npm ci              # install
+npm run dev         # run the world, keep this terminal open
+npm run build       # bundle the CLI into dist/game.js
+npm link            # once, after a build: puts the `game` command on the PATH
+game help           # in another terminal: every command
+npm run lint        # check; npm run format fixes
+npm run typecheck
+npm test
+```
+
+Run lint, typecheck, test and build before you push.

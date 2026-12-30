@@ -2,12 +2,11 @@
 
 ## Language
 
-<!-- Set at project start to the language the user writes in. -->
-
-- Specs, README, issues and pull requests: English.
-- Output, when it is text: English.
+- Specs, README, issues and pull requests: Vietnamese.
+- Text players see: Vietnamese.
+- Text in the terminal, CLI and server logs: English. One word per concept, from the table in the feature's spec.
 - Code comments: English.
-- Always English: names in code, file names, Markdown headers in `.specs/`.
+- Always English: names in code, CLI commands, file names, Markdown headers in `.specs/`.
 
 ## Style
 

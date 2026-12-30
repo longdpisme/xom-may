@@ -1,0 +1,10 @@
+{
+  "name": "@city/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@city/core": "0.1.0"
+  }
+}
