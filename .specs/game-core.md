@@ -14,8 +14,8 @@ CLI là một file chạy được, tên `game`. Lệnh thường: gõ một l�
 **Thời gian**
 
 - Thời gian trôi theo tick. Không hành động nào của nhân vật làm thời gian trôi, kể cả ngủ.
-- Game có đồng hồ riêng, hiện số ngày, giờ phút, ban ngày hay ban đêm, như `Ngày 3, 14:05, ban ngày`. Đồng hồ để hiện ngày đêm, không quyết định tốc độ của chỉ số.
-- Mặc định một ngày trong game dài 48 phút thật. Thế giới mới bắt đầu ở `Ngày 1, 06:00`. Ban ngày từ 06:00, ban đêm từ 18:00.
+- Game có đồng hồ riêng, hiện số ngày, giờ phút, ban ngày hay ban đêm, như `Day 3, 14:05, daytime`. Đồng hồ để hiện ngày đêm, không quyết định tốc độ của chỉ số.
+- Mặc định một ngày trong game dài 48 phút thật. Thế giới mới bắt đầu ở `Day 1, 06:00`. Ban ngày từ 06:00, ban đêm từ 18:00.
 - Trong spec này, giây, phút, giờ là thời gian thật ở tốc độ bình thường. Giờ của game thì ghi rõ "trong game".
 - Mỗi tick làm theo thứ tự: đồng hồ game, chỉ số, hết hơi. Lệnh của nhân vật chạy giữa hai tick.
 - Chờ một lần dài hay chia thành nhiều lần ngắn thì kết quả y hệt, kể cả sự kiện.
@@ -77,7 +77,7 @@ stateDiagram-v2
 
 - Đang ngủ thì chỉ dậy được, trừ các lệnh để thử thì lúc nào cũng dùng được. Dùng món, đứng, đi bộ, chạy, ngủ lúc đó đều báo lỗi. Đang thức mà dậy thì báo lỗi.
 - Đang đứng mà đứng, đang đi bộ mà đi bộ, đang chạy mà chạy thì vẫn được, không đổi gì, không có sự kiện.
-- Lệnh sai hoặc không làm được: báo lý do bằng tiếng Việt, không gì thay đổi.
+- Lệnh sai hoặc không làm được: báo lý do, không gì thay đổi.
 
 **Sức khỏe**
 
@@ -100,14 +100,26 @@ stateDiagram-v2
 - Dùng nhiều món thì các món ngấm cùng lúc, mỗi món theo tốc độ của nó.
 - Đang ngấm thì chỉ số vẫn giảm như thường, thanh đổi theo số chênh lệch. Đang ngủ vẫn ngấm.
 - Trong một tick, phần ngấm vào và phần giảm đi gộp thành một số, cộng vào chỉ số, rồi mới chặn ở 0 và 100 một lần. Đã 100 mà vẫn còn đồ đang ngấm thì phần dư mất đi. Sau này phần dư thành mỡ, làm ở feature cơ thể.
-- No, khát hoặc sức bằng 0 thì hiện chữ "mệt". Chỉ để báo, không chặn việc gì. Nhân vật không chết.
+- No, khát hoặc sức bằng 0 thì hiện chữ `tired`. Chỉ để báo, không chặn việc gì. Nhân vật không chết.
 
 **Xem và theo dõi**
 
+- Mọi chữ in ra terminal là tiếng Anh: kết quả, lỗi, trợ giúp, sự kiện, nhật ký. Chỉ giữ nguyên tên nhân vật và tên món. Số lẻ dùng dấu chấm. Mỗi khái niệm một từ, dùng y hệt trong lệnh, chữ in ra và code:
+
+| Khái niệm | Từ |
+| --- | --- |
+| No, khát, sức, hơi | `food`, `water`, `energy`, `stamina` |
+| Đứng, đi bộ, chạy, ngủ | `standing`, `walking`, `running`, `sleeping` |
+| Tăng, giảm, đứng yên | `rising`, `falling`, `steady` |
+| Dùng món, còn chờ ngấm | `consumed`, `digesting` |
+| Hết hơi, chạm 0 | `out of stamina`, `depleted` |
+| Mệt | `tired` |
+| Ban ngày, ban đêm | `daytime`, `nighttime` |
+
 - Ba thứ xem được: giờ, cơ thể, sự kiện. Mỗi thứ một lệnh: gõ không thì xem một lần, thêm `--watch` thì theo dõi liên tục tới khi bấm Ctrl+C.
 - Xem cơ thể một lần thì hiện đồng hồ game, tên, hoạt động và bốn thanh.
-- Thanh vẽ bằng chữ, 20 ô, mỗi ô 5 điểm, ô lẻ làm tròn lên. Kèm số điểm làm tròn lên, và chiều đang tăng, giảm hay đứng yên. Đứng yên là khi tick tới không làm chỉ số đổi, vì đã chạm 0 hoặc 100.
-- Còn đồ đang ngấm thì hiện thêm số điểm còn chờ, làm tròn lên. Ví dụ: `Khát [##############......] 70 giảm`, `No   [###############.....] 75 tăng, còn ngấm 30`.
+- Thanh vẽ bằng khối, 20 ô, mỗi ô 5 điểm, ô lẻ làm tròn lên: `█` là phần đang có, `░` là phần còn trống. Kèm số điểm làm tròn lên, và chiều đang tăng, giảm hay đứng yên. Đứng yên là khi tick tới không làm chỉ số đổi, vì đã chạm 0 hoặc 100.
+- Còn đồ đang ngấm thì hiện thêm số điểm còn chờ, làm tròn lên. Ví dụ: `Water   ██████████████░░░░░░ 70 falling`, `Food    ███████████████░░░░░ 75 rising, digesting 30`.
 - Theo dõi có hai kiểu hiện:
   - Vẽ đè tại chỗ, trông như `htop`: mặc định. Có khung cho từng nhân vật, đầu khung ghi tên, hoạt động và đồng hồ game. Cập nhật theo số tick mỗi giây, tối đa 10 lần mỗi giây.
   - Từng dòng: mỗi giây thật in thêm một dòng, dòng cũ còn nguyên, để cuộn lại xem. Tự dùng kiểu này khi kết quả không ra thẳng màn hình, như ghi vào file.
@@ -183,11 +195,11 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 
 **Thời gian**
 
-- [x] Khi vừa mở thế giới mới, thì đồng hồ là `Ngày 1, 06:00, ban ngày`. Chờ 1 giây thì vẫn vậy. Chờ thêm 1 giây thì là `Ngày 1, 06:01`.
-- [x] Khi vừa mở thế giới mới mà chờ 24 phút, thì là `Ngày 1, 18:00, ban đêm`. Chờ thêm 12 phút thì là `Ngày 2, 00:00`. Chờ thêm 12 phút thì là `Ngày 2, 06:00, ban ngày`.
+- [x] Khi vừa mở thế giới mới, thì đồng hồ là `Day 1, 06:00, daytime`. Chờ 1 giây thì vẫn vậy. Chờ thêm 1 giây thì là `Day 1, 06:01`.
+- [x] Khi vừa mở thế giới mới mà chờ 24 phút, thì là `Day 1, 18:00, nighttime`. Chờ thêm 12 phút thì là `Day 2, 00:00`. Chờ thêm 12 phút thì là `Day 2, 06:00, daytime`.
 - [x] Khi gõ lệnh chờ 0 giây, 25 giờ, -5 giây hoặc 1,5 phút, thì báo lỗi.
 - [x] Khi đang chạy và đang ngấm đồ ăn mà chờ 60 phút một lần, hoặc chờ 3600 lần, mỗi lần 1 giây, thì trạng thái và sự kiện y hệt nhau.
-- [x] Khi tốc độ trong cấu hình là 60 và vừa mở thế giới mới, thì sau 2 giây thật đồng hồ là `Ngày 1, 07:00`, khát 79.
+- [x] Khi tốc độ trong cấu hình là 60 và vừa mở thế giới mới, thì sau 2 giây thật đồng hồ là `Day 1, 07:00`, khát 79.
 - [x] Khi đặt 20 tick mỗi giây, thì sau 20 phút các chỉ số và đồng hồ y như khi đặt 1 tick mỗi giây.
 
 **Lệnh để thử**
@@ -207,7 +219,7 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 
 - [x] Khi clone mới, cài đặt và build, thì file `dist/game.js` chạy được, và sau khi cài lệnh thì gõ `game time` ở thư mục nào cũng được.
 - [x] Khi `npm run dev` đang chạy và gõ một lệnh CLI ở terminal khác, thì lệnh tác động vào thế giới đó, in kết quả rồi thoát.
-- [x] Khi đổi một ngày thành 24 phút và ban đêm từ 19:00, rồi mở thế giới mới, thì chờ 13 phút là `Ngày 1, 19:00, ban đêm`.
+- [x] Khi đổi một ngày thành 24 phút và ban đêm từ 19:00, rồi mở thế giới mới, thì chờ 13 phút là `Day 1, 19:00, nighttime`.
 - [x] Khi cài đặt sai, như một ngày 0 phút, giờ `25:00`, 3 tick mỗi giây hoặc tốc độ 0, thì `npm run dev` báo lỗi nêu đúng mục đó, không mở thế giới, file lưu không đổi.
 - [x] Khi chưa có thế giới chạy mà gõ CLI, thì báo lỗi nhắc chạy `npm run dev`. Khi chạy `npm run dev` lần hai cùng cổng, thì báo lỗi và thế giới đầu vẫn chạy bình thường. Khi chạy hai thế giới khác `PORT`, khác file, thì lệnh CLI có `PORT` nào chỉ tác động vào thế giới đó, và chọn nhân vật ở thế giới này không đổi người đang chọn ở thế giới kia.
 - [x] Khi theo dõi giờ hoặc cơ thể trên màn hình, thì số đổi ngay tại chỗ, không thêm dòng mới. Bấm Ctrl+C thì thoát, con trỏ hiện lại, số cuối còn trên màn hình.
@@ -221,6 +233,7 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 - [x] Khi đang theo dõi sự kiện mà có 1200 sự kiện giữa hai lần hỏi, thì in 1000 cái mới nhất và một dòng báo lỡ 200.
 - [x] Khi gõ `game help`, thì thấy mọi lệnh. Khi dùng `--log` mà thiếu `--watch`, thì báo lỗi.
 - [x] Khi theo dõi quá 60 giây thật, thì biểu đồ giữ 60 cột mới nhất.
+- [x] Khi có chữ tiếng Việt trong code của CLI hoặc server, thì test báo lỗi.
 
 **Nhân vật**
 
@@ -247,9 +260,9 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 - [x] Khi vừa tạo mà chạy 60 giây, thì hơi 40, khát 79. Đứng lại 60 giây thì hơi 70.
 - [x] Khi vừa tạo mà chạy 99 giây, thì hơi 1, vẫn đang chạy. Thêm 1 giây thì hơi 0, đang đi bộ, có sự kiện hết hơi. Chạy lúc đó thì báo lỗi.
 - [x] Khi vừa tạo mà đi bộ 20 giây, thì hơi 99.
-- [x] Khi chờ 24 giờ từ lúc mới tạo, thì no, khát, sức dừng ở 0, hơi 100, hiện "mệt" và vẫn dùng món, ngủ, chạy được.
-- [x] Khi xem lúc khát 70 và đang đứng, thì hiện `Khát [##############......] 70 giảm`. Khi khát là 0, thì hiện "đứng yên". Khi hơi 100 mà đứng, thì thanh hơi hiện "đứng yên".
-- [x] Khi theo dõi cơ thể lúc khát 69,50 và đang đứng, thì có `69,50` và `-0,50/phút` ở chỉ số khát.
+- [x] Khi chờ 24 giờ từ lúc mới tạo, thì no, khát, sức dừng ở 0, hơi 100, hiện `tired` và vẫn dùng món, ngủ, chạy được.
+- [x] Khi xem lúc khát 70 và đang đứng, thì hiện `Water   ██████████████░░░░░░ 70 falling`. Khi khát là 0, thì hiện `steady`. Khi hơi 100 mà đứng, thì thanh hơi hiện `steady`.
+- [x] Khi theo dõi cơ thể lúc khát là 69,5 và đang đứng, thì có `69.50` và `-0.50/min` ở chỉ số khát.
 
 **Đồ ăn, đồ uống**
 
@@ -282,7 +295,7 @@ data/items.toml      Danh sách món, sửa bằng tay.
 core/src/health/     Bộ máy sức khỏe. Không import gì ngoài thư mục này.
 core/src/            Thế giới, đồng hồ, lệnh, kiểm cấu hình, đổi dữ liệu.
 server/src/          Tiến trình của `npm run dev`: cấu hình, nhịp tick, HTTP, file lưu.
-cli/src/             Gửi một lệnh tới server, in chữ tiếng Việt.
+cli/src/             Gửi một lệnh tới server, in chữ tiếng Anh.
 dist/game.js         File chạy của CLI, do `npm run build` tạo. Không đưa vào git.
 scripts/             Script build.
 ```
@@ -341,7 +354,7 @@ classDiagram
     body: Body
   }
   class Body {
-    food, water, energy, breath: số phần, 0 đến 1440000
+    food, water, energy, stamina: số phần, 0 đến 1440000
   }
   class Digesting {
     item: mã món
@@ -428,27 +441,27 @@ Tốc độ nằm trong một bảng, tính bằng số phần mỗi 1/20 giây.
 **CLI**
 
 - `npm run build` gộp CLI thành một file `dist/game.js`, chạy được luôn bằng Node. `npm link` một lần thì có lệnh `game` ở mọi thư mục.
-- Cú pháp: `game <thứ> <việc> [...]`. Thành công thì mã thoát 0, lỗi thì 1. `game` hay `game help` in trợ giúp, `game <thứ>` in các việc của thứ đó.
+- Cú pháp: `game <resource> <action> [...]`. Thành công thì mã thoát 0, lỗi thì 1. `game` hay `game help` in trợ giúp, `game <resource>` in các việc của thứ đó.
 
 | Lệnh | Việc |
 | --- | --- |
 | `game time` | Giờ trong game, ban ngày hay ban đêm |
-| `game char create <tên>` | Tạo nhân vật, in mã |
+| `game char create <name>` | Tạo nhân vật, in mã |
 | `game char list` | Mọi nhân vật, dấu `*` ở người đang chọn |
-| `game char use <mã>` | Chọn nhân vật cho các lệnh sau |
-| `game char consume <món>` | Ăn hoặc uống. `eat` và `drink` là tên gọi khác, y hệt |
+| `game char use <id>` | Chọn nhân vật cho các lệnh sau |
+| `game char consume <item>` | Ăn hoặc uống. `eat` và `drink` là tên gọi khác, y hệt |
 | `game char run`, `walk`, `stand` | Chạy, đi bộ, đứng yên |
 | `game char sleep`, `wake` | Ngủ, dậy |
 | `game char reset` | Để thử: làm lại nhân vật |
 | `game body` | Cơ thể: giờ, tên, hoạt động, bốn thanh |
-| `game body set <chỉ số> <số>` | Để thử: đặt `food`, `water`, `energy` hoặc `breath` |
+| `game body set <stat> <value>` | Để thử: đặt `food`, `water`, `energy` hoặc `stamina` |
 | `game item list` | Mọi món: mã, tên, no, khát, số phút ngấm |
 | `game event` | 20 sự kiện gần nhất |
-| `game world speed <số>` | Để thử: chạy nhanh gấp `<số>` lần |
+| `game world speed <n>` | Để thử: chạy nhanh gấp `<n>` lần |
 | `game world pause`, `resume` | Để thử: dừng, chạy tiếp |
-| `game world wait <số>s`, `<số>m`, `<số>h` | Để thử: chờ giây, phút, giờ |
+| `game world wait <n>s`, `<n>m`, `<n>h` | Để thử: chờ giây, phút, giờ |
 
-- `--char <mã>` dùng được với mọi lệnh `char` và `body` tác động lên một nhân vật, như `game char run --char man`. `game body` và `game event` nhận nhiều mã: `--char na,man`. `game event` không ghi mã thì là mọi người.
+- `--char <id>` dùng được với mọi lệnh `char` và `body` tác động lên một nhân vật, như `game char run --char man`. `game body` và `game event` nhận nhiều mã: `--char na,man`. `game event` không ghi mã thì là mọi người.
 - Người đang chọn lưu ở `~/.game-cli.json`, đổi bằng biến môi trường `GAME_CONFIG`. Mỗi `PORT` một mã nhân vật, không có gì của thế giới. Server không biết ai đang được chọn.
 
 - `--watch` dùng với `game time`, `game body`, `game event`: theo dõi liên tục.
@@ -458,41 +471,41 @@ Tốc độ nằm trong một bảng, tính bằng số phần mỗi 1/20 giây.
 Mẫu của `game char list`:
 
 ```text
-* na    Na    đứng
-  man   Mận   chạy
+* na    Na    standing
+  man   Mận   running
 ```
 
 Mẫu của `game body --watch`, đang chạy và vừa ăn phở. Số ở hai đầu biểu đồ là đáy và đỉnh:
 
 ```text
-┌ Na, chạy ────────────────────────────────────────────────── Ngày 1, 06:05, ban ngày ─┐
-│ No   [#################...]  80,25  +1,50/phút  ngấm 39,66   80,00 ▁▁▁▁▁▂▂▂▂▂▃  81,00│
-│ Khát [################....]  79,83  -1,00/phút               79,00 ████████▇▇▇  80,00│
-│ Sức  [################....]  79,91  -0,50/phút               79,00 ███████████  80,00│
-│ Hơi  [##################..]  90,00 -60,00/phút               90,00 ██▇▆▅▅▄▃▂▁▁ 100,00│
-└──────────────────────────────────────────────────────────────────────────────────────┘
+┌ Na, running ──────────────────────────────────────────────────────── Day 1, 06:05, daytime ─┐
+│ Food    █████████████████░░░  80.25   +1.50/min  digesting 39.66    80.00 ▁▁▁▁▁▂▂▂▂▂▃  81.00│
+│ Water   ████████████████░░░░  79.83   -1.00/min                     79.00 ████████▇▇▇  80.00│
+│ Energy  ████████████████░░░░  79.91   -0.50/min                     79.00 ███████████  80.00│
+│ Stamina ██████████████████░░  90.00  -60.00/min                     90.00 ██▇▆▅▅▄▃▂▁▁ 100.00│
+└─────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-Mẫu của `game body --watch --log`, ở giây thật thứ 1 và thứ 2 sau khi mở thế giới, tốc độ 1. Một phút trong game là 2 giây thật, nên giây thứ 1 còn là 06:00, giây thứ 2 sang 06:01. `ngấm` chỉ hiện khi còn:
+Mẫu của `game body --watch --log`, ở giây thật thứ 1 và thứ 2 sau khi mở thế giới, tốc độ 1. Một phút trong game là 2 giây thật, nên giây thứ 1 còn là 06:00, giây thứ 2 sang 06:01. `digesting` chỉ hiện khi còn:
 
 ```text
-Ngày 1, 06:00 | Na | chạy | no 80,02 (+1,50/phút, ngấm 39,96) | khát 79,98 (-1,00/phút) | sức 79,99 (-0,50/phút) | hơi 99,00 (-60,00/phút)
-Ngày 1, 06:01 | Na | chạy | no 80,05 (+1,50/phút, ngấm 39,93) | khát 79,96 (-1,00/phút) | sức 79,98 (-0,50/phút) | hơi 98,00 (-60,00/phút)
+Day 1, 06:00 | Na | running | food 80.02 (+1.50/min, digesting 39.96) | water 79.98 (-1.00/min) | energy 79.99 (-0.50/min) | stamina 99.00 (-60.00/min)
+Day 1, 06:01 | Na | running | food 80.05 (+1.50/min, digesting 39.93) | water 79.96 (-1.00/min) | energy 79.98 (-0.50/min) | stamina 98.00 (-60.00/min)
 ```
 
 Mẫu một dòng của file nhật ký:
 
 ```json
-{"at":"2026-12-30T00:30:00Z","day":1,"time":"06:52","char":"na","kind":"out-of-breath"}
+{"at":"2026-12-30T00:30:00Z","day":1,"time":"06:52","char":"na","kind":"out-of-stamina"}
 ```
 
 Mẫu của `game event`:
 
 ```text
-Ngày 1, 06:00 | Na | được tạo
-Ngày 1, 06:00 | Na | dùng Phở, bắt đầu ngấm 40 no
-Ngày 1, 06:02 | Na | chuyển sang chạy
-Ngày 1, 06:52 | Na | hết hơi, chuyển sang đi bộ
+Day 1, 06:00 | Na | created
+Day 1, 06:00 | Na | consumed Phở, digesting 40 food
+Day 1, 06:02 | Na | started running
+Day 1, 06:52 | Na | out of stamina, slowed to a walk
 ```
 
 - Số có 2 số lẻ thì bỏ phần lẻ còn lại, không làm tròn lên như trên thanh.
@@ -556,6 +569,7 @@ minutes = 10
 
 - **Chỉ số lưu bằng số nguyên, 14400 phần mỗi điểm.** Why: cộng số nguyên không có sai số, nên chờ một lần hay chia nhỏ đều ra y hệt. 14400 đủ để mọi tốc độ trong bảng là số nguyên ở cả 20 tick mỗi giây. Rejected: số thực, vì sai số cộng dồn làm hai cách chờ lệch nhau.
 - **Mặc định 5 tick mỗi giây, chỉnh được tới 20.** Why: An cần theo dõi mượt, có biểu đồ, mà vẫn nhẹ. Rejected: 1 tick, vì số nhảy giật từng giây. 20 tick như Minecraft, vì game đó phải tính vật lý và quái vật, còn ở đây từng bước chân là việc của app.
+- **Chữ trên terminal là tiếng Anh.** Why: An yêu cầu. Từ khớp với tên lệnh và code, dễ tra, dễ tìm trong nhật ký. Rejected: tiếng Việt, chỉ dành cho chữ người chơi thấy trong client.
 - **Một lệnh cho một thứ, thêm `--watch` để theo dõi.** Why: ít lệnh phải nhớ, giống `kubectl get -w`. Rejected: `show` và `monitor` riêng, vì cùng một nội dung.
 - **Theo dõi vẽ đè tại chỗ, có `--log` để in từng dòng.** Why: nhìn gọn như `htop`, khi dò lỗi vẫn cuộn lại được. Rejected: thư viện giao diện terminal, vì chỉ vẽ lại vài dòng, và An muốn lệnh thường.
 - **Số tick và tốc độ là hai cài đặt riêng.** Why: tăng số tick để mượt không được làm nhân vật đói nhanh hơn. Rejected: một cài đặt cho cả hai.

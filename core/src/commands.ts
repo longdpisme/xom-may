@@ -29,7 +29,7 @@ export type CommandError =
 	| { kind: "full"; item: string }
 	| { kind: "asleep" }
 	| { kind: "already-awake" }
-	| { kind: "no-breath" }
+	| { kind: "no-stamina" }
 	| { kind: "bad-points" };
 
 export type ApplyResult =
@@ -168,8 +168,8 @@ function consumeItem(character: Character, items: readonly Item[], code: string)
 }
 
 function move(character: Character, to: "stand" | "walk" | "run"): CharacterResult {
-	if (to === "run" && character.body.breath === 0) {
-		return fail({ kind: "no-breath" });
+	if (to === "run" && character.body.stamina === 0) {
+		return fail({ kind: "no-stamina" });
 	}
 	return character.activity === to ? done(character, []) : changeActivity(character, to);
 }

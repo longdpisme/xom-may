@@ -10,13 +10,13 @@ import { digest, gainPerMinute, gainWithin } from "./digestion.ts";
 
 // Parts per 1/20 second.
 const RATES: Readonly<Record<Activity, Readonly<Record<Stat, number>>>> = {
-	stand: { food: -3, water: -6, energy: -3, breath: 360 },
-	walk: { food: -3, water: -6, energy: -3, breath: -36 },
-	run: { food: -6, water: -12, energy: -6, breath: -720 },
-	sleep: { food: -3, water: -6, energy: 6, breath: 360 },
+	stand: { food: -3, water: -6, energy: -3, stamina: 360 },
+	walk: { food: -3, water: -6, energy: -3, stamina: -36 },
+	run: { food: -6, water: -12, energy: -6, stamina: -720 },
+	sleep: { food: -3, water: -6, energy: 6, stamina: 360 },
 };
 
-export type NeedStat = Exclude<Stat, "breath">;
+export type NeedStat = Exclude<Stat, "stamina">;
 const NEEDS: readonly NeedStat[] = ["food", "water", "energy"];
 
 export type StepResult = {
@@ -31,7 +31,7 @@ export function step(body: Body, activity: Activity, units: number): StepResult 
 		food: nextValue(body, activity, "food", units),
 		water: nextValue(body, activity, "water", units),
 		energy: nextValue(body, activity, "energy", units),
-		breath: nextValue(body, activity, "breath", units),
+		stamina: nextValue(body, activity, "stamina", units),
 		digesting: meals.filter((meal) => meal.elapsed < meal.duration),
 	};
 	return {

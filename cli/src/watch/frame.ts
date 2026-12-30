@@ -7,11 +7,11 @@ import { stateText } from "../text/views.ts";
 import { drawChart, MAX_COLUMNS, type Series } from "./chart.ts";
 
 export const MIN_WIDTH = 70;
-const LABEL_WIDTH = 5;
+const LABEL_WIDTH = 8;
 const VALUE_WIDTH = 6;
-const RATE_WIDTH = 12;
-const PENDING_WIDTH = 11;
-const BASE_WIDTH = 63;
+const RATE_WIDTH = 11;
+const PENDING_WIDTH = 16;
+const BASE_WIDTH = 68;
 const CHART_LABELS_WIDTH = 16;
 const MIN_CHART_COLUMNS = 10;
 const WIDE_CHARACTER = /[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\uff00-\uff60]/;
@@ -52,7 +52,7 @@ function headerLine(clock: Clock, body: BodyView, width: number): string {
 }
 
 function gaugeText(gauge: Gauge, color: boolean): string {
-	const pending = gauge.pending > 0 ? `ngấm ${decimalText(gauge.pending)}` : "";
+	const pending = gauge.pending > 0 ? `digesting ${decimalText(gauge.pending)}` : "";
 	return [
 		STAT_LABELS[gauge.stat].padEnd(LABEL_WIDTH),
 		paint(barText(gauge), gauge.parts, color),

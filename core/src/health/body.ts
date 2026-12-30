@@ -4,7 +4,7 @@ export const MAX_POINTS = 100;
 export const FULL = MAX_POINTS * PARTS_PER_POINT;
 export const UNITS_PER_MINUTE = 60 * UNITS_PER_SECOND;
 
-export const STATS = ["food", "water", "energy", "breath"] as const;
+export const STATS = ["food", "water", "energy", "stamina"] as const;
 export type Stat = (typeof STATS)[number];
 
 export const ACTIVITIES = ["stand", "walk", "run", "sleep"] as const;
@@ -33,7 +33,7 @@ const START_POINTS = 80;
 
 export function newBody(): Body {
 	const start = START_POINTS * PARTS_PER_POINT;
-	return { food: start, water: start, energy: start, breath: FULL, digesting: [] };
+	return { food: start, water: start, energy: start, stamina: FULL, digesting: [] };
 }
 
 export function toWholePoints(parts: number): number {

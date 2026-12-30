@@ -34,13 +34,13 @@ function tick(
 	units: number,
 ): { character: Character; events: readonly EventBody[] } {
 	const { body, digested, emptied } = step(character.body, character.activity, units);
-	const exhausted = character.activity === "run" && body.breath === 0;
+	const exhausted = character.activity === "run" && body.stamina === 0;
 	const events: EventBody[] = [
 		...digested.map((item) => ({ kind: "digested" as const, item })),
 		...emptied.map((stat) => ({ kind: "empty" as const, stat })),
 	];
 	if (exhausted) {
-		events.push({ kind: "out-of-breath" });
+		events.push({ kind: "out-of-stamina" });
 	}
 	const activity = exhausted ? "walk" : character.activity;
 	return { character: { ...character, activity, body }, events };

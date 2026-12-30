@@ -1,35 +1,35 @@
 import { type ConfigError, type ConfigRule, unreachable } from "@city/core";
 
 export function configErrorText({ where, rule }: ConfigError): string {
-	return `mục ${where === "" ? "gốc" : where} sai, ${ruleText(rule)}`;
+	return `invalid ${where === "" ? "root" : where}: ${ruleText(rule)}`;
 }
 
 function ruleText(rule: ConfigRule): string {
 	switch (rule.kind) {
 		case "integer":
-			return `cần số nguyên từ ${rule.min} đến ${rule.max}`;
+			return `must be an integer from ${rule.min} to ${rule.max}`;
 		case "one-of":
-			return `chỉ nhận ${rule.values.join(", ")}`;
+			return `must be one of ${rule.values.join(", ")}`;
 		case "time-of-day":
-			return 'cần giờ như "06:00", từ 00:00 đến 23:59';
+			return 'must be a time like "06:00", from 00:00 to 23:59';
 		case "day-before-night":
-			return "giờ bắt đầu ban ngày phải trước giờ bắt đầu ban đêm";
+			return "day must start before night";
 		case "character-name":
-			return "cần tên 2 đến 16 ký tự, chỉ gồm chữ, số và dấu cách đơn ở giữa";
+			return "must be a name of 2 to 16 characters: letters, digits and single spaces between words";
 		case "text":
-			return "cần chữ, không để trống";
+			return "must be non-empty text";
 		case "item-code":
-			return "cần mã gồm chữ thường không dấu, số và gạch nối";
+			return "must be a code of lowercase ASCII letters, digits and hyphens";
 		case "duplicate-code":
-			return "mã này đã có món khác dùng";
+			return "code is already used by another item";
 		case "no-effect":
-			return "food và water cùng là 0, cần ít nhất một số lớn hơn 0";
+			return "food and water are both 0, at least one must be greater than 0";
 		case "table":
-			return "cần một nhóm các mục";
+			return "must be a table";
 		case "list":
-			return "cần danh sách món, mỗi món một khối [[items]]";
+			return "must be a list of items, one [[items]] block each";
 		case "unknown-key":
-			return "không có mục nào tên như vậy";
+			return "unknown key";
 		default:
 			return unreachable(rule);
 	}

@@ -58,19 +58,19 @@ test("sleeping at energy 100 stays at 100", () => {
 	expect(points(body, "energy")).toBe(100);
 });
 
-test("running 60 seconds: breath 40, water 79; then standing 60 seconds: breath 70", () => {
+test("running 60 seconds: stamina 40, water 79; then standing 60 seconds: stamina 70", () => {
 	const ran = live(newBody(), "run", 60);
-	expect([points(ran, "breath"), points(ran, "water")]).toEqual([40, 79]);
-	expect(points(live(ran, "stand", 60), "breath")).toBe(70);
+	expect([points(ran, "stamina"), points(ran, "water")]).toEqual([40, 79]);
+	expect(points(live(ran, "stand", 60), "stamina")).toBe(70);
 });
 
-test("walking 20 seconds: breath 99", () => {
-	expect(points(live(newBody(), "walk", 20), "breath")).toBe(99);
+test("walking 20 seconds: stamina 99", () => {
+	expect(points(live(newBody(), "walk", 20), "stamina")).toBe(99);
 });
 
-test("a day from new: food, water, energy stop at 0, breath 100", () => {
+test("a day from new: food, water, energy stop at 0, stamina 100", () => {
 	const body = live(newBody(), "stand", 86400);
-	expect([body.food, body.water, body.energy, points(body, "breath")]).toEqual([
+	expect([body.food, body.water, body.energy, points(body, "stamina")]).toEqual([
 		0, 0, 0, 100,
 	]);
 });
@@ -99,6 +99,6 @@ test("trend is still only when the next tick changes nothing", () => {
 		["food", "down"],
 		["water", "still"],
 		["energy", "down"],
-		["breath", "still"],
+		["stamina", "still"],
 	]);
 });

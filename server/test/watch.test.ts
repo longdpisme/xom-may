@@ -10,7 +10,7 @@ const POINT = 14400;
 const chartOf = (frame: readonly string[], label: string) => {
 	const line = frame.find((entry) => entry.startsWith(`│ ${label}`)) ?? "";
 	const [, low = "", columns = "", high = ""] =
-		/(\d+,\d\d) +([▁-█]+) +(\d+,\d\d)│$/.exec(line) ?? [];
+		/(\d+\.\d\d) +([▁-█]+) +(\d+\.\d\d)│$/.exec(line) ?? [];
 	return { low, columns, high };
 };
 
@@ -21,7 +21,7 @@ test("watching time redraws one line in place, Ctrl+C gives the cursor back", as
 	expect(out.startsWith(HIDE)).toBe(true);
 	expect(out.endsWith(SHOW)).toBe(true);
 	expect(out.match(/\x1b\[1A\r/g)).toHaveLength(3);
-	expect(lastFrame(out)).toEqual(["Ngày 1, 06:01, ban ngày"]);
+	expect(lastFrame(out)).toEqual(["Day 1, 06:01, daytime"]);
 });
 
 test("watching a body shows decimals, rate and pending", async () => {
@@ -30,9 +30,11 @@ test("watching a body shows decimals, rate and pending", async () => {
 	await city.game("world", "wait", "1m");
 	await city.game("char", "eat", "pho");
 	const frame = lastFrame((await city.watch(["body", "--watch"])).out);
-	expect(frame[0]).toMatch(/^┌ Na, đứng ─+ Ngày 1, 06:30, ban ngày ─┐$/);
-	expect(frame.find((line) => line.includes("Khát"))).toMatch(/ 69,50 +-0,50\/phút/);
-	expect(frame.find((line) => line.includes("No"))).toMatch(/\+1,75\/phút {2}ngấm 40,00/);
+	expect(frame[0]).toMatch(/^┌ Na, standing ─+ Day 1, 06:30, daytime ─┐$/);
+	expect(frame.find((line) => line.includes("Water"))).toMatch(/ 69\.50 +-0\.50\/min/);
+	expect(frame.find((line) => line.includes("Food"))).toMatch(
+		/\+1\.75\/min {2}digesting 40\.00/,
+	);
 });
 
 test("--log, or output to a file, adds a line a second and no control codes", async () => {
@@ -44,7 +46,7 @@ test("--log, or output to a file, adds a line a second and no control codes", as
 		expect(output.out).not.toContain("\x1b");
 	}
 	expect(lines(log)[1]).toBe(
-		"Ngày 1, 06:00 | Na | đứng | no 79,99 (-0,25/phút) | khát 79,99 (-0,50/phút) | sức 79,99 (-0,25/phút) | hơi 100,00 (0,00/phút)",
+		"Day 1, 06:00 | Na | standing | food 79.99 (-0.25/min) | water 79.99 (-0.50/min) | energy 79.99 (-0.25/min) | stamina 100.00 (0.00/min)",
 	);
 });
 
@@ -52,8 +54,8 @@ test("ten seconds of running: ten falling columns with the right ends", async ()
 	const city = await openCity();
 	await city.game("char", "run");
 	const { out } = await city.watch(["body", "--watch"], { seconds: 10 });
-	const chart = chartOf(lastFrame(out), "Hơi");
-	expect(chart).toMatchObject({ low: "91,00", high: "100,00" });
+	const chart = chartOf(lastFrame(out), "Stamina");
+	expect(chart).toMatchObject({ low: "91.00", high: "100.00" });
 	expect(chart.columns).toHaveLength(10);
 	expect(chart.columns).toBe([...chart.columns].sort().reverse().join(""));
 	expect([chart.columns.at(0), chart.columns.at(-1)]).toEqual(["█", "▁"]);
@@ -62,10 +64,10 @@ test("ten seconds of running: ten falling columns with the right ends", async ()
 test("a still stat is a flat chart; after 60 seconds only 60 columns stay", async () => {
 	const city = await openCity();
 	const { out } = await city.watch(["body", "--watch"], { seconds: 75, columns: 200 });
-	expect(chartOf(lastFrame(out), "Hơi")).toEqual({
-		low: "99,00",
+	expect(chartOf(lastFrame(out), "Stamina")).toEqual({
+		low: "99.00",
 		columns: "█".repeat(60),
-		high: "100,00",
+		high: "100.00",
 	});
 });
 
@@ -93,7 +95,7 @@ function fakeSend(waterParts: number, name = "Na"): Send {
 			{ ...big, stat: "food" },
 			{ ...big, stat: "water", parts: waterParts },
 			{ ...big, stat: "energy" },
-			{ ...big, stat: "breath" },
+			{ ...big, stat: "stamina" },
 		],
 	};
 	const clock = { day: 12345, hour: 23, minute: 59, period: "night" } as const;
@@ -112,7 +114,7 @@ test.each([
 ])("water %d is painted by its exact value", async (points, color) => {
 	const send = fakeSend(points * POINT);
 	const { out } = await watchFake(send, { color: true });
-	expect(out).toContain(`Khát ${color}[`);
+	expect(out).toContain(`Water   ${color}█`);
 	const plain = await watchFake(send, { color: false });
 	expect(plain.out).not.toMatch(/\x1b\[\d+m/);
 });
@@ -124,8 +126,8 @@ test.each(["Na", "Nguyễn Văn An Bì", "李".repeat(16)])(
 		const frame = lastFrame(out);
 		expect(frame).toHaveLength(6);
 		const widths = frame.map((line) => line.length + (line.match(/李/g)?.length ?? 0));
-		expect(new Set(widths)).toEqual(new Set([63]));
-		expect(frame[2]).toMatch(/\[#{20}\] {2}50,00 -199,75\/phút {2}ngấm 100,00/);
+		expect(new Set(widths)).toEqual(new Set([68]));
+		expect(frame[2]).toMatch(/█{20} {2}50\.00 -199\.75\/min {2}digesting 100\.00/);
 	},
 );
 
@@ -133,13 +135,13 @@ test("69 columns, or narrowed to 69 midway: says so and prints lines", async () 
 	const city = await openCity();
 	const narrow = await city.watch(["body", "--watch"], { columns: 69, seconds: 2 });
 	expect(narrow.out).not.toContain("\x1b");
-	expect(lines(narrow)[0]).toContain("Màn hình không đủ chỗ");
+	expect(lines(narrow)[0]).toContain("Terminal is too small");
 	expect(lines(narrow)).toHaveLength(3);
 	const columns = (second: number) => (second < 2 ? 100 : 69);
 	const { out } = await city.watch(["body", "--watch"], { columns, seconds: 4 });
 	const [frames = "", rest = ""] = out.split(SHOW);
 	expect(frames).toContain("┌ Na");
-	expect(rest).toMatch(/^Màn hình không đủ chỗ.*\n(Ngày .*\n){2}$/);
+	expect(rest).toMatch(/^Terminal is too small.*\n(Day .*\n){2}$/);
 });
 
 test("the world stops or restarts while watching: an error, cursor back", async () => {
@@ -148,7 +150,7 @@ test("the world stops or restarts while watching: an error, cursor back", async 
 		seconds: 9,
 		at: { 2: city.stop },
 	});
-	expect([code, err]).toEqual([1, expect.stringContaining("Mất kết nối")]);
+	expect([code, err]).toEqual([1, expect.stringContaining("Connection lost")]);
 	expect(out.endsWith(SHOW)).toBe(true);
 
 	const [first, second] = [await openCity(), await openCity()];
@@ -161,7 +163,7 @@ test("the world stops or restarts while watching: an error, cursor back", async 
 	const restarted = await first.watch(["time", "--watch"], { seconds: 9, send });
 	expect([restarted.code, restarted.err]).toEqual([
 		1,
-		expect.stringContaining("Mất kết nối"),
+		expect.stringContaining("Connection lost"),
 	]);
 });
 
@@ -178,12 +180,12 @@ test("watching events: only new ones, in order; other ids see nothing", async ()
 	};
 	const mine = await city.watch(["event", "--watch"], { seconds: 103, at });
 	const expected = [
-		"Ngày 1, 06:00 | Na | dùng Phở, bắt đầu ngấm 40 no",
-		"Ngày 1, 06:00 | Na | chuyển sang chạy",
-		"Ngày 1, 06:50 | Na | hết hơi, chuyển sang đi bộ",
+		"Day 1, 06:00 | Na | consumed Phở, digesting 40 food",
+		"Day 1, 06:00 | Na | started running",
+		"Day 1, 06:50 | Na | out of stamina, slowed to a walk",
 	];
 	expect(lines(mine)).toEqual(expected);
-	const created = ["Ngày 1, 06:00 | Na | được tạo", "Ngày 1, 06:00 | Mận | được tạo"];
+	const created = ["Day 1, 06:00 | Na | created", "Day 1, 06:00 | Mận | created"];
 	expect(lines(await city.game("event"))).toEqual([...created, ...expected]);
 	expect(city.terminal.slice(-5)).toEqual([...created, ...expected]);
 	const other = await city.watch(["event", "--watch", "--char", "man"], {
@@ -212,13 +214,13 @@ test("1200 events between two asks: prints the newest 1000 and says 200 were mis
 	};
 	const output = await city.watch(["event", "--watch"], { seconds: 3, at: { 1: burst } });
 	expect(lines(output)).toHaveLength(1001);
-	expect(lines(output)[0]).toContain("Lỡ 200 sự kiện");
+	expect(lines(output)[0]).toContain("Missed 200 events");
 });
 
 test("20 ticks a second redraws at most 10 times a second", async () => {
 	const settings = "tickRate = 20\n";
 	const city = await openCity(makeFolder(settings));
 	const { out } = await city.watch(["time", "--watch"], { seconds: 2 });
-	expect(out.match(/Ngày/g)?.length).toBeLessThanOrEqual(21);
-	expect(lastFrame(out)).toEqual(["Ngày 1, 06:00, ban ngày"]);
+	expect(out.match(/Day/g)?.length).toBeLessThanOrEqual(21);
+	expect(lastFrame(out)).toEqual(["Day 1, 06:00, daytime"]);
 });

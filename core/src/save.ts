@@ -56,15 +56,15 @@ function decodeBody(data: unknown): Body | null {
 	if (!isRecord(data) || !Array.isArray(data.digesting)) {
 		return null;
 	}
-	const { food, water, energy, breath } = data;
+	const { food, water, energy, stamina } = data;
 	const digesting = data.digesting.map(decodeDigesting).filter((meal) => meal !== null);
 	const valid =
 		isParts(food) &&
 		isParts(water) &&
 		isParts(energy) &&
-		isParts(breath) &&
+		isParts(stamina) &&
 		digesting.length === data.digesting.length;
-	return valid ? { food, water, energy, breath, digesting } : null;
+	return valid ? { food, water, energy, stamina, digesting } : null;
 }
 
 function decodeDigesting(data: unknown): Digesting | null {

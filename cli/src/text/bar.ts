@@ -11,7 +11,7 @@ const LOW_BELOW = 20 * PARTS_PER_POINT;
 
 export function barText({ points }: Gauge): string {
 	const filled = Math.ceil(points / POINTS_PER_CELL);
-	return `[${"#".repeat(filled)}${".".repeat(CELLS - filled)}]`;
+	return "█".repeat(filled) + "░".repeat(CELLS - filled);
 }
 
 export function paint(text: string, parts: number, color: boolean): string {

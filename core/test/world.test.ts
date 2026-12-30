@@ -159,22 +159,25 @@ test("reaching 0 is one event, also when set to 0 by hand", () => {
 	expect(result.kind === "ok" && kinds(result.events)).toEqual(["stat-set", "empty"]);
 });
 
-test("breath set to 0 while running: run is refused, one tick later walking", () => {
-	const world = set(act(fresh, move("run")), { breath: 0 });
-	expect(errorOf(world, move("run"))).toBe("no-breath");
+test("stamina set to 0 while running: run is refused, one tick later walking", () => {
+	const world = set(act(fresh, move("run")), { stamina: 0 });
+	expect(errorOf(world, move("run"))).toBe("no-stamina");
 	const next = advance(world, SLOW, 1);
 	expect(character(next.world).activity).toBe("walk");
-	expect(kinds(next.events)).toEqual(["out-of-breath"]);
+	expect(kinds(next.events)).toEqual(["out-of-stamina"]);
 	expect(advance(next.world, SLOW, 10).events).toEqual([]);
 });
 
-test("running 99 seconds: breath 1; one more: 0, walking, run refused", () => {
+test("running 99 seconds: stamina 1; one more: 0, walking, run refused", () => {
 	const almost = wait(act(fresh, move("run")), 99);
-	expect([points(almost, "breath"), character(almost).activity]).toEqual([1, "run"]);
+	expect([points(almost, "stamina"), character(almost).activity]).toEqual([1, "run"]);
 	const next = advance(almost, SLOW, 1);
-	expect([points(next.world, "breath"), character(next.world).activity]).toEqual([0, "walk"]);
-	expect(kinds(next.events)).toEqual(["out-of-breath"]);
-	expect(errorOf(next.world, move("run"))).toBe("no-breath");
+	expect([points(next.world, "stamina"), character(next.world).activity]).toEqual([
+		0,
+		"walk",
+	]);
+	expect(kinds(next.events)).toEqual(["out-of-stamina"]);
+	expect(errorOf(next.world, move("run"))).toBe("no-stamina");
 });
 
 test("ids: man, man-2, ba-tu, dat; duplicate names refused, NFD too", () => {

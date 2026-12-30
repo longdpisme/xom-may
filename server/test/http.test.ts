@@ -54,7 +54,7 @@ test("requests from elsewhere, of another type or too large are refused", async 
 	expect(readFileSync(city.folder.save, "utf8")).toBe(before);
 	const host = { host: `localhost:${city.port}` };
 	expect((await post(city.port, { body: WALK, headers: host })).status).toBe(200);
-	expect((await city.game("char", "list")).out).toContain("đi bộ");
+	expect((await city.game("char", "list")).out).toContain("walking");
 });
 
 test.each([
@@ -92,14 +92,11 @@ test("a server that never answers: the CLI gives up with exit code 1", async () 
 	const port = await openStranger(null);
 	const send = createSend(port, () => AbortSignal.timeout(20));
 	const result = await runCli(["time"], port, "/nowhere", () => {}, { send });
-	expect(result).toMatchObject({ code: 1, err: "Thế giới không trả lời.\n" });
+	expect(result).toMatchObject({ code: 1, err: "The world did not respond.\n" });
 });
 
 test("another program on the port is not mistaken for a world", async () => {
 	const port = await openStranger("<html>");
 	const result = await runCli(["time"], port, "/nowhere", () => {});
-	expect([result.code, result.err]).toEqual([
-		1,
-		expect.stringContaining("chương trình khác"),
-	]);
+	expect([result.code, result.err]).toEqual([1, expect.stringContaining("another program")]);
 });

@@ -122,9 +122,9 @@ async function select(id: string, context: Context): Promise<Outcome> {
 	}
 	const written = writeSelection(context.selectionPath, context.port, id);
 	if (written.kind === "error") {
-		return failed(`Không ghi được ${context.selectionPath}: ${written.message}`);
+		return failed(`Cannot write ${context.selectionPath}: ${written.message}`);
 	}
-	return printed([`Đang chọn ${found.name}, mã ${id}.`]);
+	return printed([`Selected ${found.name}, ID ${id}.`]);
 }
 
 async function ask(request: Request, context: Context, usesSelection = false): Promise<Outcome> {
@@ -141,7 +141,7 @@ async function ask(request: Request, context: Context, usesSelection = false): P
 }
 
 const GONE_TEXT =
-	'Nhân vật đang chọn không còn trong thế giới. Chọn lại bằng "game char use <mã>".';
+	'The selected character no longer exists. Select another with "game char use <id>".';
 
 function responseLines(
 	response: Exclude<Response, { kind: "error" }>,
@@ -164,19 +164,19 @@ function responseLines(
 		case "events":
 			return response.events.length > 0
 				? response.events.map(eventLine)
-				: ["Chưa có sự kiện."];
+				: ["No events yet."];
 		case "created":
-			return [`Đã tạo ${response.character.name}, mã ${response.character.id}.`];
+			return [`Created ${response.character.name}, ID ${response.character.id}.`];
 		case "acted":
 			return response.events.length > 0
 				? response.events.map(eventLine)
-				: [`${response.character.name} vẫn như cũ.`];
+				: [`${response.character.name}: no change.`];
 		case "speed":
-			return [`Thế giới chạy nhanh gấp ${response.speed} lần.`];
+			return [`World speed set to ${response.speed}x.`];
 		case "paused":
-			return ["Thế giới đã dừng."];
+			return ["World paused."];
 		case "resumed":
-			return ["Thế giới chạy tiếp."];
+			return ["World resumed."];
 		default:
 			return unreachable(response);
 	}

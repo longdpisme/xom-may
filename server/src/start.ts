@@ -48,7 +48,7 @@ export async function start(options: StartOptions): Promise<StartResult> {
 		await close(listening.server);
 		return world;
 	}
-	print(`Thế giới đang chạy ở cổng ${listening.port}. Bấm Ctrl+C để tắt.`);
+	print(`World running on port ${listening.port}. Press Ctrl+C to stop.`);
 	print(clockText(clock(world.value, settings.value.clock)));
 	const opened = openGame(settings.value, items.value, world.value);
 	return { kind: "ok", running: run(listening, opened, options) };
@@ -100,7 +100,7 @@ function run(
 function save(game: Game, { paths, print }: StartOptions): void {
 	const saved = saveWorld(paths.save, game.world);
 	if (saved.kind === "error") {
-		print(`Cảnh báo: không lưu được ${paths.save}: ${saved.message}`);
+		print(`Warning: cannot save ${paths.save}: ${saved.message}`);
 	}
 }
 
@@ -113,7 +113,7 @@ function announce(fresh: readonly EventView[], { paths, print, now }: StartOptio
 	}
 	const logged = appendEvents(paths.events, fresh, now());
 	if (logged.kind === "error") {
-		print(`Cảnh báo: không ghi được ${paths.events}: ${logged.message}`);
+		print(`Warning: cannot write ${paths.events}: ${logged.message}`);
 	}
 }
 
@@ -125,7 +125,7 @@ function respond(game: Game, text: string): Change & { response: Response } {
 }
 
 function busyText(port: number): string {
-	return `Cổng ${port} đang có chương trình khác dùng, có thể là một thế giới đang chạy. Tắt nó, hoặc đổi PORT, SAVE và EVENTS.`;
+	return `Port ${port} is already in use, possibly by another world. Stop it, or change PORT, SAVE and EVENTS.`;
 }
 
 async function close(server: Server): Promise<void> {

@@ -17,7 +17,7 @@ export type EventBody =
 	| { kind: "consumed"; item: string; food: number; water: number }
 	| { kind: "digested"; item: string }
 	| { kind: "activity"; from: Activity; to: Activity }
-	| { kind: "out-of-breath" }
+	| { kind: "out-of-stamina" }
 	| { kind: "empty"; stat: NeedStat }
 	| { kind: "stat-set"; stat: Stat; points: number }
 	| { kind: "reset" };

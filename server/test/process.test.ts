@@ -37,13 +37,13 @@ test("the dev process and dist/game.js, run from another folder, work together",
 	await new Promise((resolve) => world.stdout.once("data", resolve));
 	const game = (...args: string[]) =>
 		exec(process.execPath, [`${ROOT}dist/game.js`, ...args], { cwd: folder.dir, env });
-	expect((await game("char", "eat", "pho")).stdout).toContain("dùng Phở");
-	expect((await game("body")).stdout).toContain("còn ngấm 40");
+	expect((await game("char", "eat", "pho")).stdout).toContain("consumed Phở");
+	expect((await game("body")).stdout).toContain("digesting 40");
 
 	const second = exec(process.execPath, ["server/src/main.ts"], { cwd: ROOT, env });
 	await expect(second).rejects.toMatchObject({
 		code: 1,
-		stderr: expect.stringContaining("Cổng"),
+		stderr: expect.stringContaining("Port"),
 	});
 
 	const ended = new Promise((resolve) => world.once("exit", resolve));

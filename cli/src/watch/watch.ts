@@ -46,7 +46,7 @@ export async function watch(
 		if (end.kind !== "too-small") {
 			return end;
 		}
-		screen.write("Màn hình không đủ chỗ, chuyển sang in từng dòng.\n");
+		screen.write("Terminal is too small, switching to line output.\n");
 	}
 	return watchLines(target, ask, screen);
 }
@@ -94,7 +94,9 @@ async function watchEvents(chars: readonly string[], ask: Ask, screen: Screen): 
 		}
 		const { events, last, missed }: EventsResponse = answer.response;
 		if (missed > 0) {
-			screen.write(`Lỡ ${missed} sự kiện. Xem đủ trong file nhật ký.\n`);
+			screen.write(
+				`Missed ${missed} event${missed === 1 ? "" : "s"}. See the event log file for all of them.\n`,
+			);
 		}
 		for (const view of events) {
 			screen.write(`${eventLine(view)}\n`);

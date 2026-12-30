@@ -9,21 +9,21 @@ export function eventLine(view: EventView): string {
 export function eventText(body: EventBody, itemName: string | null): string {
 	switch (body.kind) {
 		case "created":
-			return "được tạo";
+			return "created";
 		case "consumed":
-			return `dùng ${itemName ?? body.item}, bắt đầu ngấm ${effectText(body)}`;
+			return `consumed ${itemName ?? body.item}, digesting ${effectText(body)}`;
 		case "digested":
-			return `ngấm hết ${itemName ?? body.item}`;
+			return `finished digesting ${itemName ?? body.item}`;
 		case "activity":
 			return activityText(body.from, body.to);
-		case "out-of-breath":
-			return "hết hơi, chuyển sang đi bộ";
+		case "out-of-stamina":
+			return "out of stamina, slowed to a walk";
 		case "empty":
-			return `${STAT_LABELS[body.stat].toLowerCase()} chạm 0`;
+			return `${STAT_LABELS[body.stat].toLowerCase()} depleted`;
 		case "stat-set":
-			return `đặt ${STAT_LABELS[body.stat].toLowerCase()} thành ${body.points}`;
+			return `${STAT_LABELS[body.stat].toLowerCase()} set to ${body.points}`;
 		case "reset":
-			return "làm lại từ đầu";
+			return "reset to initial state";
 		default:
 			return unreachable(body);
 	}
@@ -31,8 +31,8 @@ export function eventText(body: EventBody, itemName: string | null): string {
 
 function effectText(effect: { food: number; water: number }): string {
 	const parts = [
-		effect.food > 0 ? `${effect.food} no` : "",
-		effect.water > 0 ? `${effect.water} khát` : "",
+		effect.food > 0 ? `${effect.food} food` : "",
+		effect.water > 0 ? `${effect.water} water` : "",
 	];
 	return parts.filter((part) => part !== "").join(", ");
 }
@@ -40,13 +40,13 @@ function effectText(effect: { food: number; water: number }): string {
 function activityText(from: Activity, to: Activity): string {
 	switch (to) {
 		case "stand":
-			return from === "sleep" ? "thức dậy, đứng yên" : "đứng lại";
+			return from === "sleep" ? "woke up" : "stopped moving";
 		case "walk":
-			return "chuyển sang đi bộ";
+			return "started walking";
 		case "run":
-			return "chuyển sang chạy";
+			return "started running";
 		case "sleep":
-			return "đi ngủ";
+			return "fell asleep";
 		default:
 			return unreachable(to);
 	}

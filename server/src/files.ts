@@ -29,7 +29,7 @@ type Check<T> = (data: unknown) => { kind: "ok"; value: T } | { kind: "error"; e
 function loadConfig<T>(path: string, check: Check<T>): Loaded<T> {
 	const toml = attempt(() => parse(readFileSync(path, "utf8")));
 	if (toml.kind === "error") {
-		return { kind: "error", message: `Không đọc được ${path}: ${toml.message}` };
+		return { kind: "error", message: `Cannot read ${path}: ${toml.message}` };
 	}
 	const result = check(toml.value);
 	return result.kind === "ok"
@@ -45,13 +45,13 @@ export function loadWorld(path: string): Loaded<World> {
 	if (text.kind === "error") {
 		return {
 			kind: "error",
-			message: `Không đọc được file lưu ${path}: ${text.message}`,
+			message: `Cannot read save file ${path}: ${text.message}`,
 		};
 	}
 	const result = decode(text.value);
 	return result.kind === "ok"
 		? { kind: "ok", value: result.world }
-		: { kind: "error", message: `File lưu ${path} bị hỏng ở chỗ: ${result.where}` };
+		: { kind: "error", message: `Save file ${path} is corrupted at: ${result.where}` };
 }
 
 // Rename is atomic: a crash halfway leaves the old save whole.

@@ -10,34 +10,36 @@ const readLog = (path: string) =>
 
 test("new world: Na standing, clock at day 1, 06:00", async () => {
 	const city = await openCity();
-	expect((await city.game("time")).out).toBe("Ngày 1, 06:00, ban ngày\n");
-	expect((await city.game("char", "list")).out).toBe("* na   Na   đứng\n");
+	expect((await city.game("time")).out).toBe("Day 1, 06:00, daytime\n");
+	expect((await city.game("char", "list")).out).toBe("* na   Na   standing\n");
 	const body = await city.game("body");
 	expect(lines(body)).toEqual([
-		"Ngày 1, 06:00, ban ngày",
-		"Na, đứng",
-		"No   [################....] 80 giảm",
-		"Khát [################....] 80 giảm",
-		"Sức  [################....] 80 giảm",
-		"Hơi  [####################] 100 đứng yên",
+		"Day 1, 06:00, daytime",
+		"Na, standing",
+		"Food    ████████████████░░░░ 80 falling",
+		"Water   ████████████████░░░░ 80 falling",
+		"Energy  ████████████████░░░░ 80 falling",
+		"Stamina ████████████████████ 100 steady",
 	]);
 });
 
 test("water 70 standing shows a falling bar, 0 shows still and tired", async () => {
 	const city = await openCity();
 	await city.game("body", "set", "water", "70");
-	expect((await city.game("body")).out).toContain("Khát [##############......] 70 giảm\n");
+	expect((await city.game("body")).out).toContain(
+		"Water   ██████████████░░░░░░ 70 falling\n",
+	);
 	await city.game("body", "set", "water", "0");
 	const { out } = await city.game("body");
-	expect(out).toContain("Khát [....................] 0 đứng yên\n");
-	expect(out).toContain("Na, đứng, mệt\n");
+	expect(out).toContain("Water   ░░░░░░░░░░░░░░░░░░░░ 0 steady\n");
+	expect(out).toContain("Na, standing, tired\n");
 });
 
 test("speed 60 in settings: two real seconds later it is 07:00 and water 79", async () => {
 	const city = await openCity(makeFolder(SETTINGS.replace("speed = 1", "speed = 60")));
 	city.seconds(2);
-	expect((await city.game("time")).out).toBe("Ngày 1, 07:00, ban ngày\n");
-	expect((await city.game("body")).out).toContain("79 giảm");
+	expect((await city.game("time")).out).toBe("Day 1, 07:00, daytime\n");
+	expect((await city.game("body")).out).toContain("79 falling");
 });
 
 test("speed can change while running, bad speeds keep the old one, reopening resets it", async () => {
@@ -61,8 +63,8 @@ test("pause stops time but not wait, pause twice and resume twice are errors", a
 	expect((await city.game("world", "pause")).code).toBe(1);
 	city.seconds(100);
 	expect((await city.game("time")).out).toContain("06:00");
-	expect((await city.game("world", "wait", "20m")).out).toBe("Ngày 1, 16:00, ban ngày\n");
-	expect((await city.game("body")).out).toContain("Khát [##############......] 70 giảm");
+	expect((await city.game("world", "wait", "20m")).out).toBe("Day 1, 16:00, daytime\n");
+	expect((await city.game("body")).out).toContain("Water   ██████████████░░░░░░ 70 falling");
 	await city.game("world", "resume");
 	city.seconds(2);
 	expect((await city.game("time")).out).toContain("16:01");
@@ -82,13 +84,15 @@ test("git-like selection: remembered per world, --char does not change it", asyn
 	expect((await city.game("char", "use", "man")).code).toBe(0);
 	await other.game("char", "use", "na");
 	expect(lines(await city.game("char", "list"))).toEqual([
-		"  na    Na    chạy",
-		"* man   Mận   đứng",
+		"  na    Na    running",
+		"* man   Mận   standing",
 	]);
 	await city.game("char", "consume", "banh-mi");
 	await city.game("char", "walk", "--char", "na");
 	const both = await city.game("body", "--char", "na,man");
-	expect(both.out).toMatch(/Na, đi bộ\n(?:(?!ngấm).)*\nKhát[\s\S]*Mận, đứng\n.*còn ngấm 30/);
+	expect(both.out).toMatch(
+		/Na, walking\n(?:(?!digesting).)*\nWater[\s\S]*Mận, standing\n.*digesting 30/,
+	);
 	expect((await other.game("time")).code).toBe(0);
 	for (const bad of [
 		["char", "use", "bong"],
@@ -106,7 +110,7 @@ test("a selected character missing from a fresh world asks to choose again", asy
 	const fresh = await openCity({ ...makeFolder(), selection: city.folder.selection });
 	writeFileSync(city.folder.selection, JSON.stringify({ [fresh.port]: "man" }));
 	const result = await fresh.game("char", "run");
-	expect([result.code, result.err]).toEqual([1, expect.stringContaining("Chọn lại")]);
+	expect([result.code, result.err]).toEqual([1, expect.stringContaining("Select another")]);
 });
 
 test("item list shows every item; an added item works after a restart", async () => {
@@ -115,11 +119,11 @@ test("item list shows every item; an added item works after a restart", async ()
 	writeFileSync(folder.items, readFileSync(folder.items, "utf8") + banana);
 	const city = await openCity(folder);
 	const rows = lines(await city.game("item", "list")).map((row) => row.split(/ {2,}/));
-	expect(rows).toContainEqual(["sua-dau-nanh", "Sữa đậu nành", "10", "30", "10 phút"]);
-	expect(rows).toContainEqual(["chuoi", "Chuối", "15", "0", "5 phút"]);
+	expect(rows).toContainEqual(["sua-dau-nanh", "Sữa đậu nành", "10", "30", "10 min"]);
+	expect(rows).toContainEqual(["chuoi", "Chuối", "15", "0", "5 min"]);
 	expect(rows).toHaveLength(8);
 	await city.game("char", "consume", "chuoi");
-	expect((await city.game("body")).out).toContain("còn ngấm 15");
+	expect((await city.game("body")).out).toContain("digesting 15");
 });
 
 test("eat and drink equal consume; an unknown item is an error", async () => {
@@ -142,7 +146,7 @@ test("restart keeps everything, fractions and meals included", async () => {
 	const before = readFileSync(city.folder.save, "utf8");
 	const again = await openCity(city.folder);
 	expect(readFileSync(again.folder.save, "utf8")).toBe(before);
-	expect((await again.game("body")).out).toMatch(/Na, chạy\nNo .*còn ngấm 40/);
+	expect((await again.game("body")).out).toMatch(/Na, running\nFood .*digesting 40/);
 });
 
 test("saves every real second without any command", async () => {
@@ -207,7 +211,7 @@ test("the log file has every event in order, and a restart appends", async () =>
 	expect(readLog(city.folder.events).map(({ kind }) => kind)).toEqual([
 		"created",
 		"activity",
-		"out-of-breath",
+		"out-of-stamina",
 		"activity",
 	]);
 	expect(readLog(city.folder.events)[2]).toEqual({
@@ -215,14 +219,14 @@ test("the log file has every event in order, and a restart appends", async () =>
 		day: 1,
 		time: "06:50",
 		char: "na",
-		kind: "out-of-breath",
+		kind: "out-of-stamina",
 	});
 });
 
 test("a log that cannot be written is a warning, the world goes on", async () => {
 	const folder = makeFolder();
 	const city = await openCity({ ...folder, events: folder.dir });
-	expect(city.terminal.join("\n")).toContain("Cảnh báo");
+	expect(city.terminal.join("\n")).toContain("Warning");
 	expect((await city.game("time")).code).toBe(0);
 });
 
@@ -242,8 +246,8 @@ test.each([
 	["body --log", "--watch"],
 	["char run --watch", "--watch"],
 	["char fly", "game help"],
-	["char run --char na,man", "một nhân vật"],
-	["body set water", "Thiếu"],
+	["char run --char na,man", "only one character"],
+	["body set water", "Missing"],
 	["body set mood 5", "food"],
 	["body --cha na", "--cha"],
 	["body --char", "--char"],
