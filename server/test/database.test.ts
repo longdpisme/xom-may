@@ -51,7 +51,7 @@ function worldOf(...names: readonly string[]): World {
 		if (made.kind === "error") {
 			throw new Error(made.error.kind);
 		}
-		const id = made.world.characters.at(-1)?.id ?? "";
+		const id = made.world.characters.at(-1)?.id ?? 0;
 		const ate = apply(made.world, RULES, {
 			kind: "character",
 			id,
@@ -137,7 +137,7 @@ test("a file of version 1 opens: old stats and meals kept, the rest like new", (
 		time: 1000,
 		characters: [
 			{
-				id: "na",
+				id: 1,
 				name: "Na",
 				activity: "sleep",
 				life: { kind: "alive" },

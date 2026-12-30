@@ -17,11 +17,11 @@ const PARSERS: Readonly<Record<Request["kind"], Parser>> = {
 	bodies: ({ chars }) =>
 		isListOf(chars, isCharRef) ? { kind: "bodies", chars } : null,
 	"recent-events": ({ chars }) =>
-		isListOf(chars, isString)
+		isListOf(chars, isNumber)
 			? { kind: "recent-events", chars }
 			: null,
 	"events-after": ({ after, chars }) =>
-		isListOf(chars, isString) && (after === null || isNumber(after))
+		isListOf(chars, isNumber) && (after === null || isNumber(after))
 			? { kind: "events-after", after, chars }
 			: null,
 	create: ({ name }) =>
@@ -124,7 +124,7 @@ function isNumber(value: unknown): value is number {
 }
 
 function isCharRef(value: unknown): value is CharRef {
-	return value === null || isString(value);
+	return value === null || isNumber(value);
 }
 
 function isBodyPart(value: unknown): value is BodyPart {

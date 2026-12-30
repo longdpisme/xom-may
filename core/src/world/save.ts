@@ -11,8 +11,6 @@ import { MAX_CHARACTERS } from "./commands.ts";
 import { decodeBody, isCount, isOneOf, isRecord } from "./save-body.ts";
 import type { World } from "./world.ts";
 
-const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-
 export type DecodeResult =
 	{ kind: "ok"; world: World } | { kind: "error"; where: string };
 
@@ -45,8 +43,7 @@ export function decode(data: unknown): DecodeResult {
 function decodeCharacter(data: unknown, time: number): Character | null {
 	if (
 		!isRecord(data) ||
-		typeof data.id !== "string" ||
-		!ID_PATTERN.test(data.id)
+		!isIntegerBetween(data.id, 1, Number.MAX_SAFE_INTEGER)
 	) {
 		return null;
 	}

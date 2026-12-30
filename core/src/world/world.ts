@@ -37,7 +37,7 @@ export type EventBody =
 
 export type WorldEvent = {
 	readonly time: number;
-	readonly char: string;
+	readonly char: number;
 	readonly name: string;
 	readonly body: EventBody;
 };

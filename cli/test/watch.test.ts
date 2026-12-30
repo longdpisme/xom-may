@@ -17,7 +17,7 @@ function fakeSend(
 	} as const;
 	const big = { ...gauge, parts: 100 * POINT, pending: 100 * POINT };
 	const body: BodyView = {
-		id: "na",
+		id: 1,
 		name,
 		activity: "walk",
 		life: { kind: "alive" },

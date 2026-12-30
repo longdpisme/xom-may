@@ -135,7 +135,7 @@ test("reaching 0 is one event, also when set to 0 by hand", () => {
 	};
 	const result = apply(set(fresh, { water: 5 }), RULES, {
 		kind: "character",
-		id: "na",
+		id: 1,
 		command,
 	});
 	expect(result.kind === "ok" && kinds(result.events)).toEqual([
@@ -167,20 +167,14 @@ test("running 99 seconds: stamina 1; one more: 0, walking, run refused", () => {
 	expect(errorOf(next.world, move("run"))).toBe("no-stamina");
 });
 
-test("ids: man, man-2, ba-tu, dat; duplicate names refused, NFD too", () => {
+test("ids: 1 to 5 in the order of creation; duplicate names refused, NFD too", () => {
 	const world = ["Mận", "Man", "Bà Tư", "Đạt"].reduce(create, fresh);
-	expect(world.characters.map(({ id }) => id)).toEqual([
-		"na",
-		"man",
-		"man-2",
-		"ba-tu",
-		"dat",
-	]);
+	expect(world.characters.map(({ id }) => id)).toEqual([1, 2, 3, 4, 5]);
 	expect(createError(world, "mận")).toBe("duplicate-name");
 	expect(createError(world, "mận".normalize("NFD"))).toBe(
 		"duplicate-name",
 	);
-	expect(create(fresh, "李小龙").characters.at(-1)?.id).toBe("char");
+	expect(createError(fresh, "李小龙")).toBe("none");
 });
 
 test("names: 2 to 16 letters, digits, single spaces; at most 20 characters", () => {
@@ -202,11 +196,11 @@ test("names: 2 to 16 letters, digits, single spaces; at most 20 characters", () 
 
 test("a later character starts its own countdown", () => {
 	const world = wait(create(wait(fresh, 60), "Mận"), 59);
-	const bar = (next: World, id: string) =>
+	const bar = (next: World, id: number) =>
 		Math.ceil(points(next, "water", id));
-	expect([bar(world, "na"), bar(world, "man")]).toEqual([80, 80]);
+	expect([bar(world, 1), bar(world, 2)]).toEqual([80, 80]);
 	const later = wait(world, 1);
-	expect([bar(later, "na"), bar(later, "man")]).toEqual([79, 80]);
+	expect([bar(later, 1), bar(later, 2)]).toEqual([79, 80]);
 });
 
 const COMMANDS: Readonly<Record<string, CharacterCommand>> = {
@@ -258,7 +252,7 @@ test.each([
 		const before = structuredClone(start);
 		const result = apply(start, RULES, {
 			kind: "character",
-			id: "na",
+			id: 1,
 			command,
 		});
 		expect(start).toEqual(before);
@@ -277,7 +271,7 @@ test.each(["stand", "walk", "run", "train"] as const)(
 		const world = act(fresh, move(to));
 		const again = apply(world, RULES, {
 			kind: "character",
-			id: "na",
+			id: 1,
 			command: move(to),
 		});
 		expect(again).toEqual({ kind: "ok", world, events: [] });

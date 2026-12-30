@@ -151,6 +151,7 @@ stateDiagram-v2
 
 **Đổi so với Game Core**
 
+- Id nhân vật là số tự cấp 1, 2, 3, thay cho chữ sinh từ tên như `ba-tu`. Nhân vật cũ nhận số theo thứ tự tạo.
 - Có bảy chỉ số và năm hoạt động, thay vì bốn và bốn.
 - Tốc độ không còn giống nhau cho mọi người, và các chỉ số ảnh hưởng tới nhau.
 - Phần no dư thành mỡ, không mất đi.
@@ -271,7 +272,7 @@ Bước nâng cấp thứ hai:
 ```mermaid
 erDiagram
   characters {
-    text id PK
+    int id PK
     int position
     text name
     text activity
@@ -284,7 +285,7 @@ erDiagram
     int sleep_shifted_at "trống khi chưa dời"
   }
   character_vitals {
-    text character_id PK, FK
+    int character_id PK, FK
     int food_parts
     int water_parts
     int energy_parts
@@ -295,7 +296,7 @@ erDiagram
     int dry_units "đã khát bằng 0 bao lâu"
   }
   injuries {
-    text character_id PK, FK
+    int character_id PK, FK
     int id PK
     text part
     int bleed
@@ -305,6 +306,7 @@ erDiagram
   characters ||--o{ injuries : ""
 ```
 
+- Id nhân vật đổi từ chữ sang số, nên các bảng nhân vật được tạo lại rồi chép dữ liệu sang.
 - Bốn cột chỉ số chuyển từ `characters` sang `character_vitals`, nhân 1000. Đồ đang ngấm cũng nhân 1000.
 - Cột trống được thì chỉ vì có trạng thái không cần nó. `core` kiểm lại khi đọc: sống mà có nguyên nhân, hay chết mà thiếu, là dữ liệu sai.
 
@@ -312,6 +314,13 @@ erDiagram
 
 - Thêm lệnh `train`, `injuries`, `bandage`, `revive`, `hurt`. `injuries` hỏi server như `game body`, rồi chỉ in phần vết thương.
 - Khung theo dõi có thêm một dòng dưới tên: vóc dáng, các nhãn, khung giờ ngủ.
+
+**Spec cũ bị đổi**
+
+- [game-core.md](game-core.md): hoạt động, nhãn, tốc độ, kiểu dữ liệu và id nhân vật.
+- [cli.md](cli.md): lệnh mới, mẫu màn hình, `--char` nhận số.
+- [server.md](server.md), [database.md](database.md): thời gian chờ, bảng của nhân vật.
+- [foundation.md](foundation.md): thêm phòng gym, chuyển luật thoát game sang thành phố, bỏ câu hỏi đã chốt.
 
 **Kiểm**
 

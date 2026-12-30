@@ -58,7 +58,7 @@ export function create(world: World, name: string): World {
 	return result.world;
 }
 
-export function act(world: World, command: CharacterCommand, id = "na"): World {
+export function act(world: World, command: CharacterCommand, id = 1): World {
 	const result = apply(world, RULES, { kind: "character", id, command });
 	if (result.kind === "error") {
 		throw new Error(result.error.kind);
@@ -69,7 +69,7 @@ export function act(world: World, command: CharacterCommand, id = "na"): World {
 export function errorOf(world: World, command: CharacterCommand): string {
 	const result = apply(world, RULES, {
 		kind: "character",
-		id: "na",
+		id: 1,
 		command,
 	});
 	return result.kind === "error" ? result.error.kind : "none";
@@ -84,15 +84,15 @@ export function wait(world: World, seconds: number): World {
 	return advance(world, SLOW, seconds).world;
 }
 
-export function character(world: World, id = "na"): Character {
+export function character(world: World, id = 1): Character {
 	const found = world.characters.find((entry) => entry.id === id);
 	if (found === undefined) {
-		throw new Error(id);
+		throw new Error(String(id));
 	}
 	return found;
 }
 
-export function points(world: World, stat: Stat, id = "na"): number {
+export function points(world: World, stat: Stat, id = 1): number {
 	return character(world, id).body[stat] / PARTS_PER_POINT;
 }
 

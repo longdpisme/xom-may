@@ -158,7 +158,7 @@ function viewBodies(game: Game, chars: readonly CharRef[]): Response {
 	};
 }
 
-function recentEvents(game: Game, chars: readonly string[]): Response {
+function recentEvents(game: Game, chars: readonly number[]): Response {
 	const found = filterEvents(game, chars, 0);
 	return found.kind === "events"
 		? {
@@ -172,14 +172,14 @@ function recentEvents(game: Game, chars: readonly string[]): Response {
 function eventsAfter(
 	game: Game,
 	after: number,
-	chars: readonly string[],
+	chars: readonly number[],
 ): Response {
 	return filterEvents(game, chars, after);
 }
 
 function filterEvents(
 	game: Game,
-	chars: readonly string[],
+	chars: readonly number[],
 	after: number,
 ): Response {
 	for (const char of chars) {
@@ -313,7 +313,7 @@ function refuse(game: Game, error: ServerError): Handled {
 
 type Found =
 	| { kind: "ok"; character: Character }
-	| { kind: "error"; error: { kind: "unknown-character"; id: string } };
+	| { kind: "error"; error: { kind: "unknown-character"; id: number } };
 
 function findCharacter(game: Game, char: CharRef): Found {
 	const { characters } = game.world;
@@ -326,7 +326,7 @@ function findCharacter(game: Game, char: CharRef): Found {
 				kind: "error",
 				error: {
 					kind: "unknown-character",
-					id: char ?? "",
+					id: char ?? 0,
 				},
 			}
 		: { kind: "ok", character };

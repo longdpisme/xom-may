@@ -33,7 +33,7 @@ Cơ chế sinh học và đồ ăn chạy được, chưa cần hình, để An 
 - Một thế giới có nhiều nhân vật, tối đa 20. Thế giới chưa có ai thì tự tạo nhân vật chính theo cấu hình.
 - Tạo bằng tên. Cắt khoảng trắng hai đầu, chuẩn hóa Unicode NFC, rồi mới đếm: 2 đến 16 ký tự. Chỉ gồm chữ, số và dấu cách đơn ở giữa.
 - Trùng tên thì báo lỗi. So tên không phân biệt hoa thường, có phân biệt dấu: "Mận" trùng "mận", không trùng "Man".
-- Mỗi nhân vật có một mã, gõ được bằng bàn phím thường, tự sinh từ tên và không đổi: bỏ dấu, Đ thành `d`, chữ thường, dấu cách thành gạch nối. "Bà Tư" là `ba-tu`. Mã đã có người dùng thì thêm số: `man`, `man-2`. Tên không ra được chữ nào thì mã là `char`.
+- Người tạo chỉ nhập tên. Hệ thống tự cấp một id: số nguyên 1, 2, 3 theo thứ tự tạo, không đổi, không dùng lại. Lệnh và giao diện gọi nhân vật bằng id. Sau này giao diện vẽ hình theo id, Game Core không giữ hình.
 - Lúc đầu: đứng yên, no, khát, sức đều 80, hơi 100.
 - Nhân vật luôn ở một trong năm hoạt động: đứng, đi bộ, chạy, tập, ngủ. Luật của tập, và khi xỉu hay chết, ở [body.md](body.md). Đổi bằng lệnh và giữ tới khi đổi lại. Không có lệnh cho từng bước chân.
 
@@ -166,8 +166,8 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 
 **Nhân vật**
 
-- [x] Khi mở thế giới mới, thì có đúng một nhân vật là "Na", mã `na`, đang đứng yên, no, khát, sức đều 80, hơi 100.
-- [x] Khi tạo "Mận", "Man", "Bà Tư" và "Đạt", thì mã lần lượt là `man`, `man-2`, `ba-tu`, `dat`. Khi tạo thêm "mận", kể cả gõ bằng Unicode NFD, thì báo lỗi trùng tên và không thêm ai.
+- [x] Khi mở thế giới mới, thì có đúng một nhân vật là "Na", id 1, đang đứng yên, no, khát, sức đều 80, hơi 100.
+- [x] Khi tạo "Mận", "Man", "Bà Tư" và "Đạt", thì id lần lượt là 2, 3, 4, 5. Khi tạo thêm "mận", kể cả gõ bằng Unicode NFD, thì báo lỗi trùng tên và không thêm ai.
 - [x] Khi tên có 1 hoặc 17 ký tự, hoặc có ký tự lạ như "@", thì báo lỗi. Khi tên có 2 hoặc 16 ký tự, thì được. Khi đã có 20 nhân vật mà tạo thêm, thì báo lỗi.
 - [x] Khi tạo Mận sau Na 1 phút, thì sau 59 giây nữa khát của cả hai là 80. Thêm 1 giây thì Na 79, Mận vẫn 80.
 - [x] Khi thử từng lệnh ở từng hoạt động, thì đúng như luật ở phần Nhân vật. Lệnh bị lỗi không làm gì thay đổi.
@@ -225,7 +225,8 @@ classDiagram
     characters: theo thứ tự tạo
   }
   class Character {
-    id, name: mã, tên
+    id: số nguyên, tự cấp
+    name: tên
     activity: stand, walk, run, sleep, train
     life: alive, unconscious, dead
     body: Body
@@ -328,4 +329,5 @@ Tốc độ gốc nằm trong một bảng ở [rates.ts](../core/src/health/rat
 - **Chỉ số lưu bằng số nguyên, 14400000 phần mỗi điểm.** Why: cộng số nguyên không có sai số, nên chờ một lần hay chia nhỏ đều ra y hệt. Số này đủ lớn để 0,5% của tốc độ nhỏ nhất vẫn là số nguyên ở cả 20 tick mỗi giây. Rejected: số thực, vì sai số cộng dồn làm hai cách chờ lệch nhau.
 - **Chưa có túi và nơi chốn.** Why: An cần kiểm cơ chế sinh học trước. Giá phải trả: feature thành phố sẽ đổi dạng file lưu, phải kèm một bước nâng cấp, xem [database.md](database.md).
 - **Một lệnh dùng món, dữ liệu quyết định tác dụng.** Why: thêm món vừa no vừa đỡ khát không phải sửa code. Rejected: hai luật ăn và uống riêng, vì cơ chế giống nhau.
+- **Id nhân vật là số tự cấp.** Why: An chốt. Không trùng, gõ ngắn, đổi tên sau này không ảnh hưởng. Rejected: người chơi tự gõ id, vì dễ trùng và dễ sai. Id sinh từ tên, như `ba-tu`, vì dài và dính vào tên.
 - **Trả thế giới mới, không sửa cái cũ.** Why: lệnh lỗi chắc chắn không làm đổi gì, và test dễ so sánh. Rejected: sửa tại chỗ, nhanh hơn nhưng lỗi giữa chừng để lại trạng thái dở. Xem lại khi có số đo thật với nhiều người.

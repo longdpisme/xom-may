@@ -1,9 +1,4 @@
-import {
-	type Character,
-	makeId,
-	parseName,
-	sameName,
-} from "../characters/index.ts";
+import { type Character, parseName, sameName } from "../characters/index.ts";
 import { ALIVE, newBody } from "../health/index.ts";
 import type { Item } from "../items/index.ts";
 import { unreachable } from "../shared/index.ts";
@@ -16,13 +11,13 @@ export const MAX_CHARACTERS = 20;
 
 export type Command =
 	| { kind: "create"; name: string }
-	| { kind: "character"; id: string; command: CharacterCommand };
+	| { kind: "character"; id: number; command: CharacterCommand };
 
 export type CommandError =
 	| { kind: "bad-name" }
 	| { kind: "duplicate-name"; name: string }
 	| { kind: "too-many-characters"; max: number }
-	| { kind: "unknown-character"; id: string }
+	| { kind: "unknown-character"; id: number }
 	| ActError;
 
 export type ApplyResult =
@@ -70,9 +65,9 @@ function create(world: World, rawName: string): ApplyResult {
 			max: MAX_CHARACTERS,
 		});
 	}
-	const taken = world.characters.map((other) => other.id);
+	const ids = world.characters.map((other) => other.id);
 	const character: Character = {
-		id: makeId(name, taken),
+		id: Math.max(0, ...ids) + 1,
 		name,
 		activity: "stand",
 		life: ALIVE,
@@ -91,7 +86,7 @@ function create(world: World, rawName: string): ApplyResult {
 function applyTo(
 	world: World,
 	{ items, settings }: Rules,
-	id: string,
+	id: number,
 	command: CharacterCommand,
 ): ApplyResult {
 	const target = world.characters.find(

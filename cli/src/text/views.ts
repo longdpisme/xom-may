@@ -116,7 +116,7 @@ export function bodyLogLine(clock: Clock, body: BodyView): string {
 
 export function characterLines(
 	characters: readonly CharacterView[],
-	selected: string | null,
+	selected: number | null,
 ): readonly string[] {
 	const current = selected ?? characters[0]?.id;
 	const rows = characters.map((character) => [

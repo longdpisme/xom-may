@@ -53,7 +53,7 @@ const windowOf = (world: World) => character(world).body.rhythm.start / 60;
 function eventsOf(world: World, command: CharacterCommand) {
 	const result = apply(world, RULES, {
 		kind: "character",
-		id: "na",
+		id: 1,
 		command,
 	});
 	return result.kind === "ok"

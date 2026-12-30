@@ -20,7 +20,7 @@ const MAX_REDRAWS_PER_SECOND = 10;
 export type Target =
 	| { kind: "time" }
 	| { kind: "body"; chars: readonly CharRef[] }
-	| { kind: "event"; chars: readonly string[] };
+	| { kind: "event"; chars: readonly number[] };
 
 export type WatchEnd =
 	{ kind: "stopped" } | { kind: "failed"; message: string };
@@ -37,7 +37,7 @@ type ViewTarget = Extract<Target, { kind: Exclude<Topic["kind"], "event"> }>;
 type View = Extract<Response, { kind: "time" | "bodies" }>;
 type EventsResponse = Extract<Response, { kind: "events" }>;
 type ScreenStyle = Exclude<Style, "lines">;
-type Charts = ReadonlyMap<string, StatSeries>;
+type Charts = ReadonlyMap<number, StatSeries>;
 
 export async function watch(
 	target: Target,
@@ -104,7 +104,7 @@ function createAsk(send: Send, stop: AbortSignal, port: number): Ask {
 }
 
 async function watchEvents(
-	chars: readonly string[],
+	chars: readonly number[],
 	ask: Ask,
 	screen: Screen,
 ): Promise<WatchEnd> {

@@ -27,7 +27,7 @@ test.each([
 	["time --watch --compact", "--compact"],
 	["char run --watch", "--watch"],
 	["char fly", "game help"],
-	["char run --char na,man", "only one character"],
+	["char run --char 1,2", "only one character"],
 	["body set water", "Missing"],
 	["body set mood 5", "food"],
 	["body --cha na", "--cha"],
@@ -38,7 +38,7 @@ test.each([
 	["char hurt", "body part"],
 	["char hurt tail 5", "left-arm"],
 	["char hurt head", "bleeding"],
-	["char injuries --char na,man", "only one character"],
+	["char injuries --char 1,2", "only one character"],
 ])("game %s is refused with a reason", async (command, reason) => {
 	const result = await game(...command.split(" "));
 	expect([result.code, result.out, result.err]).toEqual([

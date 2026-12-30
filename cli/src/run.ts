@@ -151,7 +151,7 @@ async function startWatch(
 	return end.kind === "stopped" ? printed([]) : failed(end.message);
 }
 
-async function select(id: string, context: Context): Promise<Outcome> {
+async function select(id: number, context: Context): Promise<Outcome> {
 	const reply = await context.send(
 		{ kind: "characters" },
 		context.screen.stop,
@@ -254,13 +254,13 @@ function responseLines(response: Success, context: Context): readonly string[] {
 }
 
 function bodyChars(
-	chars: readonly string[],
+	chars: readonly number[],
 	context: Context,
 ): readonly CharRef[] {
 	return chars.length > 0 ? chars : [selected(context)];
 }
 
-function selected({ selectionPath, port }: Context): string | null {
+function selected({ selectionPath, port }: Context): number | null {
 	return readSelection(selectionPath, port);
 }
 

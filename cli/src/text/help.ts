@@ -65,7 +65,7 @@ const OPTIONS: readonly string[] = [
 	"--log        with --watch, time or body: print a new line each second",
 	"--compact    with --watch, body: bars and numbers only, no charts",
 	"--char <id>  char, body, event: use this character for this command",
-	"             body and event accept several: na,man",
+	"             body and event accept several: 1,2",
 ];
 
 export function helpLines(group: Group | null): readonly string[] {

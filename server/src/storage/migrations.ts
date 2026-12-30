@@ -46,11 +46,34 @@ export const MIGRATIONS: readonly string[] = [
 
 	INSERT INTO world (id, time) VALUES (1, 0);
 	`,
-	// One point is 1000 times more parts than before. Old characters get
-	// the fat, muscle and blood of a new one: 30, 30 and 100 points.
+	// Character ids become numbers. One point is 1000 times more parts than
+	// before. Old characters get the fat, muscle and blood of a new one: 30,
+	// 30 and 100 points.
 	`
+	ALTER TABLE characters RENAME TO old_characters;
+	ALTER TABLE digesting RENAME TO old_digesting;
+
+	CREATE TABLE characters (
+		id INTEGER NOT NULL PRIMARY KEY,
+		position INTEGER NOT NULL,
+		name TEXT NOT NULL,
+		activity TEXT NOT NULL,
+		life TEXT NOT NULL,
+		life_since INTEGER,
+		life_cause TEXT,
+		aided INTEGER NOT NULL,
+		sleep_start INTEGER NOT NULL,
+		asleep_at INTEGER,
+		sleep_shifted_at INTEGER
+	) STRICT;
+
+	INSERT INTO characters
+	SELECT position + 1, position, name, activity,
+		'alive', NULL, NULL, 0, 1320, NULL, NULL
+	FROM old_characters;
+
 	CREATE TABLE character_vitals (
-		character_id TEXT NOT NULL PRIMARY KEY
+		character_id INTEGER NOT NULL PRIMARY KEY
 			REFERENCES characters (id),
 		food_parts INTEGER NOT NULL,
 		water_parts INTEGER NOT NULL,
@@ -63,34 +86,40 @@ export const MIGRATIONS: readonly string[] = [
 	) STRICT;
 
 	INSERT INTO character_vitals
-	SELECT id, food_parts * 1000, water_parts * 1000,
+	SELECT position + 1, food_parts * 1000, water_parts * 1000,
 		energy_parts * 1000, stamina_parts * 1000,
 		432000000, 432000000, 1440000000, 0
-	FROM characters;
+	FROM old_characters;
 
-	ALTER TABLE characters DROP COLUMN food_parts;
-	ALTER TABLE characters DROP COLUMN water_parts;
-	ALTER TABLE characters DROP COLUMN energy_parts;
-	ALTER TABLE characters DROP COLUMN stamina_parts;
-	ALTER TABLE characters ADD COLUMN life TEXT NOT NULL DEFAULT 'alive';
-	ALTER TABLE characters ADD COLUMN life_since INTEGER;
-	ALTER TABLE characters ADD COLUMN life_cause TEXT;
-	ALTER TABLE characters ADD COLUMN aided INTEGER NOT NULL DEFAULT 0;
-	ALTER TABLE characters ADD COLUMN sleep_start INTEGER NOT NULL DEFAULT 1320;
-	ALTER TABLE characters ADD COLUMN asleep_at INTEGER;
-	ALTER TABLE characters ADD COLUMN sleep_shifted_at INTEGER;
+	CREATE TABLE digesting (
+		character_id INTEGER NOT NULL REFERENCES characters (id),
+		position INTEGER NOT NULL,
+		item TEXT NOT NULL,
+		food_parts INTEGER NOT NULL,
+		water_parts INTEGER NOT NULL,
+		duration INTEGER NOT NULL,
+		elapsed INTEGER NOT NULL,
+		PRIMARY KEY (character_id, position)
+	) STRICT;
 
-	UPDATE digesting SET
-		food_parts = food_parts * 1000,
-		water_parts = water_parts * 1000;
+	INSERT INTO digesting
+	SELECT old_characters.position + 1, old_digesting.position, item,
+		old_digesting.food_parts * 1000,
+		old_digesting.water_parts * 1000,
+		duration, elapsed
+	FROM old_digesting
+	JOIN old_characters ON old_characters.id = character_id;
 
 	CREATE TABLE injuries (
-		character_id TEXT NOT NULL REFERENCES characters (id),
+		character_id INTEGER NOT NULL REFERENCES characters (id),
 		id INTEGER NOT NULL,
 		part TEXT NOT NULL,
 		bleed INTEGER NOT NULL,
 		healing_left INTEGER,
 		PRIMARY KEY (character_id, id)
 	) STRICT;
+
+	DROP TABLE old_digesting;
+	DROP TABLE old_characters;
 	`,
 ];

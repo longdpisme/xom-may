@@ -90,7 +90,7 @@ test("a still stat is a flat chart; after 60 seconds only 60 columns stay", asyn
 test("na and man: both shown, in the typed order", async () => {
 	const city = await openCity();
 	await city.game("char", "create", "Mận");
-	const args = ["body", "--watch", "--char", "na,man"];
+	const args = ["body", "--watch", "--char", "1,2"];
 	const frame = lastFrame((await city.watch(args)).out);
 	expect(
 		frame
@@ -206,7 +206,7 @@ test("watching events: only new ones, in order; other ids see nothing", async ()
 		...expected,
 	]);
 	expect(city.terminal.slice(-5)).toEqual([...created, ...expected]);
-	const other = await city.watch(["event", "--watch", "--char", "man"], {
+	const other = await city.watch(["event", "--watch", "--char", "2"], {
 		seconds: 3,
 		at: { 1: () => city.game("char", "stand") },
 	});

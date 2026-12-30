@@ -102,7 +102,7 @@ test.each([
 	'{"kind":"toString"}',
 	'{"kind":"wait"}',
 	'{"kind":"wait","seconds":1.5}',
-	'{"kind":"bodies","chars":[1]}',
+	'{"kind":"bodies","chars":["1"]}',
 	'{"kind":"act","char":null,"command":{"kind":"move","to":"fly"}}',
 	'{"kind":"act","char":null,"command":{"kind":"set","stat":"food","points":"9"}}',
 	'{"kind":"act","char":null,"command":{"kind":"bandage"}}',

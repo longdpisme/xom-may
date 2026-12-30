@@ -118,7 +118,7 @@ sequenceDiagram
 Mẫu một dòng của file nhật ký:
 
 ```json
-{"at":"2026-12-30T00:30:00Z","day":1,"time":"06:52","char":"na","kind":"out-of-stamina"}
+{"at":"2026-12-30T00:30:00Z","day":1,"time":"06:52","char":1,"kind":"out-of-stamina","to":"walk"}
 ```
 
 ### Decisions

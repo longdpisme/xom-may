@@ -10,8 +10,8 @@ import {
 // Empty means the selected character, or everyone for events.
 export type Topic =
 	| { kind: "time" }
-	| { kind: "body"; chars: readonly string[] }
-	| { kind: "event"; chars: readonly string[] };
+	| { kind: "body"; chars: readonly number[] }
+	| { kind: "event"; chars: readonly number[] };
 
 // compact: like screen, without charts.
 export type Style = "screen" | "compact" | "lines";
@@ -22,9 +22,9 @@ export type Action =
 	| { kind: "watch"; topic: Topic; style: Style }
 	| { kind: "create"; name: string }
 	| { kind: "list-characters" }
-	| { kind: "use"; id: string }
-	| { kind: "act"; char: string | null; command: CharacterCommand }
-	| { kind: "list-injuries"; char: string | null }
+	| { kind: "use"; id: number }
+	| { kind: "act"; char: number | null; command: CharacterCommand }
+	| { kind: "list-injuries"; char: number | null }
 	| { kind: "list-items" }
 	| { kind: "speed"; speed: number }
 	| { kind: "pause" }
@@ -76,7 +76,7 @@ type Options = {
 	readonly watch: boolean;
 	readonly log: boolean;
 	readonly compact: boolean;
-	readonly chars: readonly string[];
+	readonly chars: readonly number[];
 };
 type OptionName = "--watch" | "--log" | "--compact" | "--char";
 type Split =
@@ -172,9 +172,14 @@ function splitOptions(args: readonly string[]): Split {
 					option: "--char",
 				});
 			}
+			const bad = ids.find((id) => !INTEGER_PATTERN.test(id));
+			if (bad !== undefined) {
+				return fail({ kind: "bad-number", text: bad });
+			}
+			const chars = [...options.chars, ...ids.map(Number)];
 			options = {
 				...options,
-				chars: [...new Set([...options.chars, ...ids])],
+				chars: [...new Set(chars)],
 			};
 		} else if (arg.startsWith("--")) {
 			return fail({ kind: "unknown-option", option: arg });
@@ -252,8 +257,10 @@ function parseChar(
 				ok({ kind: "list-characters" }),
 			);
 		case "use":
-			return withWord(rest, "id", (id) =>
-				ok({ kind: "use", id }),
+			return withWord(rest, "id", (text) =>
+				withInteger(text, (id) =>
+					ok({ kind: "use", id }),
+				),
 			);
 		case "consume":
 		case "eat":
@@ -387,7 +394,7 @@ function act(options: Options, command: CharacterCommand): ParseResult {
 
 function forOne(
 	options: Options,
-	action: (char: string | null) => Action,
+	action: (char: number | null) => Action,
 ): ParseResult {
 	const [char = null, ...others] = options.chars;
 	return others.length > 0

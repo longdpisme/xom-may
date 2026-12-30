@@ -133,13 +133,13 @@ erDiagram
     int time "thời gian đã qua, phần 1/20 giây"
   }
   characters {
-    text id PK
+    int id PK
     int position "thứ tự tạo"
     text name
     text activity
   }
   digesting {
-    text character_id PK, FK
+    int character_id PK, FK
     int position PK "thứ tự ăn"
     text item "mã món lúc ăn"
     int food_parts

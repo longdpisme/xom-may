@@ -29,18 +29,18 @@ export function parsePort(text: string | undefined): number | null {
 }
 
 // null: the character created first. Only the CLI knows who is selected.
-export type CharRef = string | null;
+export type CharRef = number | null;
 
 export type Request =
 	| { kind: "time" }
 	| { kind: "items" }
 	| { kind: "characters" }
 	| { kind: "bodies"; chars: readonly CharRef[] }
-	| { kind: "recent-events"; chars: readonly string[] }
+	| { kind: "recent-events"; chars: readonly number[] }
 	| {
 			kind: "events-after";
 			after: number | null;
-			chars: readonly string[];
+			chars: readonly number[];
 	  }
 	| { kind: "create"; name: string }
 	| { kind: "act"; char: CharRef; command: CharacterCommand }
@@ -50,7 +50,7 @@ export type Request =
 	| { kind: "wait"; seconds: number };
 
 export type CharacterView = {
-	readonly id: string;
+	readonly id: number;
 	readonly name: string;
 	readonly activity: Activity;
 	readonly life: Life;

@@ -24,7 +24,7 @@ test("new world: Na standing, clock at day 1, 06:00", async () => {
 	const city = await openCity();
 	expect((await city.game("time")).out).toBe("Day 1, 06:00, daytime\n");
 	expect((await city.game("char", "list")).out).toBe(
-		"* na   Na   standing\n",
+		"* 1   Na   standing\n",
 	);
 	const body = await city.game("body");
 	expect(lines(body)).toEqual([
@@ -111,41 +111,45 @@ test("git-like selection: remembered per world, --char does not change it", asyn
 		...makeFolder(),
 		selection: city.folder.selection,
 	});
-	await city.game("char", "create", "Mận");
+	expect((await city.game("char", "create", "Mận")).out).toBe(
+		"Created Mận, ID 2.\n",
+	);
 	await city.game("char", "run");
-	expect((await city.game("char", "use", "man")).code).toBe(0);
-	await other.game("char", "use", "na");
+	expect((await city.game("char", "use", "2")).code).toBe(0);
+	await other.game("char", "use", "1");
 	expect(lines(await city.game("char", "list"))).toEqual([
-		"  na    Na    running",
-		"* man   Mận   standing",
+		"  1   Na    running",
+		"* 2   Mận   standing",
 	]);
 	await city.game("char", "consume", "banh-mi");
-	await city.game("char", "walk", "--char", "na");
-	const both = await city.game("body", "--char", "na,man");
+	await city.game("char", "walk", "--char", "1");
+	const both = await city.game("body", "--char", "1,2");
 	expect(both.out).toMatch(
 		/Na, walking\n.*\n(?:(?!digesting).)*\nWater[\s\S]*Mận, standing\n.*\n.*digesting 30/,
 	);
 	expect((await other.game("time")).code).toBe(0);
 	for (const bad of [
 		["char", "use", "bong"],
+		["char", "use", "3"],
 		["char", "run", "--char", "bong"],
+		["char", "run", "--char", "3"],
 	]) {
 		expect((await city.game(...bad)).code).toBe(1);
 	}
-	expect((await city.game("char", "list")).out).toContain("* man");
+	expect((await city.game("char", "list")).out).toContain("* 2");
 });
 
 test("a selected character missing from a fresh world asks to choose again", async () => {
 	const city = await openCity();
 	await city.game("char", "create", "Mận");
-	await city.game("char", "use", "man");
+	await city.game("char", "use", "2");
 	const fresh = await openCity({
 		...makeFolder(),
 		selection: city.folder.selection,
 	});
 	writeFileSync(
 		city.folder.selection,
-		JSON.stringify({ [fresh.port]: "man" }),
+		JSON.stringify({ [fresh.port]: 2 }),
 	);
 	const result = await fresh.game("char", "run");
 	expect([result.code, result.err]).toEqual([
@@ -294,7 +298,7 @@ test("the log file has every event in order, and a restart appends", async () =>
 		at: "1970-01-01T00:00:00.000Z",
 		day: 1,
 		time: "06:50",
-		char: "na",
+		char: 1,
 		kind: "out-of-stamina",
 		to: "walk",
 	});

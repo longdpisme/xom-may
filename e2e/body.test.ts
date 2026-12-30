@@ -32,7 +32,7 @@ test("fainting, first aid, death and the hospital, as the terminal tells it", as
 	const city = await openCity();
 	await city.game("char", "create", "Mận");
 	await city.game("body", "set", "blood", "55");
-	await city.game("body", "set", "blood", "40", "--char", "man");
+	await city.game("body", "set", "blood", "40", "--char", "2");
 	city.seconds(1);
 	expect((await city.game("body")).out).toContain(
 		"Na, unconscious from blood loss\n",
@@ -49,10 +49,10 @@ test("fainting, first aid, death and the hospital, as the terminal tells it", as
 	expect((await city.game("char", "list")).out).toContain(
 		"dead from blood loss",
 	);
-	const dead = await city.game("body", "--char", "man");
+	const dead = await city.game("body", "--char", "2");
 	expect(dead.out).not.toMatch(/rising|falling/);
 	city.seconds(60);
-	const told = (await city.game("event", "--char", "na,man")).out;
+	const told = (await city.game("event", "--char", "1,2")).out;
 	for (const line of [
 		/Na +\| fell unconscious from blood loss/,
 		/Na +\| regained consciousness/,
