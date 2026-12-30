@@ -72,6 +72,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 - [ ] Khi tắt ngang bằng `kill -9` lúc đang chạy rồi mở lại, thì mở được, và thế giới đúng như lần lưu xong gần nhất. Test truyền nhịp vào, không chờ đồng hồ thật.
 - [ ] Khi đang chạy mà không lưu được, thì có cảnh báo ở terminal 1 và thế giới vẫn chạy. Hết lỗi thì lần lưu sau có đủ dữ liệu.
 - [ ] Khi file lưu hỏng, không phải SQLite, hoặc có số phiên bản mới hơn, thì báo lỗi kèm đường dẫn, và file không đổi.
+- [ ] Khi file lưu là SQLite đúng phiên bản hoặc cũ hơn, nhưng có dữ liệu sai như chỉ số âm, thì báo lỗi kèm đường dẫn và chỗ sai, file không đổi một byte.
 - [ ] Khi mở file có số phiên bản cũ hơn, thì file được nâng cấp và thế giới còn nguyên. Chưa có bản cũ thật thì thử bằng một bước nâng cấp mẫu trong test.
 - [ ] Khi thế giới đang chạy và sau khi tắt ngang, thì `git status` không hiện file lưu hay file phụ nào.
 - [ ] Khi mở lần hai cùng file nhưng khác cổng, thì lần hai báo lỗi, thế giới đầu vẫn chạy và vẫn lưu. Có sửa file cấu hình món trước lần hai thì danh sách món của thế giới đầu cũng không đổi.
@@ -144,10 +145,12 @@ flowchart TD
   toml[Đọc và kiểm hai file TOML] --> port[Mở cổng]
   port --> lock[Khóa]
   lock --> check[Kiểm file, chỉ đọc]
-  check --> migrate[Tạo hoặc nâng cấp bảng]
-  migrate --> items[Nạp món]
-  items --> load[Đọc món và thế giới]
-  load --> run[Chạy]
+  check --> tx
+  subgraph tx[Một giao dịch]
+    migrate[Tạo hoặc nâng cấp bảng] --> items[Nạp món] --> load[Đọc và kiểm món, thế giới]
+  end
+  tx -- "sai: hủy hết" --> fail[Báo lỗi, file còn nguyên]
+  tx -- "đúng: ghi" --> run[Chạy]
 ```
 
 - Bước nào lỗi thì in lỗi, thoát mã 1, các bước sau không chạy. File cấu hình sai thì chưa đụng tới DB.
@@ -155,9 +158,10 @@ flowchart TD
 - **Kiểm file**: chưa có file, hoặc file 0 byte, là thế giới mới. File phụ cũ còn sót cạnh nó thì SQLite tự bỏ, không phát lại: đã thử với `kill -9` rồi xóa `city.db`, tiêu chí ở trên giữ cho đúng mãi. Có file thì mở chỉ đọc, xem hai số trong đầu file:
   - `application_id` khác số của game: không phải file của game, từ chối.
   - `user_version` lớn hơn bản đang chạy: do bản mới hơn tạo, từ chối.
-- **Nâng cấp**: `migrations.ts` là một danh sách. Bước thứ n đưa file từ phiên bản n-1 lên n. Mọi bước còn thiếu chạy trong một giao dịch, lỗi thì file còn nguyên bản cũ. Bước đã vào `main` thì không sửa nữa, chỉ thêm bước mới.
-- **Nạp món**: một giao dịch, xóa hết bảng `items` rồi ghi lại theo file.
-- **Đọc**: dữ liệu đọc lên được `core` kiểm như bây giờ. Sai thì báo `Save file <path> is corrupted at: <where>`.
+- **Nâng cấp**: `migrations.ts` là một danh sách. Bước thứ n đưa file từ phiên bản n-1 lên n. Lỗi thì file còn nguyên bản cũ. Bước đã vào `main` thì không sửa nữa, chỉ thêm bước mới.
+- **Nạp món**: xóa hết bảng `items` rồi ghi lại theo file.
+- **Đọc và kiểm**: dữ liệu đọc lên được `core` kiểm như bây giờ. Sai thì hủy cả giao dịch, báo `Save file <path> is corrupted at: <where>`.
+- Nâng cấp, nạp món và kiểm nằm chung một giao dịch, nên file có dữ liệu sai không bị đổi một byte. Đã thử trên SQLite thật. Bật chế độ `WAL` sau khi giao dịch xong, vì bật là đã ghi vào file.
 
 **Lưu**
 
