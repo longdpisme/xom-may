@@ -7,7 +7,7 @@ Only for projects with code. Rules for all: [output.md](output.md).
 - Linux kernel style where the formatter allows it: tabs 8 wide, lines at most 80 columns, short functions, few levels. Names and braces follow the language.
 - Longer than 80 columns is fine only for a string or a regex: never split one, so `grep` finds it.
 - Keys in TOML files: `snake_case`.
-- Indent: tabs, 8 wide. Python and Rust: 4 spaces. YAML, JSON, Markdown: 2. Same settings in the formatter.
+- Indent: tabs, 8 wide. Python and Rust: 4 spaces. YAML, JSON, Markdown: 2. Same settings in the formatter and the editor config.
 - A function does one thing, about 50 lines at most. A flat `switch` with many simple cases may be longer.
 - At most 3 levels of nesting. Return early or split.
 - A name says what the thing is or does. Short names like `i`: small local scopes only. No `data2`, `tmp`, `handleStuff`.

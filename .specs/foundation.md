@@ -115,7 +115,7 @@ flowchart LR
 - Client không chạy luật chơi. Nó gửi lệnh, nhận trạng thái và sự kiện, rồi vẽ. Muốn làm giao diện khác thì nói cùng giao thức với server.
 - Tick: `core` không có đồng hồ. Server gọi `core` theo số tick mỗi giây trong cài đặt. Server tắt thì thế giới dừng, bật lại thì chạy tiếp từ tick đã lưu.
 - Chữ người chơi thấy nằm ở `cli`, `protocol` và `client`. `core` chỉ trả mã, như `not-hungry`.
-- Công cụ: Node 26 (bản LTS), npm workspaces, TypeScript, Vitest, Biome để lint và format. `core` không có thư viện ngoài.
+- Công cụ: Node 26 (bản LTS), npm workspaces, TypeScript, Vitest, Biome để lint và format. [.editorconfig](../.editorconfig) và [.vscode/](../.vscode/) đặt tab 8 cho editor, VS Code tự format khi lưu nếu cài extension Biome. `core` không có thư viện ngoài.
 - CI chạy lint, type check, test, build trên Linux, ở mỗi PR và sau khi merge vào `main`.
 
 ### Decisions
