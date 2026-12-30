@@ -8,7 +8,7 @@ Game online 2D, nhìn từ trên xuống, giả lập đời sống trong một 
 
 | Phần | Spec | Trạng thái |
 | --- | --- | --- |
-| Game Core: cơ chế sinh học, đồ ăn, CLI | [game-core.md](.specs/game-core.md) | Chờ duyệt mục tiêu và giải pháp |
+| Game Core: cơ chế sinh học, đồ ăn, CLI | [game-core.md](.specs/game-core.md) | Đang làm |
 | Cơ thể: đồng hồ sinh học, vóc dáng, tập gym | Chưa có | Làm sau Game Core |
 | Thành phố: nơi chốn, túi đồ, xỉu, bệnh viện | Chưa có | Làm sau cơ thể |
 | Server cho nhiều người, DB | Chưa có | Làm sau thành phố |
