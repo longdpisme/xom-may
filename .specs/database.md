@@ -2,7 +2,7 @@
 
 ## Goals
 
-Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.save.json`. Sau này túi đồ, đồ đạc, nhiều người chơi cần dữ liệu trỏ tới nhau và tìm được, file JSON không làm nổi. Người chơi và người gõ lệnh `game` không thấy gì đổi.
+Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.save.json`. Sau này túi đồ, đồ đạc, nhiều người chơi cần dữ liệu trỏ tới nhau và tìm được, file JSON không làm nổi. Lệnh `game` và luật chơi không đổi.
 
 ### In scope
 
@@ -34,6 +34,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 
 - Lưu vào những lúc như bây giờ: sau mỗi lệnh làm đổi thế giới, mỗi giây thật, và khi tắt.
 - Mỗi lần lưu là trọn vẹn: tắt ngang giữa chừng thì còn nguyên lần lưu trước. Mất nhiều nhất một giây.
+- Không lưu được, ví dụ đầy đĩa hay mất quyền ghi, thì in cảnh báo ở terminal 1, thế giới vẫn chạy, lần sau lưu lại. Như bây giờ.
 - Mở lại thì mọi thứ y như lần lưu cuối, kể cả phần chưa đủ 1 điểm.
 - File hỏng, không phải SQLite, hoặc do bản mới hơn tạo ra thì báo lỗi kèm đường dẫn và không ghi gì.
 - File có số phiên bản. Từ bản này, đổi cấu trúc bảng thì phải tự nâng cấp file cũ, không mất thế giới.
@@ -67,6 +68,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 - [ ] Khi nạp món bị ngắt giữa chừng rồi mở lại, thì DB không bao giờ có danh sách nửa cũ nửa mới.
 - [ ] Khi có nhiều nhân vật đang chạy, ngủ, ngấm đồ ăn mà tắt rồi mở lại, thì mọi thứ y như lần lưu cuối, kể cả phần lẻ chưa đủ 1 điểm.
 - [ ] Khi tắt ngang bằng `kill -9` lúc đang chạy rồi mở lại, thì mở được, và thế giới đúng như lần lưu xong gần nhất. Test truyền nhịp vào, không chờ đồng hồ thật.
+- [ ] Khi đang chạy mà không lưu được, thì có cảnh báo ở terminal 1 và thế giới vẫn chạy. Hết lỗi thì lần lưu sau có đủ dữ liệu.
 - [ ] Khi file lưu hỏng, không phải SQLite, hoặc có số phiên bản mới hơn, thì báo lỗi kèm đường dẫn, và file không đổi.
 - [ ] Khi mở file có số phiên bản cũ hơn, thì file được nâng cấp và thế giới còn nguyên. Chưa có bản cũ thật thì thử bằng một bước nâng cấp mẫu trong test.
 - [ ] Khi thế giới đang chạy và sau khi tắt ngang, thì `git status` không hiện file lưu hay file phụ nào.
