@@ -237,7 +237,7 @@ classDiagram
 | `clock(world, settings)` | Ngày, giờ phút, ban ngày hay ban đêm |
 | `apply(world, items, command)` | Chạy một lệnh, gồm cả tạo nhân vật. Trả thế giới mới và sự kiện, hoặc mã lỗi |
 | `advance(world, settings, ticks)` | Chạy tick. Trả thế giới mới và sự kiện |
-| `encode(world)`, `decode(text)` | Đổi ra chữ JSON và ngược lại. Có trường `version`. `decode` kiểm từng trường, sai thì trả lỗi |
+| `decode(data)` | Nhận dữ liệu đọc từ file lưu, kiểm từng trường, trả thế giới hoặc chỗ sai. Cách lưu ở [database.md](database.md) |
 
 - `core` không đọc file, không biết TOML. Server đọc file, đổi TOML ra dữ liệu bằng `smol-toml`, rồi đưa `core` kiểm.
 - Không hàm nào sửa thế giới cũ hay ném lỗi khi lệnh sai. Lỗi là một nhánh của kết quả.
@@ -309,6 +309,6 @@ Tốc độ nằm trong một bảng, tính bằng số phần mỗi 1/20 giây.
 ### Decisions
 
 - **Chỉ số lưu bằng số nguyên, 14400 phần mỗi điểm.** Why: cộng số nguyên không có sai số, nên chờ một lần hay chia nhỏ đều ra y hệt. 14400 đủ để mọi tốc độ trong bảng là số nguyên ở cả 20 tick mỗi giây. Rejected: số thực, vì sai số cộng dồn làm hai cách chờ lệch nhau.
-- **Chưa có túi và nơi chốn.** Why: An cần kiểm cơ chế sinh học trước. Giá phải trả: feature thành phố sẽ đổi dạng file lưu, file cũ không mở được, chấp nhận vì mới là bản thử.
+- **Chưa có túi và nơi chốn.** Why: An cần kiểm cơ chế sinh học trước. Giá phải trả: feature thành phố sẽ đổi dạng file lưu, phải kèm một bước nâng cấp, xem [database.md](database.md).
 - **Một lệnh dùng món, dữ liệu quyết định tác dụng.** Why: thêm món vừa no vừa đỡ khát không phải sửa code. Rejected: hai luật ăn và uống riêng, vì cơ chế giống nhau.
 - **Trả thế giới mới, không sửa cái cũ.** Why: lệnh lỗi chắc chắn không làm đổi gì, và test dễ so sánh. Rejected: sửa tại chỗ, nhanh hơn nhưng lỗi giữa chừng để lại trạng thái dở. Xem lại khi có số đo thật với nhiều người.

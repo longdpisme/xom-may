@@ -108,7 +108,7 @@ erDiagram
   }
   world {
     int id PK "luôn là 1"
-    int time "số tick đã qua"
+    int time "thời gian đã qua, phần 1/20 giây"
   }
   characters {
     text id PK
@@ -151,7 +151,7 @@ flowchart TD
 
 - Bước nào lỗi thì in lỗi, thoát mã 1, các bước sau không chạy. File cấu hình sai thì chưa đụng tới DB.
 - **Khóa**: mở file `city.db-lock` cạnh DB và giữ giao dịch `EXCLUSIVE` trên đó tới khi tắt. Hệ điều hành tự nhả khi tiến trình chết, kể cả `kill -9`, nên không có khóa cũ còn sót. Khóa nằm ở file riêng để công cụ khác vẫn đọc được `city.db`. Bị khóa thì báo `Save file <path> is already in use by another world.`
-- **Kiểm file**: chưa có file, hoặc file 0 byte, là thế giới mới. Có file thì mở chỉ đọc, xem hai số trong đầu file:
+- **Kiểm file**: chưa có file, hoặc file 0 byte, là thế giới mới. File phụ cũ còn sót cạnh nó thì SQLite tự bỏ, không phát lại: đã thử với `kill -9` rồi xóa `city.db`, tiêu chí ở trên giữ cho đúng mãi. Có file thì mở chỉ đọc, xem hai số trong đầu file:
   - `application_id` khác số của game: không phải file của game, từ chối.
   - `user_version` lớn hơn bản đang chạy: do bản mới hơn tạo, từ chối.
 - **Nâng cấp**: `migrations.ts` là một danh sách. Bước thứ n đưa file từ phiên bản n-1 lên n. Mọi bước còn thiếu chạy trong một giao dịch, lỗi thì file còn nguyên bản cũ. Bước đã vào `main` thì không sửa nữa, chỉ thêm bước mới.
