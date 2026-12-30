@@ -72,9 +72,9 @@ Mỗi phần là một feature, có spec và PR riêng.
 
 ### Acceptance criteria
 
-- [ ] Khi clone mới và chạy các lệnh ở [AGENTS.md#commands](../AGENTS.md#commands), thì mở được thế giới, từ terminal khác cho nhân vật ăn bánh mì, chạy, ngủ, và theo dõi thấy chỉ số đổi đúng sau mỗi bước.
-- [ ] Khi mở PR, thì GitHub chạy lint, type check, test và build.
-- [ ] Khi code của Game Core import code giao diện, DB, mạng hoặc file, thì CI báo lỗi.
+- [x] Khi clone mới và chạy các lệnh ở [AGENTS.md#commands](../AGENTS.md#commands), thì mở được thế giới, từ terminal khác cho nhân vật ăn bánh mì, chạy, ngủ, và theo dõi thấy chỉ số đổi đúng sau mỗi bước.
+- [x] Khi mở PR, thì GitHub chạy lint, type check, test và build.
+- [x] Khi code của Game Core import code giao diện, DB, mạng hoặc file, thì CI báo lỗi.
 
 ### Open questions
 
@@ -110,7 +110,7 @@ flowchart LR
   server --> file[(file lưu, sau này SQLite)]
 ```
 
-- Mũi tên giữa các thư mục code chỉ đi một chiều: `server` và `cli` dùng `core`, `core` không dùng ai. `cli` chỉ mượn kiểu dữ liệu, không tự chạy luật. `server` mượn của `cli` đúng phần đổi sự kiện ra chữ.
+- Mũi tên giữa các thư mục code chỉ đi một chiều: `server` và `cli` dùng `core`, `core` không dùng ai. `cli` chỉ mượn kiểu dữ liệu, không tự chạy luật. `server` mượn của `cli` phần đổi ra chữ, và kiểu của yêu cầu, câu trả lời.
 - Client không chạy luật chơi. Nó gửi lệnh, nhận trạng thái và sự kiện, rồi vẽ. Muốn làm giao diện khác thì nói cùng giao thức với server.
 - Tick: `core` không có đồng hồ. Server gọi `core` theo số tick mỗi giây trong cài đặt. Server tắt thì thế giới dừng, bật lại thì chạy tiếp từ tick đã lưu.
 - Chữ người chơi thấy nằm ở `cli` và `client`. `core` chỉ trả mã, như `not-hungry`.

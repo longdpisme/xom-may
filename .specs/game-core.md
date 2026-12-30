@@ -107,7 +107,7 @@ stateDiagram-v2
 - Ba thứ xem được: giờ, cơ thể, sự kiện. Mỗi thứ một lệnh: gõ không thì xem một lần, thêm `--watch` thì theo dõi liên tục tới khi bấm Ctrl+C.
 - Xem cơ thể một lần thì hiện đồng hồ game, tên, hoạt động và bốn thanh.
 - Thanh vẽ bằng chữ, 20 ô, mỗi ô 5 điểm, ô lẻ làm tròn lên. Kèm số điểm làm tròn lên, và chiều đang tăng, giảm hay đứng yên. Đứng yên là khi tick tới không làm chỉ số đổi, vì đã chạm 0 hoặc 100.
-- Còn đồ đang ngấm thì hiện thêm số điểm còn chờ, làm tròn lên. Ví dụ: `Khát [##############......] 70 giảm`, `No [###############.....] 75 tăng, còn ngấm 30`.
+- Còn đồ đang ngấm thì hiện thêm số điểm còn chờ, làm tròn lên. Ví dụ: `Khát [##############......] 70 giảm`, `No   [###############.....] 75 tăng, còn ngấm 30`.
 - Theo dõi có hai kiểu hiện:
   - Vẽ đè tại chỗ, trông như `htop`: mặc định. Có khung cho từng nhân vật, đầu khung ghi tên, hoạt động và đồng hồ game. Cập nhật theo số tick mỗi giây, tối đa 10 lần mỗi giây.
   - Từng dòng: mỗi giây thật in thêm một dòng, dòng cũ còn nguyên, để cuộn lại xem. Tự dùng kiểu này khi kết quả không ra thẳng màn hình, như ghi vào file.
@@ -121,7 +121,7 @@ stateDiagram-v2
   - Theo dõi sự kiện: riêng lệnh này luôn theo kiểu từng dòng và chỉ in khi có sự kiện mới, mỗi sự kiện một dòng, kèm đồng hồ game và tên nhân vật. Của mọi nhân vật, hoặc chỉ những người được ghi mã. Bắt đầu từ lúc gõ lệnh, không in sự kiện cũ. Xem một lần thì in 20 sự kiện gần nhất từ lúc mở thế giới.
 - Terminal 1 cũng in mọi sự kiện, từ lúc mở thế giới.
 - Mọi sự kiện được ghi nối vào một file nhật ký, để tắt CLI rồi vẫn xem lại, tìm kiếm được. Mở lại thế giới thì ghi tiếp, không xóa dòng cũ.
-- Biểu đồ là một hàng ký tự cao thấp, mỗi cột một giây thật, lấy số cuối cùng nhận được trong giây đó, tối đa 60 cột, mới nhất ở bên phải. Màn hình hẹp thì bớt cột, hẹp quá thì bỏ biểu đồ, thanh và số vẫn còn đủ. Màn hình hẹp hơn 70 cột thì báo một câu rồi tự chuyển sang kiểu từng dòng, kể cả khi bị thu hẹp giữa chừng.
+- Biểu đồ là một hàng ký tự cao thấp, mỗi cột một giây thật, lấy số cuối cùng nhận được trong giây đó, tối đa 60 cột, mới nhất ở bên phải. Màn hình hẹp thì bớt cột, hẹp quá thì bỏ biểu đồ, thanh và số vẫn còn đủ. Màn hình hẹp hơn 70 cột, hoặc không đủ dòng cho mọi khung, thì báo một câu rồi tự chuyển sang kiểu từng dòng, kể cả khi bị thu hẹp giữa chừng.
   - Vẽ từ lúc mở lệnh theo dõi, không có số liệu trước đó.
   - Đáy và đỉnh là mức thấp nhất, cao nhất đang hiện trên biểu đồ, có ghi số. Chênh dưới 1 điểm thì lấy khoảng rộng 1 điểm: đáy là số nguyên ngay dưới nếu khoảng đó chứa đủ, không thì đáy là mức thấp nhất. Làm vậy để chỉ số đổi rất ít không trông như dao động.
   - No, khát, sức đổi rất chậm, ở tốc độ thường biểu đồ gần như phẳng. Muốn thấy rõ thì tăng tốc độ thế giới.
@@ -183,92 +183,92 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 
 **Thời gian**
 
-- [ ] Khi vừa mở thế giới mới, thì đồng hồ là `Ngày 1, 06:00, ban ngày`. Chờ 1 giây thì vẫn vậy. Chờ thêm 1 giây thì là `Ngày 1, 06:01`.
-- [ ] Khi vừa mở thế giới mới mà chờ 24 phút, thì là `Ngày 1, 18:00, ban đêm`. Chờ thêm 12 phút thì là `Ngày 2, 00:00`. Chờ thêm 12 phút thì là `Ngày 2, 06:00, ban ngày`.
-- [ ] Khi gõ lệnh chờ 0 giây, 25 giờ, -5 giây hoặc 1,5 phút, thì báo lỗi.
-- [ ] Khi đang chạy và đang ngấm đồ ăn mà chờ 60 phút một lần, hoặc chờ 3600 lần, mỗi lần 1 giây, thì trạng thái và sự kiện y hệt nhau.
-- [ ] Khi tốc độ trong cấu hình là 60 và vừa mở thế giới mới, thì sau 2 giây thật đồng hồ là `Ngày 1, 07:00`, khát 79.
-- [ ] Khi đặt 20 tick mỗi giây, thì sau 20 phút các chỉ số và đồng hồ y như khi đặt 1 tick mỗi giây.
+- [x] Khi vừa mở thế giới mới, thì đồng hồ là `Ngày 1, 06:00, ban ngày`. Chờ 1 giây thì vẫn vậy. Chờ thêm 1 giây thì là `Ngày 1, 06:01`.
+- [x] Khi vừa mở thế giới mới mà chờ 24 phút, thì là `Ngày 1, 18:00, ban đêm`. Chờ thêm 12 phút thì là `Ngày 2, 00:00`. Chờ thêm 12 phút thì là `Ngày 2, 06:00, ban ngày`.
+- [x] Khi gõ lệnh chờ 0 giây, 25 giờ, -5 giây hoặc 1,5 phút, thì báo lỗi.
+- [x] Khi đang chạy và đang ngấm đồ ăn mà chờ 60 phút một lần, hoặc chờ 3600 lần, mỗi lần 1 giây, thì trạng thái và sự kiện y hệt nhau.
+- [x] Khi tốc độ trong cấu hình là 60 và vừa mở thế giới mới, thì sau 2 giây thật đồng hồ là `Ngày 1, 07:00`, khát 79.
+- [x] Khi đặt 20 tick mỗi giây, thì sau 20 phút các chỉ số và đồng hồ y như khi đặt 1 tick mỗi giây.
 
 **Lệnh để thử**
 
-- [ ] Khi đang chạy tốc độ 1 mà đặt 60, thì từ đó mỗi giây thật trôi 60 giây. Đặt 0 hoặc 3601 thì báo lỗi, tốc độ cũ giữ nguyên. Mở lại thế giới thì tốc độ về theo cấu hình.
-- [ ] Khi dừng, thì đồng hồ và chỉ số đứng yên. Chờ 20 phút lúc đó thì vẫn trôi đúng 20 phút. Chạy tiếp thì trôi như cũ.
-- [ ] Khi đặt khát thành 5, thì khát là 5, chỉ số khác không đổi. Đặt 101, -1 hoặc 2,5 thì báo lỗi.
-- [ ] Khi đang ngủ và còn ngấm đồ ăn mà làm lại, thì đang đứng yên, no, khát, sức đều 80, hơi 100, không còn gì chờ ngấm, đồng hồ game không đổi.
-- [ ] Khi theo dõi sự kiện rồi dùng phở và chạy tới hết hơi, thì in lần lượt dùng phở, đổi sang chạy, hết hơi, mỗi dòng có đồng hồ game và tên. Ghi mã người khác thì không in các dòng đó. Sự kiện có trước lúc gõ lệnh thì không in. Xem sự kiện một lần sau đó thì thấy sự kiện tạo Na, rồi đúng ba sự kiện ấy. Terminal 1 in đủ mọi sự kiện.
-- [ ] Khi không có CLI nào đang theo dõi mà có sự kiện, thì file nhật ký vẫn có đủ, đúng thứ tự, mỗi sự kiện một dòng. Mở lại thế giới thì dòng cũ còn nguyên, sự kiện mới nối tiếp.
-- [ ] Khi đặt khát thành 1 rồi chờ 2 phút, thì có đúng một sự kiện chạm 0. Chờ thêm thì không có nữa. Khi đặt khát từ 5 thành 0, thì có một sự kiện đặt chỉ số rồi một sự kiện chạm 0.
-- [ ] Khi đang chạy mà đặt hơi thành 0, thì sau một tick đang đi bộ và có một sự kiện hết hơi.
-- [ ] Khi đang chạy, đặt hơi thành 0 rồi gõ chạy trước tick tới, thì báo lỗi.
-- [ ] Khi dừng lúc đang dừng, hoặc chạy tiếp lúc đang chạy, thì báo lỗi.
+- [x] Khi đang chạy tốc độ 1 mà đặt 60, thì từ đó mỗi giây thật trôi 60 giây. Đặt 0 hoặc 3601 thì báo lỗi, tốc độ cũ giữ nguyên. Mở lại thế giới thì tốc độ về theo cấu hình.
+- [x] Khi dừng, thì đồng hồ và chỉ số đứng yên. Chờ 20 phút lúc đó thì vẫn trôi đúng 20 phút. Chạy tiếp thì trôi như cũ.
+- [x] Khi đặt khát thành 5, thì khát là 5, chỉ số khác không đổi. Đặt 101, -1 hoặc 2,5 thì báo lỗi.
+- [x] Khi đang ngủ và còn ngấm đồ ăn mà làm lại, thì đang đứng yên, no, khát, sức đều 80, hơi 100, không còn gì chờ ngấm, đồng hồ game không đổi.
+- [x] Khi theo dõi sự kiện rồi dùng phở và chạy tới hết hơi, thì in lần lượt dùng phở, đổi sang chạy, hết hơi, mỗi dòng có đồng hồ game và tên. Ghi mã người khác thì không in các dòng đó. Sự kiện có trước lúc gõ lệnh thì không in. Xem sự kiện một lần sau đó thì thấy sự kiện tạo Na, rồi đúng ba sự kiện ấy. Terminal 1 in đủ mọi sự kiện.
+- [x] Khi không có CLI nào đang theo dõi mà có sự kiện, thì file nhật ký vẫn có đủ, đúng thứ tự, mỗi sự kiện một dòng. Mở lại thế giới thì dòng cũ còn nguyên, sự kiện mới nối tiếp.
+- [x] Khi đặt khát thành 1 rồi chờ 2 phút, thì có đúng một sự kiện chạm 0. Chờ thêm thì không có nữa. Khi đặt khát từ 5 thành 0, thì có một sự kiện đặt chỉ số rồi một sự kiện chạm 0.
+- [x] Khi đang chạy mà đặt hơi thành 0, thì sau một tick đang đi bộ và có một sự kiện hết hơi.
+- [x] Khi đang chạy, đặt hơi thành 0 rồi gõ chạy trước tick tới, thì báo lỗi.
+- [x] Khi dừng lúc đang dừng, hoặc chạy tiếp lúc đang chạy, thì báo lỗi.
 
 **Cấu hình và hai terminal**
 
-- [ ] Khi clone mới, cài đặt và build, thì file `dist/game.js` chạy được, và sau khi cài lệnh thì gõ `game time` ở thư mục nào cũng được.
-- [ ] Khi `npm run dev` đang chạy và gõ một lệnh CLI ở terminal khác, thì lệnh tác động vào thế giới đó, in kết quả rồi thoát.
-- [ ] Khi đổi một ngày thành 24 phút và ban đêm từ 19:00, rồi mở thế giới mới, thì chờ 13 phút là `Ngày 1, 19:00, ban đêm`.
-- [ ] Khi cài đặt sai, như một ngày 0 phút, giờ `25:00`, 3 tick mỗi giây hoặc tốc độ 0, thì `npm run dev` báo lỗi nêu đúng mục đó, không mở thế giới, file lưu không đổi.
-- [ ] Khi chưa có thế giới chạy mà gõ CLI, thì báo lỗi nhắc chạy `npm run dev`. Khi chạy `npm run dev` lần hai cùng cổng, thì báo lỗi và thế giới đầu vẫn chạy bình thường. Khi chạy hai thế giới khác `PORT`, khác file, thì lệnh CLI có `PORT` nào chỉ tác động vào thế giới đó, và chọn nhân vật ở thế giới này không đổi người đang chọn ở thế giới kia.
-- [ ] Khi theo dõi giờ hoặc cơ thể trên màn hình, thì số đổi ngay tại chỗ, không thêm dòng mới. Bấm Ctrl+C thì thoát, con trỏ hiện lại, số cuối còn trên màn hình.
-- [ ] Khi chọn kiểu từng dòng, hoặc ghi kết quả vào file, thì mỗi giây thật có thêm một dòng mới, dòng cũ còn nguyên, không có ký tự điều khiển màn hình.
-- [ ] Khi theo dõi một người đang chạy trong 10 giây thật, thì biểu đồ hơi có 10 cột đi xuống, đáy và đỉnh ghi đúng mức thấp nhất, cao nhất. Khi hơi đứng yên ở 100, thì biểu đồ phẳng.
-- [ ] Khi khát là 50, 49,5, 20, 19,5 trên màn hình có màu, thì thanh khát lần lượt xanh, vàng, vàng, đỏ. Khi có `NO_COLOR` hoặc ghi vào file, thì không có mã màu.
-- [ ] Khi màn hình rộng 70 cột, thì không dòng nào bị gãy, thanh và số vẫn đủ. Khi màn hình rộng 69 cột, hoặc đang theo dõi mà thu xuống 69, thì báo một câu và in từng dòng.
-- [ ] Khi đang theo dõi mà tắt `npm run dev`, thì lệnh báo mất kết nối, thoát với lỗi, con trỏ hiện lại.
-- [ ] Khi yêu cầu gửi tới server có header `Host` lạ hoặc không phải `application/json`, hoặc nội dung quá 16 KB, thì bị từ chối, thế giới không đổi.
-- [ ] Khi server không trả lời quá 60 giây, thì CLI báo lỗi và thoát mã 1.
-- [ ] Khi đang theo dõi sự kiện mà có 1200 sự kiện giữa hai lần hỏi, thì in 1000 cái mới nhất và một dòng báo lỡ 200.
-- [ ] Khi gõ `game help`, thì thấy mọi lệnh. Khi dùng `--log` mà thiếu `--watch`, thì báo lỗi.
-- [ ] Khi theo dõi quá 60 giây thật, thì biểu đồ giữ 60 cột mới nhất.
+- [x] Khi clone mới, cài đặt và build, thì file `dist/game.js` chạy được, và sau khi cài lệnh thì gõ `game time` ở thư mục nào cũng được.
+- [x] Khi `npm run dev` đang chạy và gõ một lệnh CLI ở terminal khác, thì lệnh tác động vào thế giới đó, in kết quả rồi thoát.
+- [x] Khi đổi một ngày thành 24 phút và ban đêm từ 19:00, rồi mở thế giới mới, thì chờ 13 phút là `Ngày 1, 19:00, ban đêm`.
+- [x] Khi cài đặt sai, như một ngày 0 phút, giờ `25:00`, 3 tick mỗi giây hoặc tốc độ 0, thì `npm run dev` báo lỗi nêu đúng mục đó, không mở thế giới, file lưu không đổi.
+- [x] Khi chưa có thế giới chạy mà gõ CLI, thì báo lỗi nhắc chạy `npm run dev`. Khi chạy `npm run dev` lần hai cùng cổng, thì báo lỗi và thế giới đầu vẫn chạy bình thường. Khi chạy hai thế giới khác `PORT`, khác file, thì lệnh CLI có `PORT` nào chỉ tác động vào thế giới đó, và chọn nhân vật ở thế giới này không đổi người đang chọn ở thế giới kia.
+- [x] Khi theo dõi giờ hoặc cơ thể trên màn hình, thì số đổi ngay tại chỗ, không thêm dòng mới. Bấm Ctrl+C thì thoát, con trỏ hiện lại, số cuối còn trên màn hình.
+- [x] Khi chọn kiểu từng dòng, hoặc ghi kết quả vào file, thì mỗi giây thật có thêm một dòng mới, dòng cũ còn nguyên, không có ký tự điều khiển màn hình.
+- [x] Khi theo dõi một người đang chạy trong 10 giây thật, thì biểu đồ hơi có 10 cột đi xuống, đáy và đỉnh ghi đúng mức thấp nhất, cao nhất. Khi hơi đứng yên ở 100, thì biểu đồ phẳng.
+- [x] Khi khát là 50, 49,5, 20, 19,5 trên màn hình có màu, thì thanh khát lần lượt xanh, vàng, vàng, đỏ. Khi có `NO_COLOR` hoặc ghi vào file, thì không có mã màu.
+- [x] Khi màn hình rộng 70 cột, thì không dòng nào bị gãy, thanh và số vẫn đủ. Khi màn hình rộng 69 cột, hoặc đang theo dõi mà thu xuống 69, thì báo một câu và in từng dòng.
+- [x] Khi đang theo dõi mà tắt `npm run dev`, thì lệnh báo mất kết nối, thoát với lỗi, con trỏ hiện lại.
+- [x] Khi yêu cầu gửi tới server có header `Host` lạ hoặc không phải `application/json`, hoặc nội dung quá 16 KB, thì bị từ chối, thế giới không đổi.
+- [x] Khi server không trả lời quá 60 giây, thì CLI báo lỗi và thoát mã 1.
+- [x] Khi đang theo dõi sự kiện mà có 1200 sự kiện giữa hai lần hỏi, thì in 1000 cái mới nhất và một dòng báo lỡ 200.
+- [x] Khi gõ `game help`, thì thấy mọi lệnh. Khi dùng `--log` mà thiếu `--watch`, thì báo lỗi.
+- [x] Khi theo dõi quá 60 giây thật, thì biểu đồ giữ 60 cột mới nhất.
 
 **Nhân vật**
 
-- [ ] Khi mở thế giới mới, thì có đúng một nhân vật là "Na", mã `na`, đang đứng yên, no, khát, sức đều 80, hơi 100.
-- [ ] Khi tạo "Mận", "Man", "Bà Tư" và "Đạt", thì mã lần lượt là `man`, `man-2`, `ba-tu`, `dat`. Khi tạo thêm "mận", kể cả gõ bằng Unicode NFD, thì báo lỗi trùng tên và không thêm ai.
-- [ ] Khi tên có 1 hoặc 17 ký tự, hoặc có ký tự lạ như "@", thì báo lỗi. Khi tên có 2 hoặc 16 ký tự, thì được. Khi đã có 20 nhân vật mà tạo thêm, thì báo lỗi.
-- [ ] Khi có Na và Mận mà chưa chọn ai, thì lệnh không ghi mã là cho Na. Khi chọn Mận rồi liệt kê, thì thấy mã, tên, hoạt động của cả hai, dấu `*` ở Mận.
-- [ ] Khi có Na và Mận, chọn Mận rồi dùng bánh mì không ghi mã, thì chỉ Mận ngấm. Gõ lệnh ghi mã `na` thì chỉ Na đổi, và Mận vẫn là người đang chọn, kể cả ở terminal mới.
-- [ ] Khi chọn hoặc ghi mã `bong` chưa có, thì báo lỗi, người đang chọn không đổi. Khi thế giới mở lại từ đầu mà người đang chọn không còn, thì lệnh không ghi mã báo lỗi, nhắc chọn lại.
-- [ ] Khi theo dõi cơ thể của `na` và `man`, thì thấy cả hai, Na trước, Mận sau, có tên. Kiểu từng dòng thì mỗi giây có hai dòng.
-- [ ] Khi tạo Mận sau Na 1 phút, thì sau 59 giây nữa khát của cả hai là 80. Thêm 1 giây thì Na 79, Mận vẫn 80.
-- [ ] Khi thử từng lệnh ở từng hoạt động, thì đúng như luật ở phần Nhân vật. Lệnh bị lỗi không làm gì thay đổi.
-- [ ] Khi đang đứng mà gõ lệnh đứng, thì không báo lỗi, không đổi gì và không có sự kiện. Đi bộ và chạy cũng vậy.
-- [ ] Khi đang chạy mà ngủ rồi dậy, thì đang đứng yên.
+- [x] Khi mở thế giới mới, thì có đúng một nhân vật là "Na", mã `na`, đang đứng yên, no, khát, sức đều 80, hơi 100.
+- [x] Khi tạo "Mận", "Man", "Bà Tư" và "Đạt", thì mã lần lượt là `man`, `man-2`, `ba-tu`, `dat`. Khi tạo thêm "mận", kể cả gõ bằng Unicode NFD, thì báo lỗi trùng tên và không thêm ai.
+- [x] Khi tên có 1 hoặc 17 ký tự, hoặc có ký tự lạ như "@", thì báo lỗi. Khi tên có 2 hoặc 16 ký tự, thì được. Khi đã có 20 nhân vật mà tạo thêm, thì báo lỗi.
+- [x] Khi có Na và Mận mà chưa chọn ai, thì lệnh không ghi mã là cho Na. Khi chọn Mận rồi liệt kê, thì thấy mã, tên, hoạt động của cả hai, dấu `*` ở Mận.
+- [x] Khi có Na và Mận, chọn Mận rồi dùng bánh mì không ghi mã, thì chỉ Mận ngấm. Gõ lệnh ghi mã `na` thì chỉ Na đổi, và Mận vẫn là người đang chọn, kể cả ở terminal mới.
+- [x] Khi chọn hoặc ghi mã `bong` chưa có, thì báo lỗi, người đang chọn không đổi. Khi thế giới mở lại từ đầu mà người đang chọn không còn, thì lệnh không ghi mã báo lỗi, nhắc chọn lại.
+- [x] Khi theo dõi cơ thể của `na` và `man`, thì thấy cả hai, Na trước, Mận sau, có tên. Kiểu từng dòng thì mỗi giây có hai dòng.
+- [x] Khi tạo Mận sau Na 1 phút, thì sau 59 giây nữa khát của cả hai là 80. Thêm 1 giây thì Na 79, Mận vẫn 80.
+- [x] Khi thử từng lệnh ở từng hoạt động, thì đúng như luật ở phần Nhân vật. Lệnh bị lỗi không làm gì thay đổi.
+- [x] Khi đang đứng mà gõ lệnh đứng, thì không báo lỗi, không đổi gì và không có sự kiện. Đi bộ và chạy cũng vậy.
+- [x] Khi đang chạy mà ngủ rồi dậy, thì đang đứng yên.
 
 **Sức khỏe**
 
-- [ ] Khi chạy test cho bộ máy sức khỏe mà không tạo thế giới, thì vẫn chạy được. Khi nó import phần khác của Game Core, thì CI báo lỗi.
-- [ ] Khi chờ 20 phút từ lúc mới tạo, thì no 75, khát 70, sức 75.
-- [ ] Khi sức 50 mà ngủ, thì sau 2 phút là 51, sau 4 phút là 52. Dậy lúc đó thì sức là 52.
-- [ ] Khi sức 50 mà ngủ rồi chờ 60 phút, thì sức 80, no giảm 15, khát giảm 30.
-- [ ] Khi ngủ rồi dậy ngay, thì không chỉ số nào đổi.
-- [ ] Khi sức 100 mà ngủ rồi chờ 60 phút, thì sức vẫn 100.
-- [ ] Khi vừa tạo mà chạy 60 giây, thì hơi 40, khát 79. Đứng lại 60 giây thì hơi 70.
-- [ ] Khi vừa tạo mà chạy 99 giây, thì hơi 1, vẫn đang chạy. Thêm 1 giây thì hơi 0, đang đi bộ, có sự kiện hết hơi. Chạy lúc đó thì báo lỗi.
-- [ ] Khi vừa tạo mà đi bộ 20 giây, thì hơi 99.
-- [ ] Khi chờ 24 giờ từ lúc mới tạo, thì no, khát, sức dừng ở 0, hơi 100, hiện "mệt" và vẫn dùng món, ngủ, chạy được.
-- [ ] Khi xem lúc khát 70 và đang đứng, thì hiện `Khát [##############......] 70 giảm`. Khi khát là 0, thì hiện "đứng yên". Khi hơi 100 mà đứng, thì thanh hơi hiện "đứng yên".
-- [ ] Khi theo dõi cơ thể lúc khát 69,50 và đang đứng, thì có `69,50` và `-0,50/phút` ở chỉ số khát.
+- [x] Khi chạy test cho bộ máy sức khỏe mà không tạo thế giới, thì vẫn chạy được. Khi nó import phần khác của Game Core, thì CI báo lỗi.
+- [x] Khi chờ 20 phút từ lúc mới tạo, thì no 75, khát 70, sức 75.
+- [x] Khi sức 50 mà ngủ, thì sau 2 phút là 51, sau 4 phút là 52. Dậy lúc đó thì sức là 52.
+- [x] Khi sức 50 mà ngủ rồi chờ 60 phút, thì sức 80, no giảm 15, khát giảm 30.
+- [x] Khi ngủ rồi dậy ngay, thì không chỉ số nào đổi.
+- [x] Khi sức 100 mà ngủ rồi chờ 60 phút, thì sức vẫn 100.
+- [x] Khi vừa tạo mà chạy 60 giây, thì hơi 40, khát 79. Đứng lại 60 giây thì hơi 70.
+- [x] Khi vừa tạo mà chạy 99 giây, thì hơi 1, vẫn đang chạy. Thêm 1 giây thì hơi 0, đang đi bộ, có sự kiện hết hơi. Chạy lúc đó thì báo lỗi.
+- [x] Khi vừa tạo mà đi bộ 20 giây, thì hơi 99.
+- [x] Khi chờ 24 giờ từ lúc mới tạo, thì no, khát, sức dừng ở 0, hơi 100, hiện "mệt" và vẫn dùng món, ngủ, chạy được.
+- [x] Khi xem lúc khát 70 và đang đứng, thì hiện `Khát [##############......] 70 giảm`. Khi khát là 0, thì hiện "đứng yên". Khi hơi 100 mà đứng, thì thanh hơi hiện "đứng yên".
+- [x] Khi theo dõi cơ thể lúc khát 69,50 và đang đứng, thì có `69,50` và `-0,50/phút` ở chỉ số khát.
 
 **Đồ ăn, đồ uống**
 
-- [ ] Khi liệt kê món, thì thấy đủ mã, tên, điểm no, điểm khát, số phút ngấm của mọi món trong file.
-- [ ] Khi thêm món "Chuối", 15 no, ngấm 5 phút vào file cấu hình rồi chạy lại `npm run dev`, thì liệt kê thấy Chuối, dùng xong thì hiện còn ngấm 15.
-- [ ] Khi file cấu hình có hai món trùng mã, món có cả hai điểm là 0, hoặc số phút là 0, thì `npm run dev` báo lỗi chỉ ra món đó và không mở thế giới.
-- [ ] Khi no 75 mà ăn bánh mì, thì no vẫn 75 và hiện còn ngấm 30. Sau 5 phút, no là 84. Sau 15 phút, no là 100 và không còn gì chờ ngấm.
-- [ ] Khi khát 20 mà uống trà đá, thì khát vẫn 20. Sau 1 phút là 25. Sau 5 phút là 43, vì vừa ngấm vừa khát tiếp, và không còn gì chờ ngấm.
-- [ ] Khi no 50, khát 50 mà dùng sữa đậu nành, thì sau 10 phút no là 58, khát là 75.
-- [ ] Khi no 20 mà ăn bánh mì và phở cùng lúc, thì sau 15 phút bánh mì ngấm hết, phở còn ngấm 10, no là 77.
-- [ ] Khi no 75 mà ăn bánh mì rồi ăn phở ngay, thì báo lỗi, vì 75 cộng 30 đã quá 100. Khi uống nước lọc lúc đó mà khát 70, thì được. Khi no 100, khát 50 mà dùng sữa đậu nành, thì được.
-- [ ] Khi đang ngấm đồ ăn mà ngủ, thì vẫn ngấm.
-- [ ] Khi món 1 điểm ngấm trong 120 phút, hoặc món 10 điểm ngấm trong 7 phút, thì ngấm hết đúng ở phút 120 và phút 7, không sớm hơn, tổng ngấm vào đúng bằng điểm của món.
-- [ ] Khi gõ `eat` hoặc `drink` thay cho `consume`, thì kết quả y hệt. Khi gõ mã món không có, thì báo lỗi.
+- [x] Khi liệt kê món, thì thấy đủ mã, tên, điểm no, điểm khát, số phút ngấm của mọi món trong file.
+- [x] Khi thêm món "Chuối", 15 no, ngấm 5 phút vào file cấu hình rồi chạy lại `npm run dev`, thì liệt kê thấy Chuối, dùng xong thì hiện còn ngấm 15.
+- [x] Khi file cấu hình có hai món trùng mã, món có cả hai điểm là 0, hoặc số phút là 0, thì `npm run dev` báo lỗi chỉ ra món đó và không mở thế giới.
+- [x] Khi no 75 mà ăn bánh mì, thì no vẫn 75 và hiện còn ngấm 30. Sau 5 phút, no là 84. Sau 15 phút, no là 100 và không còn gì chờ ngấm.
+- [x] Khi khát 20 mà uống trà đá, thì khát vẫn 20. Sau 1 phút là 25. Sau 5 phút là 43, vì vừa ngấm vừa khát tiếp, và không còn gì chờ ngấm.
+- [x] Khi no 50, khát 50 mà dùng sữa đậu nành, thì sau 10 phút no là 58, khát là 75.
+- [x] Khi no 20 mà ăn bánh mì và phở cùng lúc, thì sau 15 phút bánh mì ngấm hết, phở còn ngấm 10, no là 77.
+- [x] Khi no 75 mà ăn bánh mì rồi ăn phở ngay, thì báo lỗi, vì 75 cộng 30 đã quá 100. Khi uống nước lọc lúc đó mà khát 70, thì được. Khi no 100, khát 50 mà dùng sữa đậu nành, thì được.
+- [x] Khi đang ngấm đồ ăn mà ngủ, thì vẫn ngấm.
+- [x] Khi món 1 điểm ngấm trong 120 phút, hoặc món 10 điểm ngấm trong 7 phút, thì ngấm hết đúng ở phút 120 và phút 7, không sớm hơn, tổng ngấm vào đúng bằng điểm của món.
+- [x] Khi gõ `eat` hoặc `drink` thay cho `consume`, thì kết quả y hệt. Khi gõ mã món không có, thì báo lỗi.
 
 **Lưu**
 
-- [ ] Khi tắt `npm run dev` lúc đang chạy và đang ngấm đồ ăn rồi mở lại, thì mọi thứ y như lần lưu cuối, kể cả phần chưa đủ 1 điểm.
-- [ ] Khi file lưu bị hỏng, thì `npm run dev` báo lỗi kèm đường dẫn và không ghi đè file đó.
+- [x] Khi tắt `npm run dev` lúc đang chạy và đang ngấm đồ ăn rồi mở lại, thì mọi thứ y như lần lưu cuối, kể cả phần chưa đủ 1 điểm.
+- [x] Khi file lưu bị hỏng, thì `npm run dev` báo lỗi kèm đường dẫn và không ghi đè file đó.
 
 ## Solution
 
@@ -284,6 +284,7 @@ core/src/            Thế giới, đồng hồ, lệnh, kiểm cấu hình, đ�
 server/src/          Tiến trình của `npm run dev`: cấu hình, nhịp tick, HTTP, file lưu.
 cli/src/             Gửi một lệnh tới server, in chữ tiếng Việt.
 dist/game.js         File chạy của CLI, do `npm run build` tạo. Không đưa vào git.
+scripts/             Script build.
 ```
 
 **Hai tiến trình**
@@ -314,6 +315,7 @@ sequenceDiagram
 - Cổng bận thì báo cổng đang có chương trình khác dùng, có thể là một thế giới đang chạy, rồi thoát mã 1.
 - Đổi `PORT` để chạy hai thế giới thì phải đổi cả `SAVE` và `EVENTS`, vì không có khóa trên file.
 - Mỗi giây thật có `tickRate` nhịp, mỗi nhịp gọi `advance` với `speed` tick. Nhịp trễ thì không bù. Tốc độ và việc dừng là của server, `core` không biết.
+- Kiểu của yêu cầu và câu trả lời nằm ở `cli/src/protocol.ts`, server dùng chung.
 - Server in mỗi sự kiện một dòng ở terminal 1, cùng mẫu với `game event`. Hàm đổi sự kiện ra chữ nằm ở `cli/src`, server dùng chung.
 - Server giữ 1000 sự kiện gần nhất trong bộ nhớ, đánh số tăng dần. `game event --watch` hỏi như sau:
   - Lần đầu chỉ lấy số mới nhất làm mốc, không in gì.

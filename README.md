@@ -15,6 +15,29 @@ Game online 2D, nhìn từ trên xuống, giả lập đời sống trong một 
 | Client Godot: app điện thoại | Chưa có | Làm sau server |
 | Mini game | Chưa có | Làm sau client |
 
+## Chạy thử
+
+Cần Node 26. Terminal 1:
+
+```sh
+npm ci
+npm run build
+npm link
+npm run dev
+```
+
+Terminal 2, ở thư mục nào cũng được:
+
+```sh
+game char eat pho
+game char run
+game body --watch
+game help
+```
+
+- Sửa cài đặt và món ăn: [settings.toml](data/settings.toml), [items.toml](data/items.toml). Sửa xong thì chạy lại `npm run dev`.
+- Làm lại từ đầu: tắt `npm run dev`, xóa file `city.save.json`.
+
 ## Đọc gì trước
 
 - [foundation.md](.specs/foundation.md): game là gì, phạm vi, giới hạn chung.

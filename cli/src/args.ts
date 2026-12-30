@@ -1,0 +1,288 @@
+import { type CharacterCommand, STATS, type Stat } from "@city/core";
+
+// chars: ids typed with --char. Empty means the selected character, or everyone for events.
+export type Topic =
+	| { kind: "time" }
+	| { kind: "body"; chars: readonly string[] }
+	| { kind: "event"; chars: readonly string[] };
+
+export type Style = "screen" | "lines";
+
+export type Action =
+	| { kind: "help"; group: Group | null }
+	| { kind: "show"; topic: Topic }
+	| { kind: "watch"; topic: Topic; style: Style }
+	| { kind: "create"; name: string }
+	| { kind: "list-characters" }
+	| { kind: "use"; id: string }
+	| { kind: "act"; char: string | null; command: CharacterCommand }
+	| { kind: "list-items" }
+	| { kind: "speed"; speed: number }
+	| { kind: "pause" }
+	| { kind: "resume" }
+	| { kind: "wait"; seconds: number };
+
+export const GROUPS = ["time", "char", "body", "item", "event", "world"] as const;
+export type Group = (typeof GROUPS)[number];
+
+export type ParseError =
+	| { kind: "unknown-command"; words: string }
+	| { kind: "unknown-option"; option: string }
+	| { kind: "option-not-allowed"; option: string }
+	| { kind: "missing-option-value"; option: string }
+	| { kind: "log-without-watch" }
+	| { kind: "one-character-only" }
+	| {
+			kind: "missing";
+			what: "name" | "id" | "item" | "stat" | "points" | "speed" | "duration";
+	  }
+	| { kind: "too-many-words"; word: string }
+	| { kind: "bad-stat"; text: string }
+	| { kind: "bad-number"; text: string }
+	| { kind: "bad-duration"; text: string };
+
+export type ParseResult = { kind: "ok"; action: Action } | { kind: "error"; error: ParseError };
+
+type Options = {
+	readonly watch: boolean;
+	readonly log: boolean;
+	readonly chars: readonly string[];
+};
+type OptionName = "--watch" | "--log" | "--char";
+type Split =
+	| { kind: "ok"; words: readonly string[]; options: Options }
+	| { kind: "error"; error: ParseError };
+
+const SECONDS_PER_UNIT: Readonly<Record<string, number>> = { s: 1, m: 60, h: 3600 };
+const DURATION_PATTERN = /^(\d+)([smh])$/;
+const INTEGER_PATTERN = /^-?\d+$/;
+
+export function parseArgs(args: readonly string[]): ParseResult {
+	if (args.length === 0 || args.includes("--help") || args[0] === "help") {
+		return ok({ kind: "help", group: null });
+	}
+	const split = splitOptions(args);
+	if (split.kind === "error") {
+		return split;
+	}
+	const { words, options } = split;
+	const [group = "", verb, ...rest] = words;
+	const misused = findMisusedOption(group, verb, options);
+	if (misused !== null) {
+		return fail({ kind: "option-not-allowed", option: misused });
+	}
+	switch (group) {
+		case "time":
+			return parseTopic({ kind: "time" }, words.slice(1), options);
+		case "event":
+			return parseTopic(
+				{ kind: "event", chars: options.chars },
+				words.slice(1),
+				options,
+			);
+		case "body":
+			return verb === "set"
+				? parseSet(rest, options)
+				: parseTopic(
+						{ kind: "body", chars: options.chars },
+						words.slice(1),
+						options,
+					);
+		case "char":
+			return parseChar(verb, rest, options);
+		case "item":
+			return parseItem(verb, rest);
+		case "world":
+			return parseWorld(verb, rest);
+		default:
+			return unknown(words);
+	}
+}
+
+function splitOptions(args: readonly string[]): Split {
+	const words: string[] = [];
+	let options: Options = { watch: false, log: false, chars: [] };
+	for (let i = 0; i < args.length; i++) {
+		const arg = args[i] ?? "";
+		if (arg === "--watch") {
+			options = { ...options, watch: true };
+		} else if (arg === "--log") {
+			options = { ...options, log: true };
+		} else if (arg === "--char" || arg.startsWith("--char=")) {
+			const value = arg === "--char" ? args[++i] : arg.slice("--char=".length);
+			const ids = (value ?? "").split(",").filter((id) => id !== "");
+			if (ids.length === 0 || value?.startsWith("--")) {
+				return fail({ kind: "missing-option-value", option: "--char" });
+			}
+			options = { ...options, chars: [...new Set([...options.chars, ...ids])] };
+		} else if (arg.startsWith("--")) {
+			return fail({ kind: "unknown-option", option: arg });
+		} else {
+			words.push(arg);
+		}
+	}
+	return { kind: "ok", words, options };
+}
+
+function findMisusedOption(
+	group: string,
+	verb: string | undefined,
+	options: Options,
+): OptionName | null {
+	const isView = verb === undefined && ["time", "body", "event"].includes(group);
+	const actsOnCharacter =
+		(group === "char" && !["create", "list", "use"].includes(verb ?? "")) ||
+		group === "body" ||
+		group === "event";
+	if (options.watch && !isView) {
+		return "--watch";
+	}
+	if (options.log && (!isView || group === "event")) {
+		return "--log";
+	}
+	return options.chars.length > 0 && !actsOnCharacter ? "--char" : null;
+}
+
+function parseTopic(topic: Topic, extra: readonly string[], options: Options): ParseResult {
+	if (extra.length > 0) {
+		return unknown([topic.kind, ...extra]);
+	}
+	if (!options.watch) {
+		return options.log
+			? fail({ kind: "log-without-watch" })
+			: ok({ kind: "show", topic });
+	}
+	const style = options.log || topic.kind === "event" ? "lines" : "screen";
+	return ok({ kind: "watch", topic, style });
+}
+
+function parseChar(
+	verb: string | undefined,
+	rest: readonly string[],
+	options: Options,
+): ParseResult {
+	switch (verb) {
+		case undefined:
+			return ok({ kind: "help", group: "char" });
+		case "create":
+			return rest.length === 0
+				? fail({ kind: "missing", what: "name" })
+				: ok({ kind: "create", name: rest.join(" ") });
+		case "list":
+			return exactly(rest, 0, () => ok({ kind: "list-characters" }));
+		case "use":
+			return withWord(rest, "id", (id) => ok({ kind: "use", id }));
+		case "consume":
+		case "eat":
+		case "drink":
+			return withWord(rest, "item", (item) =>
+				act(options, { kind: "consume", item }),
+			);
+		case "stand":
+		case "walk":
+		case "run":
+			return exactly(rest, 0, () => act(options, { kind: "move", to: verb }));
+		case "sleep":
+		case "wake":
+		case "reset":
+			return exactly(rest, 0, () => act(options, { kind: verb }));
+		default:
+			return unknown(["char", verb]);
+	}
+}
+
+function parseItem(verb: string | undefined, rest: readonly string[]): ParseResult {
+	switch (verb) {
+		case undefined:
+			return ok({ kind: "help", group: "item" });
+		case "list":
+			return exactly(rest, 0, () => ok({ kind: "list-items" }));
+		default:
+			return unknown(["item", verb]);
+	}
+}
+
+function parseWorld(verb: string | undefined, rest: readonly string[]): ParseResult {
+	switch (verb) {
+		case undefined:
+			return ok({ kind: "help", group: "world" });
+		case "speed":
+			return withWord(rest, "speed", (text) =>
+				withInteger(text, (speed) => ok({ kind: "speed", speed })),
+			);
+		case "pause":
+		case "resume":
+			return exactly(rest, 0, () => ok({ kind: verb }));
+		case "wait":
+			return withWord(rest, "duration", parseWait);
+		default:
+			return unknown(["world", verb]);
+	}
+}
+
+function parseWait(text: string): ParseResult {
+	const match = DURATION_PATTERN.exec(text);
+	const unit = SECONDS_PER_UNIT[match?.[2] ?? ""];
+	return match === null || unit === undefined
+		? fail({ kind: "bad-duration", text })
+		: ok({ kind: "wait", seconds: Number(match[1]) * unit });
+}
+
+function parseSet(rest: readonly string[], options: Options): ParseResult {
+	const [stat, points] = rest;
+	if (stat === undefined) {
+		return fail({ kind: "missing", what: "stat" });
+	}
+	if (!isStat(stat)) {
+		return fail({ kind: "bad-stat", text: stat });
+	}
+	if (points === undefined) {
+		return fail({ kind: "missing", what: "points" });
+	}
+	return exactly(rest, 2, () =>
+		withInteger(points, (value) => act(options, { kind: "set", stat, points: value })),
+	);
+}
+
+function act(options: Options, command: CharacterCommand): ParseResult {
+	const [char = null, ...others] = options.chars;
+	return others.length > 0
+		? fail({ kind: "one-character-only" })
+		: ok({ kind: "act", char, command });
+}
+
+function exactly(words: readonly string[], count: number, next: () => ParseResult): ParseResult {
+	const extra = words[count];
+	return extra === undefined ? next() : fail({ kind: "too-many-words", word: extra });
+}
+
+function withWord(
+	words: readonly string[],
+	what: Extract<ParseError, { kind: "missing" }>["what"],
+	next: (word: string) => ParseResult,
+): ParseResult {
+	const [word] = words;
+	return word === undefined
+		? fail({ kind: "missing", what })
+		: exactly(words, 1, () => next(word));
+}
+
+function withInteger(text: string, next: (value: number) => ParseResult): ParseResult {
+	return INTEGER_PATTERN.test(text) ? next(Number(text)) : fail({ kind: "bad-number", text });
+}
+
+function isStat(text: string): text is Stat {
+	return STATS.some((stat) => stat === text);
+}
+
+function unknown(words: readonly string[]): ParseResult {
+	return fail({ kind: "unknown-command", words: words.join(" ") });
+}
+
+function ok(action: Action): ParseResult {
+	return { kind: "ok", action };
+}
+
+function fail(error: ParseError): { kind: "error"; error: ParseError } {
+	return { kind: "error", error };
+}
