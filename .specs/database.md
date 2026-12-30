@@ -10,7 +10,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 
 | Dữ liệu | Nơi giữ |
 | --- | --- |
-| Danh sách món | DB, nạp từ [items.toml](../data/items.toml) |
+| Danh sách món | DB, nạp từ các file CSV trong [data/](../data/) |
 | Đồng hồ game, nhân vật, chỉ số, đồ đang ngấm | DB |
 | Cài đặt thế giới | [settings.toml](../data/settings.toml), như cũ |
 | Cổng, đường dẫn file | Biến môi trường, như cũ |
@@ -24,13 +24,17 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 
 **Danh sách món**
 
-- [items.toml](../data/items.toml) vẫn là bản gốc, để mọi thay đổi xem lại được trong PR. Sửa món ở file này, không sửa trong DB.
-- Món có phần chung là mã, tên, loại chính, cộng các tính năng. Bản này món nào cũng là đồ ăn uống và có đúng một tính năng là ăn uống được, nên file cấu hình chưa cần ghi loại hay tính năng.
+- Bản gốc là file CSV trong [data/](../data/), để sửa bằng bảng tính được, và mọi thay đổi xem lại được trong PR. Sửa món ở đây, không sửa trong DB:
+  - `items.csv`: phần chung, mỗi món một dòng. Cột `code`, `name`, `kind`.
+  - `consumables.csv`: tính năng ăn uống được. Cột `code`, `food`, `water`, `minutes`. Điểm để trống là 0.
+- Hai file này thay [items.toml](../data/items.toml). Sáu món đang có giữ nguyên mã, tên, điểm và thứ tự.
+- Các luật kiểm món đang có giữ nguyên. Thêm: tính năng phải trỏ tới món có trong `items.csv`, và món nào cũng phải có ít nhất một tính năng.
+- Món có phần chung là mã, tên, loại chính, cộng các tính năng. Bản này chỉ có loại `food` và tính năng ăn uống được.
 - Mỗi lần chạy `npm run dev`, DB được làm cho giống file: món mới thì thêm, món đổi thì sửa, món bị xóa khỏi file thì xóa. Sửa tay trong DB sẽ bị ghi đè.
 - Nạp món cũng trọn vẹn: tắt ngang giữa chừng thì DB còn nguyên danh sách cũ, không nửa cũ nửa mới.
 - Sau khi nạp, server chỉ dùng danh sách trong DB.
 - Món đang ngấm giữ số điểm lúc ăn. Sửa hay xóa món không đổi phần đang ngấm.
-- File sai thì báo lỗi kèm chỗ sai như bây giờ, không mở thế giới, DB không đổi.
+- File sai thì báo tên file, số dòng, tên cột và lý do, không mở thế giới, DB không đổi. Ví dụ: `data/consumables.csv line 3, food: must be an integer from 0 to 100`.
 
 **Lưu**
 
@@ -47,7 +51,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 
 - File lưu là `city.db`, thay cho `city.save.json`.
 - Đổi `PORT` mà quên đổi `SAVE` thì giờ báo lỗi, hai thế giới không còn ghi đè lên nhau. `EVENTS` vẫn phải đổi như cũ, vì file nhật ký không có khóa.
-- DB được dùng cho dữ liệu, không thay TOML. File cấu hình vẫn viết bằng TOML.
+- Danh sách món viết bằng CSV. Cài đặt thế giới vẫn viết bằng TOML.
 - File lưu của bản cũ hơn thì được nâng cấp, không còn bị từ chối.
 
 ### Out of scope
@@ -67,7 +71,10 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 - [ ] Khi thêm món "Chuối", đổi điểm của phở và xóa xôi trong file cấu hình rồi chạy lại, thì `game item list` và DB đều đúng như file.
 - [ ] Khi Na đang ngấm phở mà đổi điểm hoặc xóa phở trong file cấu hình rồi chạy lại, thì phần đang ngấm không đổi.
 - [ ] Khi sửa tay một món trong DB rồi chạy lại, thì món đó trở về như file cấu hình.
-- [ ] Khi file cấu hình món sai, thì `npm run dev` báo lỗi nêu chỗ sai, không mở thế giới, DB không đổi.
+- [ ] Khi file cấu hình món sai, như điểm là chữ, trùng mã, tính năng trỏ tới món không có, hoặc món không có tính năng nào, thì `npm run dev` báo tên file, số dòng, tên cột và lý do, không mở thế giới, DB không đổi.
+- [ ] Khi file món có BOM, xuống dòng kiểu Windows, đổi thứ tự cột, có dòng trống, hoặc tên món có dấu phẩy, thì vẫn đọc đúng.
+- [ ] Khi file món phân cách bằng dấu chấm phẩy, thiếu cột, thừa cột, trùng cột, hoặc không phải UTF-8, thì báo lỗi nói rõ lý do và không mở thế giới.
+- [ ] Khi chuyển sang CSV xong, thì `game item list` in ra y hệt trước đó.
 - [ ] Khi nạp món bị ngắt giữa chừng rồi mở lại, thì DB không bao giờ có danh sách nửa cũ nửa mới.
 - [ ] Khi có nhiều nhân vật đang chạy, ngủ, ngấm đồ ăn mà tắt rồi mở lại, thì mọi thứ y như lần lưu cuối, kể cả phần lẻ chưa đủ 1 điểm.
 - [ ] Khi tắt ngang bằng `kill -9` lúc đang chạy rồi mở lại, thì mở được, và thế giới đúng như lần lưu xong gần nhất. Test truyền nhịp vào, không chờ đồng hồ thật.
@@ -79,7 +86,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 - [ ] Khi mở lần hai cùng file nhưng khác cổng, thì lần hai báo lỗi, thế giới đầu vẫn chạy và vẫn lưu. Có sửa file cấu hình món trước lần hai thì danh sách món của thế giới đầu cũng không đổi.
 - [ ] Khi thế giới đang chạy, thì công cụ SQLite khác đọc được tên và chỉ số của Na.
 - [ ] Khi code của Game Core import DB, thì CI báo lỗi.
-- [ ] Khi chạy lại toàn bộ test cũ, thì vẫn qua. Chỉ sửa test đọc thẳng file `city.save.json`.
+- [ ] Khi chạy lại toàn bộ test cũ, thì vẫn qua. Chỉ sửa test đọc thẳng file `city.save.json`, và test đưa danh sách món bằng TOML.
 
 ## Solution
 
@@ -105,7 +112,7 @@ erDiagram
     text code PK
     text kind "loại chính, như food"
     text name
-    int position "thứ tự trong items.toml"
+    int position "thứ tự trong items.csv"
   }
   consumables {
     text code PK, FK
@@ -190,11 +197,21 @@ erDiagram
 - `item_instances`: món mỗi cái một khác, mỗi cái một dòng có mã riêng, như súng, xe, chìa khóa. Trạng thái riêng nằm ở bảng theo tính năng, như `firearm_states`.
 - Túi chỉ trỏ tới `items`, nên không phải sửa khi thêm loại hay tính năng. Đã thử các bảng này trên SQLite thật: bia có hai tính năng cùng lúc, hai khẩu súng cùng loại có số đạn khác nhau, và không xóa được món đang có người giữ.
 
+- Hình của món không nằm trong `core`, server hay DB. Mỗi giao diện tự giữ hình và tra theo `code`, chưa có hình thì hiện hình mặc định. Nhờ vậy mỗi giao diện vẽ một kiểu được.
+
+**Đọc CSV**
+
+- Dùng thư viện `csv-parse`, không kéo theo thư viện nào khác. Nó lo dấu phẩy và ngoặc kép trong tên, và cho biết số dòng.
+- Nhận file lưu từ bảng tính: có BOM hay không, xuống dòng kiểu Windows hay Linux, thứ tự cột tùy ý. Bỏ qua dòng trống và cột thừa trống hoàn toàn.
+- Server tự kiểm dòng tiêu đề, vì đã thử thấy thư viện bỏ qua hai lỗi này: thiếu cột, thừa cột có chữ, hay trùng cột thì báo lỗi. File phân cách bằng dấu chấm phẩy, Excel ở máy tiếng Việt hay lưu kiểu này, thì báo riêng: `must be separated by commas, not semicolons`.
+- File không phải UTF-8 thì báo lỗi, không đoán. Đoán sai là hỏng dấu tiếng Việt trong tên món.
+- Server đổi mỗi dòng thành các ô chữ. `core` kiểm ô và trả vị trí gồm bảng nào, dòng thứ mấy, cột nào. Server đổi vị trí đó ra tên file và số dòng.
+
 **Mở thế giới**
 
 ```mermaid
 flowchart TD
-  toml[Đọc và kiểm hai file TOML] --> port[Mở cổng]
+  config[Đọc và kiểm cài đặt, danh sách món] --> port[Mở cổng]
   port --> lock[Khóa]
   lock --> check[Kiểm file, chỉ đọc]
   check --> tx
@@ -238,7 +255,9 @@ flowchart TD
 
 - **`node:sqlite`.** Why: có sẵn, không phải biên dịch gì khi cài. Giá phải trả: Node 26 mới xếp phần này là bản gần chính thức (release candidate), nên mọi lệnh gọi nằm gọn trong `database.ts`. Rejected: `better-sqlite3`, vì thêm một thư viện phải biên dịch theo từng máy. ORM, vì mới có năm bảng.
 - **Ghép tính năng, không kế thừa sâu.** Why: An muốn đồ vật đa dạng, và một món có thể làm nhiều việc cùng lúc. Giá phải trả: đọc một món phải ghép nhiều bảng, và DB không chặn được cách ghép vô lý như ghế ăn được, phải nhìn ra lúc review file cấu hình. Rejected: mỗi món đúng một loại con, vì chai bia không thể vừa là đồ uống vừa là đồ ném. Một bảng chung mọi cột, vì hầu hết cột sẽ trống. Cột thuộc tính JSON, vì SQLite không kiểm được bên trong.
+- **Danh sách món viết bằng CSV, mỗi tính năng một file.** Why: An chọn. Sửa bằng bảng tính, nhìn một bảng là thấy hết, mỗi món một dòng trong PR, và mỗi file khớp một bảng trong DB. Giá phải trả: CSV không ghi chú được, nên ý nghĩa các cột nằm ở [README.md](../README.md), và một món nằm ở nhiều file. Rejected: TOML, vì dài và khó so các món với nhau. Một file CSV chung mọi cột, vì thêm tính năng là thêm nhiều cột trống.
+- **`csv-parse` để đọc CSV.** Why: ngoặc kép, BOM và số dòng dễ viết sai. Rejected: tự cắt theo dấu phẩy, vì tên có dấu phẩy là hỏng.
 - **Mỗi thứ một cột, không nhét JSON vào một ô.** Why: xem và tìm được bằng công cụ SQLite, sau này túi đồ trỏ tới nhân vật được. Rejected: một ô JSON cho cả thế giới, vì chỉ là file cũ đặt trong DB.
 - **Mỗi lần lưu ghi cả thế giới.** Why: ít code, không thể quên một thay đổi, và đủ nhanh cho 20 nhân vật. Rejected: chỉ ghi phần đổi, vì phức tạp mà chưa cần. Xem lại ở feature thành phố, khi có túi đồ, và khi làm server nhiều người.
 - **Khóa bằng file SQLite riêng.** Why: tự nhả khi tiến trình chết. Rejected: ghi mã tiến trình vào file, vì `kill -9` để lại khóa cũ. Khóa thẳng `city.db`, vì công cụ khác không đọc được nữa.
-- **[items.toml](../data/items.toml) là bản gốc, DB là bản nạp.** Why: An chốt. Thay đổi món xem được trong PR, thế giới nào cũng chung một bộ món. Rejected: sửa thẳng trong DB, vì chưa có trang quản trị và phải sửa từng file. Xem lại khi có trang đó.
+- **File CSV là bản gốc, DB là bản nạp.** Why: An chốt. Thay đổi món xem được trong PR, thế giới nào cũng chung một bộ món. Rejected: sửa thẳng trong DB, vì chưa có trang quản trị và phải sửa từng file. Xem lại khi có trang đó.

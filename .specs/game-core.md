@@ -241,13 +241,13 @@ classDiagram
 | Hàm | Việc |
 | --- | --- |
 | `createWorld()` | Thế giới mới |
-| `parseSettings(data)`, `parseItems(data)` | Kiểm dữ liệu cấu hình đã đọc từ TOML. Trả dữ liệu, hoặc lỗi kèm chỗ sai |
+| `parseSettings(data)`, `parseItems(data)` | Kiểm dữ liệu cấu hình server đã đọc từ file. Trả dữ liệu, hoặc lỗi kèm chỗ sai |
 | `clock(world, settings)` | Ngày, giờ phút, ban ngày hay ban đêm |
 | `apply(world, items, command)` | Chạy một lệnh, gồm cả tạo nhân vật. Trả thế giới mới và sự kiện, hoặc mã lỗi |
 | `advance(world, settings, ticks)` | Chạy tick. Trả thế giới mới và sự kiện |
 | `decode(data)` | Nhận dữ liệu đọc từ file lưu, kiểm từng trường, trả thế giới hoặc chỗ sai. Cách lưu ở [database.md](database.md) |
 
-- `core` không đọc file, không biết TOML. Server đọc file, đổi TOML ra dữ liệu bằng `smol-toml`, rồi đưa `core` kiểm.
+- `core` không đọc file, không biết TOML hay CSV. Server đọc file, đổi ra dữ liệu, rồi đưa `core` kiểm.
 - Không hàm nào sửa thế giới cũ hay ném lỗi khi lệnh sai. Lỗi là một nhánh của kết quả.
 - Lệnh, sự kiện, lỗi và kết quả đều là union theo `kind`. Loại không kèm dữ liệu, như hoạt động, là union các chuỗi. Mã món là chuỗi, vì danh sách món nằm ngoài code.
 - `core` không có `class`.

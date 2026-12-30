@@ -61,7 +61,7 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 
 ```text
 data/settings.toml   Cài đặt thế giới, sửa bằng tay.
-data/items.toml      Danh sách món, sửa bằng tay.
+data/*.csv           Danh sách món, sửa bằng bảng tính.
 server/src/start.ts  Mở mọi thứ theo thứ tự rồi nối các phần dưới đây lại.
 server/src/game/     Thế giới đang chạy: nhịp tick, trả lời lệnh, sự kiện gần đây.
 server/src/http/     Nhận và kiểm yêu cầu.
@@ -109,7 +109,7 @@ sequenceDiagram
 
 **Cấu hình, file lưu, nhật ký**
 
-- Cấu hình: [settings.toml](../data/settings.toml), [items.toml](../data/items.toml). Món có điểm nào không ghi thì là 0.
+- Cấu hình: [settings.toml](../data/settings.toml). Danh sách món là file CSV, xem [database.md](database.md).
 - File lưu là một DB SQLite, xem [database.md](database.md).
 - Lưu sau mỗi lệnh làm đổi thế giới, mỗi giây thật, và khi bấm Ctrl+C.
 - File nhật ký là `data/events.log`, đổi bằng biến môi trường `EVENTS`. Không đưa vào git. Mỗi dòng một JSON: giờ thật, ngày và giờ trong game, loại sự kiện, dữ liệu kèm theo. Không tự xóa bớt, vì sự kiện thưa; muốn dọn thì xóa file.
@@ -128,5 +128,5 @@ Mẫu một dòng của file nhật ký:
 - **Mặc định 5 tick mỗi giây, chỉnh được tới 20.** Why: An cần theo dõi mượt, có biểu đồ, mà vẫn nhẹ. Rejected: 1 tick, vì số nhảy giật từng giây. 20 tick như Minecraft, vì game đó phải tính vật lý và quái vật, còn ở đây từng bước chân là việc của app.
 - **Số tick và tốc độ là hai cài đặt riêng.** Why: tăng số tick để mượt không được làm nhân vật đói nhanh hơn. Rejected: một cài đặt cho cả hai.
 - **Lưu cả thế giới, không lưu chuỗi lệnh.** Why: mở nhanh, đổi con số trong luật không làm hỏng file cũ. Đổi dạng dữ liệu thì thêm một bước nâng cấp, xem [database.md](database.md). Rejected: phát lại chuỗi lệnh, vì đổi một con số là mọi file cũ ra kết quả khác.
-- **Cấu hình viết bằng TOML, một kiểu cho cả hai file.** Why: ghi chú được ngay trong file, dễ sửa tay, ít bẫy. Giá phải trả: thêm một thư viện nhỏ ở server. Rejected: JSON, vì không ghi chú được và dễ sai dấu phẩy. YAML, vì sai thụt dòng là sai nghĩa, và giờ như `06:00` có thể bị hiểu thành số. Sửa thẳng trong DB, xem [database.md#decisions](database.md#decisions).
+- **Cài đặt viết bằng TOML.** Why: ghi chú được ngay trong file, dễ sửa tay, ít bẫy. Giá phải trả: thêm một thư viện nhỏ ở server. Rejected: JSON, vì không ghi chú được và dễ sai dấu phẩy. YAML, vì sai thụt dòng là sai nghĩa, và giờ như `06:00` có thể bị hiểu thành số. Sửa thẳng trong DB, xem [database.md#decisions](database.md#decisions).
 - **Tên mục trong TOML viết snake_case, tên trong code vẫn camelCase.** Why: snake_case là kiểu quen dùng của TOML, camelCase là của TypeScript. Chỗ đổi tên duy nhất là hàm kiểm cấu hình. Giá phải trả: file cài đặt còn tên cũ thì `npm run dev` không mở thế giới và báo mục đó, như `invalid tickRate: unknown key`.
