@@ -61,14 +61,14 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 
 ```text
 data/settings.toml   Cài đặt thế giới, sửa bằng tay.
-data/items.toml      Danh sách món, sửa bằng tay.
+data/*.csv           Danh sách món, sửa bằng bảng tính.
 server/src/start.ts  Mở mọi thứ theo thứ tự rồi nối các phần dưới đây lại.
 server/src/game/     Thế giới đang chạy: nhịp tick, trả lời lệnh, sự kiện gần đây.
 server/src/http/     Nhận và kiểm yêu cầu.
 server/src/storage/  Đọc cấu hình, lưu thế giới, ghi nhật ký.
 ```
 
-- `game` không biết dữ liệu nằm ở file hay DB. Nó chỉ cần hai kiểu trong [ports.ts](../server/src/game/ports.ts): đọc và lưu thế giới, ghi sự kiện. `storage` làm theo hai kiểu đó, `start.ts` đưa vào. Đổi cách lưu thì chỉ sửa `storage` và một dòng ở [start.ts](../server/src/start.ts).
+- `game` không biết dữ liệu nằm ở file hay DB. Nó chỉ cần hai kiểu trong [ports.ts](../server/src/game/ports.ts): lưu thế giới, ghi sự kiện. Đọc thế giới là việc của `start.ts`, một lần lúc mở. `storage` làm theo hai kiểu đó, `start.ts` đưa vào. Đổi cách lưu thì chỉ sửa `storage` và một dòng ở [start.ts](../server/src/start.ts).
 - `http` và `game` không biết nhau. Test kiểm các ranh giới này, xem [parts.test.ts](../e2e/parts.test.ts).
 
 **Hai tiến trình**
@@ -96,7 +96,7 @@ sequenceDiagram
   - Nội dung tối đa 16 KB. Quá thì trả mã 413 và cắt kết nối, không đọc tiếp.
 - Mở cổng xong mới đọc ghi file lưu.
 - Cổng bận thì báo cổng đang có chương trình khác dùng, có thể là một thế giới đang chạy, rồi thoát mã 1.
-- Đổi `PORT` để chạy hai thế giới thì phải đổi cả `SAVE` và `EVENTS`, vì không có khóa trên file.
+- Đổi `PORT` để chạy hai thế giới thì phải đổi cả `SAVE` và `EVENTS`. Quên `SAVE` thì báo lỗi. Quên `EVENTS` thì hai thế giới ghi chung một nhật ký, vì file đó không có khóa.
 - Mỗi giây thật có `tick_rate` nhịp, mỗi nhịp gọi `advance` với `speed` tick. Nhịp trễ thì không bù. Tốc độ và việc dừng là của server, `core` không biết.
 - Kiểu của yêu cầu và câu trả lời nằm ở [messages.ts](../protocol/src/messages.ts). CLI và server đều dùng.
 - Server in mỗi sự kiện một dòng ở terminal 1, cùng mẫu với `game event`. Hàm đổi sự kiện ra chữ nằm ở [events.ts](../protocol/src/events.ts).
@@ -109,12 +109,11 @@ sequenceDiagram
 
 **Cấu hình, file lưu, nhật ký**
 
-- Cấu hình: [settings.toml](../data/settings.toml), [items.toml](../data/items.toml). Món có điểm nào không ghi thì là 0.
-- File lưu là `city.save.json` ở thư mục gốc, đổi bằng biến môi trường `SAVE`. Không đưa vào git. Xóa file là có thế giới mới.
-- Lưu sau mỗi lệnh làm đổi thế giới, mỗi giây thật, và khi bấm Ctrl+C. Ghi ra file tạm rồi đổi tên, nên tắt giữa chừng không hỏng file.
+- Cấu hình: [settings.toml](../data/settings.toml). Danh sách món là file CSV, xem [database.md](database.md).
+- File lưu là một DB SQLite, xem [database.md](database.md).
+- Lưu sau mỗi lệnh làm đổi thế giới, mỗi giây thật, và khi bấm Ctrl+C.
 - File nhật ký là `data/events.log`, đổi bằng biến môi trường `EVENTS`. Không đưa vào git. Mỗi dòng một JSON: giờ thật, ngày và giờ trong game, loại sự kiện, dữ liệu kèm theo. Không tự xóa bớt, vì sự kiện thưa; muốn dọn thì xóa file.
 - Không ghi được file nhật ký thì in cảnh báo ở terminal 1, thế giới vẫn chạy.
-- File lưu hỏng, hoặc `version` khác bản đang chạy, thì đều là file không đọc được: báo lỗi kèm đường dẫn, thoát với mã 1, không ghi gì.
 
 Mẫu một dòng của file nhật ký:
 
@@ -128,6 +127,6 @@ Mẫu một dòng của file nhật ký:
 - **Server và CLI nói qua HTTP trên cùng máy.** Why: mỗi lệnh một yêu cầu là vừa, Node có sẵn, không thêm thư viện. Rejected: WebSocket ngay lúc này, vì chỉ cần khi client phải nhận tin liên tục. Thêm vào ở feature server.
 - **Mặc định 5 tick mỗi giây, chỉnh được tới 20.** Why: An cần theo dõi mượt, có biểu đồ, mà vẫn nhẹ. Rejected: 1 tick, vì số nhảy giật từng giây. 20 tick như Minecraft, vì game đó phải tính vật lý và quái vật, còn ở đây từng bước chân là việc của app.
 - **Số tick và tốc độ là hai cài đặt riêng.** Why: tăng số tick để mượt không được làm nhân vật đói nhanh hơn. Rejected: một cài đặt cho cả hai.
-- **Lưu cả thế giới, không lưu chuỗi lệnh.** Why: mở nhanh, đổi con số trong luật không làm hỏng file cũ. Đổi dạng dữ liệu thì tăng `version`. Từ lúc có người chơi thật thì mỗi lần tăng phải kèm bước chuyển dữ liệu. Rejected: phát lại chuỗi lệnh, vì đổi một con số là mọi file cũ ra kết quả khác.
-- **Cấu hình viết bằng TOML, một kiểu cho cả hai file.** Why: ghi chú được ngay trong file, dễ sửa tay, ít bẫy. Giá phải trả: thêm một thư viện nhỏ ở server. Rejected: JSON, vì không ghi chú được và dễ sai dấu phẩy. YAML, vì sai thụt dòng là sai nghĩa, và giờ như `06:00` có thể bị hiểu thành số. DB, vì chưa cần.
+- **Lưu cả thế giới, không lưu chuỗi lệnh.** Why: mở nhanh, đổi con số trong luật không làm hỏng file cũ. Đổi dạng dữ liệu thì thêm một bước nâng cấp, xem [database.md](database.md). Rejected: phát lại chuỗi lệnh, vì đổi một con số là mọi file cũ ra kết quả khác.
+- **Cài đặt viết bằng TOML.** Why: ghi chú được ngay trong file, dễ sửa tay, ít bẫy. Giá phải trả: thêm một thư viện nhỏ ở server. Rejected: JSON, vì không ghi chú được và dễ sai dấu phẩy. YAML, vì sai thụt dòng là sai nghĩa, và giờ như `06:00` có thể bị hiểu thành số. Sửa thẳng trong DB, xem [database.md#decisions](database.md#decisions).
 - **Tên mục trong TOML viết snake_case, tên trong code vẫn camelCase.** Why: snake_case là kiểu quen dùng của TOML, camelCase là của TypeScript. Chỗ đổi tên duy nhất là hàm kiểm cấu hình. Giá phải trả: file cài đặt còn tên cũ thì `npm run dev` không mở thế giới và báo mục đó, như `invalid tickRate: unknown key`.

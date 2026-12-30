@@ -1,3 +1,4 @@
+import { relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { unreachable } from "@city/core";
 import { BAD_PORT_TEXT, parsePort } from "@city/protocol";
@@ -5,6 +6,8 @@ import { type StartResult, start } from "./start.ts";
 
 const root = (path: string) =>
 	fileURLToPath(new URL(`../../${path}`, import.meta.url));
+// Short, so an error reads "data/items.csv line 3".
+const data = (name: string) => relative(process.cwd(), root(`data/${name}`));
 const { PORT, SAVE, EVENTS } = process.env;
 
 async function open(): Promise<StartResult> {
@@ -15,9 +18,12 @@ async function open(): Promise<StartResult> {
 	return start({
 		port,
 		paths: {
-			settings: root("data/settings.toml"),
-			items: root("data/items.toml"),
-			save: SAVE || root("city.save.json"),
+			settings: data("settings.toml"),
+			items: {
+				items: data("items.csv"),
+				consumables: data("consumables.csv"),
+			},
+			save: SAVE || root("city.db"),
 			events: EVENTS || root("data/events.log"),
 		},
 		print: (line) => console.log(line),

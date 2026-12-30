@@ -12,7 +12,7 @@ import {
 	type Stat,
 	setStat,
 } from "../health/index.ts";
-import type { Item } from "../items/index.ts";
+import { consumableOf, type Item } from "../items/index.ts";
 import { isIntegerBetween, unreachable } from "../shared/index.ts";
 import {
 	type EventBody,
@@ -43,6 +43,7 @@ export type CommandError =
 	| { kind: "too-many-characters"; max: number }
 	| { kind: "unknown-character"; id: string }
 	| { kind: "unknown-item"; code: string }
+	| { kind: "not-consumable"; item: string }
 	| { kind: "full"; item: string }
 	| { kind: "asleep" }
 	| { kind: "already-awake" }
@@ -190,18 +191,19 @@ function consumeItem(
 	if (item === undefined) {
 		return fail({ kind: "unknown-item", code });
 	}
-	const result = consume(character.body, item);
+	const consumable = consumableOf(item);
+	if (consumable === undefined) {
+		return fail({ kind: "not-consumable", item: code });
+	}
+	const { food, water, minutes } = consumable;
+	const meal = { code, food, water, minutes };
+	const result = consume(character.body, meal);
 	switch (result.kind) {
 		case "full":
 			return fail({ kind: "full", item: code });
 		case "ok":
 			return done({ ...character, body: result.body }, [
-				{
-					kind: "consumed",
-					item: code,
-					food: item.food,
-					water: item.water,
-				},
+				{ kind: "consumed", item: code, food, water },
 			]);
 		default:
 			return unreachable(result);

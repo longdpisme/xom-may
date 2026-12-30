@@ -7,7 +7,6 @@ import {
 	clock,
 	createWorld,
 	decode,
-	encode,
 	type Item,
 	PARTS_PER_POINT,
 	parseItems,
@@ -18,18 +17,29 @@ import {
 	type WorldEvent,
 } from "../src/index.ts";
 
+function food(
+	code: string,
+	name: string,
+	points: { food?: number; water?: number },
+	minutes: number,
+): Item {
+	const ability = {
+		kind: "consumable",
+		food: 0,
+		water: 0,
+		...points,
+		minutes,
+	} as const;
+	return { code, name, kind: "food", abilities: [ability] };
+}
+
 const ITEMS: readonly Item[] = [
-	{ code: "banh-mi", name: "Bánh mì", food: 30, water: 0, minutes: 15 },
-	{ code: "pho", name: "Phở", food: 40, water: 0, minutes: 20 },
-	{ code: "nuoc-loc", name: "Nước lọc", food: 0, water: 30, minutes: 5 },
-	{ code: "tra-da", name: "Trà đá", food: 0, water: 25, minutes: 5 },
-	{
-		code: "sua-dau-nanh",
-		name: "Sữa đậu nành",
-		food: 10,
-		water: 30,
-		minutes: 10,
-	},
+	food("banh-mi", "Bánh mì", { food: 30 }, 15),
+	food("pho", "Phở", { food: 40 }, 20),
+	food("nuoc-loc", "Nước lọc", { water: 30 }, 5),
+	food("tra-da", "Trà đá", { water: 25 }, 5),
+	food("sua-dau-nanh", "Sữa đậu nành", { food: 10, water: 30 }, 10),
+	{ code: "ghe", name: "Ghế", kind: "food", abilities: [] },
 ];
 const SLOW = { tickRate: 1 };
 const MINUTE = 60;
@@ -412,6 +422,7 @@ test("full counts what is still pending; one hungry stat is enough", () => {
 		),
 	).toBe("none");
 	expect(errorOf(fresh, eat("bong"))).toBe("unknown-item");
+	expect(errorOf(fresh, eat("ghe"))).toBe("not-consumable");
 });
 
 test("food keeps digesting in sleep", () => {
@@ -434,14 +445,13 @@ test("at 0 for everything you can still eat, run and sleep", () => {
 
 test("save and load give the same world, with fractions and meals", () => {
 	const world = wait(act(act(fresh, eat("pho")), move("run")), 7);
-	expect(decode(encode(world))).toEqual({ kind: "ok", world });
+	expect(decode(structuredClone(world))).toEqual({ kind: "ok", world });
 });
 
 test("a broken save is refused", () => {
-	const good = JSON.parse(encode(act(fresh, eat("pho"))));
-	const [na] = good.characters;
+	const good = structuredClone(act(fresh, eat("pho")));
+	const na = character(good);
 	const broken = [
-		{ ...good, version: 2 },
 		{ ...good, time: -1 },
 		{ ...good, characters: [na, na] },
 		{ ...good, characters: [{ ...na, activity: "fly" }] },
@@ -461,11 +471,7 @@ test("a broken save is refused", () => {
 			],
 		},
 	];
-	for (const data of [
-		"",
-		"{",
-		...broken.map((entry) => JSON.stringify(entry)),
-	]) {
+	for (const data of [null, "", [], ...broken]) {
 		expect(decode(data).kind).toBe("error");
 	}
 });
@@ -486,17 +492,74 @@ test.each([
 	});
 });
 
-test.each([
-	[[{ code: "a", name: "A", food: 1, minutes: 0 }], "a.minutes"],
-	[[{ code: "a", name: "A", minutes: 1 }], "a"],
-	[[{ code: "A!", name: "A", food: 1, minutes: 1 }], "items[1].code"],
-	[
-		Array(2).fill({ code: "a", name: "A", food: 1, minutes: 1 }),
-		"a.code",
-	],
-])("bad items name the item", (items, where) => {
-	expect(parseItems({ items })).toMatchObject({
-		kind: "error",
-		error: { where },
+const A = { code: "a", name: "A", kind: "food" };
+const EAT_A = { code: "a", food: "1", water: "", minutes: "1" };
+
+test("items take their abilities by code, empty points are 0", () => {
+	const items = [A, { ...A, code: "b" }];
+	const consumables = [{ ...EAT_A, code: "b" }, EAT_A];
+	expect(parseItems({ items, consumables })).toEqual({
+		kind: "ok",
+		value: ["a", "b"].map((code) => ({
+			...food(code, "A", { food: 1 }, 1),
+		})),
 	});
 });
+
+test.each([
+	["items", [], [], null, "no-items"],
+	["items", [{ ...A, code: "A!" }], [], [0, "code"], "item-code"],
+	["items", [A, A], [EAT_A], [1, "code"], "duplicate-code"],
+	["items", [{ ...A, name: " " }], [], [0, "name"], "text"],
+	["items", [{ ...A, kind: "" }], [], [0, "kind"], "one-of"],
+	["items", [{ ...A, kind: "gun" }], [], [0, "kind"], "one-of"],
+	["items", [A], [], [0, "code"], "no-ability"],
+	["consumables", [A], [EAT_A, EAT_A], [1, "code"], "duplicate-code"],
+	[
+		"consumables",
+		[A],
+		[EAT_A, { ...EAT_A, code: "b" }],
+		[1, "code"],
+		"unknown-item",
+	],
+	...["many", "-1", "1.5", "101", "1e1"].map(
+		(bad) =>
+			[
+				"consumables",
+				[A],
+				[{ ...EAT_A, food: bad }],
+				[0, "food"],
+				"integer",
+			] as const,
+	),
+	[
+		"consumables",
+		[A],
+		[{ ...EAT_A, food: "0" }],
+		[0, "food"],
+		"no-effect",
+	],
+	[
+		"consumables",
+		[A],
+		[{ ...EAT_A, minutes: "" }],
+		[0, "minutes"],
+		"integer",
+	],
+	[
+		"consumables",
+		[A],
+		[{ ...EAT_A, minutes: "0" }],
+		[0, "minutes"],
+		"integer",
+	],
+] as const)(
+	"bad items in %s %j %j: at %j, %s",
+	(table, items, consumables, at, kind) => {
+		const cell = at === null ? null : { row: at[0], column: at[1] };
+		expect(parseItems({ items, consumables })).toMatchObject({
+			kind: "error",
+			error: { table, cell, rule: { kind } },
+		});
+	},
+);

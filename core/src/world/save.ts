@@ -10,23 +10,15 @@ import { isIntegerBetween } from "../shared/index.ts";
 import { MAX_CHARACTERS } from "./commands.ts";
 import type { World } from "./world.ts";
 
-const VERSION = 1;
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export type DecodeResult =
 	{ kind: "ok"; world: World } | { kind: "error"; where: string };
 
-export function encode(world: World): string {
-	return JSON.stringify({ version: VERSION, ...world });
-}
-
-export function decode(text: string): DecodeResult {
-	const data = parseJson(text);
+// Plain data in, from wherever the server keeps it.
+export function decode(data: unknown): DecodeResult {
 	if (!isRecord(data)) {
-		return { kind: "error", where: "json" };
-	}
-	if (data.version !== VERSION) {
-		return { kind: "error", where: "version" };
+		return { kind: "error", where: "world" };
 	}
 	const { time, characters } = data;
 	if (!isCount(time)) {
@@ -100,14 +92,6 @@ function decodeDigesting(data: unknown): Digesting | null {
 		isCount(elapsed) &&
 		elapsed < duration;
 	return valid ? { item, food, water, duration, elapsed } : null;
-}
-
-function parseJson(text: string): unknown {
-	try {
-		return JSON.parse(text);
-	} catch {
-		return null;
-	}
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {

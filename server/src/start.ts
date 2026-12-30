@@ -4,14 +4,15 @@ import { openGame, type RunOptions, run } from "./game/index.ts";
 import { close, listen, parseRequest, serve } from "./http/index.ts";
 import {
 	eventFile,
+	type ItemPaths,
 	loadItems,
 	loadSettings,
-	saveFile,
+	openSave,
 } from "./storage/index.ts";
 
 export type Paths = {
 	readonly settings: string;
-	readonly items: string;
+	readonly items: ItemPaths;
 	readonly save: string;
 	readonly events: string;
 };
@@ -45,15 +46,15 @@ export async function start(options: StartOptions): Promise<StartResult> {
 		return { kind: "error", message: busyText(options.port) };
 	}
 	const { server, port } = listening;
-	const store = saveFile(paths.save);
-	const world = store.load();
-	if (world.kind === "error") {
+	const save = openSave(paths.save, items.value);
+	if (save.kind === "error") {
 		await close(server);
-		return world;
+		return save;
 	}
+	const { world, store } = save.value;
 	print(`World running on port ${port}. Press Ctrl+C to stop.`);
-	print(clockText(clock(world.value, settings.value.clock)));
-	const game = run(openGame(settings.value, items.value, world.value), {
+	print(clockText(clock(world, settings.value.clock)));
+	const game = run(openGame(settings.value, save.value.items, world), {
 		store,
 		log: eventFile(paths.events),
 		print,
@@ -63,10 +64,17 @@ export async function start(options: StartOptions): Promise<StartResult> {
 	serve(server, port, (text) =>
 		JSON.stringify(game.answer(parseRequest(text))),
 	);
-	const stop = async () => {
+	const shutDown = async () => {
 		game.stopBeats();
 		await close(server);
 		game.save();
+		save.value.close();
+	};
+	// Ctrl+C twice must not save to a closed file.
+	let stopped: Promise<void> | null = null;
+	const stop = () => {
+		stopped ??= shutDown();
+		return stopped;
 	};
 	return { kind: "ok", running: { port, stop } };
 }

@@ -93,11 +93,11 @@ Mỗi phần là một feature, có spec và PR riêng.
 Một repo, năm phần code và một thư mục cấu hình. Mỗi phần một thư mục, thư mục nào làm tới mới tạo:
 
 ```text
-data/     Cấu hình: cài đặt thế giới, danh sách món. TOML.
+data/     Cấu hình: cài đặt thế giới bằng TOML, danh sách món bằng CSV.
 core/     Game Core: luật chơi, hàm thuần. TypeScript.
 protocol/ Kiểu tin nhắn giữa giao diện và server, phần chữ dùng chung. TypeScript.
 cli/      Lệnh `game`, gửi vào server đang chạy. TypeScript.
-server/   Giữ thế giới đang chạy, đọc cấu hình, lưu. TypeScript. Sau này thêm WebSocket, DB.
+server/   Giữ thế giới đang chạy, đọc cấu hình, lưu vào DB. TypeScript. Sau này thêm WebSocket.
 client/   App Godot. GDScript, sau này.
 ```
 
@@ -108,7 +108,7 @@ flowchart LR
   client[client Godot] -- "lệnh, JSON qua WebSocket" --> server
   server -- "trạng thái, sự kiện" --> client
   data[(data)] --> server
-  server --> file[(file lưu, sau này SQLite)]
+  server --> db[(DB SQLite, mỗi thế giới một file)]
 ```
 
 - Mũi tên giữa các thư mục code chỉ đi một chiều: `server` và `cli` dùng `protocol` và `core`, `protocol` dùng `core`, `core` không dùng ai. `server` và `cli` không dùng nhau. `cli` chỉ mượn kiểu và hằng số của `core`, không tự chạy luật.

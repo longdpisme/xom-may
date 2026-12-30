@@ -1,6 +1,6 @@
 export type ConfigRule =
 	| { kind: "integer"; min: number; max: number }
-	| { kind: "one-of"; values: readonly number[] }
+	| { kind: "one-of"; values: readonly (number | string)[] }
 	| { kind: "time-of-day" }
 	| { kind: "day-before-night" }
 	| { kind: "character-name" }
@@ -8,8 +8,10 @@ export type ConfigRule =
 	| { kind: "item-code" }
 	| { kind: "duplicate-code" }
 	| { kind: "no-effect" }
+	| { kind: "no-items" }
+	| { kind: "no-ability" }
+	| { kind: "unknown-item" }
 	| { kind: "table" }
-	| { kind: "list" }
 	| { kind: "unknown-key" };
 
 export type ConfigError = { readonly where: string; readonly rule: ConfigRule };
