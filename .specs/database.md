@@ -25,6 +25,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 **Danh sách món**
 
 - [items.toml](../data/items.toml) vẫn là bản gốc, để mọi thay đổi xem lại được trong PR. Sửa món ở file này, không sửa trong DB.
+- Món có phần chung là mã, tên, loại, và phần riêng của từng loại. Bản này mới có một loại là đồ ăn uống, nên file cấu hình chưa cần ghi loại.
 - Mỗi lần chạy `npm run dev`, DB được làm cho giống file: món mới thì thêm, món đổi thì sửa, món bị xóa khỏi file thì xóa. Sửa tay trong DB sẽ bị ghi đè.
 - Nạp món cũng trọn vẹn: tắt ngang giữa chừng thì DB còn nguyên danh sách cũ, không nửa cũ nửa mới.
 - Sau khi nạp, server chỉ dùng danh sách trong DB.
@@ -54,7 +55,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 - Sự kiện vào DB: PR sau. [server.md](server.md) giữ nguyên phần file nhật ký.
 - Đọc `city.save.json` của bản cũ. Bản này mở thế giới mới và không đụng file cũ, vì mới là bản thử.
 - Trang quản trị, sửa món lúc đang chạy.
-- Loại món, túi đồ, đồ đạc: feature thành phố.
+- Túi đồ, và các loại món khác như đồ đạc: feature thành phố. Bảng ở đây chừa sẵn chỗ, chưa tạo bảng nào cho chúng.
 - Nhiều thế giới cùng lúc: chưa thuộc feature nào, mới là ý sau này trong [foundation.md](foundation.md).
 - Nhiều người chơi, Postgres, sao lưu tự động.
 
@@ -102,8 +103,13 @@ core/src/world/save.ts             Kiểm dữ liệu đọc lên có thành th�
 erDiagram
   items {
     text code PK
-    int position "thứ tự trong items.toml"
+    text kind "loại, như consumable"
     text name
+    int position "thứ tự trong items.toml"
+  }
+  consumables {
+    text code PK, FK
+    text kind "luôn là consumable"
     int food_points
     int water_points
     int minutes
@@ -131,12 +137,49 @@ erDiagram
     int duration
     int elapsed
   }
+  items ||--o| consumables : "nếu là đồ ăn uống"
   characters ||--o{ digesting : "đang ngấm"
 ```
 
 - Bảng nào cũng `STRICT`: sai kiểu là SQLite từ chối. Mọi cột `NOT NULL`.
 - Chỉ số lưu bằng phần nhỏ, số nguyên, nên không mất phần lẻ.
 - `digesting.item` không trỏ tới `items`, vì món đang ngấm phải còn dù món đã bị xóa khỏi file cấu hình.
+
+**Món theo kiểu kế thừa**
+
+`items` là cha, giữ phần món nào cũng có. Mỗi loại một bảng con, giữ phần riêng, dùng chung `code` với cha. Khớp một đối một với union trong `core`:
+
+```ts
+type ItemBase = { readonly code: string; readonly name: string };
+type Consumable = ItemBase & {
+	readonly kind: "consumable";
+	readonly food: number;
+	readonly water: number;
+	readonly minutes: number;
+};
+type Item = Consumable; // later: Consumable | Furniture | ...
+```
+
+- Bảng con trỏ về cha bằng cả `code` và `kind`, và `kind` của bảng con bị chặn ở đúng một giá trị. Nhờ vậy không ghi nhầm cái ghế vào `consumables` được. Đã thử trên SQLite thật.
+- SQLite không bắt được món thiếu dòng ở bảng con. `core` bắt lúc đọc lên, vì thiếu trường thì không thành `Consumable`.
+- Thêm một loại: một bước nâng cấp tạo bảng con, một nhánh trong union. Type check chỉ ra mọi `switch` chưa xử lý. Không sửa bảng `items`.
+- Bộ máy sức khỏe vẫn chỉ nhận mã, điểm no, điểm khát, số phút. Nó không biết có loại món.
+
+Sau này túi đồ chỉ trỏ tới cha, nên chứa được mọi loại mà không phải sửa khi thêm loại. Phác thảo, không làm ở bản này:
+
+```mermaid
+erDiagram
+  items ||--o| consumables : "là"
+  items ||--o| furniture : "là"
+  items ||--o{ inventory : "món nào"
+  characters ||--o{ inventory : "của ai"
+  inventory {
+    int id PK
+    text character_id FK
+    text item_code FK
+    int quantity
+  }
+```
 
 **Mở thế giới**
 
@@ -159,7 +202,7 @@ flowchart TD
   - `application_id` khác số của game: không phải file của game, từ chối.
   - `user_version` lớn hơn bản đang chạy: do bản mới hơn tạo, từ chối.
 - **Nâng cấp**: `migrations.ts` là một danh sách. Bước thứ n đưa file từ phiên bản n-1 lên n. Lỗi thì file còn nguyên bản cũ. Bước đã vào `main` thì không sửa nữa, chỉ thêm bước mới.
-- **Nạp món**: xóa hết bảng `items` rồi ghi lại theo file.
+- **Nạp món**: thêm hoặc sửa từng món theo `code`, rồi xóa món không còn trong file. Không xóa hết rồi ghi lại, để sau này túi đồ trỏ tới món mà không bị gãy.
 - **Đọc và kiểm**: dữ liệu đọc lên được `core` kiểm như bây giờ. Sai thì hủy cả giao dịch, báo `Save file <path> is corrupted at: <where>`.
 - Nâng cấp, nạp món và kiểm nằm chung một giao dịch, nên file có dữ liệu sai không bị đổi một byte. Đã thử trên SQLite thật. Bật chế độ `WAL` sau khi giao dịch xong, vì bật là đã ghi vào file.
 
@@ -180,7 +223,8 @@ flowchart TD
 
 ### Decisions
 
-- **`node:sqlite`.** Why: có sẵn, không phải biên dịch gì khi cài. Giá phải trả: Node 26 mới xếp phần này là bản gần chính thức (release candidate), nên mọi lệnh gọi nằm gọn trong `database.ts`. Rejected: `better-sqlite3`, vì thêm một thư viện phải biên dịch theo từng máy. ORM, vì mới có bốn bảng.
+- **`node:sqlite`.** Why: có sẵn, không phải biên dịch gì khi cài. Giá phải trả: Node 26 mới xếp phần này là bản gần chính thức (release candidate), nên mọi lệnh gọi nằm gọn trong `database.ts`. Rejected: `better-sqlite3`, vì thêm một thư viện phải biên dịch theo từng máy. ORM, vì mới có năm bảng.
+- **Một bảng cha, mỗi loại món một bảng con.** Why: loại nào cũng là món nên túi đồ chỉ cần biết `items`, mà mỗi loại vẫn có đúng cột của mình. Giá phải trả: đọc một món phải ghép hai bảng. Rejected: một bảng chung mọi cột, vì ghế có cột độ no luôn trống và không chặn được dữ liệu vô lý. Mỗi loại một bảng rời, vì túi đồ phải trỏ tới nhiều bảng. Cột thuộc tính JSON, vì SQLite không kiểm được bên trong.
 - **Mỗi thứ một cột, không nhét JSON vào một ô.** Why: xem và tìm được bằng công cụ SQLite, sau này túi đồ trỏ tới nhân vật được. Rejected: một ô JSON cho cả thế giới, vì chỉ là file cũ đặt trong DB.
 - **Mỗi lần lưu ghi cả thế giới.** Why: ít code, không thể quên một thay đổi, và đủ nhanh cho 20 nhân vật. Rejected: chỉ ghi phần đổi, vì phức tạp mà chưa cần. Xem lại ở feature thành phố, khi có túi đồ, và khi làm server nhiều người.
 - **Khóa bằng file SQLite riêng.** Why: tự nhả khi tiến trình chết. Rejected: ghi mã tiến trình vào file, vì `kill -9` để lại khóa cũ. Khóa thẳng `city.db`, vì công cụ khác không đọc được nữa.
