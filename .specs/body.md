@@ -4,7 +4,7 @@
 
 Cách sống làm cơ thể thay đổi: ăn dư thì béo, bỏ đói thì gầy, tập thì to cơ. Cơ thể thay đổi thì sức chịu đựng cũng đổi. Mỗi nhân vật có giờ ngủ riêng. Thử bằng lệnh `game`, chưa cần hình.
 
-Mở rộng bộ máy sức khỏe của [game-core.md](game-core.md). Luật nào không nhắc ở đây thì giữ như ở đó, chỗ đổi nằm ở [Đổi so với Game Core](#in-scope). Phút là phút thật ở tốc độ bình thường. Một ngày trong game dài 48 phút.
+Mở rộng bộ máy sức khỏe của [game-core.md](game-core.md). Luật nào không nhắc ở đây thì giữ như ở đó, chỗ đổi liệt kê ở cuối mục [In scope](#in-scope). Phút là phút thật ở tốc độ bình thường. Một ngày trong game dài 48 phút.
 
 ### In scope
 
@@ -95,7 +95,9 @@ Mở rộng bộ máy sức khỏe của [game-core.md](game-core.md). Luật n�
 - Có sáu chỉ số và năm hoạt động, thay vì bốn và bốn.
 - Tốc độ không còn giống nhau cho mọi người.
 - Phần no dư thành mỡ, không mất đi.
-- Ngủ qua khung giờ ngủ thì sức hồi nhanh hơn. Vì vậy tiêu chí "sức 50, ngủ 60 phút" ở [game-core.md](game-core.md) đổi từ 80 thành 84.
+- Đồng hồ game có ảnh hưởng tới tốc độ của sức, qua khung giờ ngủ. Các chỉ số khác thì không.
+- Bộ máy sức khỏe nhận thêm loại tin thứ ba: giờ trong game.
+- Tiêu chí "sức 50, ngủ 60 phút" ở [game-core.md](game-core.md) đổi từ 80 thành 84. 60 phút thật là 30 giờ trong game, từ 06:00 tới 12:00 hôm sau, nên có 16 phút nằm trong khung: 16 x 0,75 + 44 x 0,5 = 34.
 
 ### Out of scope
 
