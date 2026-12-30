@@ -100,8 +100,10 @@ stateDiagram-v2
 - Mỗi món có:
   - Mã: chữ thường không dấu, số và gạch nối. Không trùng nhau.
   - Tên.
-  - Điểm no và điểm khát, số nguyên từ 0 đến 100. Ít nhất một số lớn hơn 0.
-  - Số phút ngấm hết, số nguyên từ 1 đến 120.
+  - Loại chính. Bản này chỉ có `food`.
+  - Một hay nhiều tính năng. Bản này chỉ có ăn uống được, gồm:
+    - Điểm no và điểm khát, số nguyên từ 0 đến 100. Ít nhất một số lớn hơn 0.
+    - Số phút ngấm hết, số nguyên từ 1 đến 120.
 - Bản này không có túi đồ, không có cách kiếm đồ: món nào trong danh sách cũng dùng được, không hết. Túi và chỗ kiếm đồ làm ở feature thành phố.
 - Một chỉ số coi là đã đủ khi số trên thanh cộng số còn chờ ngấm từ 100 trở lên. Cộng hai số đang hiện, đã làm tròn lên, để người chơi tự tính được.
 - Mọi chỉ số mà món đó cộng đều đã đủ thì không dùng được, báo lỗi. Còn ít nhất một chỉ số chưa đủ thì dùng được.
@@ -241,7 +243,8 @@ classDiagram
 | Hàm | Việc |
 | --- | --- |
 | `createWorld()` | Thế giới mới |
-| `parseSettings(data)`, `parseItems(data)` | Kiểm dữ liệu cấu hình server đã đọc từ file. Trả dữ liệu, hoặc lỗi kèm chỗ sai |
+| `parseSettings(data)` | Kiểm cài đặt server đã đọc từ file. Trả dữ liệu, hoặc lỗi kèm chỗ sai |
+| `parseItems(tables)` | Nhận các dòng của từng bảng, như `items` và `consumables`, kiểm rồi ghép tính năng vào món. Trả danh sách món, hoặc lỗi kèm bảng, dòng, cột. Dạng của món ở [database.md](database.md) |
 | `clock(world, settings)` | Ngày, giờ phút, ban ngày hay ban đêm |
 | `apply(world, items, command)` | Chạy một lệnh, gồm cả tạo nhân vật. Trả thế giới mới và sự kiện, hoặc mã lỗi |
 | `advance(world, settings, ticks)` | Chạy tick. Trả thế giới mới và sự kiện |
