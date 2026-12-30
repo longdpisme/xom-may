@@ -74,8 +74,12 @@ test.each([
 	expect((await city.game("time")).code).toBe(0);
 });
 
-async function openStranger(answer: string | null): Promise<number> {
+async function openStranger(
+	answer: string | null,
+	onRequest: () => void = () => {},
+): Promise<number> {
 	const server = createServer((_, response) => {
+		onRequest();
 		if (answer !== null) {
 			response.end(answer);
 		}
@@ -89,8 +93,9 @@ async function openStranger(answer: string | null): Promise<number> {
 }
 
 test("a server that never answers: the CLI gives up with exit code 1", async () => {
-	const port = await openStranger(null);
-	const send = createSend(port, () => AbortSignal.timeout(20));
+	const timeout = new AbortController();
+	const port = await openStranger(null, () => timeout.abort());
+	const send = createSend(port, () => timeout.signal);
 	const result = await runCli(["time"], port, "/nowhere", () => {}, { send });
 	expect(result).toMatchObject({ code: 1, err: "The world did not respond.\n" });
 });
