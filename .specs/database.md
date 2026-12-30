@@ -17,7 +17,8 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 | Nhân vật đang chọn | File riêng của CLI, như cũ |
 | Tốc độ của chỉ số, chỉ số lúc đầu, số nhân vật tối đa | Trong code, như cũ |
 
-- Mỗi thế giới là một file, mặc định `city.db` ở thư mục gốc, đổi bằng biến môi trường `SAVE`. Không đưa vào git. Xóa file là có thế giới mới.
+- Mỗi thế giới là một file, mặc định `city.db` ở thư mục gốc, đổi bằng biến môi trường `SAVE`. Xóa file là có thế giới mới.
+- `city.db` và mọi file phụ SQLite tạo cạnh nó không vào git.
 - Game Core không biết có DB. Chỉ server đọc và ghi.
 
 **Danh sách món**
@@ -42,6 +43,8 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 
 - File lưu là `city.db`, thay cho `city.save.json`.
 - Đổi `PORT` mà quên đổi `SAVE` thì giờ báo lỗi, không còn ghi đè lên nhau.
+- DB được dùng cho dữ liệu, không thay TOML. File cấu hình vẫn viết bằng TOML.
+- Chỗ nào trong [game-core.md](game-core.md) nói khác ba điều trên thì file này đúng. Sửa các chỗ đó cùng lúc với code, để spec luôn khớp bản đang chạy.
 
 ### Out of scope
 
@@ -61,6 +64,8 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 - [ ] Khi có nhiều nhân vật đang chạy, ngủ, ngấm đồ ăn mà tắt rồi mở lại, thì mọi thứ y như lần lưu cuối.
 - [ ] Khi tắt ngang bằng `kill -9` lúc đang chạy rồi mở lại, thì mở được, và thế giới lùi lại không quá một giây thật ở tốc độ 1.
 - [ ] Khi file lưu hỏng, không phải SQLite, hoặc có số phiên bản mới hơn, thì báo lỗi kèm đường dẫn, và file không đổi.
+- [ ] Khi mở file có số phiên bản cũ hơn, thì file được nâng cấp và thế giới còn nguyên. Chưa có bản cũ thật thì thử bằng một bước nâng cấp mẫu trong test.
+- [ ] Khi thế giới đang chạy và sau khi tắt ngang, thì `git status` không hiện file lưu hay file phụ nào.
 - [ ] Khi mở lần hai cùng file nhưng khác cổng, thì lần hai báo lỗi, thế giới đầu vẫn chạy và vẫn lưu.
 - [ ] Khi thế giới đang chạy, thì công cụ SQLite khác đọc được tên và chỉ số của Na.
 - [ ] Khi code của Game Core import DB, thì CI báo lỗi.
