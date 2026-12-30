@@ -1,12 +1,10 @@
-import type { BodyView, Response } from "@city/protocol";
-import { displayWidth, padName } from "@city/protocol";
 import { expect, test } from "vitest";
-import { createSend, type Send } from "../../cli/src/client.ts";
-import { lastFrame, lines, makeFolder, openCity, runCli } from "./harness.ts";
+import { createSend, type Send } from "../cli/src/client.ts";
+import { lastFrame, lines } from "../cli/test/harness.ts";
+import { makeFolder, openCity } from "./harness.ts";
 
 const HIDE = "\x1b[?25l";
 const SHOW = "\x1b[?25h";
-const POINT = 14400;
 
 const chartOf = (frame: readonly string[], label: string) => {
 	const line =
@@ -108,49 +106,6 @@ test("na and man: both shown, in the typed order", async () => {
 	]);
 });
 
-function fakeSend(waterParts: number, name = "Na"): Send {
-	const gauge = {
-		points: 100,
-		trend: "down",
-		perMinute: -199.75 * POINT,
-	} as const;
-	const big = { ...gauge, parts: 100 * POINT, pending: 100 * POINT };
-	const body: BodyView = {
-		id: "na",
-		name,
-		activity: "walk",
-		tired: true,
-		gauges: [
-			{ ...big, stat: "food" },
-			{ ...big, stat: "water", parts: waterParts },
-			{ ...big, stat: "energy" },
-			{ ...big, stat: "stamina" },
-		],
-	};
-	const clock = {
-		day: 12345,
-		hour: 23,
-		minute: 59,
-		period: "night",
-	} as const;
-	const response: Response = {
-		kind: "bodies",
-		clock,
-		tickRate: 1,
-		bodies: [body],
-	};
-	return async () => ({
-		kind: "ok",
-		envelope: { session: "s", response },
-	});
-}
-
-const watchFake = (send: Send, options: object) =>
-	runCli(["body", "--watch"], 1, "/nowhere", () => {}, {
-		send,
-		...options,
-	});
-
 test("--compact: same frame, no chart, however wide the screen is", async () => {
 	const city = await openCity();
 	const args = ["body", "--watch", "--compact"];
@@ -167,34 +122,6 @@ test("--compact: same frame, no chart, however wide the screen is", async () => 
 	const file = await city.watch(args, { live: false });
 	expect(lines(file)[0]).toMatch(/^Day 1, .* \| Na +\| standing \| food/);
 });
-
-test("the chart shows from 95 columns, never a color code", async () => {
-	const send = fakeSend(50 * POINT);
-	const narrow = await watchFake(send, { columns: 94 });
-	expect(narrow.out).not.toMatch(/[▁-▇]| 99\.00/);
-	const wide = await watchFake(send, { columns: 95 });
-	expect(lastFrame(wide.out)[1]).toMatch(/ 99\.00 .{10} 100\.00│$/);
-	expect(narrow.out + wide.out).not.toMatch(/\x1b\[[\d;]*m/);
-});
-
-test.each(["Na", "Nguyễn Văn An Bì", "李".repeat(16)])(
-	"70 columns: no line is wider, bars and numbers stay (%s)",
-	async (name) => {
-		const { out } = await watchFake(fakeSend(50 * POINT, name), {
-			columns: 70,
-		});
-		const frame = lastFrame(out);
-		expect(frame).toHaveLength(6);
-		const widths = frame.map(
-			(line) =>
-				line.length + (line.match(/李/g)?.length ?? 0),
-		);
-		expect(new Set(widths)).toEqual(new Set([68]));
-		expect(frame[2]).toMatch(
-			/█{20} {2}50\.00 -199\.75\/min {2}digesting 100\.00/,
-		);
-	},
-);
 
 test("69 columns, or narrowed to 69 midway: says so and prints lines", async () => {
 	const city = await openCity();
@@ -315,11 +242,4 @@ test("20 ticks a second redraws at most 10 times a second", async () => {
 	const { out } = await city.watch(["time", "--watch"], { seconds: 2 });
 	expect(out.match(/Day/g)?.length).toBeLessThanOrEqual(21);
 	expect(lastFrame(out)).toEqual(["Day 1, 06:00, daytime"]);
-});
-
-test("the | after a name stands in one column, whatever the name", () => {
-	const names = ["Na", "Mận", "Nguyễn Văn An Bì", "李小龙"];
-	expect(names.map((name) => displayWidth(padName(name)))).toEqual([
-		16, 16, 16, 16,
-	]);
 });
