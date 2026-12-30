@@ -1,12 +1,8 @@
-import type { Character } from "../characters/index.ts";
-import { step, UNITS_PER_SECOND } from "../health/index.ts";
+import { UNITS_PER_SECOND } from "../health/index.ts";
+import { minuteAt } from "../time/index.ts";
 import type { Settings } from "./settings.ts";
-import {
-	type EventBody,
-	toEvents,
-	type World,
-	type WorldEvent,
-} from "./world.ts";
+import { tick } from "./tick.ts";
+import { toEvents, type World, type WorldEvent } from "./world.ts";
 
 export type AdvanceResult = {
 	readonly world: World;
@@ -19,7 +15,7 @@ export function unitsPerTick(settings: Pick<Settings, "tickRate">): number {
 
 export function advance(
 	world: World,
-	settings: Pick<Settings, "tickRate">,
+	settings: Pick<Settings, "tickRate" | "clock">,
 	ticks: number,
 ): AdvanceResult {
 	const units = unitsPerTick(settings);
@@ -27,8 +23,10 @@ export function advance(
 	let { time, characters } = world;
 	for (let i = 0; i < ticks; i++) {
 		time += units;
+		const now = time;
+		const minute = minuteAt(time, settings.clock);
 		characters = characters.map((character) => {
-			const result = tick(character, units);
+			const result = tick(character, units, now, minute);
 			if (result.events.length > 0) {
 				events.push(
 					...toEvents(
@@ -42,28 +40,4 @@ export function advance(
 		});
 	}
 	return { world: { time, characters }, events };
-}
-
-function tick(
-	character: Character,
-	units: number,
-): { character: Character; events: readonly EventBody[] } {
-	const { body, digested, emptied } = step(
-		character.body,
-		character.activity,
-		units,
-	);
-	const exhausted = character.activity === "run" && body.stamina === 0;
-	const events: EventBody[] = [
-		...digested.map((item) => ({
-			kind: "digested" as const,
-			item,
-		})),
-		...emptied.map((stat) => ({ kind: "empty" as const, stat })),
-	];
-	if (exhausted) {
-		events.push({ kind: "out-of-stamina" });
-	}
-	const activity = exhausted ? "walk" : character.activity;
-	return { character: { ...character, activity, body }, events };
 }

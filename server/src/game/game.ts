@@ -5,13 +5,14 @@ import {
 	type CharacterCommand,
 	type Command,
 	clock,
-	gauges,
+	conditions,
+	currentGauges,
 	type Item,
 	isIntegerBetween,
-	isTired,
 	MAX_SPEED,
+	physique,
+	type Rules,
 	type Settings,
-	unitsPerTick,
 	unreachable,
 	type World,
 	type WorldEvent,
@@ -63,10 +64,14 @@ export function openGame(
 	if (world.characters.length > 0) {
 		return { game, fresh: [] };
 	}
-	const result = apply(world, items, {
-		kind: "create",
-		name: settings.mainCharacter,
-	});
+	const result = apply(
+		world,
+		{ items, settings },
+		{
+			kind: "create",
+			name: settings.mainCharacter,
+		},
+	);
 	return result.kind === "ok"
 		? commit(game, result)
 		: { game, fresh: [] };
@@ -143,7 +148,7 @@ function viewBodies(game: Game, chars: readonly CharRef[]): Response {
 		if (found.kind === "error") {
 			return found;
 		}
-		bodies.push(toBodyView(found.character, game.settings));
+		bodies.push(toBodyView(found.character, game));
 	}
 	return {
 		kind: "bodies",
@@ -153,7 +158,7 @@ function viewBodies(game: Game, chars: readonly CharRef[]): Response {
 	};
 }
 
-function recentEvents(game: Game, chars: readonly string[]): Response {
+function recentEvents(game: Game, chars: readonly number[]): Response {
 	const found = filterEvents(game, chars, 0);
 	return found.kind === "events"
 		? {
@@ -167,14 +172,14 @@ function recentEvents(game: Game, chars: readonly string[]): Response {
 function eventsAfter(
 	game: Game,
 	after: number,
-	chars: readonly string[],
+	chars: readonly number[],
 ): Response {
 	return filterEvents(game, chars, after);
 }
 
 function filterEvents(
 	game: Game,
-	chars: readonly string[],
+	chars: readonly number[],
 	after: number,
 ): Response {
 	for (const char of chars) {
@@ -197,7 +202,10 @@ function filterEvents(
 }
 
 function create(game: Game, name: string): Handled {
-	const result = apply(game.world, game.items, { kind: "create", name });
+	const result = apply(game.world, rulesOf(game), {
+		kind: "create",
+		name,
+	});
 	if (result.kind === "error") {
 		return refuse(game, result.error);
 	}
@@ -221,7 +229,7 @@ function act(game: Game, char: CharRef, command: CharacterCommand): Handled {
 	}
 	const { id } = found.character;
 	const full: Command = { kind: "character", id, command };
-	const result = apply(game.world, game.items, full);
+	const result = apply(game.world, rulesOf(game), full);
 	if (result.kind === "error") {
 		return refuse(game, result.error);
 	}
@@ -305,7 +313,7 @@ function refuse(game: Game, error: ServerError): Handled {
 
 type Found =
 	| { kind: "ok"; character: Character }
-	| { kind: "error"; error: { kind: "unknown-character"; id: string } };
+	| { kind: "error"; error: { kind: "unknown-character"; id: number } };
 
 function findCharacter(game: Game, char: CharRef): Found {
 	const { characters } = game.world;
@@ -318,24 +326,30 @@ function findCharacter(game: Game, char: CharRef): Found {
 				kind: "error",
 				error: {
 					kind: "unknown-character",
-					id: char ?? "",
+					id: char ?? 0,
 				},
 			}
 		: { kind: "ok", character };
 }
 
-function toCharacterView({ id, name, activity }: Character): CharacterView {
-	return { id, name, activity };
+function rulesOf({ items, settings }: Game): Rules {
+	return { items, settings };
 }
 
-function toBodyView(character: Character, settings: Settings): BodyView {
+function toCharacterView(character: Character): CharacterView {
+	const { id, name, activity, life } = character;
+	return { id, name, activity, life };
+}
+
+function toBodyView(character: Character, game: Game): BodyView {
+	const { body } = character;
+	const { world, settings } = game;
 	return {
 		...toCharacterView(character),
-		tired: isTired(character.body),
-		gauges: gauges(
-			character.body,
-			character.activity,
-			unitsPerTick(settings),
-		),
+		physique: physique(body),
+		conditions: conditions(body),
+		sleepStart: body.rhythm.start,
+		gauges: currentGauges(character, world.time, settings),
+		injuries: body.injuries,
 	};
 }

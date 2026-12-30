@@ -1,9 +1,12 @@
 export { eventLine } from "./events.ts";
 export {
 	ACTIVITY_LABELS,
+	CAUSE_LABELS,
 	clockText,
 	dayTimeText,
+	PART_LABELS,
 	STAT_LABELS,
+	sleepWindowText,
 	statName,
 	timeText,
 } from "./labels.ts";

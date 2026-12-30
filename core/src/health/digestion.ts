@@ -58,16 +58,6 @@ export function gainWithin(
 	return gain;
 }
 
-export function gainPerMinute(meals: readonly Digesting[], stat: Stat): number {
-	return meals.reduce(
-		(sum, meal) =>
-			sum +
-			(mealTotal(meal, stat) * UNITS_PER_MINUTE) /
-				meal.duration,
-		0,
-	);
-}
-
 export function digest(
 	meals: readonly Digesting[],
 	units: number,

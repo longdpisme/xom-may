@@ -10,7 +10,7 @@ Game online 2D, nhìn từ trên xuống, giả lập đời sống trong một 
 | --- | --- | --- |
 | Game Core: cơ chế sinh học, đồ ăn, CLI | [game-core.md](.specs/game-core.md), [server.md](.specs/server.md), [cli.md](.specs/cli.md) | Xong, thử bằng lệnh `game` |
 | Lưu món và thế giới vào DB | [database.md](.specs/database.md) | Xong |
-| Cơ thể: đồng hồ sinh học, vóc dáng, tập gym | Chưa có | Làm sau Game Core |
+| Cơ thể: vóc dáng, tập gym, giờ ngủ, máu, xỉu, chết | [body.md](.specs/body.md) | Xong, thử bằng lệnh `game` |
 | Thành phố: nơi chốn, túi đồ, xỉu, bệnh viện | Chưa có | Làm sau cơ thể |
 | Server cho nhiều người | Chưa có | Làm sau thành phố |
 | Client Godot: app điện thoại | Chưa có | Làm sau server |

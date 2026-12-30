@@ -1,4 +1,4 @@
-import { STATS, unreachable } from "@city/core";
+import { BODY_PARTS, STATS, unreachable } from "@city/core";
 import type { ServerError } from "@city/protocol";
 import type { ParseError } from "../args.ts";
 import type { Reply } from "../client.ts";
@@ -32,7 +32,25 @@ export function serverErrorText(error: ServerError): string {
 		case "already-awake":
 			return "Character is already awake.";
 		case "no-stamina":
-			return "Not enough stamina to run. Stand still to recover.";
+			return "Out of stamina. Stand still to recover.";
+		case "too-weak":
+			return "Too weak to run or train: lost too much blood.";
+		case "unconscious":
+			return 'Character is unconscious. Run "game char revive" to help.';
+		case "dead":
+			return "Character is dead and will respawn at the hospital soon.";
+		case "not-unconscious":
+			return "Character is not unconscious.";
+		case "already-aided":
+			return "Character is already being revived.";
+		case "unknown-injury":
+			return `Injury not found: ${error.injury}. Run "game char injuries" to see all injuries.`;
+		case "already-bandaged":
+			return `Injury ${error.injury} is already bandaged.`;
+		case "too-many-injuries":
+			return `A character can have at most ${error.max} injuries.`;
+		case "bad-bleed":
+			return `Bleeding must be an integer from 1 to ${error.max}.`;
 		case "bad-points":
 			return "Stat value must be an integer from 0 to 100.";
 		case "bad-speed":
@@ -90,6 +108,8 @@ export function parseErrorText(error: ParseError): string {
 			return `Unexpected argument: "${error.word}".`;
 		case "bad-stat":
 			return `Unknown stat: ${error.text}. Use one of: ${STATS.join(", ")}.`;
+		case "bad-part":
+			return `Unknown body part: ${error.text}. Use one of: ${BODY_PARTS.join(", ")}.`;
 		case "bad-number":
 			return `"${error.text}" is not an integer.`;
 		case "bad-duration":
@@ -107,6 +127,9 @@ const MISSING_LABELS: Readonly<
 	item: 'item code, run "game item list" to see all items',
 	stat: `stat: ${STATS.join(", ")}`,
 	points: "stat value, from 0 to 100",
+	injury: 'injury number, run "game char injuries" to see all injuries',
+	part: `body part: ${BODY_PARTS.join(", ")}`,
+	bleed: "bleeding, from 1 to 20",
 	speed: "speed, from 1 to 3600",
 	duration: "duration, like 30s, 20m, 1h",
 };

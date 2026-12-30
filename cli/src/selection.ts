@@ -2,16 +2,16 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 // One selected character per port, like one branch per checkout in git.
 type WriteResult = { kind: "ok" } | { kind: "error"; message: string };
-type Selections = Readonly<Record<string, string>>;
+type Selections = Readonly<Record<string, number>>;
 
-export function readSelection(path: string, port: number): string | null {
+export function readSelection(path: string, port: number): number | null {
 	return readAll(path)[port] ?? null;
 }
 
 export function writeSelection(
 	path: string,
 	port: number,
-	id: string,
+	id: number,
 ): WriteResult {
 	const next: Selections = { ...readAll(path), [port]: id };
 	try {
@@ -42,6 +42,6 @@ function isSelections(data: unknown): data is Selections {
 	return (
 		typeof data === "object" &&
 		data !== null &&
-		Object.values(data).every((id) => typeof id === "string")
+		Object.values(data).every((id) => Number.isInteger(id))
 	);
 }

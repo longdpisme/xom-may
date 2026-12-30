@@ -105,7 +105,7 @@ sequenceDiagram
   - Sau đó mỗi giây hỏi các sự kiện sau số cuối đã thấy.
   - Số bị nhảy cóc, vì có hơn 1000 sự kiện giữa hai lần hỏi, thì in một dòng số sự kiện bị lỡ.
 - Mỗi lần mở, server có một mã phiên ngẫu nhiên, gửi kèm mọi câu trả lời. CLI đang theo dõi thấy mã đổi thì coi là mất kết nối.
-- Server xử lý lần lượt từng lệnh và từng nhịp. Lúc đang chạy lệnh chờ thì lệnh khác phải đợi. Chờ 24 giờ tối đa 1728000 tick cho 20 nhân vật, mất vài giây, chấp nhận được.
+- Server xử lý lần lượt từng lệnh và từng nhịp. Lúc đang chạy lệnh chờ thì lệnh khác phải đợi. Chờ 24 giờ ở 5 tick mỗi giây với 20 nhân vật mất khoảng 3 giây, ở 20 tick thì gấp bốn, chấp nhận được.
 
 **Cấu hình, file lưu, nhật ký**
 
@@ -118,7 +118,7 @@ sequenceDiagram
 Mẫu một dòng của file nhật ký:
 
 ```json
-{"at":"2026-12-30T00:30:00Z","day":1,"time":"06:52","char":"na","kind":"out-of-stamina"}
+{"at":"2026-12-30T00:30:00Z","day":1,"time":"06:52","char":1,"kind":"out-of-stamina","to":"walk"}
 ```
 
 ### Decisions

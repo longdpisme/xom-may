@@ -20,18 +20,30 @@ const ENTRIES: readonly Entry[] = [
 		"game char consume <item>",
 		"Eat or drink an item. Aliases: eat, drink",
 	],
-	["char", "game char run | walk | stand", "Run, walk, stand still"],
+	[
+		"char",
+		"game char run | walk | stand | train",
+		"Run, walk, stand still, train muscles",
+	],
 	["char", "game char sleep | wake", "Sleep, wake up"],
+	["char", "game char injuries", "List injuries with their numbers"],
+	["char", "game char bandage <n>", "Bandage injury n"],
+	["char", "game char revive", "Revive an unconscious character"],
+	[
+		"char",
+		"game char hurt <part> <bleed>",
+		"Dev: injure a body part, bleeding 1 to 20 a minute",
+	],
 	[
 		"char",
 		"game char reset",
 		"Dev: reset the character to its initial state",
 	],
-	["body", "game body", "Show the activity and all stats"],
+	["body", "game body", "Show the activity, all stats and injuries"],
 	[
 		"body",
 		"game body set <stat> <value>",
-		"Dev: set food, water, energy or stamina",
+		"Dev: set food, water, energy, stamina, fat, muscle or blood",
 	],
 	["item", "game item list", "List all food and drinks"],
 	["event", "game event", "Show the 20 latest events"],
@@ -53,7 +65,7 @@ const OPTIONS: readonly string[] = [
 	"--log        with --watch, time or body: print a new line each second",
 	"--compact    with --watch, body: bars and numbers only, no charts",
 	"--char <id>  char, body, event: use this character for this command",
-	"             body and event accept several: na,man",
+	"             body and event accept several: 1,2",
 ];
 
 export function helpLines(group: Group | null): readonly string[] {

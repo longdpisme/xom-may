@@ -11,11 +11,11 @@ CLI là một file chạy được, tên `game`. Lệnh thường: gõ một l�
 **Chọn nhân vật**
 
 - Chọn nhân vật giống chọn nhánh trong git:
-  - Chọn một nhân vật thì CLI trên máy đó nhớ, riêng cho từng thế giới. Lệnh sau không ghi mã thì là cho nhân vật đang chọn.
-  - Ghi mã trong lệnh thì dùng mã đó, không đổi nhân vật đang chọn.
+  - Chọn một nhân vật thì CLI trên máy đó nhớ, riêng cho từng thế giới. Lệnh sau không ghi id thì là cho nhân vật đang chọn.
+  - Ghi id trong lệnh thì dùng id đó, không đổi nhân vật đang chọn.
   - Chưa chọn ai thì là nhân vật được tạo đầu tiên.
   - Nhân vật đang chọn không còn trong thế giới thì báo lỗi, nhắc chọn lại.
-- Danh sách nhân vật hiện mã, tên, hoạt động, và đánh dấu người đang chọn.
+- Danh sách nhân vật hiện id, tên, hoạt động, và đánh dấu người đang chọn.
 
 **Xem và theo dõi**
 
@@ -28,16 +28,17 @@ CLI là một file chạy được, tên `game`. Lệnh thường: gõ một l�
 | Tăng, giảm, đứng yên | `rising`, `falling`, `steady` |
 | Dùng món, còn chờ ngấm | `consumed`, `digesting` |
 | Hết hơi, chạm 0 | `out of stamina`, `depleted` |
-| Mệt | `tired` |
 | Ban ngày, ban đêm | `daytime`, `nighttime` |
 | File lưu thế giới | `save file` |
 
+Từ của cơ thể, như `fat`, `injury`, `unconscious`, ở [body.md#in-scope](body.md#in-scope).
+
 - Ba thứ xem được: giờ, cơ thể, sự kiện. Mỗi thứ một lệnh: gõ không thì xem một lần, thêm `--watch` thì theo dõi liên tục tới khi bấm Ctrl+C.
-- Xem cơ thể một lần thì hiện đồng hồ game, tên, hoạt động và bốn thanh.
+- Xem cơ thể một lần thì hiện đồng hồ game, tên, hoạt động, vóc dáng, các nhãn, khung giờ ngủ, bảy thanh và mọi vết thương.
 - Thanh vẽ bằng khối, 20 ô, mỗi ô 5 điểm, ô lẻ làm tròn lên: `█` là phần đang có, `░` là phần còn trống. Kèm số điểm làm tròn lên, và chiều đang tăng, giảm hay đứng yên. Đứng yên là khi tick tới không làm chỉ số đổi, vì đã chạm 0 hoặc 100.
 - Còn đồ đang ngấm thì hiện thêm số điểm còn chờ, làm tròn lên. Ví dụ: `Water   ██████████████░░░░░░ 70 falling`, `Food    ███████████████░░░░░ 75 rising, digesting 30`.
 - Theo dõi có ba kiểu hiện:
-  - Vẽ đè tại chỗ, trông như `htop`: mặc định. Có khung cho từng nhân vật, đầu khung ghi tên, hoạt động và đồng hồ game. Cập nhật theo số tick mỗi giây, tối đa 10 lần mỗi giây.
+  - Vẽ đè tại chỗ, trông như `htop`: mặc định. Có khung cho từng nhân vật, đầu khung ghi tên, hoạt động và đồng hồ game, dòng dưới ghi vóc dáng, các nhãn và khung giờ ngủ. Cập nhật theo số tick mỗi giây, tối đa 10 lần mỗi giây.
   - Vẽ đè, bỏ biểu đồ: thêm `--compact`, chỉ cho cơ thể. Khung chỉ còn thanh và số, dù màn hình rộng bao nhiêu. Màn hình quá hẹp, thiếu dòng, hay ghi vào file thì tự chuyển sang từng dòng như kiểu mặc định. Không dùng cùng `--log`.
   - Từng dòng: mỗi giây thật in thêm một dòng, dòng cũ còn nguyên, để cuộn lại xem. Tự dùng kiểu này khi kết quả không ra thẳng màn hình, như ghi vào file.
 - Không dùng màu. Mọi thứ đọc được bằng chữ và khối.
@@ -47,7 +48,7 @@ CLI là một file chạy được, tên `game`. Lệnh thường: gõ một l�
 - Theo dõi từng thứ:
   - Theo dõi giờ: đồng hồ game, ban ngày hay ban đêm.
   - Theo dõi cơ thể: đồng hồ game, hoạt động, và cho từng chỉ số là số điểm tới 2 số lẻ, tốc độ đang đổi tính ra điểm mỗi phút, số điểm còn chờ ngấm. Kiểu vẽ đè có thêm thanh và biểu đồ cho từng chỉ số. Theo dõi được nhiều nhân vật cùng lúc để so sánh, xếp theo đúng thứ tự đã gõ.
-  - Theo dõi sự kiện: riêng lệnh này luôn theo kiểu từng dòng và chỉ in khi có sự kiện mới, mỗi sự kiện một dòng, kèm đồng hồ game và tên nhân vật. Của mọi nhân vật, hoặc chỉ những người được ghi mã. Bắt đầu từ lúc gõ lệnh, không in sự kiện cũ. Xem một lần thì in 20 sự kiện gần nhất từ lúc mở thế giới.
+  - Theo dõi sự kiện: riêng lệnh này luôn theo kiểu từng dòng và chỉ in khi có sự kiện mới, mỗi sự kiện một dòng, kèm đồng hồ game và tên nhân vật. Của mọi nhân vật, hoặc chỉ những người được ghi id. Bắt đầu từ lúc gõ lệnh, không in sự kiện cũ. Xem một lần thì in 20 sự kiện gần nhất từ lúc mở thế giới.
 - Terminal 1 cũng in mọi sự kiện, từ lúc mở thế giới.
 - Mọi sự kiện được ghi nối vào một file nhật ký, để tắt CLI rồi vẫn xem lại, tìm kiếm được. Mở lại thế giới thì ghi tiếp, không xóa dòng cũ.
 - Biểu đồ là một hàng ký tự cao thấp, mỗi cột một giây thật, lấy số cuối cùng nhận được trong giây đó, tối đa 60 cột, mới nhất ở bên phải. Màn hình hẹp thì bớt cột, không đủ 10 cột thì bỏ biểu đồ, thanh và số vẫn còn đủ. Màn hình hẹp hơn 70 cột, hoặc không đủ dòng cho mọi khung, thì báo một câu rồi tự chuyển sang kiểu từng dòng, kể cả khi bị thu hẹp giữa chừng.
@@ -78,16 +79,16 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 
 **Chọn nhân vật**
 
-- [x] Khi có Na và Mận mà chưa chọn ai, thì lệnh không ghi mã là cho Na. Khi chọn Mận rồi liệt kê, thì thấy mã, tên, hoạt động của cả hai, dấu `*` ở Mận.
-- [x] Khi có Na và Mận, chọn Mận rồi dùng bánh mì không ghi mã, thì chỉ Mận ngấm. Gõ lệnh ghi mã `na` thì chỉ Na đổi, và Mận vẫn là người đang chọn, kể cả ở terminal mới.
-- [x] Khi chọn hoặc ghi mã `bong` chưa có, thì báo lỗi, người đang chọn không đổi. Khi thế giới mở lại từ đầu mà người đang chọn không còn, thì lệnh không ghi mã báo lỗi, nhắc chọn lại.
+- [x] Khi có Na và Mận mà chưa chọn ai, thì lệnh không ghi id là cho Na. Khi chọn Mận rồi liệt kê, thì thấy id, tên, hoạt động của cả hai, dấu `*` ở Mận.
+- [x] Khi có Na và Mận, chọn Mận rồi dùng bánh mì không ghi id, thì chỉ Mận ngấm. Gõ lệnh ghi id 1 thì chỉ Na đổi, và Mận vẫn là người đang chọn, kể cả ở terminal mới.
+- [x] Khi chọn hoặc ghi id 3 chưa có, hay `bong` không phải số, thì báo lỗi, người đang chọn không đổi. Khi thế giới mở lại từ đầu mà người đang chọn không còn, thì lệnh không ghi id báo lỗi, nhắc chọn lại.
 
 **Xem và theo dõi**
 
 - [x] Khi liệt kê món, thì thấy đủ mã, tên, điểm no, điểm khát, số phút ngấm của mọi món trong file.
 - [x] Khi xem lúc khát 70 và đang đứng, thì hiện `Water   ██████████████░░░░░░ 70 falling`. Khi khát là 0, thì hiện `steady`. Khi hơi 100 mà đứng, thì thanh hơi hiện `steady`.
 - [x] Khi theo dõi cơ thể lúc khát là 69,5 và đang đứng, thì có `69.50` và `-0.50/min` ở chỉ số khát.
-- [x] Khi theo dõi sự kiện rồi dùng phở và chạy tới hết hơi, thì in lần lượt dùng phở, đổi sang chạy, hết hơi, mỗi dòng có đồng hồ game và tên. Ghi mã người khác thì không in các dòng đó. Sự kiện có trước lúc gõ lệnh thì không in. Xem sự kiện một lần sau đó thì thấy sự kiện tạo Na, rồi đúng ba sự kiện ấy. Terminal 1 in đủ mọi sự kiện.
+- [x] Khi theo dõi sự kiện rồi dùng phở và chạy tới hết hơi, thì in lần lượt dùng phở, đổi sang chạy, hết hơi, mỗi dòng có đồng hồ game và tên. Ghi id người khác thì không in các dòng đó. Sự kiện có trước lúc gõ lệnh thì không in. Xem sự kiện một lần sau đó thì thấy sự kiện tạo Na, rồi đúng ba sự kiện ấy. Terminal 1 in đủ mọi sự kiện.
 - [x] Khi theo dõi giờ hoặc cơ thể trên màn hình, thì số đổi ngay tại chỗ, không thêm dòng mới. Bấm Ctrl+C thì thoát, con trỏ hiện lại, số cuối còn trên màn hình.
 - [x] Khi chọn kiểu từng dòng, hoặc ghi kết quả vào file, thì mỗi giây thật có thêm một dòng mới, dòng cũ còn nguyên, không có ký tự điều khiển màn hình.
 - [x] Khi theo dõi một người đang chạy trong 10 giây thật, thì biểu đồ hơi có 10 cột đi xuống, đáy và đỉnh ghi đúng mức thấp nhất, cao nhất. Khi hơi đứng yên ở 100, thì biểu đồ phẳng.
@@ -98,7 +99,7 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 - [x] Khi đang theo dõi sự kiện mà có 1200 sự kiện giữa hai lần hỏi, thì in 1000 cái mới nhất và một dòng báo lỡ 200.
 - [x] Khi theo dõi quá 60 giây thật, thì biểu đồ giữ 60 cột mới nhất.
 - [x] Khi in sự kiện hoặc cơ thể từng dòng của Na và Mận, thì dấu `|` sau tên nằm cùng một cột.
-- [x] Khi theo dõi cơ thể của `na` và `man`, thì thấy cả hai, Na trước, Mận sau, có tên. Kiểu từng dòng thì mỗi giây có hai dòng.
+- [x] Khi theo dõi cơ thể của id 1 và 2, thì thấy cả hai, Na trước, Mận sau, có tên. Kiểu từng dòng thì mỗi giây có hai dòng.
 
 ## Solution
 
@@ -121,23 +122,27 @@ scripts/             Script build.
 | Lệnh | Việc |
 | --- | --- |
 | `game time` | Giờ trong game, ban ngày hay ban đêm |
-| `game char create <name>` | Tạo nhân vật, in mã |
+| `game char create <name>` | Tạo nhân vật, in id |
 | `game char list` | Mọi nhân vật, dấu `*` ở người đang chọn |
 | `game char use <id>` | Chọn nhân vật cho các lệnh sau |
 | `game char consume <item>` | Ăn hoặc uống. `eat` và `drink` là tên gọi khác, y hệt |
-| `game char run`, `walk`, `stand` | Chạy, đi bộ, đứng yên |
+| `game char run`, `walk`, `stand`, `train` | Chạy, đi bộ, đứng yên, tập |
 | `game char sleep`, `wake` | Ngủ, dậy |
+| `game char injuries` | Các vết thương kèm số thứ tự |
+| `game char bandage <n>` | Băng vết số `<n>` |
+| `game char revive` | Cứu người đang xỉu |
+| `game char hurt <part> <bleed>` | Để thử: gây một vết, chảy 1 đến 20 điểm mỗi phút |
 | `game char reset` | Để thử: làm lại nhân vật |
-| `game body` | Cơ thể: giờ, tên, hoạt động, bốn thanh |
-| `game body set <stat> <value>` | Để thử: đặt `food`, `water`, `energy` hoặc `stamina` |
+| `game body` | Cơ thể: giờ, tên, hoạt động, vóc dáng, bảy thanh, vết thương |
+| `game body set <stat> <value>` | Để thử: đặt `food`, `water`, `energy`, `stamina`, `fat`, `muscle` hoặc `blood` |
 | `game item list` | Mọi món: mã, tên, no, khát, số phút ngấm |
 | `game event` | 20 sự kiện gần nhất |
 | `game world speed <n>` | Để thử: chạy nhanh gấp `<n>` lần |
 | `game world pause`, `resume` | Để thử: dừng, chạy tiếp |
 | `game world wait <n>s`, `<n>m`, `<n>h` | Để thử: chờ giây, phút, giờ |
 
-- `--char <id>` dùng được với mọi lệnh `char` và `body` tác động lên một nhân vật, như `game char run --char man`. `game body` và `game event` nhận nhiều mã: `--char na,man`. `game event` không ghi mã thì là mọi người.
-- Người đang chọn lưu ở `~/.game-cli.json`, đổi bằng biến môi trường `GAME_CONFIG`. Mỗi `PORT` một mã nhân vật, không có gì của thế giới. Server không biết ai đang được chọn.
+- `--char <id>` dùng được với mọi lệnh `char` và `body` tác động lên một nhân vật, như `game char run --char 2`. `game body` và `game event` nhận nhiều id: `--char 1,2`. `game event` không ghi id thì là mọi người.
+- Người đang chọn lưu ở `~/.game-cli.json`, đổi bằng biến môi trường `GAME_CONFIG`. Mỗi `PORT` một id nhân vật, không có gì của thế giới. Server không biết ai đang được chọn.
 
 - `--watch` dùng với `game time`, `game body`, `game event`: theo dõi liên tục.
 - `--log` dùng thêm với `--watch` ở `game time` và `game body`: theo kiểu từng dòng. Có `--log` mà thiếu `--watch` thì báo lỗi.
@@ -147,26 +152,31 @@ scripts/             Script build.
 Mẫu của `game char list`:
 
 ```text
-* na    Na    standing
-  man   Mận   running
+* 1   Na    standing
+  2   Mận   running
 ```
 
 Mẫu của `game body --watch`, đang chạy và vừa ăn phở. Số ở hai đầu biểu đồ là đáy và đỉnh:
 
 ```text
 ┌ Na, running ──────────────────────────────────────────────────────── Day 1, 06:05, daytime ─┐
-│ Food    █████████████████░░░  80.25   +1.50/min  digesting 39.66    80.00 ▁▁▁▁▁▂▂▂▂▂▃  81.00│
-│ Water   ████████████████░░░░  79.83   -1.00/min                     79.00 ████████▇▇▇  80.00│
-│ Energy  ████████████████░░░░  79.91   -0.50/min                     79.00 ███████████  80.00│
-│ Stamina ██████████████████░░  90.00  -60.00/min                     90.00 ██▇▆▅▅▄▃▂▁▁ 100.00│
+│ average                                                            sleep window 22:00-06:00 │
+│ Food    █████████████████░░░  80.27   +1.50/min  digesting 39.63    80.00 ▁▁▁▁▂▂▂▂▂▃▃  81.00│
+│ Water   ████████████████░░░░  79.81   -1.00/min                     79.00 ██████▇▇▇▇▇  80.00│
+│ Energy  ████████████████░░░░  79.90   -0.50/min                     79.00 ███████████  80.00│
+│ Stamina ██████████████████░░  89.00  -60.00/min                     89.00 ██▇▆▅▄▄▃▂▁▁  99.00│
+│ Fat     ██████░░░░░░░░░░░░░░  29.91   -0.45/min                     29.00 ███████████  30.00│
+│ Muscle  ██████░░░░░░░░░░░░░░  30.00    0.00/min                     29.00 ███████████  30.00│
+│ Blood   ████████████████████ 100.00    0.00/min                     99.00 ███████████ 100.00│
 └─────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-Mẫu của `game body --watch --log`, ở giây thật thứ 1 và thứ 2 sau khi mở thế giới, tốc độ 1. Một phút trong game là 2 giây thật, nên giây thứ 1 còn là 06:00, giây thứ 2 sang 06:01. `digesting` chỉ hiện khi còn:
+Mẫu của `game body --watch --log`. Mỗi giây thật một dòng, `digesting` chỉ hiện khi còn:
 
 ```text
-Day 1, 06:00 | Na               | running | food 80.02 (+1.50/min, digesting 39.96) | water 79.98 (-1.00/min) | energy 79.99 (-0.50/min) | stamina 99.00 (-60.00/min)
-Day 1, 06:01 | Na               | running | food 80.05 (+1.50/min, digesting 39.93) | water 79.96 (-1.00/min) | energy 79.98 (-0.50/min) | stamina 98.00 (-60.00/min)
+Day 1, 06:07 | Na               | running | average | food 80.32 (+1.50/min, digesting 39.56) | water 79.77 (-1.00/min) | energy 79.88 (-0.50/min) | stamina 86.80 (-60.00/min) | fat 29.90 (-0.45/min) | muscle 30.00 (0.00/min) | blood 100.00 (0.00/min)
+Day 1, 06:07 | Na               | running | average | food 80.35 (+1.50/min, digesting 39.52) | water 79.75 (-1.00/min) | energy 79.87 (-0.50/min) | stamina 85.80 (-60.00/min) | fat 29.89 (-0.45/min) | muscle 30.00 (0.00/min) | blood 100.00 (0.00/min)
+Day 1, 06:08 | Na               | running | average | food 80.37 (+1.50/min, digesting 39.49) | water 79.74 (-1.00/min) | energy 79.87 (-0.50/min) | stamina 84.80 (-60.00/min) | fat 29.88 (-0.45/min) | muscle 30.00 (0.00/min) | blood 100.00 (0.00/min)
 ```
 
 Mẫu của `game event`:
@@ -205,5 +215,5 @@ Tên luôn chiếm 16 cột, bằng tên dài nhất được đặt, nên các 
 - **Một lệnh cho một thứ, thêm `--watch` để theo dõi.** Why: ít lệnh phải nhớ, giống `kubectl get -w`. Rejected: `show` và `monitor` riêng, vì cùng một nội dung.
 - **Theo dõi vẽ đè tại chỗ, có `--log` để in từng dòng.** Why: nhìn gọn như `htop`, khi dò lỗi vẫn cuộn lại được. Rejected: thư viện giao diện terminal, vì chỉ vẽ lại vài dòng, và An muốn lệnh thường.
 - **Không dùng màu.** Why: An muốn CLI đơn giản. Thanh và số đã đủ rõ. Rejected: màu theo mức, vì thêm code và phải xét từng loại terminal.
-- **Nhân vật đang chọn lưu ở CLI, không ở thế giới.** Why: giống git, mỗi máy một lựa chọn, sau này nhiều người dùng chung thế giới không giẫm lên nhau. Rejected: ghi mã ở mọi lệnh, vì gõ dài. Lưu ở server, vì server không cần biết.
+- **Nhân vật đang chọn lưu ở CLI, không ở thế giới.** Why: giống git, mỗi máy một lựa chọn, sau này nhiều người dùng chung thế giới không giẫm lên nhau. Rejected: ghi id ở mọi lệnh, vì gõ dài. Lưu ở server, vì server không cần biết.
 - **CLI là một file JavaScript, cần có Node.** Why: máy An đã có Node để chạy thế giới, file nhỏ, build nhanh, một file cho mọi hệ điều hành. Giá phải trả: CI chỉ kiểm trên Linux, không kiểm macOS và Windows. `esbuild` gộp file, chỉ dùng lúc build. Rejected: file nhị phân kèm sẵn Node, vì nặng cả trăm MB và mỗi hệ điều hành một file. Làm khi cần đưa cho máy không có Node.

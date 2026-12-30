@@ -36,7 +36,8 @@ async function startError(folder: Folder): Promise<string> {
 
 test("a new world: city.db holds every item, Na, and says so to any tool", async () => {
 	const city = await openCity();
-	const { items, consumables, characters } = readTables(city.folder.save);
+	const tables = readTables(city.folder.save);
+	const { items, consumables, characters } = tables;
 	expect(items).toHaveLength(6);
 	expect(consumables).toContainEqual({
 		code: "sua-dau-nanh",
@@ -44,8 +45,9 @@ test("a new world: city.db holds every item, Na, and says so to any tool", async
 		water_points: 30,
 		minutes: 10,
 	});
-	expect(characters).toMatchObject([
-		{ id: "na", name: "Na", food_parts: 80 * 14400 },
+	expect(characters).toMatchObject([{ id: 1, name: "Na" }]);
+	expect(tables.character_vitals).toMatchObject([
+		{ character_id: 1, food_parts: 80 * 14_400_000 },
 	]);
 });
 
@@ -180,11 +182,11 @@ test("many characters, asleep, running and digesting, come back exactly", async 
 	await city.game("char", "create", "Bà Tư");
 	await city.game("char", "eat", "pho");
 	await city.game("char", "run");
-	await city.game("char", "sleep", "--char", "man");
-	await city.game("char", "drink", "tra-da", "--char", "ba-tu");
+	await city.game("char", "sleep", "--char", "2");
+	await city.game("char", "drink", "tra-da", "--char", "3");
 	city.seconds(7);
 	await city.stop();
-	const body = ["body", "--char", "na,man,ba-tu"];
+	const body = ["body", "--char", "1,2,3"];
 	const before = readTables(city.folder.save);
 	const again = await openCity(city.folder);
 	expect(readTables(again.folder.save)).toEqual(before);
@@ -219,7 +221,16 @@ test("a database of another program is refused and stays untouched", async () =>
 });
 
 test.each([
-	"UPDATE characters SET food_parts = -1",
+	"UPDATE character_vitals SET food_parts = -1",
+	"DELETE FROM character_vitals",
+	"UPDATE characters SET life = 'dead'",
+	"UPDATE characters SET life_cause = 'thirst'",
+	"UPDATE characters SET life_since = 0",
+	"UPDATE characters SET sleep_start = 1440",
+	"UPDATE characters SET asleep_at = 5",
+	"INSERT INTO injuries VALUES (1, 1, 'tail', 5, NULL)",
+	"INSERT INTO injuries VALUES (1, 1, 'head', 21, NULL)",
+	"INSERT INTO injuries VALUES (1, 1, 'head', 5, 0)",
 	"UPDATE characters SET activity = 'fly'",
 	"UPDATE digesting SET elapsed = duration",
 	"UPDATE world SET time = -1",

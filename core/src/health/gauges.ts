@@ -1,12 +1,13 @@
 import {
-	type Activity,
 	type Body,
 	STATS,
 	type Stat,
 	toWholePoints,
+	UNITS_PER_MINUTE,
 } from "./body.ts";
 import { pendingParts } from "./digestion.ts";
-import { nextValue, partsPerMinute } from "./step.ts";
+import type { Moment } from "./rates.ts";
+import { nextStats } from "./step.ts";
 
 export type Trend = "up" | "down" | "still";
 
@@ -21,22 +22,18 @@ export type Gauge = {
 
 export function gauges(
 	body: Body,
-	activity: Activity,
+	moment: Moment,
 	units: number,
 ): readonly Gauge[] {
+	const next = nextStats(body, moment, units);
 	return STATS.map((stat) => {
-		const trend = trendOf(
-			nextValue(body, activity, stat, units) - body[stat],
-		);
+		const change = next[stat] - body[stat];
 		return {
 			stat,
 			points: toWholePoints(body[stat]),
-			trend,
+			trend: trendOf(change),
 			parts: body[stat],
-			perMinute:
-				trend === "still"
-					? 0
-					: partsPerMinute(body, activity, stat),
+			perMinute: (change * UNITS_PER_MINUTE) / units,
 			pending: pendingParts(body, stat),
 		};
 	});

@@ -2,15 +2,14 @@ import { type Character, parseName } from "../characters/index.ts";
 import {
 	ACTIVITIES,
 	type Activity,
-	type Body,
-	type Digesting,
-	FULL,
+	ALIVE,
+	CAUSES,
+	type Life,
 } from "../health/index.ts";
 import { isIntegerBetween } from "../shared/index.ts";
 import { MAX_CHARACTERS } from "./commands.ts";
+import { decodeBody, isCount, isOneOf, isRecord } from "./save-body.ts";
 import type { World } from "./world.ts";
-
-const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export type DecodeResult =
 	{ kind: "ok"; world: World } | { kind: "error"; where: string };
@@ -29,7 +28,7 @@ export function decode(data: unknown): DecodeResult {
 	}
 	const decoded: Character[] = [];
 	for (const [index, entry] of characters.entries()) {
-		const character = decodeCharacter(entry);
+		const character = decodeCharacter(entry, time);
 		if (
 			character === null ||
 			decoded.some((other) => other.id === character.id)
@@ -41,75 +40,57 @@ export function decode(data: unknown): DecodeResult {
 	return { kind: "ok", world: { time, characters: decoded } };
 }
 
-function decodeCharacter(data: unknown): Character | null {
+function decodeCharacter(data: unknown, time: number): Character | null {
 	if (
 		!isRecord(data) ||
-		typeof data.id !== "string" ||
-		!ID_PATTERN.test(data.id)
+		!isIntegerBetween(data.id, 1, Number.MAX_SAFE_INTEGER)
 	) {
 		return null;
 	}
 	const { id, name, activity } = data;
 	const parsedName = typeof name === "string" ? parseName(name) : null;
+	const life = decodeLife(data.life, time);
 	const body = decodeBody(data.body);
 	if (
 		parsedName?.kind !== "ok" ||
-		!isActivity(activity) ||
-		body === null
+		!isOneOf(ACTIVITIES, activity) ||
+		life === null ||
+		body === null ||
+		!agree(activity, life, body.rhythm.asleepAt)
 	) {
 		return null;
 	}
-	return { id, name: parsedName.name, activity, body };
+	return { id, name: parsedName.name, activity, life, body };
 }
 
-function decodeBody(data: unknown): Body | null {
-	if (!isRecord(data) || !Array.isArray(data.digesting)) {
-		return null;
-	}
-	const { food, water, energy, stamina } = data;
-	const digesting = data.digesting
-		.map(decodeDigesting)
-		.filter((meal) => meal !== null);
-	const valid =
-		isParts(food) &&
-		isParts(water) &&
-		isParts(energy) &&
-		isParts(stamina) &&
-		digesting.length === data.digesting.length;
-	return valid ? { food, water, energy, stamina, digesting } : null;
-}
-
-function decodeDigesting(data: unknown): Digesting | null {
-	if (!isRecord(data)) {
-		return null;
-	}
-	const { item, food, water, duration, elapsed } = data;
-	const valid =
-		typeof item === "string" &&
-		isParts(food) &&
-		isParts(water) &&
-		isCount(duration) &&
-		isCount(elapsed) &&
-		elapsed < duration;
-	return valid ? { item, food, water, duration, elapsed } : null;
-}
-
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
+// Asleep without a start is fine: saves of the first version lack it.
+function agree(
+	activity: Activity,
+	life: Life,
+	asleepAt: number | null,
+): boolean {
 	return (
-		typeof value === "object" &&
-		value !== null &&
-		!Array.isArray(value)
+		(life.kind === "alive" || activity === "stand") &&
+		(asleepAt === null || activity === "sleep")
 	);
 }
 
-function isActivity(value: unknown): value is Activity {
-	return ACTIVITIES.some((activity) => activity === value);
-}
-
-function isParts(value: unknown): value is number {
-	return isIntegerBetween(value, 0, FULL);
-}
-
-function isCount(value: unknown): value is number {
-	return isIntegerBetween(value, 0, Number.MAX_SAFE_INTEGER);
+function decodeLife(data: unknown, time: number): Life | null {
+	if (!isRecord(data)) {
+		return null;
+	}
+	const { kind, since, cause, aided } = data;
+	if (kind === "alive") {
+		const isPlain = (since ?? cause ?? null) === null && !aided;
+		return isPlain ? ALIVE : null;
+	}
+	if (!isIntegerBetween(since, 0, time) || !isOneOf(CAUSES, cause)) {
+		return null;
+	}
+	if (kind === "dead") {
+		return aided ? null : { kind, since, cause };
+	}
+	return kind === "unconscious" && typeof aided === "boolean"
+		? { kind, since, cause, aided }
+		: null;
 }

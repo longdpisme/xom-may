@@ -11,7 +11,7 @@ Luật chơi nằm trong Game Core, tách hẳn khỏi giao diện.
 ### In scope
 
 - Game Core: cơ chế sinh học và đồ ăn của nhân vật, không có giao diện. Chạy thành một thế giới sống trên máy, điều khiển bằng CLI từ terminal khác. Làm trước, xem [game-core.md](game-core.md), [server.md](server.md), [cli.md](cli.md).
-- Cơ thể: làm ngay sau Game Core, mở rộng bộ máy sức khỏe đã có trong Game Core. Có ba lớp, cùng đổi ở mỗi tick như mọi chỉ số, chỉ khác nhanh hay chậm. Lớp chậm quyết định lớp nhanh:
+- Cơ thể: làm ngay sau Game Core, mở rộng bộ máy sức khỏe đã có trong Game Core. Luật chi tiết ở [body.md](body.md). Có ba lớp, cùng đổi ở mỗi tick như mọi chỉ số, chỉ khác nhanh hay chậm. Lớp chậm quyết định lớp nhanh:
   - Hơi, đổi nhanh nhất: có từ Game Core. Chạy tốn nhiều, đi bộ tốn ít, đứng yên thì hồi. Hết hơi thì chỉ đi bộ được.
   - No, khát, sức, đổi chậm hơn: có từ Game Core. Chạy thì giảm nhanh hơn, tập gym cũng vậy. Ngủ thì hồi sức dần, ăn uống thì ngấm dần.
   - Vóc dáng, đổi rất chậm, nhiều ngày trong game mới thấy rõ, gồm mỡ và cơ: bỏ ăn thì ốm, ăn nhiều mà ít vận động thì béo, tập gym thì to cơ. Người khác nhìn thấy.
@@ -20,9 +20,9 @@ Luật chơi nằm trong Game Core, tách hẳn khỏi giao diện.
   - Đồng hồ sinh học: mỗi nhân vật có nhịp ngày đêm riêng, là phần nặng nhất của feature này.
     - Đến giờ ngủ của mình mà còn thức thì sức giảm nhanh hơn. Ngủ đúng giờ thì hồi nhanh hơn ngủ lệch giờ.
     - Nhịp dời dần theo giờ ngủ, thức thật của nhân vật, không đổi ngay trong một ngày. Tính theo giờ trong game.
-  - Thoát game thì cả ba lớp đứng yên, trừ sức vẫn hồi nếu thoát lúc đang ngủ ở nhà. Đồng hồ game vẫn chạy.
 - Thành phố: làm sau cơ thể. Nơi chốn, túi đồ, và luật khi thoát game:
-  - Năm nơi: nhà, đường phố, chợ, ao cá, cổng bệnh viện. Đường phố thông với bốn nơi kia. Nhà là nơi chung.
+  - Sáu nơi: nhà, đường phố, chợ, ao cá, phòng gym, cổng bệnh viện. Đường phố thông với năm nơi kia. Nhà là nơi chung.
+  - Thoát game thì cơ thể đứng yên, trừ sức vẫn hồi nếu thoát lúc đang ngủ ở nhà. Đồng hồ game vẫn chạy.
   - Ngủ chỉ được ở nhà. Mỗi người có túi đồ, ăn uống thì bớt đồ trong túi. Chợ có quầy phát đồ ăn miễn phí.
   - Thoát kiểu nào cũng xỉu tại chỗ, trừ khi đang ngủ ở nhà. Vào lại trước khi xe tới thì tỉnh tại chỗ.
   - Xỉu đủ 5 phút thì xe cấp cứu chở vào bệnh viện, vào lại thì đứng ở cổng bệnh viện.
@@ -46,7 +46,7 @@ Mỗi phần là một feature, có spec và PR riêng.
 ### Later
 
 - Trang web theo dõi trên máy người làm game: biểu đồ, nhiều nhân vật cùng lúc, cập nhật trực tiếp. Làm cùng kênh WebSocket của server.
-- Bản nâng cấp cơ thể, thêm chỉ số sau khi An thử thấy bốn chỉ số đầu chạy hiệu quả. Chọn từ:
+- Bản nâng cấp cơ thể, thêm chỉ số sau khi An thử thấy các chỉ số hiện có chạy hiệu quả. Chọn từ:
   - Tinh thần: ăn ngon, ngủ đủ, trò chuyện thì tăng, đói mệt thì giảm.
   - Vệ sinh: giảm dần, chạy thì giảm nhanh hơn, tắm thì hồi.
   - Bàng quang: uống vào thì đầy dần, làm nhẹ để không gây phiền.
@@ -65,7 +65,7 @@ Mỗi phần là một feature, có spec và PR riêng.
 - Đồng hồ trong game nhanh hơn ngoài đời: một ngày trong game dài 48 phút thật, chỉnh được trong file cài đặt. Dùng để hiện ngày đêm và cho các tính năng theo ngày đêm. Chung cho mọi người, vẫn chạy khi có người thoát, người chơi không tua được.
 - Thoát kiểu nào nhân vật cũng xỉu tại chỗ và bị lục đồ được, trừ khi đang ngủ ở nhà. Chi tiết ở [In scope](#in-scope).
 - Mọi chỉ số chạy theo một tick chung của thế giới, mặc định mỗi giây thật 5 tick, không chạy theo đồng hồ game. Số tick mỗi giây chỉnh được mà không làm chỉ số nhanh hơn. Người làm game có lệnh để thử: chỉnh tốc độ, dừng, nhảy qua một đoạn thời gian. Người chơi không có. Không chỉ số nào có đồng hồ riêng.
-- Mọi chỉ số do một bộ máy sức khỏe riêng trong Game Core giữ, tăng giảm dần, không bị đặt thẳng thành một mức. Ngoại lệ: lúc tạo nhân vật, và lệnh để thử của người làm game. Phần khác chỉ báo nhân vật đang làm gì, ăn uống gì.
+- Mọi chỉ số do một bộ máy sức khỏe riêng trong Game Core giữ, tăng giảm dần, không bị đặt thẳng thành một mức. Ngoại lệ: lúc tạo nhân vật, lúc hồi sinh, và lệnh để thử của người làm game. Phần khác chỉ báo nhân vật đang làm gì, ăn uống gì, bị thương hay được cứu, và giờ trong game.
 - Mọi chỉ số, kể cả hơi, mỡ và cơ, đều có thanh cho người chơi thấy mức hiện tại và đang tăng hay giảm.
 - Game Core không biết giao diện hay DB nào đang dùng. Đổi giao diện không sửa luật chơi. Đọc ghi file, DB, mạng là việc của server.
 - Một trạng thái của Game Core là trọn một thế giới, không dùng chung gì với bên ngoài. Sau này thêm thế giới là thêm trạng thái, không sửa luật chơi.
@@ -78,7 +78,6 @@ Mỗi phần là một feature, có spec và PR riêng.
 
 ### Open questions
 
-- Đồng hồ sinh học làm tới đâu. Tạm định: như ở [In scope](#in-scope), nhịp ban đầu là ngủ 22:00 đến 6:00 trong game, tức 16 phút thật theo cài đặt mặc định, dời tối đa 1 giờ mỗi ngày trong game, ảnh hưởng nhẹ. Một ngày chỉ 48 phút thật, nên phải xem nhịp này có còn hợp hay nên bỏ. Chốt ở feature cơ thể.
 - Hết đồ ăn thì kiếm ở đâu. Cơ thể cần ăn đều mỗi ngày, mà chợ mua bán để bản sau. Tạm định: quầy miễn phí ở chợ phát mỗi người vài phần mỗi ngày trong game. Chốt ở feature thành phố.
 - Chỉ có biệt danh thì ai gõ đúng tên cũng vào được nhân vật của người khác. Tạm định: máy người chơi giữ một mã bí mật cho nhân vật. Chốt ở feature server.
 - Mạng chập chờn thì chờ bao lâu mới tính là thoát. Tạm định 30 giây, để rớt mạng ngắn không mất đồ. Chốt ở feature server.

@@ -57,7 +57,7 @@ test("--log, or output to a file, adds a line a second and no control codes", as
 		expect(output.out).not.toContain("\x1b");
 	}
 	expect(lines(log)[1]).toBe(
-		"Day 1, 06:00 | Na               | standing | food 79.99 (-0.25/min) | water 79.99 (-0.50/min) | energy 79.99 (-0.25/min) | stamina 100.00 (0.00/min)",
+		"Day 1, 06:00 | Na               | standing | average | food 79.99 (-0.25/min) | water 79.99 (-0.50/min) | energy 79.99 (-0.25/min) | stamina 100.00 (0.00/min) | fat 30.00 (0.00/min) | muscle 30.00 (0.00/min) | blood 100.00 (0.00/min)",
 	);
 });
 
@@ -90,7 +90,7 @@ test("a still stat is a flat chart; after 60 seconds only 60 columns stay", asyn
 test("na and man: both shown, in the typed order", async () => {
 	const city = await openCity();
 	await city.game("char", "create", "Mận");
-	const args = ["body", "--watch", "--char", "na,man"];
+	const args = ["body", "--watch", "--char", "1,2"];
 	const frame = lastFrame((await city.watch(args)).out);
 	expect(
 		frame
@@ -111,16 +111,18 @@ test("--compact: same frame, no chart, however wide the screen is", async () => 
 	const args = ["body", "--watch", "--compact"];
 	const { out } = await city.watch(args, { seconds: 3, columns: 200 });
 	const frame = lastFrame(out);
-	expect(frame).toHaveLength(6);
+	expect(frame).toHaveLength(10);
 	expect(new Set(frame.map((line) => line.length))).toEqual(
 		new Set([68]),
 	);
-	expect(frame[4]).toMatch(/^│ Stamina █{20} 100\.00 +0\.00\/min +│$/);
+	expect(frame[5]).toMatch(/^│ Stamina █{20} 100\.00 +0\.00\/min +│$/);
 	expect(out).not.toMatch(/[▁-▇]| 99\.00/);
 	const narrow = await city.watch(args, { columns: 69 });
 	expect(lines(narrow)[0]).toContain("Terminal is too small");
 	const file = await city.watch(args, { live: false });
-	expect(lines(file)[0]).toMatch(/^Day 1, .* \| Na +\| standing \| food/);
+	expect(lines(file)[0]).toMatch(
+		/^Day 1, .* \| Na +\| standing \| average \| food/,
+	);
 });
 
 test("69 columns, or narrowed to 69 midway: says so and prints lines", async () => {
@@ -204,7 +206,7 @@ test("watching events: only new ones, in order; other ids see nothing", async ()
 		...expected,
 	]);
 	expect(city.terminal.slice(-5)).toEqual([...created, ...expected]);
-	const other = await city.watch(["event", "--watch", "--char", "man"], {
+	const other = await city.watch(["event", "--watch", "--char", "2"], {
 		seconds: 3,
 		at: { 1: () => city.game("char", "stand") },
 	});

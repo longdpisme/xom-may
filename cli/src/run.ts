@@ -10,7 +10,12 @@ import {
 	serverErrorText,
 } from "./text/errors.ts";
 import { helpLines } from "./text/help.ts";
-import { bodyLines, characterLines, itemLines } from "./text/views.ts";
+import {
+	bodyLines,
+	characterLines,
+	injuryListLines,
+	itemLines,
+} from "./text/views.ts";
 import type { Screen } from "./watch/screen.ts";
 import { type Target, watch } from "./watch/watch.ts";
 
@@ -77,6 +82,19 @@ async function perform(action: Action, context: Context): Promise<Outcome> {
 				context,
 				action.char === null,
 			);
+		case "list-injuries":
+			return ask(
+				{
+					kind: "bodies",
+					chars: [
+						action.char ??
+							selected(context),
+					],
+				},
+				context,
+				action.char === null,
+				onlyInjuries,
+			);
 		case "list-items":
 			return ask({ kind: "items" }, context);
 		case "speed":
@@ -133,7 +151,7 @@ async function startWatch(
 	return end.kind === "stopped" ? printed([]) : failed(end.message);
 }
 
-async function select(id: string, context: Context): Promise<Outcome> {
+async function select(id: number, context: Context): Promise<Outcome> {
 	const reply = await context.send(
 		{ kind: "characters" },
 		context.screen.stop,
@@ -166,6 +184,7 @@ async function ask(
 	request: Request,
 	context: Context,
 	usesSelection = false,
+	toLines: ToLines = responseLines,
 ): Promise<Outcome> {
 	const reply = await context.send(request, context.screen.stop);
 	if (reply.kind !== "ok") {
@@ -180,16 +199,22 @@ async function ask(
 			gone ? GONE_TEXT : serverErrorText(response.error),
 		);
 	}
-	return printed(responseLines(response, context));
+	return printed(toLines(response, context));
 }
 
 const GONE_TEXT =
 	'The selected character no longer exists. Select another with "game char use <id>".';
 
-function responseLines(
-	response: Exclude<Response, { kind: "error" }>,
-	context: Context,
-): readonly string[] {
+type Success = Exclude<Response, { kind: "error" }>;
+type ToLines = (response: Success, context: Context) => readonly string[];
+
+function onlyInjuries(response: Success): readonly string[] {
+	return response.kind === "bodies"
+		? response.bodies.flatMap(injuryListLines)
+		: [];
+}
+
+function responseLines(response: Success, context: Context): readonly string[] {
 	switch (response.kind) {
 		case "time":
 			return [clockText(response.clock)];
@@ -229,13 +254,13 @@ function responseLines(
 }
 
 function bodyChars(
-	chars: readonly string[],
+	chars: readonly number[],
 	context: Context,
 ): readonly CharRef[] {
 	return chars.length > 0 ? chars : [selected(context)];
 }
 
-function selected({ selectionPath, port }: Context): string | null {
+function selected({ selectionPath, port }: Context): number | null {
 	return readSelection(selectionPath, port);
 }
 

@@ -1,4 +1,10 @@
-import { type CharacterCommand, STATS, type Stat } from "@city/core";
+import {
+	BODY_PARTS,
+	type BodyPart,
+	type CharacterCommand,
+	STATS,
+	type Stat,
+} from "@city/core";
 import type { CharRef, Request } from "@city/protocol";
 
 type Fields = Readonly<Record<string, unknown>>;
@@ -11,11 +17,11 @@ const PARSERS: Readonly<Record<Request["kind"], Parser>> = {
 	bodies: ({ chars }) =>
 		isListOf(chars, isCharRef) ? { kind: "bodies", chars } : null,
 	"recent-events": ({ chars }) =>
-		isListOf(chars, isString)
+		isListOf(chars, isNumber)
 			? { kind: "recent-events", chars }
 			: null,
 	"events-after": ({ after, chars }) =>
-		isListOf(chars, isString) && (after === null || isNumber(after))
+		isListOf(chars, isNumber) && (after === null || isNumber(after))
 			? { kind: "events-after", after, chars }
 			: null,
 	create: ({ name }) =>
@@ -43,11 +49,21 @@ const COMMAND_PARSERS: Readonly<
 	consume: ({ item }) =>
 		isString(item) ? { kind: "consume", item } : null,
 	move: ({ to }) =>
-		to === "stand" || to === "walk" || to === "run"
+		to === "stand" ||
+		to === "walk" ||
+		to === "run" ||
+		to === "train"
 			? { kind: "move", to }
 			: null,
 	sleep: () => ({ kind: "sleep" }),
 	wake: () => ({ kind: "wake" }),
+	bandage: ({ injury }) =>
+		isNumber(injury) ? { kind: "bandage", injury } : null,
+	revive: () => ({ kind: "revive" }),
+	hurt: ({ part, bleed }) =>
+		isBodyPart(part) && isNumber(bleed)
+			? { kind: "hurt", part, bleed }
+			: null,
 	set: ({ stat, points }) =>
 		isStat(stat) && isNumber(points)
 			? { kind: "set", stat, points }
@@ -108,7 +124,11 @@ function isNumber(value: unknown): value is number {
 }
 
 function isCharRef(value: unknown): value is CharRef {
-	return value === null || isString(value);
+	return value === null || isNumber(value);
+}
+
+function isBodyPart(value: unknown): value is BodyPart {
+	return BODY_PARTS.some((part) => part === value);
 }
 
 function isStat(value: unknown): value is Stat {

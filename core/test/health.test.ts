@@ -4,6 +4,7 @@ import {
 	type Body,
 	consume,
 	gauges,
+	type Moment,
 	newBody,
 	PARTS_PER_POINT,
 	type Stat,
@@ -13,6 +14,13 @@ import {
 
 const UNITS = 20;
 
+// Noon: outside the sleep window.
+const at = (activity: Activity): Moment => ({
+	activity,
+	minute: 12 * 60,
+	aided: false,
+});
+
 function live(
 	body: Body,
 	activity: Activity,
@@ -21,7 +29,7 @@ function live(
 ): Body {
 	let next = body;
 	for (let i = 0; i < (seconds * 20) / units; i++) {
-		next = step(next, activity, units).body;
+		next = step(next, at(activity), units).body;
 	}
 	return next;
 }
@@ -123,14 +131,16 @@ test("20 ticks a second end where 1 tick a second does", () => {
 
 test("trend is still only when the next tick changes nothing", () => {
 	const empty = setStat(newBody(), "water", 0).body;
-	const trends = gauges(empty, "stand", UNITS).map(({ stat, trend }) => [
-		stat,
-		trend,
-	]);
+	const trends = gauges(empty, at("stand"), UNITS).map(
+		({ stat, trend }) => [stat, trend],
+	);
 	expect(trends).toEqual([
 		["food", "down"],
 		["water", "still"],
 		["energy", "down"],
 		["stamina", "still"],
+		["fat", "still"],
+		["muscle", "still"],
+		["blood", "still"],
 	]);
 });

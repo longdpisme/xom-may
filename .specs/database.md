@@ -133,17 +133,13 @@ erDiagram
     int time "thời gian đã qua, phần 1/20 giây"
   }
   characters {
-    text id PK
+    int id PK
     int position "thứ tự tạo"
     text name
     text activity
-    int food_parts
-    int water_parts
-    int energy_parts
-    int stamina_parts
   }
   digesting {
-    text character_id PK, FK
+    int character_id PK, FK
     int position PK "thứ tự ăn"
     text item "mã món lúc ăn"
     int food_parts
@@ -155,7 +151,8 @@ erDiagram
   characters ||--o{ digesting : "đang ngấm"
 ```
 
-- Bảng nào cũng `STRICT`: sai kiểu là SQLite từ chối. Mọi cột `NOT NULL`.
+- Chỉ số, trạng thái sống, giờ ngủ và vết thương của nhân vật: các cột và bảng ở [body.md#approach](body.md#approach).
+- Bảng nào cũng `STRICT`: sai kiểu là SQLite từ chối. Mọi cột `NOT NULL`, trừ các cột ghi ở [body.md#approach](body.md#approach).
 - Chỉ số lưu bằng phần nhỏ, số nguyên, nên không mất phần lẻ.
 - `digesting.item` không trỏ tới `items`, vì món đang ngấm phải còn dù món đã bị xóa khỏi file cấu hình.
 
@@ -244,7 +241,7 @@ flowchart TD
 
 **Lưu**
 
-- Một giao dịch: ghi `world.time`, xóa hết `digesting`, thêm hoặc sửa từng dòng `characters` theo `id`, xóa nhân vật không còn, rồi ghi lại `digesting`. Xóa `digesting` trước, vì nó trỏ tới nhân vật. Không xóa rồi tạo lại nhân vật, để sau này túi đồ trỏ tới nhân vật mà không bị mất theo. Thử cách xóa hết rồi ghi lại, nặng hơn cách này, trên máy này với 20 nhân vật, mỗi người 20 món đang ngấm: thường dưới 1 ms, chậm nhất 5 ms.
+- Một giao dịch: ghi `world.time`, xóa hết `digesting`, `injuries`, `character_vitals`, thêm hoặc sửa từng dòng `characters` theo `id`, xóa nhân vật không còn, rồi ghi lại ba bảng kia. Xóa ba bảng trước, vì chúng trỏ tới nhân vật. Không xóa rồi tạo lại nhân vật, để sau này túi đồ trỏ tới nhân vật mà không bị mất theo. Thử cách xóa hết rồi ghi lại, nặng hơn cách này, trên máy này với 20 nhân vật, mỗi người 20 món đang ngấm: thường dưới 1 ms, chậm nhất 5 ms.
 - Chế độ `WAL`, để công cụ khác đọc lâu cũng không chặn việc lưu. `synchronous = FULL`, để mất điện không mất lần đã lưu.
 - Công cụ khác đang giữ quyền ghi thì chờ tối đa 200 ms, rồi in cảnh báo và để lần sau. Lâu hơn thì nhịp game bị khựng.
 - Tắt bằng Ctrl+C thì lưu, đóng DB, gộp hết vào `city.db`. Sao lưu lúc này là chép một file. Đang chạy, hoặc vừa bị tắt ngang, thì đừng chép riêng `city.db`, vì dữ liệu mới có thể còn ở file phụ. Mở lại rồi tắt bằng Ctrl+C, sau đó mới chép. Ghi điều này vào [README.md](../README.md).

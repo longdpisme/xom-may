@@ -12,12 +12,17 @@ const HOURS_PER_DAY = 24;
 const MINUTES_PER_HOUR = 60;
 const MINUTES_PER_DAY = HOURS_PER_DAY * MINUTES_PER_HOUR;
 
-export function clockAt(time: number, settings: ClockSettings): Clock {
+// Game minutes since 00:00 of day 1.
+export function minuteAt(time: number, settings: ClockSettings): number {
 	const passed = Math.floor(
 		(time * HOURS_PER_DAY) /
 			(UNITS_PER_SECOND * settings.dayMinutes),
 	);
-	const total = settings.startTime + passed;
+	return settings.startTime + passed;
+}
+
+export function clockAt(time: number, settings: ClockSettings): Clock {
+	const total = minuteAt(time, settings);
 	const today = total % MINUTES_PER_DAY;
 	return {
 		day: Math.floor(total / MINUTES_PER_DAY) + 1,

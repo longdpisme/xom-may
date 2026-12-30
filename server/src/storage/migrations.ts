@@ -46,4 +46,80 @@ export const MIGRATIONS: readonly string[] = [
 
 	INSERT INTO world (id, time) VALUES (1, 0);
 	`,
+	// Character ids become numbers. One point is 1000 times more parts
+	// than before. Old characters get the fat, muscle and blood of a new
+	// one: 30, 30 and 100 points.
+	`
+	ALTER TABLE characters RENAME TO old_characters;
+	ALTER TABLE digesting RENAME TO old_digesting;
+
+	CREATE TABLE characters (
+		id INTEGER NOT NULL PRIMARY KEY,
+		position INTEGER NOT NULL,
+		name TEXT NOT NULL,
+		activity TEXT NOT NULL,
+		life TEXT NOT NULL,
+		life_since INTEGER,
+		life_cause TEXT,
+		aided INTEGER NOT NULL,
+		sleep_start INTEGER NOT NULL,
+		asleep_at INTEGER,
+		sleep_shifted_at INTEGER
+	) STRICT;
+
+	INSERT INTO characters
+	SELECT position + 1, position, name, activity,
+		'alive', NULL, NULL, 0, 1320, NULL, NULL
+	FROM old_characters;
+
+	CREATE TABLE character_vitals (
+		character_id INTEGER NOT NULL PRIMARY KEY
+			REFERENCES characters (id),
+		food_parts INTEGER NOT NULL,
+		water_parts INTEGER NOT NULL,
+		energy_parts INTEGER NOT NULL,
+		stamina_parts INTEGER NOT NULL,
+		fat_parts INTEGER NOT NULL,
+		muscle_parts INTEGER NOT NULL,
+		blood_parts INTEGER NOT NULL,
+		dry_units INTEGER NOT NULL
+	) STRICT;
+
+	INSERT INTO character_vitals
+	SELECT position + 1, food_parts * 1000, water_parts * 1000,
+		energy_parts * 1000, stamina_parts * 1000,
+		432000000, 432000000, 1440000000, 0
+	FROM old_characters;
+
+	CREATE TABLE digesting (
+		character_id INTEGER NOT NULL REFERENCES characters (id),
+		position INTEGER NOT NULL,
+		item TEXT NOT NULL,
+		food_parts INTEGER NOT NULL,
+		water_parts INTEGER NOT NULL,
+		duration INTEGER NOT NULL,
+		elapsed INTEGER NOT NULL,
+		PRIMARY KEY (character_id, position)
+	) STRICT;
+
+	INSERT INTO digesting
+	SELECT old_characters.position + 1, old_digesting.position, item,
+		old_digesting.food_parts * 1000,
+		old_digesting.water_parts * 1000,
+		duration, elapsed
+	FROM old_digesting
+	JOIN old_characters ON old_characters.id = character_id;
+
+	CREATE TABLE injuries (
+		character_id INTEGER NOT NULL REFERENCES characters (id),
+		id INTEGER NOT NULL,
+		part TEXT NOT NULL,
+		bleed INTEGER NOT NULL,
+		healing_left INTEGER,
+		PRIMARY KEY (character_id, id)
+	) STRICT;
+
+	DROP TABLE old_digesting;
+	DROP TABLE old_characters;
+	`,
 ];
