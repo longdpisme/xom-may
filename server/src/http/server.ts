@@ -64,6 +64,13 @@ export function serve(
 	});
 }
 
+export async function close(server: Server): Promise<void> {
+	return new Promise((resolve) => {
+		server.close(() => resolve());
+		server.closeAllConnections();
+	});
+}
+
 // Host and content type block other web pages open on this machine
 // from sending commands.
 function checkHeaders(request: IncomingMessage, port: number): number | null {

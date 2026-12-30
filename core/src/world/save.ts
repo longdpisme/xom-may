@@ -1,14 +1,14 @@
-import { MAX_CHARACTERS } from "./commands.ts";
-import { isIntegerBetween } from "./config.ts";
+import { type Character, parseName } from "../characters/index.ts";
 import {
 	ACTIVITIES,
 	type Activity,
 	type Body,
 	type Digesting,
 	FULL,
-} from "./health/index.ts";
-import { parseName } from "./names.ts";
-import type { Character, World } from "./world.ts";
+} from "../health/index.ts";
+import { isIntegerBetween } from "../shared/index.ts";
+import { MAX_CHARACTERS } from "./commands.ts";
+import type { World } from "./world.ts";
 
 const VERSION = 1;
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

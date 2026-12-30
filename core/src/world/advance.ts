@@ -1,7 +1,7 @@
-import type { Settings } from "./config.ts";
-import { step, UNITS_PER_SECOND } from "./health/index.ts";
+import type { Character } from "../characters/index.ts";
+import { step, UNITS_PER_SECOND } from "../health/index.ts";
+import type { Settings } from "./settings.ts";
 import {
-	type Character,
 	type EventBody,
 	toEvents,
 	type World,
