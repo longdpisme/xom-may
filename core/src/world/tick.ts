@@ -62,8 +62,11 @@ function live(
 	const moment = { activity: character.activity, minute, aided };
 	const result = step(character.body, moment, units);
 	const { digested, healed, emptied } = result;
-	const slowed = slowDown(character.activity, result.body);
 	const after = nextLife(life, result.body, time);
+	const falls = after.kind !== "alive";
+	const slowed = falls
+		? { activity: "stand" as const, events: [] }
+		: slowDown(character.activity, result.body);
 	const events: EventBody[] = [
 		...digested.map((item) => ({
 			kind: "digested" as const,
@@ -78,11 +81,10 @@ function live(
 		...lifeEvents(life, after),
 		...physiqueEvents(character.body, result.body),
 	];
-	const falls = after.kind !== "alive";
 	return {
 		character: {
 			...character,
-			activity: falls ? "stand" : slowed.activity,
+			activity: slowed.activity,
 			life: after,
 			body: falls
 				? {

@@ -57,7 +57,7 @@ Mở rộng bộ máy sức khỏe của [game-core.md](game-core.md). Luật n�
 - Thêm chỉ số `blood`, từ 0 đến 100, là phần trăm máu còn trong người. Nhân vật mới có 100. Khác với hơi: hơi là sức chạy trước mắt, máu là thương tích.
 - Vết thương là một mục riêng: số thứ tự, chỗ bị thương, chảy bao nhiêu điểm máu mỗi phút, đã băng chưa. Chỗ bị thương: đầu, thân, tay trái, tay phải, chân trái, chân phải. Bản này chỗ nào cũng như nhau, chỉ để hiện.
 - Máu giảm theo tổng tốc độ chảy của mọi vết.
-- Băng: lệnh `game char bandage <n>`. Vết đã băng chỉ còn chảy một phần tư, sau 10 phút thì lành và biến mất. Không băng thì chảy mãi. Bản này băng không tốn đồ, vì chưa có túi.
+- Băng: lệnh `game char bandage <n>`. Vết đã băng chỉ còn chảy một phần tư, sau 10 phút thì lành và biến mất. Không băng thì chảy mãi. Bản này băng không tốn đồ, vì chưa có túi. Đang ngủ thì không băng được.
 - Không còn vết nào, no và khát đều trên 0, thì máu tự hồi 0,1 điểm mỗi phút.
 - Mốc, tính theo số trên thanh:
 
@@ -85,7 +85,7 @@ Mở rộng bộ máy sức khỏe của [game-core.md](game-core.md). Luật n�
 - Luôn xỉu trước khi chết, ít nhất một tick. Đúng nhiều dòng thì lấy dòng trên.
 - Đói không cần đồng hồ riêng: cơ thể đốt mỡ trước, hết mỡ mới đốt cơ. Người béo nhịn đói được lâu hơn. Người mới tạo bỏ ăn thì xỉu vì đói sau khoảng 9 giờ thật, chưa kể khát sẽ tới trước nhiều.
 - Đang xỉu: mọi chỉ số vẫn chạy như lúc đứng, đồ ăn vẫn ngấm. Không làm được gì, trừ người khác cứu và băng cho.
-- Cứu: lệnh `game char revive --char <id>`. Mọi vết đang hở được băng lại, rồi máu, no, khát mỗi thứ tăng 10 điểm mỗi phút cho tới khi tỉnh. Cứu hai lần thì báo lỗi.
+- Cứu: lệnh `game char revive --char <id>`. Mọi vết đang hở được băng lại, rồi máu, no, khát mỗi thứ tăng đúng 10 điểm mỗi phút cho tới khi tỉnh. Trong lúc đó vết thương không làm mất máu. Cứu hai lần thì báo lỗi.
 - Tỉnh lại khi máu từ 65, no và khát đều trên 0. Người đang được cứu thì no và khát phải từ 10. Tỉnh thì đứng dậy. Không ai cứu mà máu tự hồi đủ thì cũng tỉnh.
 - Chết: mọi thứ đứng yên 1 phút, rồi tự hồi sinh ở bệnh viện. Mọi lệnh cho nhân vật đều báo lỗi, trừ các lệnh để thử.
 - Hồi sinh: no, khát, sức 50, hơi 100, máu 100, hết vết thương, hết đồ đang ngấm, đang đứng. Mỡ, cơ, khung giờ ngủ giữ nguyên.
@@ -175,50 +175,50 @@ Mỗi tiêu chí dùng thế giới mới ở 06:00, chỉ có Na, 1 tick mỗi 
 
 **Mỡ, cơ, tập, vóc dáng**
 
-- [ ] Khi vừa tạo, thì mỡ 30, cơ 30, máu 100, vóc dáng `average`, khung giờ ngủ 22:00 đến 06:00.
-- [ ] Khi đặt no 99, ăn phở rồi chờ 20 phút, thì no 100, mỡ 34.
-- [ ] Khi đặt no 50, ăn phở rồi chờ 20 phút, thì mỡ vẫn 30.
-- [ ] Khi đặt no 0 rồi chờ 4 phút, thì mỡ 29, cơ 30. Khi đặt thêm mỡ 0 rồi chờ 4 phút, thì cơ 29.
-- [ ] Khi đặt mỡ 50 rồi chạy 1 phút, thì hơi 34.
-- [ ] Khi đặt cơ 50 rồi chạy 1 phút, thì hơi 46.
-- [ ] Khi tập 2 phút, thì cơ 31. Khi tập mà no bằng 0, thì cơ không tăng.
-- [ ] Khi tập 4 phút, thì đang đứng và có sự kiện hết hơi. Khi hơi 0 mà gõ tập, thì báo lỗi.
-- [ ] Khi đặt cơ 60, thì vóc dáng là `muscular` và có một sự kiện đổi vóc dáng. Đặt thêm mỡ 60 thì là `heavy`. Đặt mỡ 14, cơ 30 thì là `thin`.
+- [x] Khi vừa tạo, thì mỡ 30, cơ 30, máu 100, vóc dáng `average`, khung giờ ngủ 22:00 đến 06:00.
+- [x] Khi đặt no 99, ăn phở rồi chờ 20 phút, thì no 100, mỡ 34.
+- [x] Khi đặt no 50, ăn phở rồi chờ 20 phút, thì mỡ vẫn 30.
+- [x] Khi đặt no 0 rồi chờ 4 phút, thì mỡ 29, cơ 30. Khi đặt thêm mỡ 0 rồi chờ 4 phút, thì cơ 29.
+- [x] Khi đặt mỡ 50 rồi chạy 1 phút, thì hơi 34.
+- [x] Khi đặt cơ 50 rồi chạy 1 phút, thì hơi 46.
+- [x] Khi tập 2 phút, thì cơ 31. Khi tập mà no bằng 0, thì cơ không tăng.
+- [x] Khi tập 4 phút, thì đang đứng và có sự kiện hết hơi. Khi hơi 0 mà gõ tập, thì báo lỗi.
+- [x] Khi đặt cơ 60, thì vóc dáng là `muscular` và có một sự kiện đổi vóc dáng. Đặt thêm mỡ 60 thì là `heavy`. Đặt mỡ 14, cơ 30 thì là `thin`.
 
 **Giờ ngủ**
 
-- [ ] Khi chờ tới 22:00, đặt sức 50 rồi ngủ 4 phút, thì sức 53.
-- [ ] Khi chờ tới 22:00, đặt sức 50 rồi đứng 8 phút, thì sức 47.
-- [ ] Khi chờ tới 10:00, đặt sức 50 rồi ngủ 4 phút, thì sức 52.
-- [ ] Khi chờ tới 22:00, đặt sức 50, cơ 70 rồi ngủ 15 phút, thì sức 64, vì hồi 0,5 x 120% x 1,5 mỗi phút.
-- [ ] Khi ngủ lúc 18:00 rồi dậy lúc 02:00, thì khung là 21:00 đến 05:00 và có một sự kiện. Ngủ rồi dậy sau 3 giờ trong game thì khung không đổi.
-- [ ] Khi khung vừa dời lúc 02:00, rồi ngủ 4 giờ và dậy lúc 21:00, thì khung không dời nữa. Dậy lúc 23:00 thì dời.
+- [x] Khi chờ tới 22:00, đặt sức 50 rồi ngủ 4 phút, thì sức 53.
+- [x] Khi chờ tới 22:00, đặt sức 50 rồi đứng 8 phút, thì sức 47.
+- [x] Khi chờ tới 10:00, đặt sức 50 rồi ngủ 4 phút, thì sức 52.
+- [x] Khi chờ tới 22:00, đặt sức 50, cơ 70 rồi ngủ 15 phút, thì sức 64, vì hồi 0,5 x 120% x 1,5 mỗi phút.
+- [x] Khi ngủ lúc 18:00 rồi dậy lúc 02:00, thì khung là 21:00 đến 05:00 và có một sự kiện. Ngủ rồi dậy sau 3 giờ trong game thì khung không đổi.
+- [x] Khi khung vừa dời lúc 02:00, rồi ngủ 4 giờ và dậy lúc 21:00, thì khung không dời nữa. Dậy lúc 23:00 thì dời.
 
 **Máu, xỉu, chết**
 
-- [ ] Khi bị một vết chảy 5 điểm mỗi phút rồi chờ 2 phút, thì máu 90. Băng rồi chờ 4 phút, thì máu 85. Chờ thêm 6 phút thì vết biến mất, có sự kiện lành.
-- [ ] Khi máu 50, 69, 84, thì chạy lần lượt là: xỉu, báo lỗi yếu, chạy được nhưng tụt hơi nhanh gấp 1,5.
-- [ ] Khi đang chạy hay tập mà máu xuống dưới 70, thì chuyển sang đi bộ và có sự kiện.
-- [ ] Khi bị một vết 10 điểm mỗi phút và không ai cứu, thì có sự kiện xỉu, chết, rồi hồi sinh sau 1 phút với máu 100, mỡ và cơ như trước khi chết.
-- [ ] Khi đang xỉu vì mất máu mà được cứu, thì tỉnh lại, đang đứng, máu từ 65, và có sự kiện được cứu, tỉnh.
-- [ ] Khi đặt khát 0 rồi chờ 47 phút, thì còn sống. Chờ thêm 1 phút thì xỉu vì khát. Uống được trước đó thì tính lại từ đầu.
-- [ ] Khi đặt no 0, mỡ 0, cơ 9, thì xỉu vì đói ở tick tới. Đặt cơ 0 thì chết ở tick sau đó.
-- [ ] Khi đang xỉu, thì mọi lệnh thường báo lỗi, trừ băng và cứu. Khi đã chết, thì băng và cứu cũng báo lỗi. Khi đang sống mà cứu, thì báo lỗi.
-- [ ] Khi băng một vết không có, băng hai lần, hay gây vết thứ 11, thì báo lỗi và không gì thay đổi.
-- [ ] Khi khát, no và sức cùng bằng 0, thì hiện đủ `hungry`, `thirsty`, `tired`.
+- [x] Khi bị một vết chảy 5 điểm mỗi phút rồi chờ 2 phút, thì máu 90. Băng rồi chờ 4 phút, thì máu 85. Chờ thêm 6 phút thì vết biến mất, có sự kiện lành.
+- [x] Khi có vết đang chảy và máu 50, 69, 84, thì chạy lần lượt là: xỉu, báo lỗi yếu, chạy được nhưng tụt hơi nhanh gấp 1,5.
+- [x] Khi đang chạy hay tập mà máu xuống dưới 70, thì chuyển sang đi bộ và có sự kiện.
+- [x] Khi bị một vết 10 điểm mỗi phút và không ai cứu, thì có sự kiện xỉu, chết, rồi hồi sinh sau 1 phút với máu 100, mỡ và cơ như trước khi chết.
+- [x] Khi đang xỉu vì mất máu mà được cứu, thì tỉnh lại, đang đứng, máu từ 65, và có sự kiện được cứu, tỉnh.
+- [x] Khi đặt khát 0 rồi chờ 47 phút, thì còn sống. Chờ thêm 1 phút thì xỉu vì khát. Uống được trước đó thì tính lại từ đầu.
+- [x] Khi đặt no 0, mỡ 0, cơ 9, thì xỉu vì đói ở tick tới. Đặt cơ 0 thì chết ở tick sau đó.
+- [x] Khi đang xỉu, thì mọi lệnh thường báo lỗi, trừ băng và cứu. Khi đã chết, thì băng và cứu cũng báo lỗi. Khi đang sống mà cứu, thì báo lỗi.
+- [x] Khi băng một vết không có, băng hai lần, hay gây vết thứ 11, thì báo lỗi và không gì thay đổi.
+- [x] Khi khát, no và sức cùng bằng 0, thì hiện đủ `hungry`, `thirsty`, `tired`.
 
 **Chung**
 
-- [ ] Khi chờ 10 ngày trong game một lần, hay chia thành từng phút, thì trạng thái và sự kiện y hệt nhau, kể cả khi có xỉu, chết, hồi sinh.
-- [ ] Khi đặt 1 hay 20 tick mỗi giây rồi chờ một giờ, vừa chạy vừa ngấm đồ ăn, thì mọi chỉ số lệch nhau dưới 1 điểm.
-- [ ] Khi giả lập nhiều ngày trong game, bắt đầu từ mỡ 30, cơ 30, thì đúng như dưới. Ca nào cũng ăn phở, uống nước lọc mỗi khi khát dưới 50, ngủ từ 22:00 đến 06:00, còn lại đứng yên, trừ khi ghi khác:
+- [x] Khi chờ 10 ngày trong game một lần, hay chia thành từng phút, thì trạng thái và sự kiện y hệt nhau, kể cả khi có xỉu, chết, hồi sinh.
+- [x] Khi đặt 1 hay 20 tick mỗi giây rồi chờ một giờ, vừa chạy vừa ngấm đồ ăn, thì mọi chỉ số lệch nhau dưới 1 điểm.
+- [x] Khi giả lập nhiều ngày trong game, bắt đầu từ mỡ 30, cơ 30, thì đúng như dưới. Ca nào cũng ăn phở, uống nước lọc mỗi khi khát dưới 50, ngủ từ 22:00 đến 06:00, còn lại đứng yên, trừ khi ghi khác:
   - Ăn khi no và phần chờ ngấm cộng lại dưới 50: sau 30 ngày mỡ và cơ vẫn 30.
   - Đang thức thì ăn mỗi khi ăn được: thành `heavy` trong 4 đến 7 ngày.
   - Không ăn gì: thành `thin` trong 6 đến 9 ngày.
   - Ăn khi no và phần chờ ngấm cộng lại dưới 60. Từ 08:00 đến 16:00 thì tập, hết hơi thì đứng tới khi hơi 100 rồi tập tiếp: thành `muscular` trong 8 đến 16 ngày.
-- [ ] Khi tắt thế giới rồi mở lại, thì mỡ, cơ, máu, vết thương, xỉu hay chết, khung giờ ngủ như lần lưu cuối.
-- [ ] Khi mở bằng DB của bản trước, thì no, khát, sức, hơi và đồ đang ngấm còn nguyên, mỡ 30, cơ 30, máu 100.
-- [ ] Khi gõ `game body`, thì thấy bảy thanh, vóc dáng, khung giờ ngủ, mọi nhãn đang đúng và mọi vết thương.
+- [x] Khi tắt thế giới rồi mở lại, thì mỡ, cơ, máu, vết thương, xỉu hay chết, khung giờ ngủ như lần lưu cuối.
+- [x] Khi mở bằng DB của bản trước, thì no, khát, sức, hơi và đồ đang ngấm còn nguyên, mỡ 30, cơ 30, máu 100.
+- [x] Khi gõ `game body`, thì thấy bảy thanh, vóc dáng, khung giờ ngủ, mọi nhãn đang đúng và mọi vết thương.
 
 ## Solution
 
@@ -234,6 +234,9 @@ core/src/health/injuries.ts  Vết thương: thêm, băng, chảy, lành.
 core/src/health/life.ts      Sống, xỉu, chết, tính từ chỉ số.
 core/src/health/rhythm.ts    Khung giờ ngủ, và lúc nào thì dời.
 core/src/health/signs.ts     Vóc dáng và các nhãn, suy ra từ chỉ số.
+core/src/world/act.ts        Lệnh cho một nhân vật, chia theo trạng thái.
+core/src/world/tick.ts       Một tick của một nhân vật, và các sự kiện.
+core/src/world/save-body.ts  Kiểm cơ thể đọc từ file lưu.
 ```
 
 ```ts
@@ -253,7 +256,7 @@ type Injury = {
 
 - `nextLife(life, body, time)` là hàm thuần, `switch (life.kind)` đủ nhánh. `world` so trạng thái trước và sau để sinh sự kiện.
 - Lệnh chia theo trạng thái trước, rồi mới tới hoạt động: chết, xỉu, ngủ, thức. Mỗi trạng thái một hàm, mỗi hàm một `switch` đủ nhánh.
-- Thứ tự một tick: đồng hồ game, chỉ số và vết thương, hết hơi hay quá yếu, trạng thái sống, vóc dáng.
+- Thứ tự một tick: đồng hồ game, chỉ số và vết thương, trạng thái sống, hết hơi hay quá yếu, vóc dáng. Vừa xỉu thì bỏ qua bước hết hơi.
 - Nhãn không lưu, chỉ tính lúc xem.
 - `advance` và `apply` nhận thêm cài đặt đồng hồ, vì khung giờ ngủ cần giờ trong game. Bộ máy sức khỏe chỉ nhận một số: phút trong game từ đầu thế giới. Nó vẫn không biết đồng hồ là gì.
 - Một điểm từ 14400 thành 14400000 phần, để 0,5% của tốc độ nhỏ nhất vẫn là số nguyên hoặc làm tròn không đáng kể. Mỗi tick làm tròn một lần, nên chia lần chờ kiểu nào cũng ra một kết quả.

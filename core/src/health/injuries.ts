@@ -42,15 +42,18 @@ export function bandage(injury: Injury): Injury {
 		: injury;
 }
 
+// Points of blood a minute, as the injury is now.
+export function bleedOf({ bleed, care }: Injury): number {
+	return care.kind === "open" ? bleed : bleed / BANDAGED_SHARE;
+}
+
 // Parts of blood per 1/20 second.
 export function bleedRate(injuries: readonly Injury[]): number {
-	return injuries.reduce((sum, { bleed, care }) => {
-		const full = (bleed * PARTS_PER_POINT) / UNITS_PER_MINUTE;
-		return (
-			sum +
-			(care.kind === "open" ? full : full / BANDAGED_SHARE)
-		);
-	}, 0);
+	const points = injuries.reduce(
+		(sum, injury) => sum + bleedOf(injury),
+		0,
+	);
+	return (points * PARTS_PER_POINT) / UNITS_PER_MINUTE;
 }
 
 export function heal(

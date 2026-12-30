@@ -2,20 +2,21 @@
 
 ## Goals
 
-Cơ chế sinh học và đồ ăn chạy được, chưa cần hình, để An thử xem luật có đúng không. File này là luật chơi. Hai phần còn lại:
+Cơ chế sinh học và đồ ăn chạy được, chưa cần hình, để An thử xem luật có đúng không. File này là luật chơi. Các phần khác:
 
 - [server.md](server.md): `npm run dev`, mở thế giới, đọc cấu hình, lưu.
 - [cli.md](cli.md): lệnh `game`, xem và điều khiển thế giới đang chạy.
+- [body.md](body.md): mỡ, cơ, máu, tập, giờ ngủ, xỉu, chết. Mở rộng bộ máy sức khỏe ở đây.
 
 ### In scope
 
 **Thời gian**
 
 - Thời gian trôi theo tick. Không hành động nào của nhân vật làm thời gian trôi, kể cả ngủ.
-- Game có đồng hồ riêng, hiện số ngày, giờ phút, ban ngày hay ban đêm, như `Day 3, 14:05, daytime`. Đồng hồ để hiện ngày đêm, không quyết định tốc độ của chỉ số.
+- Game có đồng hồ riêng, hiện số ngày, giờ phút, ban ngày hay ban đêm, như `Day 3, 14:05, daytime`. Đồng hồ để hiện ngày đêm. Chỉ khung giờ ngủ ở [body.md](body.md) dùng tới nó.
 - Mặc định một ngày trong game dài 48 phút thật. Thế giới mới bắt đầu ở `Day 1, 06:00`. Ban ngày từ 06:00, ban đêm từ 18:00.
 - Trong spec này, giây, phút, giờ là thời gian thật ở tốc độ bình thường. Giờ của game thì ghi rõ "trong game".
-- Mỗi tick làm theo thứ tự: đồng hồ game, chỉ số, hết hơi. Lệnh của nhân vật chạy giữa hai tick.
+- Mỗi tick làm theo thứ tự: đồng hồ game, chỉ số và vết thương, trạng thái sống, hết hơi hay quá yếu, vóc dáng. Lệnh của nhân vật chạy giữa hai tick.
 - Chờ một lần dài hay chia thành nhiều lần ngắn thì kết quả y hệt, kể cả sự kiện.
 
 **Lệnh để thử**
@@ -34,7 +35,7 @@ Cơ chế sinh học và đồ ăn chạy được, chưa cần hình, để An 
 - Trùng tên thì báo lỗi. So tên không phân biệt hoa thường, có phân biệt dấu: "Mận" trùng "mận", không trùng "Man".
 - Mỗi nhân vật có một mã, gõ được bằng bàn phím thường, tự sinh từ tên và không đổi: bỏ dấu, Đ thành `d`, chữ thường, dấu cách thành gạch nối. "Bà Tư" là `ba-tu`. Mã đã có người dùng thì thêm số: `man`, `man-2`. Tên không ra được chữ nào thì mã là `char`.
 - Lúc đầu: đứng yên, no, khát, sức đều 80, hơi 100.
-- Nhân vật luôn ở một trong bốn hoạt động: đứng, đi bộ, chạy, ngủ. Đổi bằng lệnh và giữ tới khi đổi lại. Không có lệnh cho từng bước chân.
+- Nhân vật luôn ở một trong năm hoạt động: đứng, đi bộ, chạy, tập, ngủ. Luật của tập, và khi xỉu hay chết, ở [body.md](body.md). Đổi bằng lệnh và giữ tới khi đổi lại. Không có lệnh cho từng bước chân.
 
 ```mermaid
 stateDiagram-v2
@@ -42,12 +43,19 @@ stateDiagram-v2
     state "Đứng" as stand
     state "Đi bộ" as walk
     state "Chạy" as run
+    state "Tập" as train
     stand --> walk: đi bộ
+    stand --> train: tập
+    walk --> train: tập
+    run --> train: tập
+    train --> stand: đứng, hoặc hết hơi
+    train --> walk: đi bộ, hoặc quá yếu
+    train --> run: chạy
     stand --> run: chạy
     walk --> stand: đứng
     walk --> run: chạy
     run --> stand: đứng
-    run --> walk: đi bộ, hoặc hết hơi
+    run --> walk: đi bộ, hết hơi, hoặc quá yếu
   }
   state "Ngủ" as sleep
   [*] --> stand
@@ -55,17 +63,17 @@ stateDiagram-v2
   sleep --> stand: dậy
 ```
 
-- Đang ngủ thì chỉ dậy được, trừ các lệnh để thử thì lúc nào cũng dùng được. Dùng món, đứng, đi bộ, chạy, ngủ lúc đó đều báo lỗi. Đang thức mà dậy thì báo lỗi.
+- Đang ngủ thì chỉ dậy được, trừ các lệnh để thử thì lúc nào cũng dùng được. Dùng món, đứng, đi bộ, chạy, tập, ngủ, băng lúc đó đều báo lỗi. Đang thức mà dậy thì báo lỗi.
 - Đang đứng mà đứng, đang đi bộ mà đi bộ, đang chạy mà chạy thì vẫn được, không đổi gì, không có sự kiện.
 - Lệnh sai hoặc không làm được: báo lý do, không gì thay đổi.
 
 **Sức khỏe**
 
-- Bộ máy sức khỏe là phần riêng trong Game Core, giữ mọi chỉ số. Nó chỉ nhận hai loại tin: nhân vật đang làm gì, và vừa dùng món gì.
-- Chỉ bộ máy sức khỏe được đổi chỉ số, luôn bằng cách cộng trừ từ mức đang có. Chỉ có ba ngoại lệ được đặt thẳng: lúc tạo nhân vật, lệnh đặt chỉ số và lệnh làm lại.
-- Bốn chỉ số no, khát, sức, hơi, từ 0 đến 100, cao là tốt. Mỗi chỉ số có một thanh. Hơi là sức chạy trước mắt, lên xuống nhanh.
-- Mọi chỉ số của mọi nhân vật đổi cùng lúc, ở mỗi tick. Tốc độ giống nhau cho mọi người. Mỗi chỉ số tính độc lập: no về 0 không làm khát hay sức giảm nhanh hơn.
-- Tốc độ, tính ra điểm mỗi phút:
+- Bộ máy sức khỏe là phần riêng trong Game Core, giữ mọi chỉ số. Nó chỉ nhận bốn loại tin: nhân vật đang làm gì, vừa dùng món gì, giờ trong game, và vết thương, băng bó, cứu.
+- Chỉ bộ máy sức khỏe được đổi chỉ số, luôn bằng cách cộng trừ từ mức đang có. Chỉ có bốn ngoại lệ được đặt thẳng: lúc tạo nhân vật, lúc hồi sinh, lệnh đặt chỉ số và lệnh làm lại.
+- Bốn chỉ số no, khát, sức, hơi, từ 0 đến 100, cao là tốt. Mỗi chỉ số có một thanh. Ba chỉ số nữa, mỡ, cơ, máu, ở [body.md](body.md). Hơi là sức chạy trước mắt, lên xuống nhanh.
+- Mọi chỉ số của mọi nhân vật đổi cùng lúc, ở mỗi tick. 
+- Tốc độ gốc, tính ra điểm mỗi phút. Cơ thể từng người làm nó nhanh hay chậm hơn, xem [body.md](body.md):
 
 | Chỉ số | Đứng | Đi bộ | Chạy | Ngủ |
 | --- | --- | --- | --- | --- |
@@ -79,8 +87,8 @@ stateDiagram-v2
 - Ăn uống là ngấm dần, như tiêu hóa. Dùng một món thì điểm của món vào phần chờ ngấm, rồi mỗi tick ngấm một ít, đều nhau, hết trong số phút ghi ở món đó.
 - Dùng nhiều món thì các món ngấm cùng lúc, mỗi món theo tốc độ của nó.
 - Đang ngấm thì chỉ số vẫn giảm như thường, thanh đổi theo số chênh lệch. Đang ngủ vẫn ngấm.
-- Trong một tick, phần ngấm vào và phần giảm đi gộp thành một số, cộng vào chỉ số, rồi mới chặn ở 0 và 100 một lần. Đã 100 mà vẫn còn đồ đang ngấm thì phần dư mất đi. Sau này phần dư thành mỡ, làm ở feature cơ thể.
-- No, khát hoặc sức bằng 0 thì hiện chữ `tired`. Chỉ để báo, không chặn việc gì. Nhân vật không chết.
+- Trong một tick, phần ngấm vào và phần giảm đi gộp thành một số, cộng vào chỉ số, rồi mới chặn ở 0 và 100 một lần. Đã 100 mà vẫn còn đồ đang ngấm thì phần no dư thành mỡ, phần nước dư mất đi.
+- No, khát, sức bằng 0 thì hiện lần lượt `hungry`, `thirsty`, `tired`. Chỉ để báo, không chặn việc gì. Nhịn quá lâu thì xỉu rồi chết, xem [body.md](body.md).
 
 **Sự kiện**
 
@@ -93,6 +101,7 @@ stateDiagram-v2
 | Hết hơi | Đang chạy mà hơi về 0, tự chuyển sang đi bộ. Đặt hơi thành 0 lúc đang chạy thì tính ở tick tới |
 | Chạm 0 | No, khát hoặc sức đang trên 0 mà về 0, kể cả do lệnh đặt chỉ số |
 | Đặt chỉ số, làm lại | Dùng lệnh để thử |
+| Vết thương, xỉu, chết, vóc dáng, giờ ngủ | Xem [body.md](body.md) |
 
 **Đồ ăn, đồ uống**
 
@@ -127,7 +136,7 @@ stateDiagram-v2
 
 - Thành phố: chợ, nhà và các nơi khác, túi đồ, thoát game thì xỉu, bệnh viện, lục soát. Luật đã chốt nằm ở [foundation.md#in-scope](foundation.md#in-scope).
 - Chơi qua mạng, chat. Bản này server chỉ nhận lệnh từ chính máy đang chạy.
-- Đồng hồ sinh học, vóc dáng, tập gym: feature cơ thể.
+- Đồng hồ sinh học, vóc dáng, tập gym, máu: [body.md](body.md).
 - Xóa hay đổi tên nhân vật.
 - Hình ảnh, tọa độ, từng bước chân: feature client.
 
@@ -142,7 +151,7 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 - [x] Khi gõ lệnh chờ 0 giây, 25 giờ, -5 giây hoặc 1,5 phút, thì báo lỗi.
 - [x] Khi đang chạy và đang ngấm đồ ăn mà chờ 60 phút một lần, hoặc chờ 3600 lần, mỗi lần 1 giây, thì trạng thái và sự kiện y hệt nhau.
 - [x] Khi tốc độ trong cấu hình là 60 và vừa mở thế giới mới, thì sau 2 giây thật đồng hồ là `Day 1, 07:00`, khát 79.
-- [x] Khi đặt 20 tick mỗi giây, thì sau 20 phút các chỉ số và đồng hồ y như khi đặt 1 tick mỗi giây.
+- [x] Khi đặt 20 tick mỗi giây, no 50 và ăn phở, thì sau 20 phút các chỉ số và đồng hồ y như khi đặt 1 tick mỗi giây. Lúc cơ thể đang đổi thì lệch chút ít, xem [body.md](body.md).
 
 **Lệnh để thử**
 
@@ -170,13 +179,13 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 - [x] Khi chạy test cho bộ máy sức khỏe mà không tạo thế giới, thì vẫn chạy được. Khi nó import phần khác của Game Core, thì CI báo lỗi.
 - [x] Khi chờ 20 phút từ lúc mới tạo, thì no 75, khát 70, sức 75.
 - [x] Khi sức 50 mà ngủ, thì sau 2 phút là 51, sau 4 phút là 52. Dậy lúc đó thì sức là 52.
-- [ ] Khi sức 50 mà ngủ rồi chờ 60 phút, thì sức 84, no giảm 15, khát giảm 30.
+- [x] Khi sức 50 mà ngủ rồi chờ 60 phút, thì sức 84, no giảm 15, khát giảm 30.
 - [x] Khi ngủ rồi dậy ngay, thì không chỉ số nào đổi.
 - [x] Khi sức 100 mà ngủ rồi chờ 60 phút, thì sức vẫn 100.
 - [x] Khi vừa tạo mà chạy 60 giây, thì hơi 40, khát 79. Đứng lại 60 giây thì hơi 70.
 - [x] Khi vừa tạo mà chạy 99 giây, thì hơi 1, vẫn đang chạy. Thêm 1 giây thì hơi 0, đang đi bộ, có sự kiện hết hơi. Chạy lúc đó thì báo lỗi.
 - [x] Khi vừa tạo mà đi bộ 20 giây, thì hơi 99.
-- [x] Khi chờ 24 giờ từ lúc mới tạo, thì no, khát, sức dừng ở 0, hơi 100, hiện `tired` và vẫn dùng món, ngủ, chạy được.
+- [x] Khi no, khát, sức bằng 0, thì hiện `hungry`, `thirsty`, `tired` và vẫn dùng món, ngủ, chạy được.
 
 **Đồ ăn, đồ uống**
 
@@ -217,11 +226,13 @@ classDiagram
   }
   class Character {
     id, name: mã, tên
-    activity: stand, walk, run, sleep
+    activity: stand, walk, run, sleep, train
+    life: alive, unconscious, dead
     body: Body
   }
   class Body {
-    food, water, energy, stamina: số phần, 0 đến 1440000
+    food, water, energy, stamina, fat, muscle, blood: số phần, 0 đến 1440000000
+    injuries, dry, rhythm: xem body.md
   }
   class Digesting {
     item: mã món
@@ -233,7 +244,7 @@ classDiagram
   Body "1" --> "*" Digesting
 ```
 
-- Một điểm là 14400 phần. Chỉ cộng trừ số phần nguyên.
+- Một điểm là 14400000 phần. Chỉ cộng trừ số phần nguyên.
 - Thời gian đếm bằng phần 1/20 giây. Một tick dài 20 chia `tick_rate` phần đó. Đổi `tick_rate` thì file lưu cũ vẫn đúng.
 - Đồng hồ game tính từ `time` và cài đặt: phút trong game = giờ bắt đầu + `time` x 24 chia (20 x `day_minutes`), bỏ phần lẻ. Không lưu riêng. Đổi bất kỳ mục nào trong `[clock]` với file lưu cũ thì ngày, giờ, ngày đêm tính lại hết theo cài đặt mới.
 - Phần đã ngấm = tổng số phần × `elapsed` / `duration`, chia nguyên, bỏ lẻ. Một tick ngấm phần đã ngấm sau tick trừ phần đã ngấm trước tick. Không lưu tốc độ làm tròn, nên món nào cũng ngấm hết đúng số phút, chia tick kiểu nào cũng ra một kết quả. Tổng số phần và `duration` lưu kèm món đang ngấm, nên sửa file cấu hình không đổi món đã ăn.
@@ -246,7 +257,7 @@ classDiagram
 | `parseSettings(data)` | Kiểm cài đặt server đã đọc từ file. Trả dữ liệu, hoặc lỗi kèm chỗ sai |
 | `parseItems(tables)` | Nhận các dòng của từng bảng, như `items` và `consumables`, kiểm rồi ghép tính năng vào món. Trả danh sách món, hoặc lỗi kèm bảng, dòng, cột. Dạng của món ở [database.md](database.md) |
 | `clock(world, settings)` | Ngày, giờ phút, ban ngày hay ban đêm |
-| `apply(world, items, command)` | Chạy một lệnh, gồm cả tạo nhân vật. Trả thế giới mới và sự kiện, hoặc mã lỗi |
+| `apply(world, rules, command)` | `rules` là danh sách món và cài đặt đồng hồ. Chạy một lệnh, gồm cả tạo nhân vật. Trả thế giới mới và sự kiện, hoặc mã lỗi |
 | `advance(world, settings, ticks)` | Chạy tick. Trả thế giới mới và sự kiện |
 | `decode(data)` | Nhận dữ liệu đọc từ file lưu, kiểm từng trường, trả thế giới hoặc chỗ sai. Cách lưu ở [database.md](database.md) |
 
@@ -260,13 +271,13 @@ Mẫu viết, áp dụng cho mọi union:
 ```ts
 type CharacterCommand =
 	| { kind: "consume"; item: string }
-	| { kind: "move"; to: "stand" | "walk" | "run" }
+	| { kind: "move"; to: "stand" | "walk" | "run" | "train" }
 	| { kind: "sleep" }
 	| { kind: "wake" }
 	| { kind: "set"; stat: Stat; points: number }
 	| { kind: "reset" };
 
-function applyAwake(character: Character, items: Items, command: CharacterCommand): Result {
+function actAwake(character: Character, items: Items, command: CharacterCommand): Result {
 	switch (command.kind) {
 		case "consume":
 			return consume(character, items, command.item);
@@ -278,7 +289,7 @@ function applyAwake(character: Character, items: Items, command: CharacterComman
 			return fail("already-awake");
 		case "set":
 		case "reset":
-			return applyDev(character, command);
+			return actDev(character, command);
 		default:
 			return unreachable(command); // param type is never: a missed kind fails type check
 	}
@@ -289,20 +300,13 @@ function applyAwake(character: Character, items: Items, command: CharacterComman
 
 | Hàm | Việc |
 | --- | --- |
-| `newBody()` | No, khát, sức 80, hơi 100, không có gì chờ ngấm |
+| `newBody()` | Cơ thể lúc đầu, không có gì chờ ngấm |
 | `setStat(body, stat, points)` | Đặt thẳng một chỉ số, cho lệnh để thử |
 | `consume(body, item)` | Thêm món vào phần chờ ngấm, hoặc báo đã đủ |
-| `step(body, activity, units)` | Chạy một tick dài `units` phần 1/20 giây: ngấm, cộng trừ, rồi chặn ở 0 và 100 |
-| `gauges(body, activity, units)` | Cho từng chỉ số: số trên thanh, chiều, số chính xác, tốc độ, số còn chờ ngấm |
+| `step(body, moment, units)` | Chạy một tick dài `units` phần 1/20 giây: ngấm, cộng trừ, rồi chặn ở 0 và 100. `moment` là hoạt động, phút trong game, có đang được cứu không |
+| `gauges(body, moment, units)` | Cho từng chỉ số: số trên thanh, chiều, số chính xác, tốc độ, số còn chờ ngấm |
 
-Tốc độ nằm trong một bảng, tính bằng số phần mỗi 1/20 giây. Feature cơ thể sau này nhân thêm hệ số từng người vào bảng này:
-
-| Chỉ số | Đứng | Đi bộ | Chạy | Ngủ |
-| --- | --- | --- | --- | --- |
-| No | -3 | -3 | -6 | -3 |
-| Khát | -6 | -6 | -12 | -6 |
-| Sức | -3 | -3 | -6 | +6 |
-| Hơi | +360 | -36 | -720 | +360 |
+Tốc độ gốc nằm trong một bảng ở [rates.ts](../core/src/health/rates.ts), viết bằng điểm mỗi phút như bảng ở [In scope](#in-scope). Phần trăm của từng người nhân vào đó, rồi mới đổi ra số phần nguyên mỗi 1/20 giây.
 
 - `advance` lặp từng tick. Không nhân gộp nhiều tick, vì hoạt động đổi giữa chừng khi hết hơi, và chặn sát 0 hay 100 sẽ ra kết quả khác.
 
@@ -321,7 +325,7 @@ Tốc độ nằm trong một bảng, tính bằng số phần mỗi 1/20 giây.
 ### Decisions
 
 - **Chia thư mục theo lĩnh vực, như bounded context của DDD.** Why: túi đồ, đồ đạc, nơi chốn sắp vào, mỗi thứ có một chỗ riêng và không dính nhau. Rejected: DDD đầy đủ, có class Entity, Repository và ba tầng thư mục trong từng phần, vì code còn nhỏ, thêm nhiều file mà luật không rõ hơn.
-- **Chỉ số lưu bằng số nguyên, 14400 phần mỗi điểm.** Why: cộng số nguyên không có sai số, nên chờ một lần hay chia nhỏ đều ra y hệt. 14400 đủ để mọi tốc độ trong bảng là số nguyên ở cả 20 tick mỗi giây. Rejected: số thực, vì sai số cộng dồn làm hai cách chờ lệch nhau.
+- **Chỉ số lưu bằng số nguyên, 14400000 phần mỗi điểm.** Why: cộng số nguyên không có sai số, nên chờ một lần hay chia nhỏ đều ra y hệt. Số này đủ lớn để 0,5% của tốc độ nhỏ nhất vẫn là số nguyên ở cả 20 tick mỗi giây. Rejected: số thực, vì sai số cộng dồn làm hai cách chờ lệch nhau.
 - **Chưa có túi và nơi chốn.** Why: An cần kiểm cơ chế sinh học trước. Giá phải trả: feature thành phố sẽ đổi dạng file lưu, phải kèm một bước nâng cấp, xem [database.md](database.md).
 - **Một lệnh dùng món, dữ liệu quyết định tác dụng.** Why: thêm món vừa no vừa đỡ khát không phải sửa code. Rejected: hai luật ăn và uống riêng, vì cơ chế giống nhau.
 - **Trả thế giới mới, không sửa cái cũ.** Why: lệnh lỗi chắc chắn không làm đổi gì, và test dễ so sánh. Rejected: sửa tại chỗ, nhanh hơn nhưng lỗi giữa chừng để lại trạng thái dở. Xem lại khi có số đo thật với nhiều người.

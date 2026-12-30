@@ -45,7 +45,15 @@ export function makeFolder(settings = SETTINGS) {
 
 export type Tables = Readonly<Record<string, readonly unknown[]>>;
 
-const TABLES = ["items", "consumables", "world", "characters", "digesting"];
+const TABLES = [
+	"items",
+	"consumables",
+	"world",
+	"characters",
+	"character_vitals",
+	"injuries",
+	"digesting",
+];
 
 // Every row of every table, read the way any SQLite tool would.
 export function readTables(path: string): Tables {

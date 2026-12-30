@@ -5,13 +5,14 @@ import {
 	type CharacterCommand,
 	type Command,
 	clock,
-	gauges,
+	conditions,
+	currentGauges,
 	type Item,
 	isIntegerBetween,
-	isTired,
 	MAX_SPEED,
+	physique,
+	type Rules,
 	type Settings,
-	unitsPerTick,
 	unreachable,
 	type World,
 	type WorldEvent,
@@ -63,10 +64,14 @@ export function openGame(
 	if (world.characters.length > 0) {
 		return { game, fresh: [] };
 	}
-	const result = apply(world, items, {
-		kind: "create",
-		name: settings.mainCharacter,
-	});
+	const result = apply(
+		world,
+		{ items, settings },
+		{
+			kind: "create",
+			name: settings.mainCharacter,
+		},
+	);
 	return result.kind === "ok"
 		? commit(game, result)
 		: { game, fresh: [] };
@@ -143,7 +148,7 @@ function viewBodies(game: Game, chars: readonly CharRef[]): Response {
 		if (found.kind === "error") {
 			return found;
 		}
-		bodies.push(toBodyView(found.character, game.settings));
+		bodies.push(toBodyView(found.character, game));
 	}
 	return {
 		kind: "bodies",
@@ -197,7 +202,10 @@ function filterEvents(
 }
 
 function create(game: Game, name: string): Handled {
-	const result = apply(game.world, game.items, { kind: "create", name });
+	const result = apply(game.world, rulesOf(game), {
+		kind: "create",
+		name,
+	});
 	if (result.kind === "error") {
 		return refuse(game, result.error);
 	}
@@ -221,7 +229,7 @@ function act(game: Game, char: CharRef, command: CharacterCommand): Handled {
 	}
 	const { id } = found.character;
 	const full: Command = { kind: "character", id, command };
-	const result = apply(game.world, game.items, full);
+	const result = apply(game.world, rulesOf(game), full);
 	if (result.kind === "error") {
 		return refuse(game, result.error);
 	}
@@ -324,18 +332,24 @@ function findCharacter(game: Game, char: CharRef): Found {
 		: { kind: "ok", character };
 }
 
-function toCharacterView({ id, name, activity }: Character): CharacterView {
-	return { id, name, activity };
+function rulesOf({ items, settings }: Game): Rules {
+	return { items, settings };
 }
 
-function toBodyView(character: Character, settings: Settings): BodyView {
+function toCharacterView(character: Character): CharacterView {
+	const { id, name, activity, life } = character;
+	return { id, name, activity, life };
+}
+
+function toBodyView(character: Character, game: Game): BodyView {
+	const { body } = character;
+	const { world, settings } = game;
 	return {
 		...toCharacterView(character),
-		tired: isTired(character.body),
-		gauges: gauges(
-			character.body,
-			character.activity,
-			unitsPerTick(settings),
-		),
+		physique: physique(body),
+		conditions: conditions(body),
+		sleepStart: body.rhythm.start,
+		gauges: currentGauges(character, world.time, settings),
+		injuries: body.injuries,
 	};
 }

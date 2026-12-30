@@ -2,122 +2,34 @@ import { expect, test } from "vitest";
 import {
 	advance,
 	apply,
-	type Character,
 	type CharacterCommand,
 	clock,
-	createWorld,
 	decode,
-	type Item,
-	PARTS_PER_POINT,
 	parseItems,
 	parseSettings,
-	type Settings,
-	type Stat,
 	type World,
 	type WorldEvent,
 } from "../src/index.ts";
+import {
+	act,
+	character,
+	create,
+	createError,
+	eat,
+	errorOf,
+	food,
+	fresh,
+	kinds,
+	move,
+	points,
+	RULES,
+	SLOW,
+	set,
+	settings,
+	wait,
+} from "./harness.ts";
 
-function food(
-	code: string,
-	name: string,
-	points: { food?: number; water?: number },
-	minutes: number,
-): Item {
-	const ability = {
-		kind: "consumable",
-		food: 0,
-		water: 0,
-		...points,
-		minutes,
-	} as const;
-	return { code, name, kind: "food", abilities: [ability] };
-}
-
-const ITEMS: readonly Item[] = [
-	food("banh-mi", "Bánh mì", { food: 30 }, 15),
-	food("pho", "Phở", { food: 40 }, 20),
-	food("nuoc-loc", "Nước lọc", { water: 30 }, 5),
-	food("tra-da", "Trà đá", { water: 25 }, 5),
-	food("sua-dau-nanh", "Sữa đậu nành", { food: 10, water: 30 }, 10),
-	{ code: "ghe", name: "Ghế", kind: "food", abilities: [] },
-];
-const SLOW = { tickRate: 1 };
 const MINUTE = 60;
-
-function settings(data: object = {}): Settings {
-	const result = parseSettings({ tick_rate: 1, ...data });
-	if (result.kind === "error") {
-		throw new Error(result.error.where);
-	}
-	return result.value;
-}
-
-function create(world: World, name: string): World {
-	const result = apply(world, ITEMS, { kind: "create", name });
-	if (result.kind === "error") {
-		throw new Error(result.error.kind);
-	}
-	return result.world;
-}
-
-function act(world: World, command: CharacterCommand, id = "na"): World {
-	const result = apply(world, ITEMS, { kind: "character", id, command });
-	if (result.kind === "error") {
-		throw new Error(result.error.kind);
-	}
-	return result.world;
-}
-
-function errorOf(world: World, command: CharacterCommand): string {
-	const result = apply(world, ITEMS, {
-		kind: "character",
-		id: "na",
-		command,
-	});
-	return result.kind === "error" ? result.error.kind : "none";
-}
-
-function createError(world: World, name: string): string {
-	const result = apply(world, ITEMS, { kind: "create", name });
-	return result.kind === "error" ? result.error.kind : "none";
-}
-
-function wait(world: World, seconds: number): World {
-	return advance(world, SLOW, seconds).world;
-}
-
-function character(world: World, id = "na"): Character {
-	const found = world.characters.find((entry) => entry.id === id);
-	if (found === undefined) {
-		throw new Error(id);
-	}
-	return found;
-}
-
-function points(world: World, stat: Stat, id = "na"): number {
-	return character(world, id).body[stat] / PARTS_PER_POINT;
-}
-
-function set(world: World, stats: Partial<Record<Stat, number>>): World {
-	return Object.entries(stats).reduce(
-		(next, [stat, value]) =>
-			act(next, {
-				kind: "set",
-				stat: stat as Stat,
-				points: value,
-			}),
-		world,
-	);
-}
-
-const kinds = (events: readonly WorldEvent[]) =>
-	events.map((event) => event.body.kind);
-const eat = (item: string): CharacterCommand => ({ kind: "consume", item });
-const move = (to: "stand" | "walk" | "run"): CharacterCommand => ({
-	kind: "move",
-	to,
-});
-const fresh = create(createWorld(), "Na");
 
 test("clock: two real seconds are one game minute, 24 minutes reach night", () => {
 	const at = (seconds: number, data?: object) =>
@@ -180,11 +92,11 @@ test.each([
 	expect({ world, events }).toEqual(once);
 });
 
-test("20 ticks a second for 20 minutes equals 1 tick a second", () => {
-	const start = act(fresh, eat("pho"));
-	expect(advance(start, { tickRate: 20 }, 24000).world).toEqual(
-		wait(start, 1200),
-	);
+test("20 ticks a second equal 1 tick a second while rates stay the same", () => {
+	const start = act(set(fresh, { food: 50 }), eat("pho"));
+	expect(
+		advance(start, settings({ tick_rate: 20 }), 24000).world,
+	).toEqual(wait(start, 1200));
 });
 
 test("setting a stat changes only that stat, and rejects bad points", () => {
@@ -221,7 +133,7 @@ test("reaching 0 is one event, also when set to 0 by hand", () => {
 		stat: "water",
 		points: 0,
 	};
-	const result = apply(set(fresh, { water: 5 }), ITEMS, {
+	const result = apply(set(fresh, { water: 5 }), RULES, {
 		kind: "character",
 		id: "na",
 		command,
@@ -298,6 +210,9 @@ test("a later character starts its own countdown", () => {
 });
 
 const COMMANDS: Readonly<Record<string, CharacterCommand>> = {
+	train: move("train"),
+	bandage: { kind: "bandage", injury: 1 },
+	revive: { kind: "revive" },
 	consume: eat("nuoc-loc"),
 	stand: move("stand"),
 	walk: move("walk"),
@@ -308,6 +223,9 @@ const COMMANDS: Readonly<Record<string, CharacterCommand>> = {
 	reset: { kind: "reset" },
 };
 const AWAKE = {
+	train: "train",
+	bandage: "unknown-injury",
+	revive: "not-unconscious",
 	stand: "stand",
 	walk: "walk",
 	run: "run",
@@ -316,6 +234,9 @@ const AWAKE = {
 	reset: "stand",
 };
 const ASLEEP = {
+	train: "asleep",
+	bandage: "asleep",
+	revive: "not-unconscious",
 	consume: "asleep",
 	stand: "asleep",
 	walk: "asleep",
@@ -329,12 +250,13 @@ test.each([
 	["stand", { consume: "stand", set: "stand", ...AWAKE }],
 	["walk", { consume: "walk", set: "walk", ...AWAKE }],
 	["run", { consume: "run", set: "run", ...AWAKE }],
+	["train", { consume: "train", set: "train", ...AWAKE }],
 	["sleep", ASLEEP],
 ])("every command while %s", (from, expected) => {
 	const start = act(fresh, COMMANDS[from] ?? move("stand"));
 	const outcomes = Object.entries(COMMANDS).map(([name, command]) => {
 		const before = structuredClone(start);
-		const result = apply(start, ITEMS, {
+		const result = apply(start, RULES, {
 			kind: "character",
 			id: "na",
 			command,
@@ -349,11 +271,11 @@ test.each([
 	expect(Object.fromEntries(outcomes)).toEqual(expected);
 });
 
-test.each(["stand", "walk", "run"] as const)(
+test.each(["stand", "walk", "run", "train"] as const)(
 	"%s again: no error, no event",
 	(to) => {
 		const world = act(fresh, move(to));
-		const again = apply(world, ITEMS, {
+		const again = apply(world, RULES, {
 			kind: "character",
 			id: "na",
 			command: move(to),
@@ -433,7 +355,7 @@ test("food keeps digesting in sleep", () => {
 });
 
 test("at 0 for everything you can still eat, run and sleep", () => {
-	const world = wait(fresh, 86400);
+	const world = set(fresh, { food: 0, water: 0, energy: 0 });
 	for (const command of [
 		eat("pho"),
 		move("run"),
@@ -563,3 +485,15 @@ test.each([
 		});
 	},
 );
+
+test("an hour of sleep from 06:00 crosses one night: energy 84", () => {
+	const slept = wait(
+		act(set(fresh, { energy: 50 }), { kind: "sleep" }),
+		60 * MINUTE,
+	);
+	expect([
+		points(slept, "energy"),
+		points(slept, "food"),
+		points(slept, "water"),
+	]).toEqual([84, 65, 50]);
+});

@@ -6,6 +6,8 @@ export {
 	BODY_PARTS,
 	type BodyPart,
 	bandage,
+	bleedOf,
+	type Care,
 	HEAL_UNITS,
 	type Injury,
 	MAX_BLEED,

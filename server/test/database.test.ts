@@ -1,7 +1,14 @@
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { apply, createWorld, type Item, type World } from "@city/core";
+import { DatabaseSync } from "node:sqlite";
+import {
+	apply,
+	createWorld,
+	type Item,
+	parseSettings,
+	type World,
+} from "@city/core";
 import { expect, test } from "vitest";
 import { openSave, type SaveFile } from "../src/storage/database.ts";
 import { MIGRATIONS } from "../src/storage/migrations.ts";
@@ -20,6 +27,12 @@ function food(code: string, points: number): Item {
 
 const PHO = [food("pho", 40)];
 
+const settings = parseSettings({});
+if (settings.kind === "error") {
+	throw new Error(settings.error.where);
+}
+const RULES = { items: PHO, settings: settings.value };
+
 function open(
 	path: string,
 	items: readonly Item[] = PHO,
@@ -34,12 +47,12 @@ function open(
 
 function worldOf(...names: readonly string[]): World {
 	return names.reduce((world, name) => {
-		const made = apply(world, PHO, { kind: "create", name });
+		const made = apply(world, RULES, { kind: "create", name });
 		if (made.kind === "error") {
 			throw new Error(made.error.kind);
 		}
 		const id = made.world.characters.at(-1)?.id ?? "";
-		const ate = apply(made.world, PHO, {
+		const ate = apply(made.world, RULES, {
 			kind: "character",
 			id,
 			command: { kind: "consume", item: "pho" },
@@ -103,4 +116,129 @@ test("a failed upgrade leaves the old version whole", () => {
 	expect(openSave(path, PHO, [...MIGRATIONS, bad]).kind).toBe("error");
 	expect(readFileSync(path)).toEqual(before);
 	open(path).close();
+});
+
+test("a file of version 1 opens: old stats and meals kept, the rest like new", () => {
+	const path = makePath();
+	const db = new DatabaseSync(path);
+	db.exec(MIGRATIONS[0] ?? "");
+	db.exec(`
+		PRAGMA application_id = ${0x63697479};
+		PRAGMA user_version = 1;
+		UPDATE world SET time = 1000;
+		INSERT INTO characters VALUES
+			('na', 0, 'Na', 'sleep', 14401, 0, 720000, 1440000);
+		INSERT INTO digesting VALUES
+			('na', 0, 'pho', 576000, 0, 24000, 7);
+	`);
+	db.close();
+	const file = open(path);
+	expect(file.world).toEqual({
+		time: 1000,
+		characters: [
+			{
+				id: "na",
+				name: "Na",
+				activity: "sleep",
+				life: { kind: "alive" },
+				body: {
+					food: 14_401_000,
+					water: 0,
+					energy: 720_000_000,
+					stamina: 1_440_000_000,
+					fat: 432_000_000,
+					muscle: 432_000_000,
+					blood: 1_440_000_000,
+					digesting: [
+						{
+							item: "pho",
+							food: 576_000_000,
+							water: 0,
+							duration: 24000,
+							elapsed: 7,
+						},
+					],
+					injuries: [],
+					dry: 0,
+					rhythm: {
+						start: 1320,
+						asleepAt: null,
+						shiftedAt: null,
+					},
+				},
+			},
+		],
+	});
+	expect(file.store.save(file.world).kind).toBe("ok");
+	file.close();
+});
+
+test("injuries, fainting, death and the sleep window come back as saved", () => {
+	const path = makePath();
+	const file = open(path);
+	const made = worldOf("Na", "Mận", "Bà Tư");
+	const [na, man, tu] = made.characters;
+	if (na === undefined || man === undefined || tu === undefined) {
+		throw new Error("missing");
+	}
+	const world: World = {
+		time: 5000,
+		characters: [
+			{
+				...na,
+				activity: "sleep",
+				body: {
+					...na.body,
+					dry: 40,
+					rhythm: {
+						start: 5,
+						asleepAt: 400,
+						shiftedAt: 300,
+					},
+				},
+			},
+			{
+				...man,
+				life: {
+					kind: "unconscious",
+					since: 4000,
+					cause: "blood-loss",
+					aided: true,
+				},
+				body: {
+					...man.body,
+					injuries: [
+						{
+							id: 2,
+							part: "left-arm",
+							bleed: 3,
+							care: { kind: "open" },
+						},
+						{
+							id: 5,
+							part: "head",
+							bleed: 20,
+							care: {
+								kind: "bandaged",
+								left: 77,
+							},
+						},
+					],
+				},
+			},
+			{
+				...tu,
+				life: {
+					kind: "dead",
+					since: 4900,
+					cause: "hunger",
+				},
+			},
+		],
+	};
+	expect(file.store.save(world).kind).toBe("ok");
+	file.close();
+	const again = open(path);
+	expect(again.world).toEqual(world);
+	again.close();
 });

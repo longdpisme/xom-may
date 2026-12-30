@@ -36,7 +36,8 @@ async function startError(folder: Folder): Promise<string> {
 
 test("a new world: city.db holds every item, Na, and says so to any tool", async () => {
 	const city = await openCity();
-	const { items, consumables, characters } = readTables(city.folder.save);
+	const tables = readTables(city.folder.save);
+	const { items, consumables, characters } = tables;
 	expect(items).toHaveLength(6);
 	expect(consumables).toContainEqual({
 		code: "sua-dau-nanh",
@@ -44,8 +45,9 @@ test("a new world: city.db holds every item, Na, and says so to any tool", async
 		water_points: 30,
 		minutes: 10,
 	});
-	expect(characters).toMatchObject([
-		{ id: "na", name: "Na", food_parts: 80 * 14400 },
+	expect(characters).toMatchObject([{ id: "na", name: "Na" }]);
+	expect(tables.character_vitals).toMatchObject([
+		{ character_id: "na", food_parts: 80 * 14_400_000 },
 	]);
 });
 
@@ -219,7 +221,16 @@ test("a database of another program is refused and stays untouched", async () =>
 });
 
 test.each([
-	"UPDATE characters SET food_parts = -1",
+	"UPDATE character_vitals SET food_parts = -1",
+	"DELETE FROM character_vitals",
+	"UPDATE characters SET life = 'dead'",
+	"UPDATE characters SET life_cause = 'thirst'",
+	"UPDATE characters SET life_since = 0",
+	"UPDATE characters SET sleep_start = 1440",
+	"UPDATE characters SET asleep_at = 5",
+	"INSERT INTO injuries VALUES ('na', 1, 'tail', 5, NULL)",
+	"INSERT INTO injuries VALUES ('na', 1, 'head', 21, NULL)",
+	"INSERT INTO injuries VALUES ('na', 1, 'head', 5, 0)",
 	"UPDATE characters SET activity = 'fly'",
 	"UPDATE digesting SET elapsed = duration",
 	"UPDATE world SET time = -1",

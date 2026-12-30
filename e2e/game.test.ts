@@ -30,14 +30,18 @@ test("new world: Na standing, clock at day 1, 06:00", async () => {
 	expect(lines(body)).toEqual([
 		"Day 1, 06:00, daytime",
 		"Na, standing",
+		"average, sleep window 22:00-06:00",
 		"Food    ████████████████░░░░ 80 falling",
 		"Water   ████████████████░░░░ 80 falling",
 		"Energy  ████████████████░░░░ 80 falling",
 		"Stamina ████████████████████ 100 steady",
+		"Fat     ██████░░░░░░░░░░░░░░ 30 steady",
+		"Muscle  ██████░░░░░░░░░░░░░░ 30 steady",
+		"Blood   ████████████████████ 100 steady",
 	]);
 });
 
-test("water 70 standing shows a falling bar, 0 shows still and tired", async () => {
+test("water 70 standing shows a falling bar, 0 shows still and thirsty", async () => {
 	const city = await openCity();
 	await city.game("body", "set", "water", "70");
 	expect((await city.game("body")).out).toContain(
@@ -46,7 +50,7 @@ test("water 70 standing shows a falling bar, 0 shows still and tired", async () 
 	await city.game("body", "set", "water", "0");
 	const { out } = await city.game("body");
 	expect(out).toContain("Water   ░░░░░░░░░░░░░░░░░░░░ 0 steady\n");
-	expect(out).toContain("Na, standing, tired\n");
+	expect(out).toContain("Na, standing\naverage, thirsty, sleep");
 });
 
 test("speed 60 in settings: two real seconds later it is 07:00 and water 79", async () => {
@@ -119,7 +123,7 @@ test("git-like selection: remembered per world, --char does not change it", asyn
 	await city.game("char", "walk", "--char", "na");
 	const both = await city.game("body", "--char", "na,man");
 	expect(both.out).toMatch(
-		/Na, walking\n(?:(?!digesting).)*\nWater[\s\S]*Mận, standing\n.*digesting 30/,
+		/Na, walking\n.*\n(?:(?!digesting).)*\nWater[\s\S]*Mận, standing\n.*\n.*digesting 30/,
 	);
 	expect((await other.game("time")).code).toBe(0);
 	for (const bad of [
@@ -192,7 +196,7 @@ test("restart keeps everything, fractions and meals included", async () => {
 	const again = await openCity(city.folder);
 	expect(readTables(again.folder.save)).toEqual(before);
 	expect((await again.game("body")).out).toMatch(
-		/Na, running\nFood .*digesting 40/,
+		/Na, running\n.*\nFood .*digesting 40/,
 	);
 });
 
@@ -292,6 +296,7 @@ test("the log file has every event in order, and a restart appends", async () =>
 		time: "06:50",
 		char: "na",
 		kind: "out-of-stamina",
+		to: "walk",
 	});
 });
 

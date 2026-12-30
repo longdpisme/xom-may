@@ -1,4 +1,10 @@
-import { type CharacterCommand, STATS, type Stat } from "@city/core";
+import {
+	BODY_PARTS,
+	type BodyPart,
+	type CharacterCommand,
+	STATS,
+	type Stat,
+} from "@city/core";
 
 // chars: ids typed with --char.
 // Empty means the selected character, or everyone for events.
@@ -18,6 +24,7 @@ export type Action =
 	| { kind: "list-characters" }
 	| { kind: "use"; id: string }
 	| { kind: "act"; char: string | null; command: CharacterCommand }
+	| { kind: "list-injuries"; char: string | null }
 	| { kind: "list-items" }
 	| { kind: "speed"; speed: number }
 	| { kind: "pause" }
@@ -50,11 +57,15 @@ export type ParseError =
 				| "item"
 				| "stat"
 				| "points"
+				| "injury"
+				| "part"
+				| "bleed"
 				| "speed"
 				| "duration";
 	  }
 	| { kind: "too-many-words"; word: string }
 	| { kind: "bad-stat"; text: string }
+	| { kind: "bad-part"; text: string }
 	| { kind: "bad-number"; text: string }
 	| { kind: "bad-duration"; text: string };
 
@@ -253,15 +264,35 @@ function parseChar(
 		case "stand":
 		case "walk":
 		case "run":
+		case "train":
 			return exactly(rest, 0, () =>
 				act(options, { kind: "move", to: verb }),
 			);
 		case "sleep":
 		case "wake":
 		case "reset":
+		case "revive":
 			return exactly(rest, 0, () =>
 				act(options, { kind: verb }),
 			);
+		case "injuries":
+			return exactly(rest, 0, () =>
+				forOne(options, (char) => ({
+					kind: "list-injuries",
+					char,
+				})),
+			);
+		case "bandage":
+			return withWord(rest, "injury", (text) =>
+				withInteger(text, (injury) =>
+					act(options, {
+						kind: "bandage",
+						injury,
+					}),
+				),
+			);
+		case "hurt":
+			return parseHurt(rest, options);
 		default:
 			return unknown(["char", verb]);
 	}
@@ -332,11 +363,36 @@ function parseSet(rest: readonly string[], options: Options): ParseResult {
 	);
 }
 
+function parseHurt(rest: readonly string[], options: Options): ParseResult {
+	const [part, bleed] = rest;
+	if (part === undefined) {
+		return fail({ kind: "missing", what: "part" });
+	}
+	if (!isBodyPart(part)) {
+		return fail({ kind: "bad-part", text: part });
+	}
+	if (bleed === undefined) {
+		return fail({ kind: "missing", what: "bleed" });
+	}
+	return exactly(rest, 2, () =>
+		withInteger(bleed, (value) =>
+			act(options, { kind: "hurt", part, bleed: value }),
+		),
+	);
+}
+
 function act(options: Options, command: CharacterCommand): ParseResult {
+	return forOne(options, (char) => ({ kind: "act", char, command }));
+}
+
+function forOne(
+	options: Options,
+	action: (char: string | null) => Action,
+): ParseResult {
 	const [char = null, ...others] = options.chars;
 	return others.length > 0
 		? fail({ kind: "one-character-only" })
-		: ok({ kind: "act", char, command });
+		: ok(action(char));
 }
 
 function exactly(
@@ -368,6 +424,10 @@ function withInteger(
 	return INTEGER_PATTERN.test(text)
 		? next(Number(text))
 		: fail({ kind: "bad-number", text });
+}
+
+function isBodyPart(text: string): text is BodyPart {
+	return BODY_PARTS.some((part) => part === text);
 }
 
 function isStat(text: string): text is Stat {

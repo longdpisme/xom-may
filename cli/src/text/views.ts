@@ -1,17 +1,24 @@
 import {
+	bleedOf,
 	type Clock,
 	consumableOf,
 	type Gauge,
+	type Injury,
 	type Item,
 	type Trend,
 	toWholePoints,
+	UNITS_PER_MINUTE,
+	unreachable,
 } from "@city/core";
 import type { BodyView, CharacterView } from "@city/protocol";
 import {
 	ACTIVITY_LABELS,
+	CAUSE_LABELS,
 	dayTimeText,
+	PART_LABELS,
 	padName,
 	STAT_LABELS,
+	sleepWindowText,
 	statName,
 } from "@city/protocol";
 import { barText } from "./bar.ts";
@@ -24,16 +31,58 @@ const TREND_LABELS: Readonly<Record<Trend, string>> = {
 };
 const LABEL_WIDTH = 7;
 
-export function stateText(body: BodyView): string {
-	const activity = ACTIVITY_LABELS[body.activity];
-	return body.tired ? `${activity}, tired` : activity;
+export function stateText({ activity, life }: CharacterView): string {
+	switch (life.kind) {
+		case "alive":
+			return ACTIVITY_LABELS[activity];
+		case "unconscious":
+			return `unconscious from ${CAUSE_LABELS[life.cause]}`;
+		case "dead":
+			return `dead from ${CAUSE_LABELS[life.cause]}`;
+		default:
+			return unreachable(life);
+	}
+}
+
+export function signsText(body: BodyView): string {
+	return [body.physique, ...body.conditions].join(", ");
+}
+
+export function windowText(body: BodyView): string {
+	return `sleep window ${sleepWindowText(body.sleepStart)}`;
 }
 
 export function bodyLines(body: BodyView): readonly string[] {
+	const { life } = body;
+	const aided = life.kind === "unconscious" && life.aided;
 	return [
-		`${body.name}, ${stateText(body)}`,
+		`${body.name}, ${stateText(body)}${aided ? ", receiving first aid" : ""}`,
+		`${signsText(body)}, ${windowText(body)}`,
 		...body.gauges.map(gaugeLine),
+		...body.injuries.map(injuryLine),
 	];
+}
+
+export function injuryListLines(body: BodyView): readonly string[] {
+	return body.injuries.length > 0
+		? body.injuries.map(injuryLine)
+		: [`${body.name}: no injuries.`];
+}
+
+function injuryLine(injury: Injury): string {
+	const { id, part, care } = injury;
+	const start = `Injury ${id}: ${PART_LABELS[part]}`;
+	const bleeding = `bleeding ${bleedOf(injury)}/min`;
+	switch (care.kind) {
+		case "open":
+			return `${start}, ${bleeding}`;
+		case "bandaged": {
+			const minutes = Math.ceil(care.left / UNITS_PER_MINUTE);
+			return `${start}, bandaged, ${bleeding}, heals in ${minutes} min`;
+		}
+		default:
+			return unreachable(care);
+	}
 }
 
 function gaugeLine(gauge: Gauge): string {
@@ -60,6 +109,7 @@ export function bodyLogLine(clock: Clock, body: BodyView): string {
 		dayTimeText(clock),
 		padName(body.name),
 		stateText(body),
+		signsText(body),
 		...gauges,
 	].join(" | ");
 }
@@ -69,10 +119,10 @@ export function characterLines(
 	selected: string | null,
 ): readonly string[] {
 	const current = selected ?? characters[0]?.id;
-	const rows = characters.map(({ id, name, activity }) => [
-		`${id === current ? "*" : " "} ${id}`,
-		name,
-		ACTIVITY_LABELS[activity],
+	const rows = characters.map((character) => [
+		`${character.id === current ? "*" : " "} ${character.id}`,
+		character.name,
+		stateText(character),
 	]);
 	return alignColumns(rows, "   ");
 }

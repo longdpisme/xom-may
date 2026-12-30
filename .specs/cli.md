@@ -28,16 +28,17 @@ CLI là một file chạy được, tên `game`. Lệnh thường: gõ một l�
 | Tăng, giảm, đứng yên | `rising`, `falling`, `steady` |
 | Dùng món, còn chờ ngấm | `consumed`, `digesting` |
 | Hết hơi, chạm 0 | `out of stamina`, `depleted` |
-| Mệt | `tired` |
 | Ban ngày, ban đêm | `daytime`, `nighttime` |
 | File lưu thế giới | `save file` |
 
+Từ của cơ thể, như `fat`, `injury`, `unconscious`, ở [body.md#in-scope](body.md#in-scope).
+
 - Ba thứ xem được: giờ, cơ thể, sự kiện. Mỗi thứ một lệnh: gõ không thì xem một lần, thêm `--watch` thì theo dõi liên tục tới khi bấm Ctrl+C.
-- Xem cơ thể một lần thì hiện đồng hồ game, tên, hoạt động và bốn thanh.
+- Xem cơ thể một lần thì hiện đồng hồ game, tên, hoạt động, vóc dáng, các nhãn, khung giờ ngủ, bảy thanh và mọi vết thương.
 - Thanh vẽ bằng khối, 20 ô, mỗi ô 5 điểm, ô lẻ làm tròn lên: `█` là phần đang có, `░` là phần còn trống. Kèm số điểm làm tròn lên, và chiều đang tăng, giảm hay đứng yên. Đứng yên là khi tick tới không làm chỉ số đổi, vì đã chạm 0 hoặc 100.
 - Còn đồ đang ngấm thì hiện thêm số điểm còn chờ, làm tròn lên. Ví dụ: `Water   ██████████████░░░░░░ 70 falling`, `Food    ███████████████░░░░░ 75 rising, digesting 30`.
 - Theo dõi có ba kiểu hiện:
-  - Vẽ đè tại chỗ, trông như `htop`: mặc định. Có khung cho từng nhân vật, đầu khung ghi tên, hoạt động và đồng hồ game. Cập nhật theo số tick mỗi giây, tối đa 10 lần mỗi giây.
+  - Vẽ đè tại chỗ, trông như `htop`: mặc định. Có khung cho từng nhân vật, đầu khung ghi tên, hoạt động và đồng hồ game, dòng dưới ghi vóc dáng, các nhãn và khung giờ ngủ. Cập nhật theo số tick mỗi giây, tối đa 10 lần mỗi giây.
   - Vẽ đè, bỏ biểu đồ: thêm `--compact`, chỉ cho cơ thể. Khung chỉ còn thanh và số, dù màn hình rộng bao nhiêu. Màn hình quá hẹp, thiếu dòng, hay ghi vào file thì tự chuyển sang từng dòng như kiểu mặc định. Không dùng cùng `--log`.
   - Từng dòng: mỗi giây thật in thêm một dòng, dòng cũ còn nguyên, để cuộn lại xem. Tự dùng kiểu này khi kết quả không ra thẳng màn hình, như ghi vào file.
 - Không dùng màu. Mọi thứ đọc được bằng chữ và khối.
@@ -125,11 +126,15 @@ scripts/             Script build.
 | `game char list` | Mọi nhân vật, dấu `*` ở người đang chọn |
 | `game char use <id>` | Chọn nhân vật cho các lệnh sau |
 | `game char consume <item>` | Ăn hoặc uống. `eat` và `drink` là tên gọi khác, y hệt |
-| `game char run`, `walk`, `stand` | Chạy, đi bộ, đứng yên |
+| `game char run`, `walk`, `stand`, `train` | Chạy, đi bộ, đứng yên, tập |
 | `game char sleep`, `wake` | Ngủ, dậy |
+| `game char injuries` | Các vết thương kèm số thứ tự |
+| `game char bandage <n>` | Băng vết số `<n>` |
+| `game char revive` | Cứu người đang xỉu |
+| `game char hurt <part> <bleed>` | Để thử: gây một vết, chảy 1 đến 20 điểm mỗi phút |
 | `game char reset` | Để thử: làm lại nhân vật |
-| `game body` | Cơ thể: giờ, tên, hoạt động, bốn thanh |
-| `game body set <stat> <value>` | Để thử: đặt `food`, `water`, `energy` hoặc `stamina` |
+| `game body` | Cơ thể: giờ, tên, hoạt động, vóc dáng, bảy thanh, vết thương |
+| `game body set <stat> <value>` | Để thử: đặt `food`, `water`, `energy`, `stamina`, `fat`, `muscle` hoặc `blood` |
 | `game item list` | Mọi món: mã, tên, no, khát, số phút ngấm |
 | `game event` | 20 sự kiện gần nhất |
 | `game world speed <n>` | Để thử: chạy nhanh gấp `<n>` lần |
@@ -155,18 +160,23 @@ Mẫu của `game body --watch`, đang chạy và vừa ăn phở. Số ở hai 
 
 ```text
 ┌ Na, running ──────────────────────────────────────────────────────── Day 1, 06:05, daytime ─┐
-│ Food    █████████████████░░░  80.25   +1.50/min  digesting 39.66    80.00 ▁▁▁▁▁▂▂▂▂▂▃  81.00│
-│ Water   ████████████████░░░░  79.83   -1.00/min                     79.00 ████████▇▇▇  80.00│
-│ Energy  ████████████████░░░░  79.91   -0.50/min                     79.00 ███████████  80.00│
-│ Stamina ██████████████████░░  90.00  -60.00/min                     90.00 ██▇▆▅▅▄▃▂▁▁ 100.00│
+│ average                                                            sleep window 22:00-06:00 │
+│ Food    █████████████████░░░  80.27   +1.50/min  digesting 39.63    80.00 ▁▁▁▁▂▂▂▂▂▃▃  81.00│
+│ Water   ████████████████░░░░  79.81   -1.00/min                     79.00 ██████▇▇▇▇▇  80.00│
+│ Energy  ████████████████░░░░  79.90   -0.50/min                     79.00 ███████████  80.00│
+│ Stamina ██████████████████░░  89.00  -60.00/min                     89.00 ██▇▆▅▄▄▃▂▁▁  99.00│
+│ Fat     ██████░░░░░░░░░░░░░░  29.91   -0.45/min                     29.00 ███████████  30.00│
+│ Muscle  ██████░░░░░░░░░░░░░░  30.00    0.00/min                     29.00 ███████████  30.00│
+│ Blood   ████████████████████ 100.00    0.00/min                     99.00 ███████████ 100.00│
 └─────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-Mẫu của `game body --watch --log`, ở giây thật thứ 1 và thứ 2 sau khi mở thế giới, tốc độ 1. Một phút trong game là 2 giây thật, nên giây thứ 1 còn là 06:00, giây thứ 2 sang 06:01. `digesting` chỉ hiện khi còn:
+Mẫu của `game body --watch --log`. Mỗi giây thật một dòng, `digesting` chỉ hiện khi còn:
 
 ```text
-Day 1, 06:00 | Na               | running | food 80.02 (+1.50/min, digesting 39.96) | water 79.98 (-1.00/min) | energy 79.99 (-0.50/min) | stamina 99.00 (-60.00/min)
-Day 1, 06:01 | Na               | running | food 80.05 (+1.50/min, digesting 39.93) | water 79.96 (-1.00/min) | energy 79.98 (-0.50/min) | stamina 98.00 (-60.00/min)
+Day 1, 06:07 | Na               | running | average | food 80.32 (+1.50/min, digesting 39.56) | water 79.77 (-1.00/min) | energy 79.88 (-0.50/min) | stamina 86.80 (-60.00/min) | fat 29.90 (-0.45/min) | muscle 30.00 (0.00/min) | blood 100.00 (0.00/min)
+Day 1, 06:07 | Na               | running | average | food 80.35 (+1.50/min, digesting 39.52) | water 79.75 (-1.00/min) | energy 79.87 (-0.50/min) | stamina 85.80 (-60.00/min) | fat 29.89 (-0.45/min) | muscle 30.00 (0.00/min) | blood 100.00 (0.00/min)
+Day 1, 06:08 | Na               | running | average | food 80.37 (+1.50/min, digesting 39.49) | water 79.74 (-1.00/min) | energy 79.87 (-0.50/min) | stamina 84.80 (-60.00/min) | fat 29.88 (-0.45/min) | muscle 30.00 (0.00/min) | blood 100.00 (0.00/min)
 ```
 
 Mẫu của `game event`:

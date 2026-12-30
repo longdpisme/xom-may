@@ -3,9 +3,13 @@ import { expect, test } from "vitest";
 import type { Send } from "../src/client.ts";
 import { lastFrame, runCli } from "./harness.ts";
 
-const POINT = 14400;
+const POINT = 14_400_000;
 
-function fakeSend(waterParts: number, name = "Na"): Send {
+function fakeSend(
+	waterParts: number,
+	name = "Na",
+	state: Partial<BodyView> = {},
+): Send {
 	const gauge = {
 		points: 100,
 		trend: "down",
@@ -16,13 +20,21 @@ function fakeSend(waterParts: number, name = "Na"): Send {
 		id: "na",
 		name,
 		activity: "walk",
-		tired: true,
+		life: { kind: "alive" },
+		physique: "muscular",
+		conditions: ["hungry", "thirsty", "tired", "dizzy"],
+		sleepStart: 22 * 60,
+		injuries: [],
 		gauges: [
 			{ ...big, stat: "food" },
 			{ ...big, stat: "water", parts: waterParts },
 			{ ...big, stat: "energy" },
 			{ ...big, stat: "stamina" },
+			{ ...big, stat: "fat" },
+			{ ...big, stat: "muscle" },
+			{ ...big, stat: "blood" },
 		],
+		...state,
 	};
 	const clock = {
 		day: 12345,
@@ -53,7 +65,7 @@ test("the chart shows from 95 columns, never a color code", async () => {
 	const narrow = await watchFake(send, { columns: 94 });
 	expect(narrow.out).not.toMatch(/[▁-▇]| 99\.00/);
 	const wide = await watchFake(send, { columns: 95 });
-	expect(lastFrame(wide.out)[1]).toMatch(/ 99\.00 .{10} 100\.00│$/);
+	expect(lastFrame(wide.out)[2]).toMatch(/ 99\.00 .{10} 100\.00│$/);
 	expect(narrow.out + wide.out).not.toMatch(/\x1b\[[\d;]*m/);
 });
 
@@ -64,14 +76,30 @@ test.each(["Na", "Nguyễn Văn An Bì", "李".repeat(16)])(
 			columns: 70,
 		});
 		const frame = lastFrame(out);
-		expect(frame).toHaveLength(6);
+		expect(frame).toHaveLength(10);
 		const widths = frame.map(
 			(line) =>
 				line.length + (line.match(/李/g)?.length ?? 0),
 		);
 		expect(new Set(widths)).toEqual(new Set([68]));
-		expect(frame[2]).toMatch(
+		expect(frame[3]).toMatch(
 			/█{20} {2}50\.00 -199\.75\/min {2}digesting 100\.00/,
 		);
 	},
 );
+
+test("the longest cause of death still leaves a frame 68 wide", async () => {
+	const life = { kind: "unconscious", since: 0, aided: true } as const;
+	const send = fakeSend(POINT, "Nguyễn Văn An Bì", {
+		life: { ...life, cause: "blood-loss" },
+	});
+	const { out } = await watchFake(send, { columns: 70 });
+	const frame = lastFrame(out);
+	expect(new Set(frame.map((line) => line.length))).toEqual(
+		new Set([68]),
+	);
+	expect(frame[0]).toContain("unconscious from blood loss");
+	expect(frame[1]).toBe(
+		"│ muscular, hungry, thirsty, tired, dizzy sleep window 22:00-06:00 │",
+	);
+});

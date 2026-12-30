@@ -3,8 +3,12 @@ import type {
 	CharacterCommand,
 	Clock,
 	CommandError,
+	Condition,
 	Gauge,
+	Injury,
 	Item,
+	Life,
+	Physique,
 	WorldEvent,
 } from "@city/core";
 
@@ -49,11 +53,16 @@ export type CharacterView = {
 	readonly id: string;
 	readonly name: string;
 	readonly activity: Activity;
+	readonly life: Life;
 };
 
 export type BodyView = CharacterView & {
-	readonly tired: boolean;
+	readonly physique: Physique;
+	readonly conditions: readonly Condition[];
+	// Minute of the day.
+	readonly sleepStart: number;
 	readonly gauges: readonly Gauge[];
+	readonly injuries: readonly Injury[];
 };
 
 export type EventView = {

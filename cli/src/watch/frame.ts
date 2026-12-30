@@ -3,7 +3,7 @@ import type { BodyView } from "@city/protocol";
 import { clockText, displayWidth, STAT_LABELS } from "@city/protocol";
 import { barText } from "../text/bar.ts";
 import { decimalText, rateText } from "../text/numbers.ts";
-import { stateText } from "../text/views.ts";
+import { signsText, stateText, windowText } from "../text/views.ts";
 import { drawChart, MAX_COLUMNS, type Series } from "./chart.ts";
 
 export const MIN_WIDTH = 70;
@@ -33,6 +33,7 @@ export function frameLines(
 		(chartColumns > 0 ? CHART_LABELS_WIDTH + chartColumns : 0);
 	return [
 		headerLine(clock, body, width),
+		signsLine(body, width),
 		...body.gauges.map((gauge) => {
 			const chart = chartText(
 				series?.[gauge.stat],
@@ -56,6 +57,13 @@ function headerLine(clock: Clock, body: BodyView, width: number): string {
 		) +
 		right
 	);
+}
+
+function signsLine(body: BodyView, width: number): string {
+	const left = signsText(body);
+	const right = windowText(body);
+	const room = width - "│ ".length - " │".length - left.length;
+	return `│ ${left}${right.padStart(room)} │`;
 }
 
 function gaugeText(gauge: Gauge): string {
@@ -84,7 +92,7 @@ function chartText(series: Series | undefined, columns: number): string {
 
 function fitName(name: string, room: number): string {
 	let fitted = name;
-	while (displayWidth(fitted) > room) {
+	while (fitted !== "" && displayWidth(fitted) > room) {
 		fitted = [...fitted].slice(0, -1).join("");
 	}
 	return fitted;

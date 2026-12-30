@@ -59,15 +59,18 @@ export function rates(
 		100;
 	const window = isInWindow(body.rhythm, minute) ? WINDOW_FACTOR : 1;
 	const stamina = base.stamina > 0 ? percent.recovery : percent.exertion;
-	const aid = aided ? AID_RATE : 0;
 	return {
-		food: perMinute((base.food * percent.hunger) / 100) + aid,
-		water: perMinute((base.water * percent.thirst) / 100) + aid,
+		food: aided
+			? AID_RATE
+			: perMinute((base.food * percent.hunger) / 100),
+		water: aided
+			? AID_RATE
+			: perMinute((base.water * percent.thirst) / 100),
 		energy: perMinute(energy * window),
 		stamina: perMinute((base.stamina * stamina) / 100),
 		fat: perMinute(fatChange(body, activity)),
 		muscle: perMinute(muscleChange(body, activity)),
-		blood: bloodRate(body) + aid,
+		blood: aided ? AID_RATE : bloodRate(body),
 	};
 }
 

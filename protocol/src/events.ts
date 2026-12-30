@@ -1,5 +1,11 @@
 import { type Activity, type EventBody, unreachable } from "@city/core";
-import { dayTimeText, statName } from "./labels.ts";
+import {
+	CAUSE_LABELS,
+	dayTimeText,
+	PART_LABELS,
+	sleepWindowText,
+	statName,
+} from "./labels.ts";
 import type { EventView } from "./messages.ts";
 import { padName } from "./width.ts";
 
@@ -20,7 +26,31 @@ export function eventText(body: EventBody, itemName: string | null): string {
 		case "activity":
 			return activityText(body.from, body.to);
 		case "out-of-stamina":
-			return "out of stamina, slowed to a walk";
+			return body.to === "walk"
+				? "out of stamina, slowed to a walk"
+				: "out of stamina, stopped training";
+		case "too-weak":
+			return "too weak, slowed to a walk";
+		case "injured":
+			return `${PART_LABELS[body.part]} injured, bleeding ${body.bleed}/min`;
+		case "bandaged":
+			return `${PART_LABELS[body.part]} bandaged`;
+		case "healed":
+			return `${PART_LABELS[body.part]} healed`;
+		case "fainted":
+			return `fell unconscious from ${CAUSE_LABELS[body.cause]}`;
+		case "aided":
+			return "received first aid";
+		case "came-to":
+			return "regained consciousness";
+		case "died":
+			return `died from ${CAUSE_LABELS[body.cause]}`;
+		case "respawned":
+			return "respawned at the hospital";
+		case "physique":
+			return `physique changed to ${body.to}`;
+		case "sleep-window":
+			return `sleep window moved to ${sleepWindowText(body.start)}`;
 		case "empty":
 			return `${statName(body.stat)} depleted`;
 		case "stat-set":
@@ -46,14 +76,31 @@ function consumedText(item: string, effect: Effect): string {
 function activityText(from: Activity, to: Activity): string {
 	switch (to) {
 		case "stand":
-			return from === "sleep" ? "woke up" : "stopped moving";
+			return stopText(from);
 		case "walk":
 			return "started walking";
 		case "run":
 			return "started running";
 		case "sleep":
 			return "fell asleep";
+		case "train":
+			return "started training";
 		default:
 			return unreachable(to);
+	}
+}
+
+function stopText(from: Activity): string {
+	switch (from) {
+		case "sleep":
+			return "woke up";
+		case "train":
+			return "stopped training";
+		case "stand":
+		case "walk":
+		case "run":
+			return "stopped moving";
+		default:
+			return unreachable(from);
 	}
 }

@@ -1,0 +1,96 @@
+import { expect, test } from "vitest";
+import { clock, physique, type Stat, type World } from "../src/index.ts";
+import {
+	act,
+	character,
+	eat,
+	errorOf,
+	fresh,
+	move,
+	points,
+	SLOW,
+	wait,
+} from "./harness.ts";
+
+// Whole days of play with the real commands, one look a second.
+type Habit = {
+	readonly eatsUnder: number; // food plus what is still digesting
+	readonly trains: boolean;
+};
+
+const SECONDS_PER_DAY = 48 * 60;
+
+function liveSecond(world: World, { eatsUnder, trains }: Habit): World {
+	const { hour } = clock(world, SLOW.clock);
+	let next = world;
+	const isNight = hour >= 22 || hour < 6;
+	const isAsleep = () => character(next).activity === "sleep";
+	if (isNight) {
+		return wait(
+			isAsleep() ? next : act(next, { kind: "sleep" }),
+			1,
+		);
+	}
+	if (isAsleep()) {
+		next = act(next, { kind: "wake" });
+	}
+	if (pointsSoon(next, "food") < eatsUnder) {
+		const canEat = errorOf(next, eat("pho")) === "none";
+		next = canEat ? act(next, eat("pho")) : next;
+	}
+	if (points(next, "water") < 50 && pointsSoon(next, "water") < 70) {
+		next = act(next, eat("nuoc-loc"));
+	}
+	return wait(trains ? train(next, hour) : next, 1);
+}
+
+function train(world: World, hour: number): World {
+	const isTime = hour >= 8 && hour < 16;
+	const isTraining = character(world).activity === "train";
+	if (!isTime) {
+		return isTraining ? act(world, move("stand")) : world;
+	}
+	return !isTraining && points(world, "stamina") === 100
+		? act(world, move("train"))
+		: world;
+}
+
+function pointsSoon(world: World, stat: "food" | "water"): number {
+	const { digesting } = character(world).body;
+	const pending = digesting.reduce(
+		(sum, meal) =>
+			sum + meal[stat] * (1 - meal.elapsed / meal.duration),
+		0,
+	);
+	return points(world, stat) + pending / 14_400_000;
+}
+
+function liveDays(habit: Habit, days: number, until?: string) {
+	let world = fresh;
+	for (let second = 0; second < days * SECONDS_PER_DAY; second++) {
+		world = liveSecond(world, habit);
+		if (until !== undefined && shape(world) === until) {
+			return { world, day: second / SECONDS_PER_DAY };
+		}
+	}
+	return { world, day: Number.POSITIVE_INFINITY };
+}
+
+const bar = (world: World, stat: Stat) => Math.ceil(points(world, stat));
+const shape = (world: World) => physique(character(world).body);
+
+test("eating when hungry: fat and muscle stay 30 for 30 days", () => {
+	const { world } = liveDays({ eatsUnder: 50, trains: false }, 30);
+	expect(character(world).life.kind).toBe("alive");
+	expect([bar(world, "fat"), bar(world, "muscle")]).toEqual([30, 30]);
+});
+
+test.each([
+	["heavy", "always eating", { eatsUnder: 1000, trains: false }, 4, 7],
+	["thin", "never eating", { eatsUnder: 0, trains: false }, 6, 9],
+	["muscular", "training", { eatsUnder: 60, trains: true }, 8, 16],
+] as const)("%s from %s, in the days promised", (to, _, habit, min, max) => {
+	const { day } = liveDays(habit, max, to);
+	expect(day).toBeGreaterThanOrEqual(min);
+	expect(day).toBeLessThanOrEqual(max);
+});
