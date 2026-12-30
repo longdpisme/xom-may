@@ -13,9 +13,13 @@ import {
 	STATS,
 	type Stats,
 } from "../health/index.ts";
-import { isIntegerBetween } from "../shared/index.ts";
-
-type Fields = Readonly<Record<string, unknown>>;
+import {
+	type Fields,
+	isCount,
+	isIntegerBetween,
+	isOneOf,
+	isRecord,
+} from "../shared/index.ts";
 
 export function decodeBody(data: unknown): Body | null {
 	if (!isRecord(data) || !isStats(data) || !isCount(data.dry)) {
@@ -95,25 +99,6 @@ function decodeList<T>(
 		.map((entry) => (isRecord(entry) ? decode(entry) : null))
 		.filter((entry) => entry !== null);
 	return list.length === data.length ? list : null;
-}
-
-export function isRecord(value: unknown): value is Fields {
-	return (
-		typeof value === "object" &&
-		value !== null &&
-		!Array.isArray(value)
-	);
-}
-
-export function isOneOf<T extends string>(
-	values: readonly T[],
-	value: unknown,
-): value is T {
-	return values.some((entry) => entry === value);
-}
-
-export function isCount(value: unknown): value is number {
-	return isIntegerBetween(value, 0, Number.MAX_SAFE_INTEGER);
 }
 
 function isStats(data: Fields): data is Fields & Stats {

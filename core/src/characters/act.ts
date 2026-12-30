@@ -1,4 +1,3 @@
-import type { Character } from "../characters/index.ts";
 import {
 	ALIVE,
 	addInjury,
@@ -18,8 +17,9 @@ import {
 } from "../health/index.ts";
 import { consumableOf, type Item } from "../items/index.ts";
 import { isIntegerBetween, unreachable } from "../shared/index.ts";
+import type { Character } from "./character.ts";
+import type { EventBody } from "./events.ts";
 import { physiqueEvents } from "./tick.ts";
-import type { EventBody } from "./world.ts";
 
 type Move = "stand" | "walk" | "run" | "train";
 

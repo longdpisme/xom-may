@@ -207,13 +207,14 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 core/src/health/      Bộ máy sức khỏe: chỉ số, tiêu hóa. Không import gì ngoài thư mục này.
 core/src/time/        Đồng hồ, ngày đêm.
 core/src/items/       Món là gì, kiểm danh sách món.
-core/src/characters/  Nhân vật, tên.
-core/src/world/       Ghép các phần trên: lệnh, tick, sự kiện, cài đặt, đổi dữ liệu.
+core/src/characters/  Một nhân vật: tên, hành động, tick, sự kiện, kiểm dữ liệu đọc lên.
+core/src/world/       Cả thế giới: danh sách nhân vật, tạo nhân vật, chuyển lệnh tới đúng người, chạy tick, cài đặt.
 core/src/shared/      Hàm kiểm dữ liệu và `unreachable`, phần nào cũng dùng được trừ `health`.
 ```
 
 - Mỗi thư mục là một lĩnh vực. Lĩnh vực mới, như túi đồ, là một thư mục mới, tạo khi làm tới.
-- Chỉ `world` được ghép các lĩnh vực với nhau. `time`, `items`, `characters` chỉ được dùng `health` và `shared`.
+- Việc của một người thì ở `characters`. Việc của nhiều người, hoặc cần đồng hồ, thì ở `world`.
+- Chỉ `world` được ghép mọi lĩnh vực với nhau. `time`, `items` chỉ được dùng `health` và `shared`. `characters` dùng thêm `items`, vì một người ăn món.
 - Phần này gọi phần kia qua `index.ts`, không gọi thẳng file bên trong.
 
 **Dữ liệu**

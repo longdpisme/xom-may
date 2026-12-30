@@ -1,7 +1,7 @@
+import { tick } from "../characters/index.ts";
 import { UNITS_PER_SECOND } from "../health/index.ts";
 import { minuteAt } from "../time/index.ts";
 import type { Settings } from "./settings.ts";
-import { tick } from "./tick.ts";
 import { toEvents, type World, type WorldEvent } from "./world.ts";
 
 export type AdvanceResult = {

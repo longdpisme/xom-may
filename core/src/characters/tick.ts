@@ -1,4 +1,3 @@
-import type { Character } from "../characters/index.ts";
 import {
 	type Activity,
 	type Body,
@@ -11,7 +10,8 @@ import {
 	step,
 } from "../health/index.ts";
 import { unreachable } from "../shared/index.ts";
-import type { EventBody } from "./world.ts";
+import type { Character } from "./character.ts";
+import type { EventBody } from "./events.ts";
 
 export type TickResult = {
 	readonly character: Character;

@@ -1,4 +1,9 @@
-export { type Character, MAX_NAME_LENGTH } from "./characters/index.ts";
+export {
+	type Character,
+	type CharacterCommand,
+	type EventBody,
+	MAX_NAME_LENGTH,
+} from "./characters/index.ts";
 export {
 	type Activity,
 	BODY_PARTS,
