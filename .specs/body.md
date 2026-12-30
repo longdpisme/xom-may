@@ -321,6 +321,7 @@ erDiagram
 - [cli.md](cli.md): lệnh mới, mẫu màn hình, `--char` nhận số.
 - [server.md](server.md), [database.md](database.md): thời gian chờ, bảng của nhân vật.
 - [foundation.md](foundation.md): thêm phòng gym, chuyển luật thoát game sang thành phố, bỏ câu hỏi đã chốt.
+- [README.md](../README.md): giới thiệu và lệnh khớp với bản mới.
 
 **Kiểm**
 
