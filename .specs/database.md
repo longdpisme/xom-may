@@ -41,16 +41,16 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 - Một file chỉ một thế giới được mở. Mở lần hai, dù khác cổng, thì báo lỗi và thế giới đầu vẫn chạy.
 - Đang chạy vẫn xem được dữ liệu bằng công cụ SQLite bất kỳ.
 
-**Đổi so với Game Core**
+**Đổi so với bản đang chạy**
 
 - File lưu là `city.db`, thay cho `city.save.json`.
 - Đổi `PORT` mà quên đổi `SAVE` thì giờ báo lỗi, hai thế giới không còn ghi đè lên nhau. `EVENTS` vẫn phải đổi như cũ, vì file nhật ký không có khóa.
 - DB được dùng cho dữ liệu, không thay TOML. File cấu hình vẫn viết bằng TOML.
-- Chỗ nào trong [game-core.md](game-core.md) và [foundation.md](foundation.md) nói khác các điều trên thì file này đúng. Sửa các chỗ đó cùng lúc với code, để spec luôn khớp bản đang chạy.
+- Chỗ nào trong [server.md](server.md) và [foundation.md](foundation.md) nói khác các điều trên thì file này đúng. Sửa các chỗ đó cùng lúc với code, để spec luôn khớp bản đang chạy.
 
 ### Out of scope
 
-- Sự kiện vào DB: PR sau. [game-core.md](game-core.md) giữ nguyên phần file nhật ký.
+- Sự kiện vào DB: PR sau. [server.md](server.md) giữ nguyên phần file nhật ký.
 - Đọc `city.save.json` của bản cũ. Bản này mở thế giới mới và không đụng file cũ, vì mới là bản thử.
 - Trang quản trị, sửa món lúc đang chạy.
 - Loại món, túi đồ, đồ đạc: feature thành phố.
