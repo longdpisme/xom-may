@@ -161,6 +161,10 @@ test("--compact: same frame, no chart, however wide the screen is", async () => 
 	);
 	expect(frame[4]).toMatch(/^│ Stamina █{20} 100\.00 +0\.00\/min +│$/);
 	expect(out).not.toMatch(/[▁-▇]| 99\.00/);
+	const narrow = await city.watch(args, { columns: 69 });
+	expect(lines(narrow)[0]).toContain("Terminal is too small");
+	const file = await city.watch(args, { live: false });
+	expect(lines(file)[0]).toMatch(/^Day 1, .* \| Na \| standing \| food/);
 });
 
 test("the chart shows from 95 columns, never a color code", async () => {

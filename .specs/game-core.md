@@ -122,7 +122,7 @@ stateDiagram-v2
 - Còn đồ đang ngấm thì hiện thêm số điểm còn chờ, làm tròn lên. Ví dụ: `Water   ██████████████░░░░░░ 70 falling`, `Food    ███████████████░░░░░ 75 rising, digesting 30`.
 - Theo dõi có ba kiểu hiện:
   - Vẽ đè tại chỗ, trông như `htop`: mặc định. Có khung cho từng nhân vật, đầu khung ghi tên, hoạt động và đồng hồ game. Cập nhật theo số tick mỗi giây, tối đa 10 lần mỗi giây.
-  - Vẽ đè, bỏ biểu đồ: thêm `--compact`, chỉ cho cơ thể. Khung chỉ còn thanh và số, dù màn hình rộng bao nhiêu. Không dùng cùng `--log`.
+  - Vẽ đè, bỏ biểu đồ: thêm `--compact`, chỉ cho cơ thể. Khung chỉ còn thanh và số, dù màn hình rộng bao nhiêu. Màn hình quá hẹp, thiếu dòng, hay ghi vào file thì tự chuyển sang từng dòng như kiểu mặc định. Không dùng cùng `--log`.
   - Từng dòng: mỗi giây thật in thêm một dòng, dòng cũ còn nguyên, để cuộn lại xem. Tự dùng kiểu này khi kết quả không ra thẳng màn hình, như ghi vào file.
 - Không dùng màu. Mọi thứ đọc được bằng chữ và khối.
 - Đang theo dõi mà thế giới tắt, hay tắt rồi mở lại, thì lệnh báo mất kết nối và thoát với lỗi. Muốn xem tiếp thì gõ lại.
@@ -222,12 +222,13 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 - [x] Khi `npm run dev` đang chạy và gõ một lệnh CLI ở terminal khác, thì lệnh tác động vào thế giới đó, in kết quả rồi thoát.
 - [x] Khi đổi một ngày thành 24 phút và ban đêm từ 19:00, rồi mở thế giới mới, thì chờ 13 phút là `Day 1, 19:00, nighttime`.
 - [x] Khi cài đặt sai, như một ngày 0 phút, giờ `25:00`, 3 tick mỗi giây hoặc tốc độ 0, thì `npm run dev` báo lỗi nêu đúng mục đó, không mở thế giới, file lưu không đổi.
+- [x] Khi file cài đặt còn tên mục cũ `tickRate`, thì `npm run dev` báo `invalid tickRate: unknown key` và không mở thế giới.
 - [x] Khi chưa có thế giới chạy mà gõ CLI, thì báo lỗi nhắc chạy `npm run dev`. Khi chạy `npm run dev` lần hai cùng cổng, thì báo lỗi và thế giới đầu vẫn chạy bình thường. Khi chạy hai thế giới khác `PORT`, khác file, thì lệnh CLI có `PORT` nào chỉ tác động vào thế giới đó, và chọn nhân vật ở thế giới này không đổi người đang chọn ở thế giới kia.
 - [x] Khi theo dõi giờ hoặc cơ thể trên màn hình, thì số đổi ngay tại chỗ, không thêm dòng mới. Bấm Ctrl+C thì thoát, con trỏ hiện lại, số cuối còn trên màn hình.
 - [x] Khi chọn kiểu từng dòng, hoặc ghi kết quả vào file, thì mỗi giây thật có thêm một dòng mới, dòng cũ còn nguyên, không có ký tự điều khiển màn hình.
 - [x] Khi theo dõi một người đang chạy trong 10 giây thật, thì biểu đồ hơi có 10 cột đi xuống, đáy và đỉnh ghi đúng mức thấp nhất, cao nhất. Khi hơi đứng yên ở 100, thì biểu đồ phẳng.
 - [x] Khi theo dõi cơ thể trên màn hình rộng 95 cột, thì có biểu đồ, bên trái ghi đáy, bên phải ghi đỉnh. Rộng 94 cột thì không có biểu đồ. Không lần nào có mã màu.
-- [x] Khi theo dõi cơ thể với `--compact` trên màn hình rộng 200 cột, thì có đủ thanh và số, không có biểu đồ. Khi dùng `--compact` mà thiếu `--watch`, dùng cùng `--log`, hoặc dùng với `game time`, thì báo lỗi.
+- [x] Khi theo dõi cơ thể với `--compact` trên màn hình rộng 200 cột, thì có đủ thanh và số, không có biểu đồ. Rộng 69 cột hoặc ghi vào file thì in từng dòng. Khi dùng `--compact` mà thiếu `--watch`, dùng cùng `--log`, hoặc dùng với `game time`, thì báo lỗi.
 - [x] Khi màn hình rộng 70 cột, thì không dòng nào bị gãy, thanh và số vẫn đủ. Khi màn hình rộng 69 cột, hoặc đang theo dõi mà thu xuống 69, thì báo một câu và in từng dòng.
 - [x] Khi đang theo dõi mà tắt `npm run dev`, thì lệnh báo mất kết nối, thoát với lỗi, con trỏ hiện lại.
 - [x] Khi yêu cầu gửi tới server có header `Host` lạ hoặc không phải `application/json`, hoặc nội dung quá 16 KB, thì bị từ chối, thế giới không đổi.

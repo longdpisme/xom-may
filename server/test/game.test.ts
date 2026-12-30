@@ -211,6 +211,7 @@ test.each([
 	["day_minutes = 48", "day_minutes = 0", "clock.day_minutes"],
 	['start_time = "06:00"', 'start_time = "25:00"', "clock.start_time"],
 	["tick_rate = 1", "tick_rate = 3", "tick_rate"],
+	["tick_rate = 1", "tickRate = 1", "invalid tickRate: unknown key"],
 	["speed = 1", "speed = 0", "speed"],
 ])(
 	"bad setting %s -> %s: names it, no world, no save",
