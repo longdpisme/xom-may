@@ -68,7 +68,7 @@ server/src/http/     Nhận và kiểm yêu cầu.
 server/src/storage/  Đọc cấu hình, lưu thế giới, ghi nhật ký.
 ```
 
-- `game` không biết dữ liệu nằm ở file hay DB. Nó chỉ cần hai kiểu trong [ports.ts](../server/src/game/ports.ts): đọc và lưu thế giới, ghi sự kiện. `storage` làm theo hai kiểu đó, `start.ts` đưa vào. Đổi cách lưu thì chỉ sửa `storage` và một dòng ở [start.ts](../server/src/start.ts).
+- `game` không biết dữ liệu nằm ở file hay DB. Nó chỉ cần hai kiểu trong [ports.ts](../server/src/game/ports.ts): lưu thế giới, ghi sự kiện. Đọc thế giới là việc của `start.ts`, một lần lúc mở. `storage` làm theo hai kiểu đó, `start.ts` đưa vào. Đổi cách lưu thì chỉ sửa `storage` và một dòng ở [start.ts](../server/src/start.ts).
 - `http` và `game` không biết nhau. Test kiểm các ranh giới này, xem [parts.test.ts](../e2e/parts.test.ts).
 
 **Hai tiến trình**

@@ -25,9 +25,9 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 **Danh sách món**
 
 - Bản gốc là file CSV trong [data/](../data/), để sửa bằng bảng tính được, và mọi thay đổi xem lại được trong PR. Sửa món ở đây, không sửa trong DB:
-  - `items.csv`: phần chung, mỗi món một dòng. Cột `code`, `name`, `kind`.
-  - `consumables.csv`: tính năng ăn uống được. Cột `code`, `food`, `water`, `minutes`. Điểm để trống là 0.
-- Hai file này thay [items.toml](../data/items.toml). Sáu món đang có giữ nguyên mã, tên, điểm và thứ tự.
+  - [items.csv](../data/items.csv): phần chung, mỗi món một dòng. Cột `code`, `name`, `kind`.
+  - [consumables.csv](../data/consumables.csv): tính năng ăn uống được. Cột `code`, `food`, `water`, `minutes`. Điểm để trống là 0.
+- Hai file này thay `items.toml`. Sáu món đang có giữ nguyên mã, tên, điểm và thứ tự.
 - Các luật kiểm món đang có giữ nguyên. Thêm: `kind` phải là một loại game biết, bản này chỉ có `food`, để trống hay khác là lỗi; `code` không được trùng trong cùng một file; tính năng phải trỏ tới món có trong `items.csv`, và món nào cũng phải có ít nhất một tính năng.
 - Thiếu một trong hai file, file rỗng, hoặc danh sách không có món nào thì báo lỗi, không coi là xóa hết món.
 - Món có phần chung là mã, tên, loại chính, cộng các tính năng. Bản này chỉ có loại `food` và tính năng ăn uống được.
@@ -66,30 +66,30 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 
 ### Acceptance criteria
 
-- [ ] Khi chạy `npm run dev` lần đầu, thì có file `city.db`, trong đó có đủ món của file cấu hình và nhân vật Na.
-- [ ] Khi đặt `SAVE`, thì file nằm đúng đường dẫn đó và không có `city.db` ở thư mục gốc.
-- [ ] Khi xóa `city.db` rồi chạy lại, dù còn file phụ của lần bị tắt ngang, thì có thế giới mới với Na ở chỉ số lúc đầu.
-- [ ] Khi thêm món "Chuối", đổi điểm của phở và xóa xôi trong file cấu hình rồi chạy lại, thì `game item list` và DB đều đúng như file.
-- [ ] Khi Na đang ngấm phở mà đổi điểm hoặc xóa phở trong file cấu hình rồi chạy lại, thì phần đang ngấm không đổi.
-- [ ] Khi sửa tay một món trong DB rồi chạy lại, thì món đó trở về như file cấu hình.
-- [ ] Khi file cấu hình món sai, như điểm là chữ, trùng mã trong `items.csv` hay `consumables.csv`, `kind` để trống hay lạ, tính năng trỏ tới món không có, hoặc món không có tính năng nào, thì `npm run dev` báo tên file, số dòng, tên cột và lý do, không mở thế giới, DB không đổi.
-- [ ] Khi file món có BOM, xuống dòng kiểu Windows, đổi thứ tự cột, có dòng trống, hoặc tên món có dấu phẩy, thì vẫn đọc đúng.
-- [ ] Khi thiếu `items.csv` hoặc `consumables.csv`, file rỗng, hoặc chỉ có dòng tiêu đề, thì báo lỗi, không mở thế giới, và món trong DB còn nguyên.
-- [ ] Khi file món phân cách bằng dấu chấm phẩy, thiếu cột, thừa cột, trùng cột, hoặc không phải UTF-8, thì báo lỗi nói rõ lý do và không mở thế giới.
-- [ ] Khi chuyển sang CSV xong, thì `game item list` in ra y hệt trước đó.
-- [ ] Khi nạp món bị ngắt giữa chừng rồi mở lại, thì DB không bao giờ có danh sách nửa cũ nửa mới.
-- [ ] Khi có nhiều nhân vật đang chạy, ngủ, ngấm đồ ăn mà tắt rồi mở lại, thì mọi thứ y như lần lưu cuối, kể cả phần lẻ chưa đủ 1 điểm.
-- [ ] Khi tắt ngang bằng `kill -9` lúc đang chạy rồi mở lại, thì mở được, và thế giới đúng như lần lưu xong gần nhất. Test truyền nhịp vào, không chờ đồng hồ thật.
-- [ ] Khi đang chạy mà không lưu được, kể cả vì công cụ khác đang giữ quyền ghi, thì có cảnh báo ở terminal 1 và thế giới vẫn chạy. Hết lỗi thì lần lưu sau có đủ dữ liệu.
-- [ ] Khi file lưu hỏng, không phải SQLite, là SQLite của chương trình khác, hoặc có số phiên bản mới hơn, thì báo lỗi kèm đường dẫn, và file không đổi.
-- [ ] Khi file lưu là SQLite đúng phiên bản hoặc cũ hơn, nhưng có dữ liệu sai như chỉ số âm, thì báo lỗi kèm đường dẫn và chỗ sai, file không đổi một byte. Tính với file của lần tắt bình thường.
-- [ ] Khi mở file có số phiên bản cũ hơn, thì file được nâng cấp và thế giới còn nguyên. Chưa có bản cũ thật thì thử bằng một bước nâng cấp mẫu trong test.
-- [ ] Khi thế giới đang chạy và sau khi tắt ngang, thì `git status` không hiện file lưu hay file phụ nào.
-- [ ] Khi mở lần hai cùng file nhưng khác cổng, thì lần hai báo lỗi, thế giới đầu vẫn chạy và vẫn lưu. Có sửa file cấu hình món trước lần hai thì danh sách món của thế giới đầu cũng không đổi.
-- [ ] Khi thế giới đang chạy, thì công cụ SQLite khác đọc được tên và chỉ số của Na.
-- [ ] Khi tắt bằng Ctrl+C rồi chỉ chép `city.db` sang chỗ khác và mở bằng bản chép, thì thế giới y như lúc tắt. Sau khi tắt không còn file phụ `city.db-wal`.
-- [ ] Khi code của Game Core import DB, thì CI báo lỗi.
-- [ ] Khi chạy lại toàn bộ test cũ, thì vẫn qua. Chỉ sửa test vì hàm hay dạng file đổi, không đổi điều test kiểm: test đọc thẳng `city.save.json`, test đưa món bằng TOML, test của `encode`, `decode`, `parseItems`, và bảng các phần trong [parts.test.ts](../e2e/parts.test.ts).
+- [x] Khi chạy `npm run dev` lần đầu, thì có file `city.db`, trong đó có đủ món của file cấu hình và nhân vật Na.
+- [x] Khi đặt `SAVE`, thì file nằm đúng đường dẫn đó và không có `city.db` ở thư mục gốc.
+- [x] Khi xóa `city.db` rồi chạy lại, dù còn file phụ của lần bị tắt ngang, thì có thế giới mới với Na ở chỉ số lúc đầu.
+- [x] Khi thêm món "Chuối", đổi điểm của phở và xóa xôi trong file cấu hình rồi chạy lại, thì `game item list` và DB đều đúng như file.
+- [x] Khi Na đang ngấm phở mà đổi điểm hoặc xóa phở trong file cấu hình rồi chạy lại, thì phần đang ngấm không đổi.
+- [x] Khi sửa tay một món trong DB rồi chạy lại, thì món đó trở về như file cấu hình.
+- [x] Khi file cấu hình món sai, như điểm là chữ, trùng mã trong `items.csv` hay `consumables.csv`, `kind` để trống hay lạ, tính năng trỏ tới món không có, hoặc món không có tính năng nào, thì `npm run dev` báo tên file, số dòng, tên cột và lý do, không mở thế giới, DB không đổi.
+- [x] Khi file món có BOM, xuống dòng kiểu Windows, đổi thứ tự cột, có dòng trống, hoặc tên món có dấu phẩy, thì vẫn đọc đúng.
+- [x] Khi thiếu `items.csv` hoặc `consumables.csv`, file rỗng, hoặc chỉ có dòng tiêu đề, thì báo lỗi, không mở thế giới, và món trong DB còn nguyên.
+- [x] Khi file món phân cách bằng dấu chấm phẩy, thiếu cột, thừa cột, trùng cột, hoặc không phải UTF-8, thì báo lỗi nói rõ lý do và không mở thế giới.
+- [x] Khi chuyển sang CSV xong, thì `game item list` in ra y hệt trước đó.
+- [x] Khi nạp món bị ngắt giữa chừng rồi mở lại, thì DB không bao giờ có danh sách nửa cũ nửa mới.
+- [x] Khi có nhiều nhân vật đang chạy, ngủ, ngấm đồ ăn mà tắt rồi mở lại, thì mọi thứ y như lần lưu cuối, kể cả phần lẻ chưa đủ 1 điểm.
+- [x] Khi tắt ngang bằng `kill -9` lúc đang chạy rồi mở lại, thì mở được, và thế giới đúng như lần lưu xong gần nhất. Test truyền nhịp vào, không chờ đồng hồ thật.
+- [x] Khi đang chạy mà không lưu được, kể cả vì công cụ khác đang giữ quyền ghi, thì có cảnh báo ở terminal 1 và thế giới vẫn chạy. Hết lỗi thì lần lưu sau có đủ dữ liệu.
+- [x] Khi file lưu hỏng, không phải SQLite, là SQLite của chương trình khác, hoặc có số phiên bản mới hơn, thì báo lỗi kèm đường dẫn, và file không đổi.
+- [x] Khi file lưu là SQLite đúng phiên bản hoặc cũ hơn, nhưng có dữ liệu sai như chỉ số âm, thì báo lỗi kèm đường dẫn và chỗ sai, file không đổi một byte. Tính với file của lần tắt bình thường.
+- [x] Khi mở file có số phiên bản cũ hơn, thì file được nâng cấp và thế giới còn nguyên. Chưa có bản cũ thật thì thử bằng một bước nâng cấp mẫu trong test.
+- [x] Khi thế giới đang chạy và sau khi tắt ngang, thì `git status` không hiện file lưu hay file phụ nào.
+- [x] Khi mở lần hai cùng file nhưng khác cổng, thì lần hai báo lỗi, thế giới đầu vẫn chạy và vẫn lưu. Có sửa file cấu hình món trước lần hai thì danh sách món của thế giới đầu cũng không đổi.
+- [x] Khi thế giới đang chạy, thì công cụ SQLite khác đọc được tên và chỉ số của Na.
+- [x] Khi tắt bằng Ctrl+C rồi chỉ chép `city.db` sang chỗ khác và mở bằng bản chép, thì thế giới y như lúc tắt. Sau khi tắt không còn file phụ `city.db-wal`.
+- [x] Khi code của Game Core import DB, thì CI báo lỗi.
+- [x] Khi chạy lại toàn bộ test cũ, thì vẫn qua. Chỉ sửa test vì hàm hay dạng file đổi, không đổi điều test kiểm: test đọc thẳng `city.save.json`, test đưa món bằng TOML, test của `encode`, `decode`, `parseItems`, và bảng các phần trong [parts.test.ts](../e2e/parts.test.ts).
 
 ## Solution
 
@@ -98,14 +98,19 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 **Thư mục**
 
 ```text
-server/src/storage/database.ts     Mở, khóa, nạp món, đọc và ghi thế giới.
-server/src/storage/migrations.ts   Các bước tạo và nâng cấp bảng, theo thứ tự.
-core/src/world/save.ts             Kiểm dữ liệu đọc lên có thành thế giới hợp lệ không. Không còn JSON.
+server/src/storage/database.ts      Khóa, mở, nâng cấp, giao dịch, đóng.
+server/src/storage/migrations.ts    Các bước tạo và nâng cấp bảng, theo thứ tự.
+server/src/storage/item-table.ts    Nạp và đọc món trong DB.
+server/src/storage/world-table.ts   Ghi và đọc thế giới trong DB.
+server/src/storage/csv.ts           Đọc một file CSV, kiểm dòng tiêu đề.
+server/src/storage/item-files.ts    Đọc hai file món, đổi lỗi ra tên file và số dòng.
+core/src/items/parse.ts             Kiểm món, ghép tính năng. Không biết CSV hay DB.
+core/src/world/save.ts              Kiểm dữ liệu đọc lên có thành thế giới hợp lệ không. Không còn JSON.
 ```
 
-- Dùng `node:sqlite` có sẵn trong Node 26. Không thêm thư viện.
+- DB dùng `node:sqlite` có sẵn trong Node 26, không thêm thư viện.
 - `core` nhận dữ liệu thường, trả thế giới hoặc chỗ sai. Nó không biết dữ liệu đến từ đâu.
-- `game` vẫn chỉ biết kiểu đọc và lưu thế giới trong [ports.ts](../server/src/game/ports.ts). [start.ts](../server/src/start.ts) mở DB lúc đầu và đóng lúc cuối. Bảng trong [parts.test.ts](../e2e/parts.test.ts) cho thêm `node:sqlite`, chỉ cho `storage`.
+- `game` chỉ biết kiểu lưu thế giới trong [ports.ts](../server/src/game/ports.ts). [start.ts](../server/src/start.ts) mở DB và đọc thế giới lúc đầu, đóng lúc cuối. Bảng trong [parts.test.ts](../e2e/parts.test.ts) cho thêm `node:sqlite` và `csv-parse/sync`, chỉ cho `storage`.
 
 **Bảng**
 
@@ -177,7 +182,7 @@ type Item = {
 ```
 
 - Thêm một tính năng: một bước nâng cấp tạo bảng, một nhánh trong `Ability`. Type check chỉ ra mọi `switch` chưa xử lý. Không sửa bảng `items` và các bảng cũ.
-- Lệnh dùng món tìm tính năng `consumable`. Món không có thì sẽ là một mã lỗi mới, thêm khi có món như vậy.
+- Lệnh dùng món tìm tính năng `consumable`. Món không có thì báo lỗi `not-consumable`. Bản này chưa có món nào như vậy.
 - Bộ máy sức khỏe vẫn chỉ nhận mã, điểm no, điểm khát, số phút. Nó không biết có loại hay tính năng.
 
 Hướng cho túi đồ sau này. Không làm ở bản này, chi tiết chốt lúc làm:
@@ -226,14 +231,14 @@ flowchart TD
 ```
 
 - Bước nào lỗi thì in lỗi, thoát mã 1, các bước sau không chạy. File cấu hình sai thì chưa đụng tới DB.
-- **Khóa**: mở file `city.db-lock` cạnh DB và giữ giao dịch `EXCLUSIVE` trên đó tới khi tắt. Hệ điều hành tự nhả khi tiến trình chết, kể cả `kill -9`, nên không có khóa cũ còn sót. Khóa nằm ở file riêng để công cụ khác vẫn đọc được `city.db`. Bị khóa thì báo `Save file <path> is already in use by another world.`
+- **Khóa**: mở file `city.db-lock` cạnh DB và giữ giao dịch `EXCLUSIVE` trên đó tới khi tắt. Hệ điều hành tự nhả khi tiến trình chết, kể cả `kill -9`, nên không có khóa cũ còn sót. Khóa nằm ở file riêng để công cụ khác vẫn đọc được `city.db`. Tên khác nhau của cùng một file, như symlink, vẫn gặp đúng một khóa. Bị khóa thì báo `Save file <path> is already in use by another world.`
 - **Kiểm file**: chưa có file, hoặc file 0 byte, là thế giới mới. File phụ cũ còn sót cạnh nó thì SQLite tự bỏ, không phát lại: đã thử với `kill -9` rồi xóa `city.db`, tiêu chí ở trên giữ cho đúng mãi. Có file thì mở chỉ đọc, xem hai số trong đầu file:
   - `application_id` khác số của game: không phải file của game, từ chối.
   - `user_version` lớn hơn bản đang chạy: do bản mới hơn tạo, từ chối.
 - **Nâng cấp**: `migrations.ts` là một danh sách. Bước thứ n đưa file từ phiên bản n-1 lên n. Lỗi thì file còn nguyên bản cũ. Bước đã vào `main` thì không sửa nữa, chỉ thêm bước mới.
-- **Nạp món**: thêm hoặc sửa từng món và tính năng của nó theo `code`, bỏ tính năng món không còn có, rồi xóa món không còn trong file. Xóa món thì các dòng tính năng mất theo (`ON DELETE CASCADE`). Không xóa hết rồi ghi lại, để sau này túi đồ trỏ tới món mà không bị gãy.
+- **Nạp món**: thêm hoặc sửa từng món theo `code`, rồi xóa món không còn trong file. Không xóa hết món rồi ghi lại, để sau này túi đồ trỏ tới món mà không bị gãy. Dòng tính năng thì xóa hết rồi ghi lại, vì không gì trỏ tới nó. Đọc lên lại đi qua đúng hàm kiểm món của `core`.
 - **Đọc và kiểm**: dữ liệu đọc lên được `core` kiểm như bây giờ. Sai thì hủy cả giao dịch, báo `Save file <path> is corrupted at: <where>`.
-- Nâng cấp, nạp món và kiểm nằm chung một giao dịch, nên file có dữ liệu sai không bị đổi một byte. Đã thử trên SQLite thật. Bật chế độ `WAL` sau khi giao dịch xong, vì bật là đã ghi vào file.
+- Nâng cấp, nạp món và kiểm nằm chung một giao dịch, nên file có dữ liệu sai không bị đổi một byte. Đã thử trên SQLite thật. Bật chế độ `WAL` sau khi giao dịch xong và file được nhận, vì bật là đã ghi vào file.
 - Ngoại lệ: lần trước bị tắt ngang thì SQLite được gộp phần đã lưu ở file phụ vào `city.db` khi mở, kể cả khi sau đó file bị từ chối. Đó là dữ liệu đã lưu từ trước, không phải thay đổi mới.
 - Chữ in ra theo bảng từ ở [cli.md](cli.md). File lưu là `save file`.
 
@@ -257,7 +262,7 @@ flowchart TD
 
 ### Decisions
 
-- **`node:sqlite`.** Why: có sẵn, không phải biên dịch gì khi cài. Giá phải trả: Node 26 mới xếp phần này là bản gần chính thức (release candidate), nên mọi lệnh gọi nằm gọn trong `database.ts`. Rejected: `better-sqlite3`, vì thêm một thư viện phải biên dịch theo từng máy. ORM, vì mới có năm bảng.
+- **`node:sqlite`.** Why: có sẵn, không phải biên dịch gì khi cài. Giá phải trả: Node 26 mới xếp phần này là bản gần chính thức (release candidate), nên mọi lệnh gọi nằm gọn trong `server/src/storage/`. Rejected: `better-sqlite3`, vì thêm một thư viện phải biên dịch theo từng máy. ORM, vì mới có năm bảng.
 - **Ghép tính năng, không kế thừa sâu.** Why: An muốn đồ vật đa dạng, và một món có thể làm nhiều việc cùng lúc. Giá phải trả: đọc một món phải ghép nhiều bảng, và DB không chặn được cách ghép vô lý như ghế ăn được, phải nhìn ra lúc review file cấu hình. Rejected: mỗi món đúng một loại con, vì chai bia không thể vừa là đồ uống vừa là đồ ném. Một bảng chung mọi cột, vì hầu hết cột sẽ trống. Cột thuộc tính JSON, vì SQLite không kiểm được bên trong.
 - **Danh sách món viết bằng CSV, mỗi tính năng một file.** Why: An chọn. Sửa bằng bảng tính, nhìn một bảng là thấy hết, mỗi món một dòng trong PR, và mỗi file khớp một bảng trong DB. Giá phải trả: CSV không ghi chú được, nên ý nghĩa các cột nằm ở [README.md](../README.md), và một món nằm ở nhiều file. Rejected: TOML, vì dài và khó so các món với nhau. Một file CSV chung mọi cột, vì thêm tính năng là thêm nhiều cột trống.
 - **`csv-parse` để đọc CSV.** Why: ngoặc kép, BOM và số dòng dễ viết sai. Rejected: tự cắt theo dấu phẩy, vì tên có dấu phẩy là hỏng.

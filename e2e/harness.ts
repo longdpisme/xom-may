@@ -1,6 +1,7 @@
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { onTestFinished } from "vitest";
 import { type Output, runCli, type WatchOptions } from "../cli/test/harness.ts";
@@ -23,22 +24,42 @@ export type Folder = Paths & {
 	readonly selection: string;
 };
 
-export function makeFolder(
-	settings = SETTINGS,
-	items = readFileSync(`${DATA}/items.toml`, "utf8"),
-) {
+export function makeFolder(settings = SETTINGS) {
 	const dir = mkdtempSync(join(tmpdir(), "city-"));
 	const folder: Folder = {
 		dir,
 		settings: join(dir, "settings.toml"),
-		items: join(dir, "items.toml"),
-		save: join(dir, "city.save.json"),
+		items: {
+			items: join(dir, "items.csv"),
+			consumables: join(dir, "consumables.csv"),
+		},
+		save: join(dir, "city.db"),
 		events: join(dir, "events.log"),
 		selection: join(dir, "game-cli.json"),
 	};
 	writeFileSync(folder.settings, settings);
-	writeFileSync(folder.items, items);
+	copyFileSync(`${DATA}/items.csv`, folder.items.items);
+	copyFileSync(`${DATA}/consumables.csv`, folder.items.consumables);
 	return folder;
+}
+
+export type Tables = Readonly<Record<string, readonly unknown[]>>;
+
+const TABLES = ["items", "consumables", "world", "characters", "digesting"];
+
+// Every row of every table, read the way any SQLite tool would.
+export function readTables(path: string): Tables {
+	const db = new DatabaseSync(path, { readOnly: true });
+	try {
+		return Object.fromEntries(
+			TABLES.map((name) => [
+				name,
+				db.prepare(`SELECT * FROM ${name}`).all(),
+			]),
+		);
+	} finally {
+		db.close();
+	}
 }
 
 export type City = {

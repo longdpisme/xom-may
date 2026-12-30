@@ -1,7 +1,18 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import {
+	appendFileSync,
+	existsSync,
+	readFileSync,
+	writeFileSync,
+} from "node:fs";
 import { expect, test } from "vitest";
 import { lines } from "../cli/test/harness.ts";
-import { makeFolder, openCity, SETTINGS, tryStart } from "./harness.ts";
+import {
+	makeFolder,
+	openCity,
+	readTables,
+	SETTINGS,
+	tryStart,
+} from "./harness.ts";
 
 const readLog = (path: string) =>
 	readFileSync(path, "utf8")
@@ -141,12 +152,8 @@ test("a selected character missing from a fresh world asks to choose again", asy
 
 test("item list shows every item; an added item works after a restart", async () => {
 	const folder = makeFolder();
-	const banana =
-		'\n[[items]]\ncode = "chuoi"\nname = "Chuối"\nfood = 15\nminutes = 5\n';
-	writeFileSync(
-		folder.items,
-		readFileSync(folder.items, "utf8") + banana,
-	);
+	appendFileSync(folder.items.items, "chuoi,Chuối,food\n");
+	appendFileSync(folder.items.consumables, "chuoi,15,,5\n");
 	const city = await openCity(folder);
 	const rows = lines(await city.game("item", "list")).map((row) =>
 		row.split(/ {2,}/),
@@ -181,9 +188,9 @@ test("restart keeps everything, fractions and meals included", async () => {
 	await city.game("char", "run");
 	city.seconds(7);
 	await city.stop();
-	const before = readFileSync(city.folder.save, "utf8");
+	const before = readTables(city.folder.save);
 	const again = await openCity(city.folder);
-	expect(readFileSync(again.folder.save, "utf8")).toBe(before);
+	expect(readTables(again.folder.save)).toEqual(before);
 	expect((await again.game("body")).out).toMatch(
 		/Na, running\nFood .*digesting 40/,
 	);
@@ -192,9 +199,9 @@ test("restart keeps everything, fractions and meals included", async () => {
 test("saves every real second without any command", async () => {
 	const city = await openCity();
 	city.seconds(3);
-	expect(JSON.parse(readFileSync(city.folder.save, "utf8")).time).toBe(
-		60,
-	);
+	expect(readTables(city.folder.save).world).toEqual([
+		{ id: 1, time: 60 },
+	]);
 });
 
 test("a broken save stops the start, names the path and stays untouched", async () => {
@@ -228,18 +235,20 @@ test.each([
 );
 
 test("bad items stop the start and name the item", async () => {
-	const pho =
-		'[[items]]\ncode = "pho"\nname = "Phở"\nfood = 40\nminutes = 20\n';
-	for (const items of [
-		pho + pho,
-		pho.replace("food = 40", ""),
-		pho.replace("20", "0"),
-	]) {
-		const folder = makeFolder(SETTINGS, items);
+	const pho = "pho,40,,20";
+	for (const [bad, where] of [
+		[`${pho}\n${pho}`, "consumables.csv line 4, code"],
+		["pho,,,20", "consumables.csv line 3, food"],
+		["pho,40,,0", "consumables.csv line 3, minutes"],
+	] as const) {
+		const folder = makeFolder();
+		const path = folder.items.consumables;
+		const good = readFileSync(path, "utf8");
+		writeFileSync(path, good.replace(pho, bad));
 		const result = await tryStart(folder);
 		expect(result).toEqual({
 			kind: "error",
-			message: expect.stringContaining("pho"),
+			message: expect.stringContaining(where),
 		});
 		expect(existsSync(folder.save)).toBe(false);
 	}

@@ -10,7 +10,7 @@ export {
 	type Trend,
 	toWholePoints,
 } from "./health/index.ts";
-export { type Item, parseItems } from "./items/index.ts";
+export * from "./items/index.ts";
 export {
 	type ConfigError,
 	type ConfigRule,

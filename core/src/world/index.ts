@@ -5,7 +5,7 @@ export {
 	type Command,
 	type CommandError,
 } from "./commands.ts";
-export { decode, encode } from "./save.ts";
+export { type DecodeResult, decode } from "./save.ts";
 export { MAX_SPEED, parseSettings, type Settings } from "./settings.ts";
 export {
 	clock,

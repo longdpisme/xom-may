@@ -7,7 +7,6 @@ export type Outcome<T> =
 // What the game needs from storage. It never knows if that is a file
 // or a database.
 export type WorldStore = {
-	readonly load: () => Outcome<World>;
 	readonly save: (world: World) => Outcome<null>;
 };
 

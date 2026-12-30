@@ -1,5 +1,6 @@
 import {
 	type Clock,
+	consumableOf,
 	type Gauge,
 	type Item,
 	type Trend,
@@ -77,13 +78,18 @@ export function characterLines(
 }
 
 export function itemLines(items: readonly Item[]): readonly string[] {
-	const rows = items.map(({ code, name, food, water, minutes }) => [
-		code,
-		name,
-		String(food),
-		String(water),
-		`${minutes} min`,
-	]);
+	const rows = items.map((item) => {
+		const consumable = consumableOf(item);
+		const effect =
+			consumable === undefined
+				? ["-", "-", "-"]
+				: [
+						String(consumable.food),
+						String(consumable.water),
+						`${consumable.minutes} min`,
+					];
+		return [item.code, item.name, ...effect];
+	});
 	return alignColumns(
 		[["CODE", "NAME", "FOOD", "WATER", "DIGESTS IN"], ...rows],
 		"  ",

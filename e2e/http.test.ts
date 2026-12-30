@@ -1,8 +1,7 @@
-import { readFileSync } from "node:fs";
 import { request } from "node:http";
 import { text } from "node:stream/consumers";
 import { expect, test } from "vitest";
-import { openCity } from "./harness.ts";
+import { openCity, readTables } from "./harness.ts";
 
 type Raw = {
 	path?: string;
@@ -56,7 +55,7 @@ const WALK = JSON.stringify({
 
 test("requests from elsewhere, of another type or too large are refused", async () => {
 	const city = await openCity();
-	const before = readFileSync(city.folder.save, "utf8");
+	const before = readTables(city.folder.save);
 	const large = WALK + " ".repeat(17 * 1024);
 	const refused: readonly (readonly [Raw, number])[] = [
 		[{ body: WALK, headers: { host: "evil.example" } }, 403],
@@ -88,7 +87,7 @@ test("requests from elsewhere, of another type or too large are refused", async 
 	for (const [raw, status] of refused) {
 		expect((await post(city.port, raw)).status).toBe(status);
 	}
-	expect(readFileSync(city.folder.save, "utf8")).toBe(before);
+	expect(readTables(city.folder.save)).toEqual(before);
 	const host = { host: `localhost:${city.port}` };
 	expect(
 		(await post(city.port, { body: WALK, headers: host })).status,

@@ -4,7 +4,7 @@ export function configErrorText({ where, rule }: ConfigError): string {
 	return `invalid ${where === "" ? "root" : where}: ${ruleText(rule)}`;
 }
 
-function ruleText(rule: ConfigRule): string {
+export function ruleText(rule: ConfigRule): string {
 	switch (rule.kind) {
 		case "integer":
 			return `must be an integer from ${rule.min} to ${rule.max}`;
@@ -21,13 +21,17 @@ function ruleText(rule: ConfigRule): string {
 		case "item-code":
 			return "must be a code of lowercase ASCII letters, digits and hyphens";
 		case "duplicate-code":
-			return "code is already used by another item";
+			return "code is already used by an earlier line";
 		case "no-effect":
 			return "food and water are both 0, at least one must be greater than 0";
+		case "no-items":
+			return "has no items";
+		case "no-ability":
+			return "item has no ability, add its code to consumables.csv";
+		case "unknown-item":
+			return "no item with this code in items.csv";
 		case "table":
 			return "must be a table";
-		case "list":
-			return "must be a list of items, one [[items]] block each";
 		case "unknown-key":
 			return "unknown key";
 		default:

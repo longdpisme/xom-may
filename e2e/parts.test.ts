@@ -25,7 +25,9 @@ const PARTS: Readonly<Record<string, readonly string[]>> = {
 	"server/src/storage": [
 		"@city/core",
 		"@city/protocol",
+		"csv-parse/sync",
 		"node:fs",
+		"node:sqlite",
 		"server/src/game",
 		"smol-toml",
 	],
@@ -115,7 +117,7 @@ test.each([
 	["server/src/game/run.ts", 'const db = await import("node:sqlite");'],
 	[
 		"server/src/game/run.ts",
-		'import { saveFile } from "../storage/index.ts";',
+		'import { openSave } from "../storage/index.ts";',
 	],
 	[
 		"server/src/http/server.ts",
