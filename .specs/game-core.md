@@ -316,7 +316,7 @@ sequenceDiagram
 - Đổi `PORT` để chạy hai thế giới thì phải đổi cả `SAVE` và `EVENTS`, vì không có khóa trên file.
 - Mỗi giây thật có `tickRate` nhịp, mỗi nhịp gọi `advance` với `speed` tick. Nhịp trễ thì không bù. Tốc độ và việc dừng là của server, `core` không biết.
 - Kiểu của yêu cầu và câu trả lời nằm ở [protocol.ts](../cli/src/protocol.ts), server dùng chung.
-- Server in mỗi sự kiện một dòng ở terminal 1, cùng mẫu với `game event`. Hàm đổi sự kiện ra chữ nằm ở `cli/src`, server dùng chung.
+- Server in mỗi sự kiện một dòng ở terminal 1, cùng mẫu với `game event`. Hàm đổi sự kiện ra chữ nằm ở [cli/src/](../cli/src/), server dùng chung.
 - Server giữ 1000 sự kiện gần nhất trong bộ nhớ, đánh số tăng dần. `game event --watch` hỏi như sau:
   - Lần đầu chỉ lấy số mới nhất làm mốc, không in gì.
   - Sau đó mỗi giây hỏi các sự kiện sau số cuối đã thấy.
@@ -546,11 +546,11 @@ minutes = 10
   - Trước khi xong, kiểm tay một lần trên terminal thật: `game body --watch`, thu hẹp cửa sổ, bấm Ctrl+C. Kết quả ghi trong mô tả PR.
 - Có test so chờ một lần 600 tick với 600 lần một tick, khi chỉ số sát 0, và khi sát 100 mà còn đồ đang ngấm. Kết quả phải y hệt.
 - Ranh giới kiểm bằng một test quét mã nguồn, chạy trong CI:
-  - File trong `core/src` chỉ được import đường dẫn tương đối nằm trong `core/src`. Import gói ngoài, `node:`, `../../cli` hay `../../server` là lỗi.
-  - File trong `core/src/health` chỉ được import trong thư mục đó.
-  - Không file nào trong `core/src` dùng `Date`, `Math.random` hay `import()` động, và không khai báo `class`.
+  - File trong [core/src/](../core/src/) chỉ được import đường dẫn tương đối nằm trong thư mục đó. Import gói ngoài, `node:`, `../../cli` hay `../../server` là lỗi.
+  - File trong [core/src/health/](../core/src/health/) chỉ được import trong thư mục đó.
+  - Không file nào trong [core/src/](../core/src/) dùng `Date`, `Math.random` hay `import()` động, và không khai báo `class`.
   - Chính test này có các mẫu sai cố ý, mỗi loại một mẫu, và phải bắt được hết.
-- Ngoài ra `core/package.json` không có dependency, và type check của `core` không có kiểu của Node hay trình duyệt.
+- Ngoài ra [core/package.json](../core/package.json) không có dependency, và type check của `core` không có kiểu của Node hay trình duyệt.
 
 ### Decisions
 
