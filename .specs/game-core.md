@@ -134,7 +134,7 @@ stateDiagram-v2
   - Theo dõi sự kiện: riêng lệnh này luôn theo kiểu từng dòng và chỉ in khi có sự kiện mới, mỗi sự kiện một dòng, kèm đồng hồ game và tên nhân vật. Của mọi nhân vật, hoặc chỉ những người được ghi mã. Bắt đầu từ lúc gõ lệnh, không in sự kiện cũ. Xem một lần thì in 20 sự kiện gần nhất từ lúc mở thế giới.
 - Terminal 1 cũng in mọi sự kiện, từ lúc mở thế giới.
 - Mọi sự kiện được ghi nối vào một file nhật ký, để tắt CLI rồi vẫn xem lại, tìm kiếm được. Mở lại thế giới thì ghi tiếp, không xóa dòng cũ.
-- Biểu đồ là một hàng ký tự cao thấp, mỗi cột một giây thật, lấy số cuối cùng nhận được trong giây đó, tối đa 60 cột, mới nhất ở bên phải. Màn hình hẹp thì bớt cột, hẹp quá thì bỏ biểu đồ, thanh và số vẫn còn đủ. Màn hình hẹp hơn 70 cột, hoặc không đủ dòng cho mọi khung, thì báo một câu rồi tự chuyển sang kiểu từng dòng, kể cả khi bị thu hẹp giữa chừng.
+- Biểu đồ là một hàng ký tự cao thấp, mỗi cột một giây thật, lấy số cuối cùng nhận được trong giây đó, tối đa 60 cột, mới nhất ở bên phải. Màn hình hẹp thì bớt cột, không đủ 10 cột thì bỏ biểu đồ, thanh và số vẫn còn đủ. Màn hình hẹp hơn 70 cột, hoặc không đủ dòng cho mọi khung, thì báo một câu rồi tự chuyển sang kiểu từng dòng, kể cả khi bị thu hẹp giữa chừng.
   - Vẽ từ lúc mở lệnh theo dõi, không có số liệu trước đó.
   - Đáy và đỉnh là mức thấp nhất, cao nhất đang hiện trên biểu đồ, ghi hai bên bằng nhãn `min` và `max`. Chênh dưới 1 điểm thì lấy khoảng rộng 1 điểm: đáy là số nguyên ngay dưới nếu khoảng đó chứa đủ, không thì đáy là mức thấp nhất. Làm vậy để chỉ số đổi rất ít không trông như dao động.
   - No, khát, sức đổi rất chậm, ở tốc độ thường biểu đồ gần như phẳng. Muốn thấy rõ thì tăng tốc độ thế giới.
@@ -339,6 +339,7 @@ sequenceDiagram
 - Mỗi lần mở, server có một mã phiên ngẫu nhiên, gửi kèm mọi câu trả lời. CLI đang theo dõi thấy mã đổi thì coi là mất kết nối.
 - Kiểu từng dòng hỏi mỗi giây một lần. Kiểu vẽ đè hỏi theo số tick mỗi giây, tối đa 10 lần.
 - Số liệu biểu đồ nằm trong bộ nhớ của CLI, server không giữ.
+- Khung cơ thể rộng 68 cột: thanh, số, tốc độ, phần chờ ngấm. Biểu đồ thêm 24 cột cho hai nhãn và ít nhất 10 cột vẽ. Luôn chừa cột cuối, vì có terminal tự xuống dòng khi đầy. Vì vậy có biểu đồ từ 103 cột.
 - Kiểu vẽ đè đưa con trỏ lên đầu khối rồi viết lại từng dòng bằng mã ANSI, không dùng thư viện. Vẽ thành chữ là hàm thuần: vào là số liệu và độ rộng màn hình, ra là các dòng.
 - Server xử lý lần lượt từng lệnh và từng nhịp. Lúc đang chạy lệnh chờ thì lệnh khác phải đợi. Chờ 24 giờ tối đa 1728000 tick cho 20 nhân vật, mất vài giây, chấp nhận được.
 
@@ -589,5 +590,5 @@ minutes = 10
 - **Thế giới chạy riêng, CLI là lệnh gửi vào.** Why: thế giới sống liên tục như game online thật, và phần này là gốc của server sau này. Rejected: CLI tự giữ thế giới, vì tắt CLI là thế giới dừng. TUI, vì An muốn lệnh thường.
 - **CLI là một file JavaScript, cần có Node.** Why: máy An đã có Node để chạy thế giới, file nhỏ, build nhanh, một file cho mọi hệ điều hành. Giá phải trả: CI chỉ kiểm trên Linux, không kiểm macOS và Windows. `esbuild` gộp file, chỉ dùng lúc build. Rejected: file nhị phân kèm sẵn Node, vì nặng cả trăm MB và mỗi hệ điều hành một file. Làm khi cần đưa cho máy không có Node.
 - **Server và CLI nói qua HTTP trên cùng máy.** Why: mỗi lệnh một yêu cầu là vừa, Node có sẵn, không thêm thư viện. Rejected: WebSocket ngay lúc này, vì chỉ cần khi client phải nhận tin liên tục. Thêm vào ở feature server.
-- **Tên mục trong TOML viết snake_case, tên trong code vẫn camelCase.** Why: snake_case là kiểu quen dùng của TOML, camelCase là của TypeScript. Chỗ đổi tên duy nhất là hàm kiểm cấu hình.
+- **Tên mục trong TOML viết snake_case, tên trong code vẫn camelCase.** Why: snake_case là kiểu quen dùng của TOML, camelCase là của TypeScript. Chỗ đổi tên duy nhất là hàm kiểm cấu hình. Giá phải trả: file cài đặt còn tên cũ thì `npm run dev` không mở thế giới và báo mục đó, như `invalid tickRate: unknown key`.
 - **Cấu hình viết bằng TOML, một kiểu cho cả hai file.** Why: ghi chú được ngay trong file, dễ sửa tay, ít bẫy. Giá phải trả: thêm một thư viện nhỏ ở server. Rejected: JSON, vì không ghi chú được và dễ sai dấu phẩy. YAML, vì sai thụt dòng là sai nghĩa, và giờ như `06:00` có thể bị hiểu thành số. DB, vì chưa cần.
