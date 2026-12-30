@@ -160,7 +160,7 @@ stateDiagram-v2
 - Đồng hồ game có ảnh hưởng tới tốc độ của sức, qua khung giờ ngủ. Các chỉ số khác thì không.
 - Bộ máy sức khỏe nhận thêm hai loại tin: giờ trong game, và vết thương, băng bó, cứu.
 - Đổi số tick mỗi giây thì kết quả lệch chút ít, vì tốc độ đổi theo số trên thanh. Lệch dưới 1 điểm sau một giờ. Chờ một lần hay chia nhỏ thì vẫn y hệt.
-- Thế giới của bản trước mở được, mỡ, cơ, máu lấy như nhân vật mới.
+- Thế giới của bản trước mở được, mỡ, cơ, máu, khung giờ ngủ lấy như nhân vật mới. Ai đang ngủ dở thì ngủ tiếp, nhưng giấc đó không dời khung, vì bản trước không ghi giờ bắt đầu ngủ.
 
 ### Out of scope
 
@@ -220,7 +220,7 @@ Mỗi tiêu chí dùng thế giới mới ở 06:00, chỉ có Na, 1 tick mỗi 
   - Không ăn gì: thành `thin` trong 6 đến 9 ngày.
   - Ăn khi no và phần chờ ngấm cộng lại dưới 60. Từ 08:00 đến 16:00 thì tập, hết hơi thì đứng tới khi hơi 100 rồi tập tiếp: thành `muscular` trong 8 đến 16 ngày.
 - [x] Khi tắt thế giới rồi mở lại, thì mỡ, cơ, máu, vết thương, xỉu hay chết, khung giờ ngủ như lần lưu cuối.
-- [x] Khi mở bằng DB của bản trước, thì no, khát, sức, hơi và đồ đang ngấm còn nguyên, mỡ 30, cơ 30, máu 100.
+- [x] Khi mở bằng DB của bản trước, thì no, khát, sức, hơi và đồ đang ngấm còn nguyên, id là số, mỡ 30, cơ 30, máu 100, khung ngủ từ 22:00. Người đang ngủ vẫn ngủ, không có giờ bắt đầu ngủ.
 - [x] Khi gõ `game body`, thì thấy bảy thanh, vóc dáng, khung giờ ngủ, mọi nhãn đang đúng và mọi vết thương.
 
 ## Solution
