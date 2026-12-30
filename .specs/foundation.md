@@ -115,7 +115,7 @@ flowchart LR
 - Tick: `core` không có đồng hồ. Server gọi `core` theo số tick mỗi giây trong cài đặt. Server tắt thì thế giới dừng, bật lại thì chạy tiếp từ tick đã lưu.
 - Chữ người chơi thấy nằm ở `cli` và `client`. `core` chỉ trả mã, như `not-hungry`.
 - Công cụ: Node 26 (bản LTS), npm workspaces, TypeScript, Vitest, Biome để lint và format. `core` không có thư viện ngoài.
-- CI chạy lint, type check, test, build trên Linux ở mỗi PR. Sau khi merge vào `main` thì chạy thêm trên macOS, vì máy macOS của GitHub phải xếp hàng lâu.
+- CI chạy lint, type check, test, build trên Linux, ở mỗi PR và sau khi merge vào `main`.
 
 ### Decisions
 

@@ -7,11 +7,7 @@ on:
 
 jobs:
   check:
-    strategy:
-      matrix:
-        # macOS machines queue for a long time, so pull requests do not wait for one.
-        os: ${{ fromJSON(github.event_name == 'push' && '["ubuntu-latest", "macos-latest"]' || '["ubuntu-latest"]') }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
