@@ -95,7 +95,7 @@ stateDiagram-v2
 | Hơi | +30 | -3 | -60 | +30 |
 
 - Ngủ là hồi dần: sức nhích lên ở từng tick, dậy lúc nào thì giữ mức lúc đó. Không có chuyện ngủ dậy là đầy.
-- Hơi về 0 khi đang chạy thì tự chuyển sang đi bộ. Hơi 0 thì không chạy được, báo lỗi.
+- Hơi về 0 khi đang chạy thì tự chuyển sang đi bộ. Hơi 0 thì không chạy được, báo lỗi. Kể cả lúc đang chạy mà hơi vừa bị đặt về 0.
 - Ăn uống là ngấm dần, như tiêu hóa. Dùng một món thì điểm của món vào phần chờ ngấm, rồi mỗi tick ngấm một ít, đều nhau, hết trong số phút ghi ở món đó.
 - Dùng nhiều món thì các món ngấm cùng lúc, mỗi món theo tốc độ của nó.
 - Đang ngấm thì chỉ số vẫn giảm như thường, thanh đổi theo số chênh lệch. Đang ngủ vẫn ngấm.
@@ -200,6 +200,7 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 - [ ] Khi không có CLI nào đang theo dõi mà có sự kiện, thì file nhật ký vẫn có đủ, đúng thứ tự, mỗi sự kiện một dòng. Mở lại thế giới thì dòng cũ còn nguyên, sự kiện mới nối tiếp.
 - [ ] Khi đặt khát thành 1 rồi chờ 2 phút, thì có đúng một sự kiện chạm 0. Chờ thêm thì không có nữa. Khi đặt khát từ 5 thành 0, thì có một sự kiện đặt chỉ số rồi một sự kiện chạm 0.
 - [ ] Khi đang chạy mà đặt hơi thành 0, thì sau một tick đang đi bộ và có một sự kiện hết hơi.
+- [ ] Khi đang chạy, đặt hơi thành 0 rồi gõ chạy trước tick tới, thì báo lỗi.
 - [ ] Khi dừng lúc đang dừng, hoặc chạy tiếp lúc đang chạy, thì báo lỗi.
 
 **Cấu hình và hai terminal**
@@ -215,7 +216,8 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 - [ ] Khi khát là 50, 49,5, 20, 19,5 trên màn hình có màu, thì thanh khát lần lượt xanh, vàng, vàng, đỏ. Khi có `NO_COLOR` hoặc ghi vào file, thì không có mã màu.
 - [ ] Khi màn hình rộng 70 cột, thì không dòng nào bị gãy, thanh và số vẫn đủ. Khi màn hình rộng 69 cột, hoặc đang theo dõi mà thu xuống 69, thì báo một câu và in từng dòng.
 - [ ] Khi đang theo dõi mà tắt `npm run dev`, thì lệnh báo mất kết nối, thoát với lỗi, con trỏ hiện lại.
-- [ ] Khi yêu cầu gửi tới server có header `Host` lạ hoặc không phải `application/json`, thì bị từ chối, thế giới không đổi.
+- [ ] Khi yêu cầu gửi tới server có header `Host` lạ hoặc không phải `application/json`, hoặc nội dung quá 16 KB, thì bị từ chối, thế giới không đổi.
+- [ ] Khi server không trả lời quá 60 giây, thì CLI báo lỗi và thoát mã 1.
 - [ ] Khi đang theo dõi sự kiện mà có 1200 sự kiện giữa hai lần hỏi, thì in 1000 cái mới nhất và một dòng báo lỡ 200.
 - [ ] Khi gõ `game help`, thì thấy mọi lệnh. Khi dùng `--log` mà thiếu `--watch`, thì báo lỗi.
 - [ ] Khi theo dõi quá 60 giây thật, thì biểu đồ giữ 60 cột mới nhất.
@@ -306,6 +308,8 @@ sequenceDiagram
 - Chỉ có một địa chỉ: `POST /command`. Mọi yêu cầu được kiểm trước khi dùng, sai thì từ chối:
   - Chỉ nhận `application/json`.
   - Header `Host` phải là `127.0.0.1` hoặc `localhost` kèm đúng cổng. Nhờ vậy trang web lạ mở trên cùng máy không gửi lệnh được.
+  - Nội dung tối đa 16 KB. Quá thì trả mã 413 và cắt kết nối, không đọc tiếp.
+- CLI chờ trả lời tối đa 60 giây, đủ cho lệnh chờ 24 giờ. Quá thì báo thế giới không trả lời, thoát mã 1.
 - Mở cổng xong mới đọc ghi file lưu.
 - Cổng bận thì báo cổng đang có chương trình khác dùng, có thể là một thế giới đang chạy, rồi thoát mã 1.
 - Đổi `PORT` để chạy hai thế giới thì phải đổi cả `SAVE` và `EVENTS`, vì không có khóa trên file.
