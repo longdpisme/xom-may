@@ -1,4 +1,4 @@
-# Điểm nào không ghi thì là 0. minutes: số phút ngấm hết, từ 1 đến 120.
+# Points left out are 0. minutes: time to digest it all, 1 to 120.
 
 [[items]]
 code = "banh-mi"
