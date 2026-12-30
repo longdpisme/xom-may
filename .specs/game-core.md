@@ -136,7 +136,7 @@ stateDiagram-v2
 - Mọi sự kiện được ghi nối vào một file nhật ký, để tắt CLI rồi vẫn xem lại, tìm kiếm được. Mở lại thế giới thì ghi tiếp, không xóa dòng cũ.
 - Biểu đồ là một hàng ký tự cao thấp, mỗi cột một giây thật, lấy số cuối cùng nhận được trong giây đó, tối đa 60 cột, mới nhất ở bên phải. Màn hình hẹp thì bớt cột, không đủ 10 cột thì bỏ biểu đồ, thanh và số vẫn còn đủ. Màn hình hẹp hơn 70 cột, hoặc không đủ dòng cho mọi khung, thì báo một câu rồi tự chuyển sang kiểu từng dòng, kể cả khi bị thu hẹp giữa chừng.
   - Vẽ từ lúc mở lệnh theo dõi, không có số liệu trước đó.
-  - Đáy và đỉnh là mức thấp nhất, cao nhất đang hiện trên biểu đồ, ghi hai bên bằng nhãn `min` và `max`. Chênh dưới 1 điểm thì lấy khoảng rộng 1 điểm: đáy là số nguyên ngay dưới nếu khoảng đó chứa đủ, không thì đáy là mức thấp nhất. Làm vậy để chỉ số đổi rất ít không trông như dao động.
+  - Đáy và đỉnh là mức thấp nhất, cao nhất đang hiện trên biểu đồ, có ghi số: đáy bên trái, đỉnh bên phải. Chênh dưới 1 điểm thì lấy khoảng rộng 1 điểm: đáy là số nguyên ngay dưới nếu khoảng đó chứa đủ, không thì đáy là mức thấp nhất. Làm vậy để chỉ số đổi rất ít không trông như dao động.
   - No, khát, sức đổi rất chậm, ở tốc độ thường biểu đồ gần như phẳng. Muốn thấy rõ thì tăng tốc độ thế giới.
 
 **Sự kiện**
@@ -226,7 +226,7 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 - [x] Khi theo dõi giờ hoặc cơ thể trên màn hình, thì số đổi ngay tại chỗ, không thêm dòng mới. Bấm Ctrl+C thì thoát, con trỏ hiện lại, số cuối còn trên màn hình.
 - [x] Khi chọn kiểu từng dòng, hoặc ghi kết quả vào file, thì mỗi giây thật có thêm một dòng mới, dòng cũ còn nguyên, không có ký tự điều khiển màn hình.
 - [x] Khi theo dõi một người đang chạy trong 10 giây thật, thì biểu đồ hơi có 10 cột đi xuống, đáy và đỉnh ghi đúng mức thấp nhất, cao nhất. Khi hơi đứng yên ở 100, thì biểu đồ phẳng.
-- [x] Khi theo dõi cơ thể trên màn hình rộng 103 cột, thì có biểu đồ, hai bên ghi `min` và `max`. Rộng 102 cột thì không có biểu đồ. Không lần nào có mã màu.
+- [x] Khi theo dõi cơ thể trên màn hình rộng 95 cột, thì có biểu đồ, bên trái ghi đáy, bên phải ghi đỉnh. Rộng 94 cột thì không có biểu đồ. Không lần nào có mã màu.
 - [x] Khi theo dõi cơ thể với `--compact` trên màn hình rộng 200 cột, thì có đủ thanh và số, không có biểu đồ. Khi dùng `--compact` mà thiếu `--watch`, dùng cùng `--log`, hoặc dùng với `game time`, thì báo lỗi.
 - [x] Khi màn hình rộng 70 cột, thì không dòng nào bị gãy, thanh và số vẫn đủ. Khi màn hình rộng 69 cột, hoặc đang theo dõi mà thu xuống 69, thì báo một câu và in từng dòng.
 - [x] Khi đang theo dõi mà tắt `npm run dev`, thì lệnh báo mất kết nối, thoát với lỗi, con trỏ hiện lại.
@@ -339,7 +339,7 @@ sequenceDiagram
 - Mỗi lần mở, server có một mã phiên ngẫu nhiên, gửi kèm mọi câu trả lời. CLI đang theo dõi thấy mã đổi thì coi là mất kết nối.
 - Kiểu từng dòng hỏi mỗi giây một lần. Kiểu vẽ đè hỏi theo số tick mỗi giây, tối đa 10 lần.
 - Số liệu biểu đồ nằm trong bộ nhớ của CLI, server không giữ.
-- Khung cơ thể rộng 68 cột: thanh, số, tốc độ, phần chờ ngấm. Biểu đồ thêm 24 cột cho hai nhãn và ít nhất 10 cột vẽ. Luôn chừa cột cuối, vì có terminal tự xuống dòng khi đầy. Vì vậy có biểu đồ từ 103 cột.
+- Khung cơ thể rộng 68 cột: thanh, số, tốc độ, phần chờ ngấm. Biểu đồ thêm 16 cột cho hai số và ít nhất 10 cột vẽ. Luôn chừa cột cuối, vì có terminal tự xuống dòng khi đầy. Vì vậy có biểu đồ từ 95 cột.
 - Kiểu vẽ đè đưa con trỏ lên đầu khối rồi viết lại từng dòng bằng mã ANSI, không dùng thư viện. Vẽ thành chữ là hàm thuần: vào là số liệu và độ rộng màn hình, ra là các dòng.
 - Server xử lý lần lượt từng lệnh và từng nhịp. Lúc đang chạy lệnh chờ thì lệnh khác phải đợi. Chờ 24 giờ tối đa 1728000 tick cho 20 nhân vật, mất vài giây, chấp nhận được.
 
@@ -479,15 +479,15 @@ Mẫu của `game char list`:
   man   Mận   running
 ```
 
-Mẫu của `game body --watch`, đang chạy và vừa ăn phở. `min` và `max` là đáy và đỉnh của biểu đồ:
+Mẫu của `game body --watch`, đang chạy và vừa ăn phở. Số ở hai đầu biểu đồ là đáy và đỉnh:
 
 ```text
-┌ Na, running ──────────────────────────────────────────────────────────────── Day 1, 06:05, daytime ─┐
-│ Food    █████████████████░░░  80.25   +1.50/min  digesting 39.66   min  80.00 ▁▁▁▁▁▂▂▂▂▂▃ max  81.00│
-│ Water   ████████████████░░░░  79.83   -1.00/min                    min  79.00 ████████▇▇▇ max  80.00│
-│ Energy  ████████████████░░░░  79.91   -0.50/min                    min  79.00 ███████████ max  80.00│
-│ Stamina ██████████████████░░  90.00  -60.00/min                    min  90.00 ██▇▆▅▅▄▃▂▁▁ max 100.00│
-└─────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌ Na, running ──────────────────────────────────────────────────────── Day 1, 06:05, daytime ─┐
+│ Food    █████████████████░░░  80.25   +1.50/min  digesting 39.66    80.00 ▁▁▁▁▁▂▂▂▂▂▃  81.00│
+│ Water   ████████████████░░░░  79.83   -1.00/min                     79.00 ████████▇▇▇  80.00│
+│ Energy  ████████████████░░░░  79.91   -0.50/min                     79.00 ███████████  80.00│
+│ Stamina ██████████████████░░  90.00  -60.00/min                     90.00 ██▇▆▅▅▄▃▂▁▁ 100.00│
+└─────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 Mẫu của `game body --watch --log`, ở giây thật thứ 1 và thứ 2 sau khi mở thế giới, tốc độ 1. Một phút trong game là 2 giây thật, nên giây thứ 1 còn là 06:00, giây thứ 2 sang 06:01. `digesting` chỉ hiện khi còn:

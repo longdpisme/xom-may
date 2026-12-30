@@ -11,8 +11,7 @@ const chartOf = (frame: readonly string[], label: string) => {
 	const line =
 		frame.find((entry) => entry.startsWith(`│ ${label}`)) ?? "";
 	const [, low = "", columns = "", high = ""] =
-		/min +(\d+\.\d\d) +([▁-█]+) +max +(\d+\.\d\d)│$/.exec(line) ??
-		[];
+		/(\d+\.\d\d) +([▁-█]+) +(\d+\.\d\d)│$/.exec(line) ?? [];
 	return { low, columns, high };
 };
 
@@ -161,17 +160,15 @@ test("--compact: same frame, no chart, however wide the screen is", async () => 
 		new Set([68]),
 	);
 	expect(frame[4]).toMatch(/^│ Stamina █{20} 100\.00 +0\.00\/min +│$/);
-	expect(out).not.toMatch(/ min | max /);
+	expect(out).not.toMatch(/[▁-▇]| 99\.00/);
 });
 
-test("the chart shows from 103 columns, never a color code", async () => {
+test("the chart shows from 95 columns, never a color code", async () => {
 	const send = fakeSend(50 * POINT);
-	const narrow = await watchFake(send, { columns: 102 });
-	expect(narrow.out).not.toContain(" max ");
-	const wide = await watchFake(send, { columns: 103 });
-	expect(lastFrame(wide.out)[1]).toMatch(
-		/ min +99\.00 .{10} max 100\.00│$/,
-	);
+	const narrow = await watchFake(send, { columns: 94 });
+	expect(narrow.out).not.toMatch(/[▁-▇]| 99\.00/);
+	const wide = await watchFake(send, { columns: 95 });
+	expect(lastFrame(wide.out)[1]).toMatch(/ 99\.00 .{10} 100\.00│$/);
 	expect(narrow.out + wide.out).not.toMatch(/\x1b\[[\d;]*m/);
 });
 

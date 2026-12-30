@@ -12,7 +12,7 @@ const VALUE_WIDTH = 6;
 const RATE_WIDTH = 11;
 const PENDING_WIDTH = 16;
 const BASE_WIDTH = 68;
-const CHART_LABELS_WIDTH = 24;
+const CHART_LABELS_WIDTH = 16;
 const MIN_CHART_COLUMNS = 10;
 const WIDE_CHARACTER =
 	/[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\uff00-\uff60]/;
@@ -81,7 +81,7 @@ function chartText(series: Series | undefined, columns: number): string {
 	const chart = drawChart(series, columns);
 	const low = decimalText(chart.low).padStart(VALUE_WIDTH);
 	const high = decimalText(chart.high).padStart(VALUE_WIDTH);
-	return `  min ${low} ${chart.columns} max ${high}`;
+	return `  ${low} ${chart.columns} ${high}`;
 }
 
 function fitName(name: string, room: number): string {
