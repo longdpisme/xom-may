@@ -17,7 +17,8 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 | Nhân vật đang chọn | File riêng của CLI, như cũ |
 | Tốc độ của chỉ số, chỉ số lúc đầu, số nhân vật tối đa | Trong code, như cũ |
 
-- Mỗi thế giới là một file, mặc định `city.db` ở thư mục gốc, đổi bằng biến môi trường `SAVE`. Tắt rồi xóa `city.db` là có thế giới mới, kể cả khi file phụ cũ còn sót lại.
+- Mỗi thế giới một DB, là một file. Món, nhân vật, và túi đồ sau này nằm chung file đó, để liên kết và lưu cùng lúc được. Sao lưu hay làm lại thế giới chỉ là chép hoặc xóa một file. Sau này có nhiều thế giới thì mỗi thế giới một file riêng.
+- File mặc định là `city.db` ở thư mục gốc, đổi bằng biến môi trường `SAVE`. Tắt rồi xóa `city.db` là có thế giới mới, kể cả khi file phụ cũ còn sót lại.
 - `city.db` và mọi file phụ SQLite tạo cạnh nó không vào git.
 - Game Core không biết có DB. Chỉ server đọc và ghi.
 
@@ -55,6 +56,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 - Đọc `city.save.json` của bản cũ. Bản này mở thế giới mới và không đụng file cũ, vì mới là bản thử.
 - Trang quản trị, sửa món lúc đang chạy.
 - Loại món, túi đồ, đồ đạc: feature thành phố.
+- Nhiều thế giới cùng lúc, DB tài khoản dùng chung cho mọi thế giới: làm cùng server nhiều người.
 - Nhiều người chơi, Postgres, sao lưu tự động.
 
 ### Acceptance criteria
