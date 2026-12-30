@@ -55,7 +55,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 - Đọc `city.save.json` của bản cũ. Bản này mở thế giới mới và không đụng file cũ, vì mới là bản thử.
 - Trang quản trị, sửa món lúc đang chạy.
 - Loại món, túi đồ, đồ đạc: feature thành phố.
-- Nhiều thế giới cùng lúc, DB tài khoản dùng chung cho mọi thế giới: làm cùng server nhiều người.
+- Nhiều thế giới cùng lúc, DB tài khoản dùng chung cho mọi thế giới: chưa thuộc feature nào, mới là ý sau này trong [foundation.md](foundation.md).
 - Nhiều người chơi, Postgres, sao lưu tự động.
 
 ### Acceptance criteria
@@ -178,4 +178,4 @@ flowchart TD
 - **Mỗi thứ một cột, không nhét JSON vào một ô.** Why: xem và tìm được bằng công cụ SQLite, sau này túi đồ trỏ tới nhân vật được. Rejected: một ô JSON cho cả thế giới, vì chỉ là file cũ đặt trong DB.
 - **Mỗi lần lưu ghi lại cả thế giới.** Why: ít code, không thể quên một thay đổi, và đủ nhanh cho 20 nhân vật. Rejected: chỉ ghi phần đổi, vì phức tạp mà chưa cần. Xem lại khi làm server nhiều người.
 - **Khóa bằng file SQLite riêng.** Why: tự nhả khi tiến trình chết. Rejected: ghi mã tiến trình vào file, vì `kill -9` để lại khóa cũ. Khóa thẳng `city.db`, vì công cụ khác không đọc được nữa.
-- **`items.toml` là bản gốc, DB là bản nạp.** Why: An chốt. Thay đổi món xem được trong PR, thế giới nào cũng chung một bộ món. Rejected: sửa thẳng trong DB, vì chưa có trang quản trị và phải sửa từng file. Xem lại khi có trang đó.
+- **[items.toml](../data/items.toml) là bản gốc, DB là bản nạp.** Why: An chốt. Thay đổi món xem được trong PR, thế giới nào cũng chung một bộ món. Rejected: sửa thẳng trong DB, vì chưa có trang quản trị và phải sửa từng file. Xem lại khi có trang đó.
