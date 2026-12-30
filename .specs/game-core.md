@@ -126,7 +126,7 @@ stateDiagram-v2
 ### Out of scope
 
 - Thành phố: chợ, nhà và các nơi khác, túi đồ, thoát game thì xỉu, bệnh viện, lục soát. Luật đã chốt nằm ở [foundation.md#in-scope](foundation.md#in-scope).
-- Chơi qua mạng, chat, DB. Bản này server chỉ nhận lệnh từ chính máy đang chạy.
+- Chơi qua mạng, chat. Bản này server chỉ nhận lệnh từ chính máy đang chạy.
 - Đồng hồ sinh học, vóc dáng, tập gym: feature cơ thể.
 - Xóa hay đổi tên nhân vật.
 - Hình ảnh, tọa độ, từng bước chân: feature client.
