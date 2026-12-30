@@ -202,13 +202,13 @@ flowchart TD
   - `application_id` khác số của game: không phải file của game, từ chối.
   - `user_version` lớn hơn bản đang chạy: do bản mới hơn tạo, từ chối.
 - **Nâng cấp**: `migrations.ts` là một danh sách. Bước thứ n đưa file từ phiên bản n-1 lên n. Lỗi thì file còn nguyên bản cũ. Bước đã vào `main` thì không sửa nữa, chỉ thêm bước mới.
-- **Nạp món**: thêm hoặc sửa từng món theo `code`, rồi xóa món không còn trong file. Không xóa hết rồi ghi lại, để sau này túi đồ trỏ tới món mà không bị gãy.
+- **Nạp món**: thêm hoặc sửa từng món theo `code`, rồi xóa món không còn trong file. Xóa món cha thì dòng ở bảng con mất theo (`ON DELETE CASCADE`). Không xóa hết rồi ghi lại, để sau này túi đồ trỏ tới món mà không bị gãy.
 - **Đọc và kiểm**: dữ liệu đọc lên được `core` kiểm như bây giờ. Sai thì hủy cả giao dịch, báo `Save file <path> is corrupted at: <where>`.
 - Nâng cấp, nạp món và kiểm nằm chung một giao dịch, nên file có dữ liệu sai không bị đổi một byte. Đã thử trên SQLite thật. Bật chế độ `WAL` sau khi giao dịch xong, vì bật là đã ghi vào file.
 
 **Lưu**
 
-- Một giao dịch: ghi `world.time`, thêm hoặc sửa từng dòng `characters` theo `id`, xóa nhân vật không còn, rồi xóa và ghi lại `digesting`. Không xóa rồi tạo lại nhân vật, để sau này túi đồ trỏ tới nhân vật mà không bị mất theo. Thử cách xóa hết rồi ghi lại, nặng hơn cách này, trên máy này với 20 nhân vật, mỗi người 20 món đang ngấm: thường dưới 1 ms, chậm nhất 5 ms.
+- Một giao dịch: ghi `world.time`, xóa hết `digesting`, thêm hoặc sửa từng dòng `characters` theo `id`, xóa nhân vật không còn, rồi ghi lại `digesting`. Xóa `digesting` trước, vì nó trỏ tới nhân vật. Không xóa rồi tạo lại nhân vật, để sau này túi đồ trỏ tới nhân vật mà không bị mất theo. Thử cách xóa hết rồi ghi lại, nặng hơn cách này, trên máy này với 20 nhân vật, mỗi người 20 món đang ngấm: thường dưới 1 ms, chậm nhất 5 ms.
 - Chế độ `WAL`, để công cụ khác đọc lâu cũng không chặn việc lưu. `synchronous = FULL`, để mất điện không mất lần đã lưu.
 - Công cụ khác đang giữ quyền ghi thì chờ tối đa 200 ms, rồi in cảnh báo và để lần sau. Lâu hơn thì nhịp game bị khựng.
 - Tắt bằng Ctrl+C thì lưu, đóng DB, gộp hết vào `city.db`. Sao lưu lúc này là chép một file. Đang chạy, hoặc vừa bị tắt ngang, thì đừng chép riêng `city.db`, vì dữ liệu mới có thể còn ở file phụ. Mở lại rồi tắt bằng Ctrl+C, sau đó mới chép. Ghi điều này vào [README.md](../README.md).
@@ -219,6 +219,7 @@ flowchart TD
 - Test chạy trên file thật trong thư mục tạm. Nhịp do test gọi.
 - Tiêu chí `kill -9` và mở lần hai chạy bằng tiến trình thật, vì khóa là của tiến trình.
 - Nạp món bị ngắt: test đưa vào danh sách mà món cuối có điểm lẻ 1,5. Bảng `STRICT` từ chối giữa giao dịch, rồi test xem danh sách cũ còn nguyên.
+- Lưu một thế giới đã bớt một nhân vật đang ngấm đồ thì phải được. Chưa có lệnh nào xóa nhân vật, nên đây là test riêng của phần lưu, không phải tiêu chí.
 - Nâng cấp: hàm mở DB nhận danh sách bước, test đưa vào danh sách có thêm một bước mẫu.
 
 ### Decisions
