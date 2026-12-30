@@ -1,12 +1,3 @@
-import type {
-	BodyView,
-	CharacterView,
-	CharRef,
-	EventView,
-	Request,
-	Response,
-	ServerError,
-} from "@city/cli";
 import {
 	advance,
 	apply,
@@ -25,6 +16,15 @@ import {
 	type World,
 	type WorldEvent,
 } from "@city/core";
+import type {
+	BodyView,
+	CharacterView,
+	CharRef,
+	EventView,
+	Request,
+	Response,
+	ServerError,
+} from "@city/protocol";
 import { emptyHistory, type History, missedSince, record } from "./history.ts";
 
 const RECENT_COUNT = 20;

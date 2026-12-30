@@ -1,11 +1,12 @@
 import { type Activity, type EventBody, unreachable } from "@city/core";
-import type { EventView } from "../protocol.ts";
 import { dayTimeText, statName } from "./labels.ts";
+import type { EventView } from "./messages.ts";
+import { padName } from "./width.ts";
 
 export function eventLine(view: EventView): string {
 	const { body, name } = view.event;
 	const text = eventText(body, view.itemName);
-	return `${dayTimeText(view.clock)} | ${name} | ${text}`;
+	return `${dayTimeText(view.clock)} | ${padName(name)} | ${text}`;
 }
 
 export function eventText(body: EventBody, itemName: string | null): string {

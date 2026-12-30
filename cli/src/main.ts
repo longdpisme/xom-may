@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { BAD_PORT_TEXT, parsePort } from "@city/protocol";
 import { createSend } from "./client.ts";
-import { parsePort } from "./protocol.ts";
 import { run } from "./run.ts";
-import { BAD_PORT_TEXT } from "./text/errors.ts";
 import type { Screen } from "./watch/screen.ts";
 
 const TIMEOUT_MS = 60_000;

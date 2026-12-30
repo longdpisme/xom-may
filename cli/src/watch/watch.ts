@@ -1,15 +1,14 @@
 import { unreachable } from "@city/core";
+import type { CharRef, Request, Response } from "@city/protocol";
+import { clockText, eventLine } from "@city/protocol";
 import type { Style, Topic } from "../args.ts";
 import type { Send } from "../client.ts";
-import type { CharRef, Request, Response } from "../protocol.ts";
 import {
 	LOST_TEXT,
 	missedText,
 	replyErrorText,
 	serverErrorText,
 } from "../text/errors.ts";
-import { eventLine } from "../text/events.ts";
-import { clockText } from "../text/labels.ts";
 import { bodyLogLine } from "../text/views.ts";
 import { addSample } from "./chart.ts";
 import { frameLines, MIN_WIDTH, type StatSeries } from "./frame.ts";

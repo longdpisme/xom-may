@@ -1,6 +1,7 @@
+import type { BodyView, Response } from "@city/protocol";
+import { displayWidth, padName } from "@city/protocol";
 import { expect, test } from "vitest";
 import { createSend, type Send } from "../../cli/src/client.ts";
-import type { BodyView, Response } from "../../cli/src/protocol.ts";
 import { lastFrame, lines, makeFolder, openCity, runCli } from "./harness.ts";
 
 const HIDE = "\x1b[?25l";
@@ -58,7 +59,7 @@ test("--log, or output to a file, adds a line a second and no control codes", as
 		expect(output.out).not.toContain("\x1b");
 	}
 	expect(lines(log)[1]).toBe(
-		"Day 1, 06:00 | Na | standing | food 79.99 (-0.25/min) | water 79.99 (-0.50/min) | energy 79.99 (-0.25/min) | stamina 100.00 (0.00/min)",
+		"Day 1, 06:00 | Na               | standing | food 79.99 (-0.25/min) | water 79.99 (-0.50/min) | energy 79.99 (-0.25/min) | stamina 100.00 (0.00/min)",
 	);
 });
 
@@ -99,7 +100,7 @@ test("na and man: both shown, in the typed order", async () => {
 			.map((line) => line.slice(2, 5)),
 	).toEqual(["Na,", "Mận"]);
 	const log = lines(await city.watch([...args, "--log"], { seconds: 2 }));
-	expect(log.map((line) => line.split(" | ")[1])).toEqual([
+	expect(log.map((line) => line.split(" | ")[1]?.trim())).toEqual([
 		"Na",
 		"Mận",
 		"Na",
@@ -164,7 +165,7 @@ test("--compact: same frame, no chart, however wide the screen is", async () => 
 	const narrow = await city.watch(args, { columns: 69 });
 	expect(lines(narrow)[0]).toContain("Terminal is too small");
 	const file = await city.watch(args, { live: false });
-	expect(lines(file)[0]).toMatch(/^Day 1, .* \| Na \| standing \| food/);
+	expect(lines(file)[0]).toMatch(/^Day 1, .* \| Na +\| standing \| food/);
 });
 
 test("the chart shows from 95 columns, never a color code", async () => {
@@ -262,14 +263,14 @@ test("watching events: only new ones, in order; other ids see nothing", async ()
 		at,
 	});
 	const expected = [
-		"Day 1, 06:00 | Na | consumed Phở, digesting 40 food",
-		"Day 1, 06:00 | Na | started running",
-		"Day 1, 06:50 | Na | out of stamina, slowed to a walk",
+		"Day 1, 06:00 | Na               | consumed Phở, digesting 40 food",
+		"Day 1, 06:00 | Na               | started running",
+		"Day 1, 06:50 | Na               | out of stamina, slowed to a walk",
 	];
 	expect(lines(mine)).toEqual(expected);
 	const created = [
-		"Day 1, 06:00 | Na | created",
-		"Day 1, 06:00 | Mận | created",
+		"Day 1, 06:00 | Na               | created",
+		"Day 1, 06:00 | Mận              | created",
 	];
 	expect(lines(await city.game("event"))).toEqual([
 		...created,
@@ -314,4 +315,11 @@ test("20 ticks a second redraws at most 10 times a second", async () => {
 	const { out } = await city.watch(["time", "--watch"], { seconds: 2 });
 	expect(out.match(/Day/g)?.length).toBeLessThanOrEqual(21);
 	expect(lastFrame(out)).toEqual(["Day 1, 06:00, daytime"]);
+});
+
+test("the | after a name stands in one column, whatever the name", () => {
+	const names = ["Na", "Mận", "Nguyễn Văn An Bì", "李小龙"];
+	expect(names.map((name) => displayWidth(padName(name)))).toEqual([
+		16, 16, 16, 16,
+	]);
 });

@@ -1,6 +1,6 @@
 import { type RequestOptions, request } from "node:http";
 import { text } from "node:stream/consumers";
-import { COMMAND_PATH, type Envelope, type Request } from "./protocol.ts";
+import { COMMAND_PATH, type Envelope, type Request } from "@city/protocol";
 
 export type Reply =
 	| { kind: "ok"; envelope: Envelope }

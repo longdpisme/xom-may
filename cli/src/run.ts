@@ -1,16 +1,15 @@
 import { unreachable } from "@city/core";
+import type { CharRef, Request, Response } from "@city/protocol";
+import { clockText, eventLine } from "@city/protocol";
 import { type Action, parseArgs, type Topic } from "./args.ts";
 import type { Send } from "./client.ts";
-import type { CharRef, Request, Response } from "./protocol.ts";
 import { readSelection, writeSelection } from "./selection.ts";
 import {
 	parseErrorText,
 	replyErrorText,
 	serverErrorText,
 } from "./text/errors.ts";
-import { eventLine } from "./text/events.ts";
 import { helpLines } from "./text/help.ts";
-import { clockText } from "./text/labels.ts";
 import { bodyLines, characterLines, itemLines } from "./text/views.ts";
 import type { Screen } from "./watch/screen.ts";
 import { type Target, watch } from "./watch/watch.ts";

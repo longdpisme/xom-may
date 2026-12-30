@@ -5,7 +5,6 @@ import {
 	renameSync,
 	writeFileSync,
 } from "node:fs";
-import { type EventView, timeText } from "@city/cli";
 import {
 	type ConfigError,
 	createWorld,
@@ -17,6 +16,7 @@ import {
 	type Settings,
 	type World,
 } from "@city/core";
+import { type EventView, timeText } from "@city/protocol";
 import { parse } from "smol-toml";
 import { configErrorText } from "./text.ts";
 

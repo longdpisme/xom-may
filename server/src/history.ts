@@ -1,5 +1,5 @@
-import type { EventView } from "@city/cli";
 import { clockAt, type Item, type Settings, type WorldEvent } from "@city/core";
+import type { EventView } from "@city/protocol";
 
 const CAPACITY = 1000;
 

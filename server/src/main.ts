@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { BAD_PORT_TEXT, parsePort } from "@city/cli";
+import { BAD_PORT_TEXT, parsePort } from "@city/protocol";
 import { type StartResult, start } from "./start.ts";
 
 const root = (path: string) =>

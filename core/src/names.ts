@@ -1,7 +1,7 @@
 export type NameResult = { kind: "ok"; name: string } | { kind: "bad-name" };
 
 const MIN_LENGTH = 2;
-const MAX_LENGTH = 16;
+export const MAX_NAME_LENGTH = 16;
 const NAME_PATTERN = /^[\p{L}\p{N}]+(?: [\p{L}\p{N}]+)*$/u;
 const FALLBACK_ID = "char";
 
@@ -10,7 +10,7 @@ export function parseName(raw: string): NameResult {
 	const length = [...name].length;
 	const valid =
 		length >= MIN_LENGTH &&
-		length <= MAX_LENGTH &&
+		length <= MAX_NAME_LENGTH &&
 		NAME_PATTERN.test(name);
 	return valid ? { kind: "ok", name } : { kind: "bad-name" };
 }

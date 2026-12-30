@@ -1,5 +1,5 @@
-import type { CharRef, Request } from "@city/cli";
 import { type CharacterCommand, STATS, type Stat } from "@city/core";
+import type { CharRef, Request } from "@city/protocol";
 
 type Fields = Readonly<Record<string, unknown>>;
 type Parser = (fields: Fields) => Request | null;

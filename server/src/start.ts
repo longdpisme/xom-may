@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
 import type { Server } from "node:http";
+import { clock } from "@city/core";
 import {
 	clockText,
 	type Envelope,
 	type EventView,
 	eventLine,
 	type Response,
-} from "@city/cli";
-import { clock } from "@city/core";
+} from "@city/protocol";
 import {
 	appendEvents,
 	loadItems,

@@ -5,8 +5,8 @@
   "type": "module",
   "exports": "./src/index.ts",
   "dependencies": {
-    "@city/cli": "0.1.0",
     "@city/core": "0.1.0",
+    "@city/protocol": "0.1.0",
     "smol-toml": "^1.9.1"
   }
 }

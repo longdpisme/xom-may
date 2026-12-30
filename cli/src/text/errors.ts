@@ -1,9 +1,8 @@
 import { STATS, unreachable } from "@city/core";
+import type { ServerError } from "@city/protocol";
 import type { ParseError } from "../args.ts";
 import type { Reply } from "../client.ts";
-import type { ServerError } from "../protocol.ts";
 
-export const BAD_PORT_TEXT = "PORT must be an integer from 1 to 65535.";
 export const LOST_TEXT =
 	"Connection lost: the world stopped or restarted. Run the command again to keep watching.";
 

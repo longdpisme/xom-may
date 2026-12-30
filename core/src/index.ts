@@ -27,6 +27,7 @@ export {
 	type Trend,
 	toWholePoints,
 } from "./health/index.ts";
+export { MAX_NAME_LENGTH } from "./names.ts";
 export { decode, encode } from "./save.ts";
 export { unreachable } from "./unreachable.ts";
 export {

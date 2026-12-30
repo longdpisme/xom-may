@@ -1,7 +1,7 @@
 import type { Clock, Gauge, Stat } from "@city/core";
-import type { BodyView } from "../protocol.ts";
+import type { BodyView } from "@city/protocol";
+import { clockText, displayWidth, STAT_LABELS } from "@city/protocol";
 import { barText } from "../text/bar.ts";
-import { clockText, STAT_LABELS } from "../text/labels.ts";
 import { decimalText, rateText } from "../text/numbers.ts";
 import { stateText } from "../text/views.ts";
 import { drawChart, MAX_COLUMNS, type Series } from "./chart.ts";
@@ -14,8 +14,6 @@ const PENDING_WIDTH = 16;
 const BASE_WIDTH = 68;
 const CHART_LABELS_WIDTH = 16;
 const MIN_CHART_COLUMNS = 10;
-const WIDE_CHARACTER =
-	/[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\uff00-\uff60]/;
 
 export type StatSeries = Readonly<Partial<Record<Stat, Series>>>;
 
@@ -90,11 +88,4 @@ function fitName(name: string, room: number): string {
 		fitted = [...fitted].slice(0, -1).join("");
 	}
 	return fitted;
-}
-
-function displayWidth(text: string): number {
-	return [...text].reduce(
-		(sum, char) => sum + (WIDE_CHARACTER.test(char) ? 2 : 1),
-		0,
-	);
 }

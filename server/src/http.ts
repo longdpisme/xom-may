@@ -4,7 +4,7 @@ import {
 	type Server,
 	type ServerResponse,
 } from "node:http";
-import { COMMAND_PATH } from "@city/cli";
+import { COMMAND_PATH } from "@city/protocol";
 
 const MAX_BODY_BYTES = 16 * 1024;
 const HOST = "127.0.0.1";

@@ -5,14 +5,15 @@ import {
 	type Trend,
 	toWholePoints,
 } from "@city/core";
-import type { BodyView, CharacterView } from "../protocol.ts";
-import { barText } from "./bar.ts";
+import type { BodyView, CharacterView } from "@city/protocol";
 import {
 	ACTIVITY_LABELS,
 	dayTimeText,
+	padName,
 	STAT_LABELS,
 	statName,
-} from "./labels.ts";
+} from "@city/protocol";
+import { barText } from "./bar.ts";
 import { decimalText, rateText } from "./numbers.ts";
 
 const TREND_LABELS: Readonly<Record<Trend, string>> = {
@@ -54,9 +55,12 @@ export function bodyLogLine(clock: Clock, body: BodyView): string {
 		const change = `${rateText(gauge)}${pending}`;
 		return `${statName(gauge.stat)} ${value} (${change})`;
 	});
-	return [dayTimeText(clock), body.name, stateText(body), ...gauges].join(
-		" | ",
-	);
+	return [
+		dayTimeText(clock),
+		padName(body.name),
+		stateText(body),
+		...gauges,
+	].join(" | ");
 }
 
 export function characterLines(

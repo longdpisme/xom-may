@@ -236,7 +236,9 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 - [x] Khi đang theo dõi sự kiện mà có 1200 sự kiện giữa hai lần hỏi, thì in 1000 cái mới nhất và một dòng báo lỡ 200.
 - [x] Khi gõ `game help`, thì thấy mọi lệnh. Khi dùng `--log` mà thiếu `--watch`, thì báo lỗi.
 - [x] Khi theo dõi quá 60 giây thật, thì biểu đồ giữ 60 cột mới nhất.
-- [x] Khi có chữ tiếng Việt trong code của CLI hoặc server, thì test báo lỗi.
+- [x] Khi có chữ tiếng Việt trong code của CLI, server hoặc phần dùng chung, thì test báo lỗi.
+- [x] Khi in sự kiện hoặc cơ thể từng dòng của Na và Mận, thì dấu `|` sau tên nằm cùng một cột.
+- [x] Khi `cli` import `server`, hoặc `server` import `cli`, thì test báo lỗi.
 
 **Nhân vật**
 
@@ -297,6 +299,7 @@ data/settings.toml   Cài đặt thế giới, sửa bằng tay.
 data/items.toml      Danh sách món, sửa bằng tay.
 core/src/health/     Bộ máy sức khỏe. Không import gì ngoài thư mục này.
 core/src/            Thế giới, đồng hồ, lệnh, kiểm cấu hình, đổi dữ liệu.
+protocol/src/        Kiểu tin nhắn giữa CLI và server, và phần chữ cả hai cùng in.
 server/src/          Tiến trình của `npm run dev`: cấu hình, nhịp tick, HTTP, file lưu.
 cli/src/             Gửi một lệnh tới server, in chữ tiếng Anh.
 dist/game.js         File chạy của CLI, do `npm run build` tạo. Không đưa vào git.
@@ -331,8 +334,8 @@ sequenceDiagram
 - Cổng bận thì báo cổng đang có chương trình khác dùng, có thể là một thế giới đang chạy, rồi thoát mã 1.
 - Đổi `PORT` để chạy hai thế giới thì phải đổi cả `SAVE` và `EVENTS`, vì không có khóa trên file.
 - Mỗi giây thật có `tick_rate` nhịp, mỗi nhịp gọi `advance` với `speed` tick. Nhịp trễ thì không bù. Tốc độ và việc dừng là của server, `core` không biết.
-- Kiểu của yêu cầu và câu trả lời nằm ở [protocol.ts](../cli/src/protocol.ts), server dùng chung.
-- Server in mỗi sự kiện một dòng ở terminal 1, cùng mẫu với `game event`. Hàm đổi sự kiện ra chữ nằm ở [cli/src/](../cli/src/), server dùng chung.
+- Kiểu của yêu cầu và câu trả lời nằm ở [messages.ts](../protocol/src/messages.ts). CLI và server đều dùng.
+- Server in mỗi sự kiện một dòng ở terminal 1, cùng mẫu với `game event`. Hàm đổi sự kiện ra chữ nằm ở [events.ts](../protocol/src/events.ts).
 - Server giữ 1000 sự kiện gần nhất trong bộ nhớ, đánh số tăng dần. `game event --watch` hỏi như sau:
   - Lần đầu chỉ lấy số mới nhất làm mốc, không in gì.
   - Sau đó mỗi giây hỏi các sự kiện sau số cuối đã thấy.
@@ -494,8 +497,8 @@ Mẫu của `game body --watch`, đang chạy và vừa ăn phở. Số ở hai 
 Mẫu của `game body --watch --log`, ở giây thật thứ 1 và thứ 2 sau khi mở thế giới, tốc độ 1. Một phút trong game là 2 giây thật, nên giây thứ 1 còn là 06:00, giây thứ 2 sang 06:01. `digesting` chỉ hiện khi còn:
 
 ```text
-Day 1, 06:00 | Na | running | food 80.02 (+1.50/min, digesting 39.96) | water 79.98 (-1.00/min) | energy 79.99 (-0.50/min) | stamina 99.00 (-60.00/min)
-Day 1, 06:01 | Na | running | food 80.05 (+1.50/min, digesting 39.93) | water 79.96 (-1.00/min) | energy 79.98 (-0.50/min) | stamina 98.00 (-60.00/min)
+Day 1, 06:00 | Na               | running | food 80.02 (+1.50/min, digesting 39.96) | water 79.98 (-1.00/min) | energy 79.99 (-0.50/min) | stamina 99.00 (-60.00/min)
+Day 1, 06:01 | Na               | running | food 80.05 (+1.50/min, digesting 39.93) | water 79.96 (-1.00/min) | energy 79.98 (-0.50/min) | stamina 98.00 (-60.00/min)
 ```
 
 Mẫu một dòng của file nhật ký:
@@ -507,11 +510,14 @@ Mẫu một dòng của file nhật ký:
 Mẫu của `game event`:
 
 ```text
-Day 1, 06:00 | Na | created
-Day 1, 06:00 | Na | consumed Phở, digesting 40 food
-Day 1, 06:02 | Na | started running
-Day 1, 06:52 | Na | out of stamina, slowed to a walk
+Day 1, 06:00 | Na               | created
+Day 1, 06:00 | Mận              | created
+Day 1, 06:00 | Na               | consumed Phở, digesting 40 food
+Day 1, 06:02 | Na               | started running
+Day 1, 06:52 | Na               | out of stamina, slowed to a walk
 ```
+
+Tên luôn chiếm 16 cột, bằng tên dài nhất được đặt, nên các dấu `|` thẳng hàng. Tính theo số cột trên màn hình, vì một chữ Hán chiếm hai cột. Tên có hơn 8 chữ Hán vượt 16 cột thì in đủ, dòng đó lệch.
 
 - Số có 2 số lẻ thì bỏ phần lẻ còn lại, không làm tròn lên như trên thanh.
 

@@ -90,11 +90,12 @@ Mỗi phần là một feature, có spec và PR riêng.
 
 ### Approach
 
-Một repo, bốn phần code và một thư mục cấu hình. Mỗi phần một thư mục, thư mục nào làm tới mới tạo:
+Một repo, năm phần code và một thư mục cấu hình. Mỗi phần một thư mục, thư mục nào làm tới mới tạo:
 
 ```text
 data/     Cấu hình: cài đặt thế giới, danh sách món. TOML.
 core/     Game Core: luật chơi, hàm thuần. TypeScript.
+protocol/ Kiểu tin nhắn giữa giao diện và server, phần chữ dùng chung. TypeScript.
 cli/      Lệnh `game`, gửi vào server đang chạy. TypeScript.
 server/   Giữ thế giới đang chạy, đọc cấu hình, lưu. TypeScript. Sau này thêm WebSocket, DB.
 client/   App Godot. GDScript, sau này.
@@ -110,17 +111,17 @@ flowchart LR
   server --> file[(file lưu, sau này SQLite)]
 ```
 
-- Mũi tên giữa các thư mục code chỉ đi một chiều: `server` và `cli` dùng `core`, `core` không dùng ai. `cli` chỉ mượn kiểu dữ liệu, không tự chạy luật. `server` mượn của `cli` phần đổi ra chữ, và kiểu của yêu cầu, câu trả lời.
+- Mũi tên giữa các thư mục code chỉ đi một chiều: `server` và `cli` dùng `protocol` và `core`, `protocol` dùng `core`, `core` không dùng ai. `server` và `cli` không dùng nhau. `cli` chỉ mượn kiểu và hằng số của `core`, không tự chạy luật.
 - Client không chạy luật chơi. Nó gửi lệnh, nhận trạng thái và sự kiện, rồi vẽ. Muốn làm giao diện khác thì nói cùng giao thức với server.
 - Tick: `core` không có đồng hồ. Server gọi `core` theo số tick mỗi giây trong cài đặt. Server tắt thì thế giới dừng, bật lại thì chạy tiếp từ tick đã lưu.
-- Chữ người chơi thấy nằm ở `cli` và `client`. `core` chỉ trả mã, như `not-hungry`.
+- Chữ người chơi thấy nằm ở `cli`, `protocol` và `client`. `core` chỉ trả mã, như `not-hungry`.
 - Công cụ: Node 26 (bản LTS), npm workspaces, TypeScript, Vitest, Biome để lint và format. `core` không có thư viện ngoài.
 - CI chạy lint, type check, test, build trên Linux, ở mỗi PR và sau khi merge vào `main`.
 
 ### Decisions
 
-- **TypeScript cho `core`, `cli`, `server`.** Why: một ngôn ngữ cho cả luật chơi và server, test nhanh, không cần mở Godot. Rejected: viết luật bằng GDScript, vì luật sẽ dính vào Godot và khó dùng cho giao diện khác. C#, vì Godot 4 chưa xuất được bản web khi dùng C#.
-- **ADT và pattern matching, không theo OOP.** Dữ liệu là kiểu union có `kind`, luật chơi là hàm thuần dùng `switch` trên `kind`. Áp dụng cho `core`, `cli`, `server`. `class` chỉ để giữ tài nguyên, như kết nối ở server. Why: trạng thái sai không viết ra được, và thêm một nhánh mới thì type check chỉ ra mọi chỗ chưa xử lý. Rejected: OOP với `class Character` có hàm bên trong, vì dữ liệu và luật dính nhau, khó lưu và khó thử. Thư viện `ts-pattern`, vì `switch` đã đủ mà `core` không cần thư viện ngoài.
+- **TypeScript cho `core`, `protocol`, `cli`, `server`.** Why: một ngôn ngữ cho cả luật chơi và server, test nhanh, không cần mở Godot. Rejected: viết luật bằng GDScript, vì luật sẽ dính vào Godot và khó dùng cho giao diện khác. C#, vì Godot 4 chưa xuất được bản web khi dùng C#.
+- **ADT và pattern matching, không theo OOP.** Dữ liệu là kiểu union có `kind`, luật chơi là hàm thuần dùng `switch` trên `kind`. Áp dụng cho `core`, `protocol`, `cli`, `server`. `class` chỉ để giữ tài nguyên, như kết nối ở server. Why: trạng thái sai không viết ra được, và thêm một nhánh mới thì type check chỉ ra mọi chỗ chưa xử lý. Rejected: OOP với `class Character` có hàm bên trong, vì dữ liệu và luật dính nhau, khó lưu và khó thử. Thư viện `ts-pattern`, vì `switch` đã đủ mà `core` không cần thư viện ngoài.
 - **Client dùng Godot, viết bằng GDScript.** Why: xuất được iOS, Android và web, miễn phí không điều kiện, file dự án là chữ nên sửa và review được trong repo. Rejected: Unity, vì có điều kiện giấy phép theo doanh thu và nhiều bước phải làm tay trong Unity Editor.
 - **Client nói với server bằng WebSocket, tin nhắn JSON.** Why: Godot có sẵn, chạy được cả trên web, đọc log dễ. Rejected: UDP, vì game sống chậm không cần, và trình duyệt không dùng được.
 - **SQLite.** Why: một thế giới chạy trên một server, một file là đủ. Rejected: Postgres, vì thêm một máy chủ phải trông. Đổi khi cần nhiều server.
