@@ -89,7 +89,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 - [ ] Khi thế giới đang chạy, thì công cụ SQLite khác đọc được tên và chỉ số của Na.
 - [ ] Khi tắt bằng Ctrl+C rồi chỉ chép `city.db` sang chỗ khác và mở bằng bản chép, thì thế giới y như lúc tắt. Sau khi tắt không còn file phụ `city.db-wal`.
 - [ ] Khi code của Game Core import DB, thì CI báo lỗi.
-- [ ] Khi chạy lại toàn bộ test cũ, thì vẫn qua. Chỉ sửa test đọc thẳng file `city.save.json`, và test đưa danh sách món bằng TOML.
+- [ ] Khi chạy lại toàn bộ test cũ, thì vẫn qua. Chỉ sửa test vì hàm hay dạng file đổi, không đổi điều test kiểm: test đọc thẳng `city.save.json`, test đưa món bằng TOML, test của `encode`, `decode`, `parseItems`, và bảng các phần trong [parts.test.ts](../e2e/parts.test.ts).
 
 ## Solution
 
