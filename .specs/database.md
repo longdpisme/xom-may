@@ -87,6 +87,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 - [ ] Khi thế giới đang chạy và sau khi tắt ngang, thì `git status` không hiện file lưu hay file phụ nào.
 - [ ] Khi mở lần hai cùng file nhưng khác cổng, thì lần hai báo lỗi, thế giới đầu vẫn chạy và vẫn lưu. Có sửa file cấu hình món trước lần hai thì danh sách món của thế giới đầu cũng không đổi.
 - [ ] Khi thế giới đang chạy, thì công cụ SQLite khác đọc được tên và chỉ số của Na.
+- [ ] Khi tắt bằng Ctrl+C rồi chỉ chép `city.db` sang chỗ khác và mở bằng bản chép, thì thế giới y như lúc tắt. Sau khi tắt không còn file phụ `city.db-wal`.
 - [ ] Khi code của Game Core import DB, thì CI báo lỗi.
 - [ ] Khi chạy lại toàn bộ test cũ, thì vẫn qua. Chỉ sửa test đọc thẳng file `city.save.json`, và test đưa danh sách món bằng TOML.
 
@@ -249,7 +250,7 @@ flowchart TD
 **Kiểm**
 
 - Test chạy trên file thật trong thư mục tạm. Nhịp do test gọi.
-- Tiêu chí `kill -9` và mở lần hai chạy bằng tiến trình thật, vì khóa là của tiến trình.
+- Tiêu chí `kill -9`, Ctrl+C rồi chép file, và mở lần hai chạy bằng tiến trình thật, vì khóa là của tiến trình.
 - Nạp món bị ngắt: test đưa vào danh sách mà món cuối có điểm lẻ 1,5. Bảng `STRICT` từ chối giữa giao dịch, rồi test xem danh sách cũ còn nguyên.
 - Lưu một thế giới đã bớt một nhân vật đang ngấm đồ thì phải được. Chưa có lệnh nào xóa nhân vật, nên đây là test riêng của phần lưu, không phải tiêu chí.
 - Nâng cấp: hàm mở DB nhận danh sách bước, test đưa vào danh sách có thêm một bước mẫu.
