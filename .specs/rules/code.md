@@ -22,6 +22,7 @@ Only for projects with code. Rules for all: [output.md](output.md).
 
 ## Tests
 
+- Test of one package: in its `test/` folder. Test across packages: in `e2e/`.
 - A bug fix comes with a test that catches the bug.
 - Tests check what the user sees, not internals.
 - No `.only` left in a test.

@@ -9,7 +9,7 @@
       "formatter": { "indentStyle": "space", "indentWidth": 2 }
     },
     {
-      "includes": ["**/test/**"],
+      "includes": ["**/test/**", "e2e/**"],
       "linter": {
         "rules": { "suspicious": { "noControlCharactersInRegex": "off" } }
       }

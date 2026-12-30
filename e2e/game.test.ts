@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { lines, makeFolder, openCity, SETTINGS, tryStart } from "./harness.ts";
+import { lines } from "../cli/test/harness.ts";
+import { makeFolder, openCity, SETTINGS, tryStart } from "./harness.ts";
 
 const readLog = (path: string) =>
 	readFileSync(path, "utf8")
@@ -290,43 +291,4 @@ test("a log that cannot be written is a warning, the world goes on", async () =>
 	const city = await openCity({ ...folder, events: folder.dir });
 	expect(city.terminal.join("\n")).toContain("Warning");
 	expect((await city.game("time")).code).toBe(0);
-});
-
-test("help lists every command", async () => {
-	const city = await openCity();
-	const { out } = await city.game("help");
-	const words = [
-		"time create list use consume eat drink",
-		"run walk stand sleep wake reset",
-		"body set item event speed pause resume wait",
-		"--watch --log --compact --char",
-	];
-	for (const word of words.join(" ").split(" ")) {
-		expect(out).toContain(word);
-	}
-	expect((await city.game()).out).toBe(out);
-});
-
-test.each([
-	["time --log", "--watch"],
-	["body --log", "--watch"],
-	["body --compact", "--watch"],
-	["body --watch --log --compact", "together"],
-	["time --watch --compact", "--compact"],
-	["char run --watch", "--watch"],
-	["char fly", "game help"],
-	["char run --char na,man", "only one character"],
-	["body set water", "Missing"],
-	["body set mood 5", "food"],
-	["body --cha na", "--cha"],
-	["body --char", "--char"],
-	["time now", "game help"],
-])("game %s is refused with a reason", async (command, reason) => {
-	const city = await openCity();
-	const result = await city.game(...command.split(" "));
-	expect([result.code, result.out, result.err]).toEqual([
-		1,
-		"",
-		expect.stringContaining(reason),
-	]);
 });
