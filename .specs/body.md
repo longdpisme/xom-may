@@ -83,7 +83,7 @@ Mở rộng bộ máy sức khỏe của [game-core.md](game-core.md). Luật n�
 | Đói | No bằng 0, mỡ bằng 0, cơ dưới 10 | No, mỡ, cơ đều bằng 0 |
 
 - Luôn xỉu trước khi chết, ít nhất một tick. Đúng nhiều dòng thì lấy dòng trên.
-- Đói không cần đồng hồ riêng: cơ thể đốt mỡ trước, hết mỡ mới đốt cơ. Người béo nhịn đói được lâu hơn. Người mới tạo bỏ ăn thì xỉu sau khoảng 10 giờ thật, chưa kể khát sẽ tới trước nhiều.
+- Đói không cần đồng hồ riêng: cơ thể đốt mỡ trước, hết mỡ mới đốt cơ. Người béo nhịn đói được lâu hơn. Người mới tạo bỏ ăn thì xỉu vì đói sau khoảng 9 giờ thật, chưa kể khát sẽ tới trước nhiều.
 - Đang xỉu: mọi chỉ số vẫn chạy như lúc đứng, đồ ăn vẫn ngấm. Không làm được gì, trừ người khác cứu và băng cho.
 - Cứu: lệnh `game char revive --char <id>`. Mọi vết đang hở được băng lại, rồi máu, no, khát mỗi thứ tăng 10 điểm mỗi phút cho tới khi tỉnh. Cứu hai lần thì báo lỗi.
 - Tỉnh lại khi máu từ 65, no và khát đều trên 0. Người đang được cứu thì no và khát phải từ 10. Tỉnh thì đứng dậy. Không ai cứu mà máu tự hồi đủ thì cũng tỉnh.
