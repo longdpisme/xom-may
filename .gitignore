@@ -5,3 +5,5 @@ node_modules/
 dist/
 *.save.json
 *.save.json.tmp
+*.db
+*.db-*

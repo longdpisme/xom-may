@@ -17,11 +17,13 @@ Only for projects with code. Rules for all: [output.md](output.md).
   - Don't: `// This code is responsible for sending a ping message to keep the connection alive`
 - State is a union with a `kind`, every branch handled. No piles of flags.
 - Logic is pure functions. A class only holds a resource, like a connection or a timer.
-- An interface needs two implementations.
+- An interface needs two implementations. Exception: a port, the type by which the game asks for storage or network.
+- Code is split by domain, one folder each. A folder reaches another only through its `index.ts`.
 - No dead code, commented-out code or merge conflict markers.
 
 ## Tests
 
+- Test of one package: in its `test/` folder. Test across packages: in `e2e/`.
 - A bug fix comes with a test that catches the bug.
 - Tests check what the user sees, not internals.
 - No `.only` left in a test.

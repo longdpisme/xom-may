@@ -1,12 +1,11 @@
 main_character = "Na"
-# số tick mỗi giây: 1, 2, 4, 5, 10, 20
-# tăng lên thì mượt hơn, không nhanh hơn
+# 1, 2, 4, 5, 10 or 20. Higher is smoother, not faster.
 tick_rate = 5
-# 60 là nhanh gấp 60 lần, để thử. Tối đa 3600
+# For testing: 60 runs the world 60 times faster. At most 3600.
 speed = 1
 
 [clock]
-# một ngày trong game dài bao nhiêu phút thật
+# Real minutes in one game day.
 day_minutes = 48
 start_time = "06:00"
 day_start = "06:00"

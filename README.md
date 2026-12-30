@@ -8,10 +8,11 @@ Game online 2D, nhìn từ trên xuống, giả lập đời sống trong một 
 
 | Phần | Spec | Trạng thái |
 | --- | --- | --- |
-| Game Core: cơ chế sinh học, đồ ăn, CLI | [game-core.md](.specs/game-core.md) | Xong, thử bằng lệnh `game` |
-| Cơ thể: đồng hồ sinh học, vóc dáng, tập gym | [body.md](.specs/body.md) | Đang chốt mục tiêu |
+| Game Core: cơ chế sinh học, đồ ăn, CLI | [game-core.md](.specs/game-core.md), [server.md](.specs/server.md), [cli.md](.specs/cli.md) | Xong, thử bằng lệnh `game` |
+| Lưu món và thế giới vào DB | [database.md](.specs/database.md) | Xong |
+| Cơ thể: vóc dáng, tập gym, giờ ngủ, máu, xỉu, chết | [body.md](.specs/body.md) | Xong, thử bằng lệnh `game` |
 | Thành phố: nơi chốn, túi đồ, xỉu, bệnh viện | Chưa có | Làm sau cơ thể |
-| Server cho nhiều người, DB | Chưa có | Làm sau thành phố |
+| Server cho nhiều người | Chưa có | Làm sau thành phố |
 | Client Godot: app điện thoại | Chưa có | Làm sau server |
 | Mini game | Chưa có | Làm sau client |
 
@@ -35,8 +36,33 @@ game body --watch
 game help
 ```
 
-- Sửa cài đặt và món ăn: [settings.toml](data/settings.toml), [items.toml](data/items.toml). Sửa xong thì chạy lại `npm run dev`.
-- Làm lại từ đầu: tắt `npm run dev`, xóa file `city.save.json`.
+- Sửa cài đặt: [settings.toml](data/settings.toml). Sửa món: xem [Danh sách món](#danh-sách-món). Sửa xong thì chạy lại `npm run dev`.
+- Thế giới nằm trong file `city.db`. Tắt `npm run dev` bằng Ctrl+C trước, rồi:
+  - Làm lại từ đầu: xóa file đó.
+  - Sao lưu: chép file đó. Đang chạy thì đừng chép, sẽ thiếu dữ liệu mới. Lỡ bị tắt ngang thì chạy lại, bấm Ctrl+C, rồi mới chép.
+
+## Danh sách món
+
+Hai file CSV, mở bằng bảng tính được. Món nào cũng có một dòng ở mỗi file.
+
+[items.csv](data/items.csv), thứ tự dòng là thứ tự hiện ra:
+
+| Cột | Ý nghĩa |
+| --- | --- |
+| `code` | Mã, không trùng: chữ thường không dấu, số, gạch nối |
+| `name` | Tên. Có dấu phẩy thì đặt trong ngoặc kép |
+| `kind` | Loại chính. Hiện chỉ có `food` |
+
+[consumables.csv](data/consumables.csv), món ăn uống được thì cho gì:
+
+| Cột | Ý nghĩa |
+| --- | --- |
+| `code` | Mã của món trong `items.csv` |
+| `food` | Điểm no, 0 đến 100. Để trống là 0 |
+| `water` | Điểm khát, 0 đến 100. Để trống là 0. Không để cả hai bằng 0 |
+| `minutes` | Số phút ngấm hết, 1 đến 120 |
+
+- Lưu dạng CSV, ngăn cách bằng dấu phẩy, mã hóa UTF-8. Google Sheets tải về CSV là đúng sẵn. Excel thì chọn "CSV UTF-8". Excel ở máy tiếng Việt có thể ngăn cách bằng dấu chấm phẩy, khi đó `npm run dev` báo lỗi.
 
 ## Đọc gì trước
 

@@ -1,0 +1,276 @@
+import {
+	existsSync,
+	readFileSync,
+	symlinkSync,
+	unlinkSync,
+	writeFileSync,
+} from "node:fs";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { expect, test } from "vitest";
+import {
+	type Folder,
+	makeFolder,
+	openCity,
+	readTables,
+	SETTINGS,
+	tryStart,
+} from "./harness.ts";
+
+function editFile(path: string, from: string, to: string): void {
+	const text = readFileSync(path, "utf8");
+	expect(text).toContain(from);
+	writeFileSync(path, text.replace(from, to));
+}
+
+function runSql(path: string, sql: string): void {
+	const db = new DatabaseSync(path);
+	db.exec(sql);
+	db.close();
+}
+
+async function startError(folder: Folder): Promise<string> {
+	const result = await tryStart(folder);
+	return result.kind === "error" ? result.message : "started";
+}
+
+test("a new world: city.db holds every item, Na, and says so to any tool", async () => {
+	const city = await openCity();
+	const { items, consumables, characters } = readTables(city.folder.save);
+	expect(items).toHaveLength(6);
+	expect(consumables).toContainEqual({
+		code: "sua-dau-nanh",
+		food_points: 10,
+		water_points: 30,
+		minutes: 10,
+	});
+	expect(characters).toMatchObject([
+		{ id: "na", name: "Na", food_parts: 80 * 14400 },
+	]);
+});
+
+test("item list prints the same as when items were in TOML", async () => {
+	const city = await openCity();
+	expect((await city.game("item", "list")).out.trimEnd()).toBe(
+		[
+			"CODE          NAME          FOOD  WATER  DIGESTS IN",
+			"banh-mi       Bánh mì       30    0      15 min",
+			"pho           Phở           40    0      20 min",
+			"xoi           Xôi           25    0      12 min",
+			"nuoc-loc      Nước lọc      0     30     5 min",
+			"tra-da        Trà đá        0     25     5 min",
+			"sua-dau-nanh  Sữa đậu nành  10    30     10 min",
+		].join("\n"),
+	);
+});
+
+test("deleting city.db gives a new world, even with leftover side files", async () => {
+	const city = await openCity();
+	await city.game("char", "create", "Mận");
+	await city.stop();
+	unlinkSync(city.folder.save);
+	writeFileSync(`${city.folder.save}-wal`, "leftover");
+	const again = await openCity(city.folder);
+	expect(readTables(again.folder.save).characters).toHaveLength(1);
+});
+
+test("added, changed and removed items reach the list and the database; meals stay", async () => {
+	const city = await openCity();
+	const { items, save } = city.folder;
+	await city.game("body", "set", "food", "10");
+	await city.game("char", "eat", "pho");
+	await city.game("char", "eat", "xoi");
+	await city.stop();
+	const { digesting } = readTables(save);
+	expect(digesting).toHaveLength(2);
+
+	editFile(items.items, "xoi,Xôi,food", "chuoi,Chuối,food");
+	editFile(items.consumables, "xoi,25,,12", "chuoi,15,,5");
+	editFile(items.consumables, "pho,40,,20", "pho,45,,25");
+	const again = await openCity(city.folder);
+	const list = (await again.game("item", "list")).out;
+	expect(list).toMatch(/chuoi +Chuối +15 +0 +5 min/);
+	expect(list).toMatch(/pho +Phở +45 +0 +25 min/);
+	expect(list).not.toContain("xoi");
+	const after = readTables(save);
+	expect(after.items).toHaveLength(6);
+	expect(after.digesting).toEqual(digesting);
+});
+
+test("an item changed by hand in the database goes back to the file", async () => {
+	const city = await openCity();
+	await city.stop();
+	const before = readTables(city.folder.save);
+	runSql(
+		city.folder.save,
+		"UPDATE items SET name = 'Bún'; UPDATE consumables SET minutes = 1",
+	);
+	const again = await openCity(city.folder);
+	expect(readTables(again.folder.save)).toEqual(before);
+});
+
+test("spreadsheet files are read: BOM, CRLF, other column order, blank rows, quotes", async () => {
+	const folder = makeFolder();
+	writeFileSync(
+		folder.items.items,
+		'\uFEFFname,kind,code,\r\n"Phở, đặc biệt",food,pho,\r\n,,,\r\n\r\nXôi,food,xoi,\r\n',
+	);
+	writeFileSync(
+		folder.items.consumables,
+		"code,minutes,water,food\r\nxoi,12,,25\r\npho,20,,40\r\n",
+	);
+	const city = await openCity(folder);
+	const list = (await city.game("item", "list")).out;
+	expect(list).toMatch(/pho +Phở, đặc biệt +40 +0 +20 min\n *xoi/);
+});
+
+const HEADER = "code,food,water,minutes";
+test.each([
+	[
+		"pho,40",
+		"pho,many",
+		/ line 3, food: must be an integer from 0 to 100$/,
+	],
+	["pho,40", "bun,40", / line 3, code: no item with this code/],
+	[HEADER, "code;food;water;minutes", / line 1: .*not semicolons$/],
+	[HEADER, "code,food,water", / line 1, minutes: column is missing$/],
+	[HEADER, `${HEADER},price`, / line 1, price: unknown column$/],
+	[HEADER, `${HEADER},food`, / line 1, food: column appears twice$/],
+	["pho,40,,20", "pho,40,,20,5", / line 3: more cells than columns/],
+	["pho,40", 'pho,"40', /Cannot read /],
+])(
+	"bad consumables, %s -> %s: says where, database unchanged",
+	async (from, to, message) => {
+		const city = await openCity();
+		await city.stop();
+		const { items, save } = city.folder;
+		const before = readFileSync(save);
+		editFile(items.consumables, from, to);
+		const error = await startError(city.folder);
+		expect(error).toContain(items.consumables);
+		expect(error).toMatch(message);
+		expect(readFileSync(save)).toEqual(before);
+	},
+);
+
+test.each(["items", "consumables"] as const)(
+	"no %s file, an empty one, only a header, or not UTF-8: an error, items kept",
+	async (table) => {
+		const city = await openCity();
+		await city.stop();
+		const { items, save } = city.folder;
+		const before = readFileSync(save);
+		const path = items[table];
+		const [header = ""] = readFileSync(path, "utf8").split("\n");
+		const latin = Buffer.from(`${header}\ncà,cà,food\n`, "latin1");
+		for (const content of ["", header, latin]) {
+			writeFileSync(path, content);
+			expect(await startError(city.folder)).toContain(".csv");
+		}
+		expect(await startError(city.folder)).toContain("UTF-8");
+		unlinkSync(path);
+		expect(await startError(city.folder)).toContain(path);
+		expect(readFileSync(save)).toEqual(before);
+	},
+);
+
+test("many characters, asleep, running and digesting, come back exactly", async () => {
+	const city = await openCity();
+	await city.game("char", "create", "Mận");
+	await city.game("char", "create", "Bà Tư");
+	await city.game("char", "eat", "pho");
+	await city.game("char", "run");
+	await city.game("char", "sleep", "--char", "man");
+	await city.game("char", "drink", "tra-da", "--char", "ba-tu");
+	city.seconds(7);
+	await city.stop();
+	const body = ["body", "--char", "na,man,ba-tu"];
+	const before = readTables(city.folder.save);
+	const again = await openCity(city.folder);
+	expect(readTables(again.folder.save)).toEqual(before);
+	const { out } = await again.game(...body);
+	expect(out).toMatch(/Na, running[\s\S]*Mận, sleeping[\s\S]*Bà Tư/);
+});
+
+test("another tool holds the save: a warning, the world runs on, the next save has all", async () => {
+	const city = await openCity();
+	const other = new DatabaseSync(city.folder.save);
+	other.exec("BEGIN IMMEDIATE");
+	city.seconds(2);
+	expect(city.terminal.join("\n")).toMatch(
+		/Warning: cannot save .*city\.db/,
+	);
+	expect((await city.game("char", "walk")).code).toBe(0);
+	other.exec("ROLLBACK");
+	other.close();
+	city.seconds(1);
+	expect(readTables(city.folder.save)).toMatchObject({
+		world: [{ time: 60 }],
+		characters: [{ activity: "walk" }],
+	});
+});
+
+test("a database of another program is refused and stays untouched", async () => {
+	const folder = makeFolder();
+	runSql(folder.save, "CREATE TABLE notes (text TEXT)");
+	const before = readFileSync(folder.save);
+	expect(await startError(folder)).toContain(folder.save);
+	expect(readFileSync(folder.save)).toEqual(before);
+});
+
+test.each([
+	"UPDATE characters SET food_parts = -1",
+	"UPDATE characters SET activity = 'fly'",
+	"UPDATE digesting SET elapsed = duration",
+	"UPDATE world SET time = -1",
+	"DELETE FROM world",
+])("bad data, %s: says where, not one byte changes", async (sql) => {
+	const city = await openCity();
+	await city.game("char", "eat", "pho");
+	await city.stop();
+	const { save, items } = city.folder;
+	runSql(save, `PRAGMA journal_mode = DELETE; ${sql}`);
+	const before = readFileSync(save);
+	editFile(items.consumables, "pho,40", "pho,45");
+	expect(await startError(city.folder)).toMatch(
+		/city\.db is corrupted at: (characters\[0\]|time)$/,
+	);
+	expect(readFileSync(save)).toEqual(before);
+});
+
+test("a second world on the same save fails, by any name of the file; the first keeps its items", async () => {
+	const city = await openCity();
+	const { save, items } = city.folder;
+	editFile(items.consumables, "pho,40", "pho,45");
+	const link = join(city.folder.dir, "link.db");
+	symlinkSync(save, link);
+	for (const path of [save, link]) {
+		expect(await startError({ ...city.folder, save: path })).toBe(
+			`Save file ${path} is already in use by another world.`,
+		);
+	}
+	expect((await city.game("item", "list")).out).toMatch(/pho.* 40 /);
+	expect(readTables(save).consumables).toContainEqual(
+		expect.objectContaining({ code: "pho", food_points: 40 }),
+	);
+	await city.game("char", "walk");
+	expect(readTables(save).characters).toMatchObject([
+		{ activity: "walk" },
+	]);
+	await city.stop();
+	expect(await startError(city.folder)).toBe("started");
+});
+
+test("after a clean stop city.db alone is the whole world", async () => {
+	const city = await openCity(makeFolder(SETTINGS));
+	await city.game("char", "eat", "pho");
+	city.seconds(5);
+	await city.stop();
+	expect(existsSync(`${city.folder.save}-wal`)).toBe(false);
+	const copy = makeFolder();
+	writeFileSync(copy.save, readFileSync(city.folder.save));
+	const again = await openCity(copy);
+	expect(readTables(again.folder.save)).toEqual(
+		readTables(city.folder.save),
+	);
+});
