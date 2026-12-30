@@ -4,11 +4,14 @@ root = true
 charset = utf-8
 end_of_line = lf
 insert_final_newline = true
+indent_style = tab
+indent_size = tab
+tab_width = 8
+
+[*.{py,rs}]
+indent_style = space
+indent_size = 4
+
+[*.{json,md,yml,yaml}]
 indent_style = space
 indent_size = 2
-
-[*.ts]
-indent_style = tab
-tab_width = 8
-indent_size = tab
-max_line_length = 80
