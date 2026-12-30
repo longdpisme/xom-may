@@ -4,6 +4,7 @@ import {
 	type Server,
 	type ServerResponse,
 } from "node:http";
+import { unreachable } from "@city/core";
 import { COMMAND_PATH } from "@city/protocol";
 
 const MAX_BODY_BYTES = 16 * 1024;
@@ -60,6 +61,9 @@ export function serve(
 					"content-type": "application/json",
 				});
 				response.end(answer(body.text));
+				return;
+			default:
+				unreachable(body);
 		}
 	});
 }
