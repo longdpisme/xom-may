@@ -8,7 +8,11 @@ export function readSelection(path: string, port: number): string | null {
 	return readAll(path)[port] ?? null;
 }
 
-export function writeSelection(path: string, port: number, id: string): WriteResult {
+export function writeSelection(
+	path: string,
+	port: number,
+	id: string,
+): WriteResult {
 	const next: Selections = { ...readAll(path), [port]: id };
 	try {
 		writeFileSync(path, `${JSON.stringify(next)}\n`);
@@ -16,7 +20,10 @@ export function writeSelection(path: string, port: number, id: string): WriteRes
 	} catch (error) {
 		return {
 			kind: "error",
-			message: error instanceof Error ? error.message : String(error),
+			message:
+				error instanceof Error
+					? error.message
+					: String(error),
 		};
 	}
 }

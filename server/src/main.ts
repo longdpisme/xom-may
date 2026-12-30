@@ -2,7 +2,8 @@ import { fileURLToPath } from "node:url";
 import { BAD_PORT_TEXT, parsePort } from "@city/cli";
 import { type StartResult, start } from "./start.ts";
 
-const root = (path: string) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
+const root = (path: string) =>
+	fileURLToPath(new URL(`../../${path}`, import.meta.url));
 const { PORT, SAVE, EVENTS } = process.env;
 
 async function open(): Promise<StartResult> {

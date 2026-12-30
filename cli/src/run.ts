@@ -3,7 +3,11 @@ import { type Action, parseArgs, type Topic } from "./args.ts";
 import type { Send } from "./client.ts";
 import type { CharRef, Request, Response } from "./protocol.ts";
 import { readSelection, writeSelection } from "./selection.ts";
-import { parseErrorText, replyErrorText, serverErrorText } from "./text/errors.ts";
+import {
+	parseErrorText,
+	replyErrorText,
+	serverErrorText,
+} from "./text/errors.ts";
 import { eventLine } from "./text/events.ts";
 import { helpLines } from "./text/help.ts";
 import { clockText } from "./text/labels.ts";
@@ -19,10 +23,15 @@ export type Context = {
 	readonly printError: (line: string) => void;
 };
 
-type Outcome = { kind: "ok"; lines: readonly string[] } | { kind: "error"; message: string };
+type Outcome =
+	| { kind: "ok"; lines: readonly string[] }
+	| { kind: "error"; message: string };
 
 // Returns the exit code.
-export async function run(args: readonly string[], context: Context): Promise<number> {
+export async function run(
+	args: readonly string[],
+	context: Context,
+): Promise<number> {
 	const parsed = parseArgs(args);
 	const outcome =
 		parsed.kind === "ok"
@@ -51,7 +60,10 @@ async function perform(action: Action, context: Context): Promise<Outcome> {
 		case "watch":
 			return startWatch(action, context);
 		case "create":
-			return ask({ kind: "create", name: action.name }, context);
+			return ask(
+				{ kind: "create", name: action.name },
+				context,
+			);
 		case "list-characters":
 			return ask({ kind: "characters" }, context);
 		case "use":
@@ -84,12 +96,18 @@ function show(topic: Topic, context: Context): Promise<Outcome> {
 			return ask({ kind: "time" }, context);
 		case "body":
 			return ask(
-				{ kind: "bodies", chars: bodyChars(topic.chars, context) },
+				{
+					kind: "bodies",
+					chars: bodyChars(topic.chars, context),
+				},
 				context,
 				topic.chars.length === 0,
 			);
 		case "event":
-			return ask({ kind: "recent-events", chars: topic.chars }, context);
+			return ask(
+				{ kind: "recent-events", chars: topic.chars },
+				context,
+			);
 		default:
 			return unreachable(topic);
 	}
@@ -101,41 +119,67 @@ async function startWatch(
 ): Promise<Outcome> {
 	const target: Target =
 		topic.kind === "body"
-			? { kind: "body", chars: bodyChars(topic.chars, context) }
+			? {
+					kind: "body",
+					chars: bodyChars(topic.chars, context),
+				}
 			: topic;
-	const end = await watch(target, style, context.send, context.screen, context.port);
+	const end = await watch(
+		target,
+		style,
+		context.send,
+		context.screen,
+		context.port,
+	);
 	return end.kind === "stopped" ? printed([]) : failed(end.message);
 }
 
 async function select(id: string, context: Context): Promise<Outcome> {
-	const reply = await context.send({ kind: "characters" }, context.screen.stop);
+	const reply = await context.send(
+		{ kind: "characters" },
+		context.screen.stop,
+	);
 	if (reply.kind !== "ok") {
 		return failed(replyErrorText(reply, context.port));
 	}
 	const { response } = reply.envelope;
 	const found =
 		response.kind === "characters"
-			? response.characters.find((character) => character.id === id)
+			? response.characters.find(
+					(character) => character.id === id,
+				)
 			: undefined;
 	if (found === undefined) {
-		return failed(serverErrorText({ kind: "unknown-character", id }));
+		return failed(
+			serverErrorText({ kind: "unknown-character", id }),
+		);
 	}
 	const written = writeSelection(context.selectionPath, context.port, id);
 	if (written.kind === "error") {
-		return failed(`Cannot write ${context.selectionPath}: ${written.message}`);
+		return failed(
+			`Cannot write ${context.selectionPath}: ${written.message}`,
+		);
 	}
 	return printed([`Selected ${found.name}, ID ${id}.`]);
 }
 
-async function ask(request: Request, context: Context, usesSelection = false): Promise<Outcome> {
+async function ask(
+	request: Request,
+	context: Context,
+	usesSelection = false,
+): Promise<Outcome> {
 	const reply = await context.send(request, context.screen.stop);
 	if (reply.kind !== "ok") {
 		return failed(replyErrorText(reply, context.port));
 	}
 	const { response } = reply.envelope;
 	if (response.kind === "error") {
-		const gone = usesSelection && response.error.kind === "unknown-character";
-		return failed(gone ? GONE_TEXT : serverErrorText(response.error));
+		const gone =
+			usesSelection &&
+			response.error.kind === "unknown-character";
+		return failed(
+			gone ? GONE_TEXT : serverErrorText(response.error),
+		);
 	}
 	return printed(responseLines(response, context));
 }
@@ -153,20 +197,23 @@ function responseLines(
 		case "items":
 			return itemLines(response.items);
 		case "characters":
-			return characterLines(response.characters, selected(context));
+			return characterLines(
+				response.characters,
+				selected(context),
+			);
 		case "bodies":
 			return [
 				clockText(response.clock),
-				...response.bodies.flatMap((body) =>
-					bodyLines(body, context.screen.color),
-				),
+				...response.bodies.flatMap(bodyLines),
 			];
 		case "events":
 			return response.events.length > 0
 				? response.events.map(eventLine)
 				: ["No events yet."];
 		case "created":
-			return [`Created ${response.character.name}, ID ${response.character.id}.`];
+			return [
+				`Created ${response.character.name}, ID ${response.character.id}.`,
+			];
 		case "acted":
 			return response.events.length > 0
 				? response.events.map(eventLine)
@@ -182,7 +229,10 @@ function responseLines(
 	}
 }
 
-function bodyChars(chars: readonly string[], context: Context): readonly CharRef[] {
+function bodyChars(
+	chars: readonly string[],
+	context: Context,
+): readonly CharRef[] {
 	return chars.length > 0 ? chars : [selected(context)];
 }
 

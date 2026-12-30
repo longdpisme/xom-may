@@ -1,8 +1,17 @@
 import type { Settings } from "./config.ts";
 import { step, UNITS_PER_SECOND } from "./health/index.ts";
-import { type Character, type EventBody, toEvents, type World, type WorldEvent } from "./world.ts";
+import {
+	type Character,
+	type EventBody,
+	toEvents,
+	type World,
+	type WorldEvent,
+} from "./world.ts";
 
-export type AdvanceResult = { readonly world: World; readonly events: readonly WorldEvent[] };
+export type AdvanceResult = {
+	readonly world: World;
+	readonly events: readonly WorldEvent[];
+};
 
 export function unitsPerTick(settings: Pick<Settings, "tickRate">): number {
 	return UNITS_PER_SECOND / settings.tickRate;
@@ -21,7 +30,13 @@ export function advance(
 		characters = characters.map((character) => {
 			const result = tick(character, units);
 			if (result.events.length > 0) {
-				events.push(...toEvents(time, character, result.events));
+				events.push(
+					...toEvents(
+						time,
+						character,
+						result.events,
+					),
+				);
 			}
 			return result.character;
 		});
@@ -33,10 +48,17 @@ function tick(
 	character: Character,
 	units: number,
 ): { character: Character; events: readonly EventBody[] } {
-	const { body, digested, emptied } = step(character.body, character.activity, units);
+	const { body, digested, emptied } = step(
+		character.body,
+		character.activity,
+		units,
+	);
 	const exhausted = character.activity === "run" && body.stamina === 0;
 	const events: EventBody[] = [
-		...digested.map((item) => ({ kind: "digested" as const, item })),
+		...digested.map((item) => ({
+			kind: "digested" as const,
+			item,
+		})),
 		...emptied.map((stat) => ({ kind: "empty" as const, stat })),
 	];
 	if (exhausted) {

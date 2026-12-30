@@ -1,8 +1,13 @@
 import { unreachable } from "@city/core";
-import type { Topic } from "../args.ts";
+import type { Style, Topic } from "../args.ts";
 import type { Send } from "../client.ts";
 import type { CharRef, Request, Response } from "../protocol.ts";
-import { LOST_TEXT, replyErrorText, serverErrorText } from "../text/errors.ts";
+import {
+	LOST_TEXT,
+	missedText,
+	replyErrorText,
+	serverErrorText,
+} from "../text/errors.ts";
 import { eventLine } from "../text/events.ts";
 import { clockText } from "../text/labels.ts";
 import { bodyLogLine } from "../text/views.ts";
@@ -18,21 +23,26 @@ export type Target =
 	| { kind: "body"; chars: readonly CharRef[] }
 	| { kind: "event"; chars: readonly string[] };
 
-export type WatchEnd = { kind: "stopped" } | { kind: "failed"; message: string };
+export type WatchEnd =
+	{ kind: "stopped" } | { kind: "failed"; message: string };
 type ScreenEnd = WatchEnd | { kind: "too-small" };
 
 type Answer<K extends Response["kind"]> =
 	{ kind: "ok"; response: Extract<Response, { kind: K }> } | WatchEnd;
-type Ask = <K extends Response["kind"]>(request: Request, expected: K) => Promise<Answer<K>>;
+type Ask = <K extends Response["kind"]>(
+	request: Request,
+	expected: K,
+) => Promise<Answer<K>>;
 
 type ViewTarget = Extract<Target, { kind: Exclude<Topic["kind"], "event"> }>;
 type View = Extract<Response, { kind: "time" | "bodies" }>;
 type EventsResponse = Extract<Response, { kind: "events" }>;
+type ScreenStyle = Exclude<Style, "lines">;
 type Charts = ReadonlyMap<string, StatSeries>;
 
 export async function watch(
 	target: Target,
-	style: "screen" | "lines",
+	style: Style,
 	send: Send,
 	screen: Screen,
 	port: number,
@@ -41,12 +51,14 @@ export async function watch(
 	if (target.kind === "event") {
 		return watchEvents(target.chars, ask, screen);
 	}
-	if (style === "screen" && screen.live) {
-		const end = await watchOnScreen(target, ask, screen);
+	if (style !== "lines" && screen.live) {
+		const end = await watchOnScreen(target, style, ask, screen);
 		if (end.kind !== "too-small") {
 			return end;
 		}
-		screen.write("Terminal is too small, switching to line output.\n");
+		screen.write(
+			"Terminal is too small, switching to line output.\n",
+		);
 	}
 	return watchLines(target, ask, screen);
 }
@@ -60,10 +72,13 @@ function createAsk(send: Send, stop: AbortSignal, port: number): Ask {
 			return { kind: "stopped" };
 		}
 		if (reply.kind !== "ok") {
-			const lost = session !== null && reply.kind !== "timeout";
+			const lost =
+				session !== null && reply.kind !== "timeout";
 			return {
 				kind: "failed",
-				message: lost ? LOST_TEXT : replyErrorText(reply, port),
+				message: lost
+					? LOST_TEXT
+					: replyErrorText(reply, port),
 			};
 		}
 		const { envelope } = reply;
@@ -73,15 +88,27 @@ function createAsk(send: Send, stop: AbortSignal, port: number): Ask {
 		session = envelope.session;
 		const { response } = envelope;
 		if (response.kind === "error") {
-			return { kind: "failed", message: serverErrorText(response.error) };
+			return {
+				kind: "failed",
+				message: serverErrorText(response.error),
+			};
 		}
 		return isKind(response, expected)
 			? { kind: "ok", response }
-			: { kind: "failed", message: serverErrorText({ kind: "bad-request" }) };
+			: {
+					kind: "failed",
+					message: serverErrorText({
+						kind: "bad-request",
+					}),
+				};
 	};
 }
 
-async function watchEvents(chars: readonly string[], ask: Ask, screen: Screen): Promise<WatchEnd> {
+async function watchEvents(
+	chars: readonly string[],
+	ask: Ask,
+	screen: Screen,
+): Promise<WatchEnd> {
 	let after: number | null = null;
 	const pace = createPace(screen, MS_PER_SECOND);
 	while (!screen.stop.aborted) {
@@ -92,11 +119,10 @@ async function watchEvents(chars: readonly string[], ask: Ask, screen: Screen): 
 		if (answer.kind !== "ok") {
 			return answer;
 		}
-		const { events, last, missed }: EventsResponse = answer.response;
+		const { events, last, missed }: EventsResponse =
+			answer.response;
 		if (missed > 0) {
-			screen.write(
-				`Missed ${missed} event${missed === 1 ? "" : "s"}. See the event log file for all of them.\n`,
-			);
+			screen.write(`${missedText(missed)}\n`);
 		}
 		for (const view of events) {
 			screen.write(`${eventLine(view)}\n`);
@@ -107,7 +133,11 @@ async function watchEvents(chars: readonly string[], ask: Ask, screen: Screen): 
 	return { kind: "stopped" };
 }
 
-async function watchLines(target: ViewTarget, ask: Ask, screen: Screen): Promise<WatchEnd> {
+async function watchLines(
+	target: ViewTarget,
+	ask: Ask,
+	screen: Screen,
+): Promise<WatchEnd> {
 	const pace = createPace(screen, MS_PER_SECOND);
 	while (!screen.stop.aborted) {
 		const answer = await askView(target, ask);
@@ -122,7 +152,12 @@ async function watchLines(target: ViewTarget, ask: Ask, screen: Screen): Promise
 	return { kind: "stopped" };
 }
 
-async function watchOnScreen(target: ViewTarget, ask: Ask, screen: Screen): Promise<ScreenEnd> {
+async function watchOnScreen(
+	target: ViewTarget,
+	style: ScreenStyle,
+	ask: Ask,
+	screen: Screen,
+): Promise<ScreenEnd> {
 	const painter = createPainter(screen);
 	const start = screen.now();
 	let charts: Charts = new Map();
@@ -134,16 +169,29 @@ async function watchOnScreen(target: ViewTarget, ask: Ask, screen: Screen): Prom
 				return answer;
 			}
 			const view = answer.response;
-			const second = Math.floor((screen.now() - start) / MS_PER_SECOND);
-			charts = view.kind === "bodies" ? addSamples(charts, view, second) : charts;
-			const lines = screenLines(view, charts, screen);
+			const second = Math.floor(
+				(screen.now() - start) / MS_PER_SECOND,
+			);
+			charts =
+				view.kind === "bodies"
+					? addSamples(charts, view, second)
+					: charts;
+			const shown = style === "compact" ? null : charts;
+			const lines = screenLines(
+				view,
+				shown,
+				screen.columns(),
+			);
 			if (!fits(target, lines, screen)) {
 				return { kind: "too-small" };
 			}
 			painter.draw(lines);
 			const interval =
-				MS_PER_SECOND / Math.min(view.tickRate, MAX_REDRAWS_PER_SECOND);
-			await screen.wait(Math.max(0, asked + interval - screen.now()));
+				MS_PER_SECOND /
+				Math.min(view.tickRate, MAX_REDRAWS_PER_SECOND);
+			await screen.wait(
+				Math.max(0, asked + interval - screen.now()),
+			);
 		}
 		return { kind: "stopped" };
 	} finally {
@@ -151,19 +199,29 @@ async function watchOnScreen(target: ViewTarget, ask: Ask, screen: Screen): Prom
 	}
 }
 
-function fits(target: ViewTarget, lines: readonly string[], screen: Screen): boolean {
+function fits(
+	target: ViewTarget,
+	lines: readonly string[],
+	screen: Screen,
+): boolean {
 	return (
 		target.kind === "time" ||
 		(screen.columns() >= MIN_WIDTH && lines.length < screen.rows())
 	);
 }
 
-function askView(target: ViewTarget, ask: Ask): Promise<Answer<"time"> | Answer<"bodies">> {
+function askView(
+	target: ViewTarget,
+	ask: Ask,
+): Promise<Answer<"time"> | Answer<"bodies">> {
 	switch (target.kind) {
 		case "time":
 			return ask({ kind: "time" }, "time");
 		case "body":
-			return ask({ kind: "bodies", chars: target.chars }, "bodies");
+			return ask(
+				{ kind: "bodies", chars: target.chars },
+				"bodies",
+			);
 		default:
 			return unreachable(target);
 	}
@@ -174,22 +232,30 @@ function logLines(view: View): readonly string[] {
 		case "time":
 			return [clockText(view.clock)];
 		case "bodies":
-			return view.bodies.map((body) => bodyLogLine(view.clock, body));
+			return view.bodies.map((body) =>
+				bodyLogLine(view.clock, body),
+			);
 		default:
 			return unreachable(view);
 	}
 }
 
-function screenLines(view: View, charts: Charts, screen: Screen): readonly string[] {
+function screenLines(
+	view: View,
+	charts: Charts | null,
+	columns: number,
+): readonly string[] {
 	switch (view.kind) {
 		case "time":
 			return [clockText(view.clock)];
 		case "bodies":
 			return view.bodies.flatMap((body) =>
-				frameLines(view.clock, body, charts.get(body.id) ?? {}, {
-					columns: screen.columns(),
-					color: screen.color,
-				}),
+				frameLines(
+					view.clock,
+					body,
+					charts && (charts.get(body.id) ?? {}),
+					columns,
+				),
 			);
 		default:
 			return unreachable(view);
@@ -208,12 +274,16 @@ function addSamples(
 				stat,
 				addSample(before[stat], second, parts),
 			]);
-			return [body.id, Object.fromEntries(after) as StatSeries];
+			return [
+				body.id,
+				Object.fromEntries(after) as StatSeries,
+			];
 		}),
 	);
 }
 
-// Waits for the next whole interval since the start, so slow answers do not add up.
+// Waits for the next whole interval since the start,
+// so slow answers do not add up.
 function createPace(screen: Screen, interval: number): () => Promise<void> {
 	let next = screen.now();
 	return async () => {

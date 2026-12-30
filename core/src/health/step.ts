@@ -25,7 +25,11 @@ export type StepResult = {
 	readonly emptied: readonly NeedStat[];
 };
 
-export function step(body: Body, activity: Activity, units: number): StepResult {
+export function step(
+	body: Body,
+	activity: Activity,
+	units: number,
+): StepResult {
 	const meals = digest(body.digesting, units);
 	const next: Body = {
 		food: nextValue(body, activity, "food", units),
@@ -43,16 +47,33 @@ export function step(body: Body, activity: Activity, units: number): StepResult 
 	};
 }
 
-export function nextValue(body: Body, activity: Activity, stat: Stat, units: number): number {
-	const change = RATES[activity][stat] * units + gainWithin(body.digesting, stat, units);
+export function nextValue(
+	body: Body,
+	activity: Activity,
+	stat: Stat,
+	units: number,
+): number {
+	const change =
+		RATES[activity][stat] * units +
+		gainWithin(body.digesting, stat, units);
 	return Math.min(FULL, Math.max(0, body[stat] + change));
 }
 
-export function partsPerMinute(body: Body, activity: Activity, stat: Stat): number {
-	return RATES[activity][stat] * UNITS_PER_MINUTE + gainPerMinute(body.digesting, stat);
+export function partsPerMinute(
+	body: Body,
+	activity: Activity,
+	stat: Stat,
+): number {
+	return (
+		RATES[activity][stat] * UNITS_PER_MINUTE +
+		gainPerMinute(body.digesting, stat)
+	);
 }
 
-export type SetStatResult = { readonly body: Body; readonly emptied: readonly NeedStat[] };
+export type SetStatResult = {
+	readonly body: Body;
+	readonly emptied: readonly NeedStat[];
+};
 
 export function setStat(body: Body, stat: Stat, points: number): SetStatResult {
 	const next = { ...body, [stat]: points * PARTS_PER_POINT };

@@ -1,6 +1,11 @@
 export { advance, unitsPerTick } from "./advance.ts";
 export { type Clock, clock, clockAt } from "./clock.ts";
-export { apply, type CharacterCommand, type Command, type CommandError } from "./commands.ts";
+export {
+	apply,
+	type CharacterCommand,
+	type Command,
+	type CommandError,
+} from "./commands.ts";
 export {
 	type ConfigError,
 	type ConfigRule,

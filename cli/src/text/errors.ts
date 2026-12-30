@@ -7,6 +7,11 @@ export const BAD_PORT_TEXT = "PORT must be an integer from 1 to 65535.";
 export const LOST_TEXT =
 	"Connection lost: the world stopped or restarted. Run the command again to keep watching.";
 
+export function missedText(count: number): string {
+	const events = count === 1 ? "event" : "events";
+	return `Missed ${count} ${events}. See the event log file for all of them.`;
+}
+
 export function serverErrorText(error: ServerError): string {
 	switch (error.kind) {
 		case "bad-name":
@@ -44,7 +49,10 @@ export function serverErrorText(error: ServerError): string {
 	}
 }
 
-export function replyErrorText(reply: Exclude<Reply, { kind: "ok" }>, port: number): string {
+export function replyErrorText(
+	reply: Exclude<Reply, { kind: "ok" }>,
+	port: number,
+): string {
 	switch (reply.kind) {
 		case "unreachable":
 			return `No world is running on port ${port}. Run "npm run dev" in another terminal.`;
@@ -69,8 +77,10 @@ export function parseErrorText(error: ParseError): string {
 			return `${error.option} is not supported by this command.`;
 		case "missing-option-value":
 			return `${error.option} requires a character ID.`;
-		case "log-without-watch":
-			return "--log requires --watch.";
+		case "option-without-watch":
+			return `${error.option} requires --watch.`;
+		case "log-with-compact":
+			return "--log and --compact cannot be used together.";
 		case "one-character-only":
 			return "This command accepts only one character.";
 		case "missing":
@@ -88,7 +98,9 @@ export function parseErrorText(error: ParseError): string {
 	}
 }
 
-const MISSING_LABELS: Readonly<Record<Extract<ParseError, { kind: "missing" }>["what"], string>> = {
+const MISSING_LABELS: Readonly<
+	Record<Extract<ParseError, { kind: "missing" }>["what"], string>
+> = {
 	name: "character name",
 	id: "character ID",
 	item: 'item code, run "game item list" to see all items',

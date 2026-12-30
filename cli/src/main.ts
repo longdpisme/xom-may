@@ -16,13 +16,11 @@ function openScreen(): Screen {
 	process.once("SIGTERM", () => stopper.abort());
 	// A closed pipe, like "| head", is a normal way to stop.
 	stdout.on("error", () => process.exit(0));
-	const live = stdout.isTTY === true;
 	return {
 		write: (text) => stdout.write(text),
 		columns: () => stdout.columns,
 		rows: () => stdout.rows,
-		live,
-		color: live && !env.NO_COLOR,
+		live: stdout.isTTY === true,
 		now: () => performance.now(),
 		wait: (ms) => waitFor(ms, stopper.signal),
 		stop: stopper.signal,
@@ -53,7 +51,8 @@ if (port === null) {
 } else {
 	process.exitCode = await run(process.argv.slice(2), {
 		port,
-		selectionPath: env.GAME_CONFIG || join(homedir(), ".game-cli.json"),
+		selectionPath:
+			env.GAME_CONFIG || join(homedir(), ".game-cli.json"),
 		send: createSend(port, () => AbortSignal.timeout(TIMEOUT_MS)),
 		screen: openScreen(),
 		printError: (line) => console.error(line),

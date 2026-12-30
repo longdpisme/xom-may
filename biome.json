@@ -2,12 +2,17 @@
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": { "includes": ["**/*.ts", "**/*.json", "!package-lock.json"] },
-  "formatter": { "indentStyle": "tab", "indentWidth": 8, "lineWidth": 100 },
+  "formatter": { "indentStyle": "tab", "indentWidth": 8, "lineWidth": 80 },
   "overrides": [
-    { "includes": ["**/*.json"], "formatter": { "indentStyle": "space", "indentWidth": 2 } },
+    {
+      "includes": ["**/*.json"],
+      "formatter": { "indentStyle": "space", "indentWidth": 2 }
+    },
     {
       "includes": ["**/test/**"],
-      "linter": { "rules": { "suspicious": { "noControlCharactersInRegex": "off" } } }
+      "linter": {
+        "rules": { "suspicious": { "noControlCharactersInRegex": "off" } }
+      }
     }
   ]
 }

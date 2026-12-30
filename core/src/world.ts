@@ -38,5 +38,10 @@ export function toEvents(
 	character: Character,
 	bodies: readonly EventBody[],
 ): readonly WorldEvent[] {
-	return bodies.map((body) => ({ time, char: character.id, name: character.name, body }));
+	return bodies.map((body) => ({
+		time,
+		char: character.id,
+		name: character.name,
+		body,
+	}));
 }

@@ -8,16 +8,21 @@ const VIETNAMESE = /[À-ỹ]/u;
 
 test("terminal text is English: no Vietnamese letter in the cli and server code", () => {
 	const files = ["cli/src", "server/src"].flatMap((folder) =>
-		readdirSync(join(ROOT, folder), { recursive: true, encoding: "utf8" })
+		readdirSync(join(ROOT, folder), {
+			recursive: true,
+			encoding: "utf8",
+		})
 			.filter((path) => path.endsWith(".ts"))
 			.map((path) => join(ROOT, folder, path)),
 	);
 	expect(files.length).toBeGreaterThan(20);
-	const wrong = files.filter((file) => VIETNAMESE.test(readFileSync(file, "utf8")));
+	const wrong = files.filter((file) =>
+		VIETNAMESE.test(readFileSync(file, "utf8")),
+	);
 	expect(wrong).toEqual([]);
-	expect(["Đã dừng", "ngủ", "█ World paused"].map((text) => VIETNAMESE.test(text))).toEqual([
-		true,
-		true,
-		false,
-	]);
+	expect(
+		["Đã dừng", "ngủ", "█ World paused"].map((text) =>
+			VIETNAMESE.test(text),
+		),
+	).toEqual([true, true, false]);
 });

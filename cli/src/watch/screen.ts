@@ -4,7 +4,6 @@ export type Screen = {
 	readonly columns: () => number;
 	readonly rows: () => number;
 	readonly live: boolean; // false when output goes to a file or a pipe
-	readonly color: boolean;
 	readonly now: () => number;
 	// Ends early on stop or when the window changes size.
 	readonly wait: (ms: number) => Promise<void>;
@@ -26,10 +25,17 @@ export function createPainter({ write }: Screen): Painter {
 	let hidden = false;
 	return {
 		draw: (lines) => {
-			const start = hidden ? `\x1b[${height}A\r` : HIDE_CURSOR;
+			const start = hidden
+				? `\x1b[${height}A\r`
+				: HIDE_CURSOR;
 			write(
 				start +
-					lines.map((line) => `${CLEAR_LINE}${line}\n`).join("") +
+					lines
+						.map(
+							(line) =>
+								`${CLEAR_LINE}${line}\n`,
+						)
+						.join("") +
 					CLEAR_BELOW,
 			);
 			hidden = true;

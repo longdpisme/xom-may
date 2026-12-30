@@ -33,7 +33,13 @@ const START_POINTS = 80;
 
 export function newBody(): Body {
 	const start = START_POINTS * PARTS_PER_POINT;
-	return { food: start, water: start, energy: start, stamina: FULL, digesting: [] };
+	return {
+		food: start,
+		water: start,
+		energy: start,
+		stamina: FULL,
+		digesting: [],
+	};
 }
 
 export function toWholePoints(parts: number): number {

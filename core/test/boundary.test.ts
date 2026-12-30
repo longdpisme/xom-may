@@ -24,7 +24,9 @@ function violations(file: string, source: string): readonly string[] {
 				!path.startsWith(".") ||
 				!isInside(resolve(dirname(file), path), home),
 		);
-	const banned = BANNED.filter(([, pattern]) => pattern.test(code)).map(([name]) => name);
+	const banned = BANNED.filter(([, pattern]) => pattern.test(code)).map(
+		([name]) => name,
+	);
 	return [...imports, ...banned];
 }
 
@@ -38,7 +40,10 @@ const files = readdirSync(CORE, { recursive: true, encoding: "utf8" })
 
 test("core imports nothing outside core, health nothing outside health", () => {
 	expect(files.length).toBeGreaterThan(5);
-	const found = files.map((file) => [file, violations(file, readFileSync(file, "utf8"))]);
+	const found = files.map((file) => [
+		file,
+		violations(file, readFileSync(file, "utf8")),
+	]);
 	expect(found.filter(([, list]) => list?.length !== 0)).toEqual([]);
 });
 
@@ -59,12 +64,19 @@ test.each([
 });
 
 test("core has no dependency", () => {
-	const manifest = JSON.parse(readFileSync(join(CORE, "../package.json"), "utf8"));
-	expect(Object.keys(manifest).filter((key) => /dependencies/i.test(key))).toEqual([]);
+	const manifest = JSON.parse(
+		readFileSync(join(CORE, "../package.json"), "utf8"),
+	);
+	expect(
+		Object.keys(manifest).filter((key) =>
+			/dependencies/i.test(key),
+		),
+	).toEqual([]);
 });
 
 test("core type check knows no Node and no browser types", () => {
-	const read = (path: string) => JSON.parse(readFileSync(join(CORE, path), "utf8"));
+	const read = (path: string) =>
+		JSON.parse(readFileSync(join(CORE, path), "utf8"));
 	const { compilerOptions } = read("../../tsconfig.base.json");
 	expect(compilerOptions).toMatchObject({ types: [], lib: ["ES2024"] });
 	expect(read("../tsconfig.json").compilerOptions).toBeUndefined();

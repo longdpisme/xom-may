@@ -19,7 +19,8 @@ export function clock(world: World, settings: ClockSettings): Clock {
 
 export function clockAt(time: number, settings: ClockSettings): Clock {
 	const passed = Math.floor(
-		(time * HOURS_PER_DAY) / (UNITS_PER_SECOND * settings.dayMinutes),
+		(time * HOURS_PER_DAY) /
+			(UNITS_PER_SECOND * settings.dayMinutes),
 	);
 	const total = settings.startTime + passed;
 	const today = total % MINUTES_PER_DAY;
@@ -27,6 +28,10 @@ export function clockAt(time: number, settings: ClockSettings): Clock {
 		day: Math.floor(total / MINUTES_PER_DAY) + 1,
 		hour: Math.floor(today / MINUTES_PER_HOUR),
 		minute: today % MINUTES_PER_HOUR,
-		period: today >= settings.dayStart && today < settings.nightStart ? "day" : "night",
+		period:
+			today >= settings.dayStart &&
+			today < settings.nightStart
+				? "day"
+				: "night",
 	};
 }

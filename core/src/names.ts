@@ -8,7 +8,10 @@ const FALLBACK_ID = "char";
 export function parseName(raw: string): NameResult {
 	const name = raw.trim().normalize("NFC");
 	const length = [...name].length;
-	const valid = length >= MIN_LENGTH && length <= MAX_LENGTH && NAME_PATTERN.test(name);
+	const valid =
+		length >= MIN_LENGTH &&
+		length <= MAX_LENGTH &&
+		NAME_PATTERN.test(name);
 	return valid ? { kind: "ok", name } : { kind: "bad-name" };
 }
 
