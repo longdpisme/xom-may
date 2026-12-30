@@ -38,7 +38,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 - Mở lại thì mọi thứ y như lần lưu cuối, kể cả phần chưa đủ 1 điểm.
 - File hỏng, không phải SQLite, hoặc do bản mới hơn tạo ra thì báo lỗi kèm đường dẫn và không ghi gì.
 - File có số phiên bản. Từ bản này, đổi cấu trúc bảng thì phải tự nâng cấp file cũ, không mất thế giới.
-- Một file chỉ một thế giới được mở. Mở lần hai, dù khác cổng, thì báo lỗi và thế giới đầu vẫn chạy.
+- Một file chỉ một thế giới được mở. Mở lần hai, dù khác cổng, thì báo lỗi trước khi nạp món hay ghi gì, thế giới đầu vẫn chạy và DB không đổi.
 - Đang chạy vẫn xem được dữ liệu bằng công cụ SQLite bất kỳ.
 
 **Đổi so với bản đang chạy**
@@ -73,7 +73,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 - [ ] Khi file lưu hỏng, không phải SQLite, hoặc có số phiên bản mới hơn, thì báo lỗi kèm đường dẫn, và file không đổi.
 - [ ] Khi mở file có số phiên bản cũ hơn, thì file được nâng cấp và thế giới còn nguyên. Chưa có bản cũ thật thì thử bằng một bước nâng cấp mẫu trong test.
 - [ ] Khi thế giới đang chạy và sau khi tắt ngang, thì `git status` không hiện file lưu hay file phụ nào.
-- [ ] Khi mở lần hai cùng file nhưng khác cổng, thì lần hai báo lỗi, thế giới đầu vẫn chạy và vẫn lưu.
+- [ ] Khi mở lần hai cùng file nhưng khác cổng, thì lần hai báo lỗi, thế giới đầu vẫn chạy và vẫn lưu. Có sửa file cấu hình món trước lần hai thì danh sách món của thế giới đầu cũng không đổi.
 - [ ] Khi thế giới đang chạy, thì công cụ SQLite khác đọc được tên và chỉ số của Na.
 - [ ] Khi code của Game Core import DB, thì CI báo lỗi.
 - [ ] Khi chạy lại toàn bộ test cũ, thì vẫn qua. Chỉ sửa test đọc thẳng file `city.save.json`.
