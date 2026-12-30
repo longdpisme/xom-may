@@ -28,7 +28,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
   - `items.csv`: phần chung, mỗi món một dòng. Cột `code`, `name`, `kind`.
   - `consumables.csv`: tính năng ăn uống được. Cột `code`, `food`, `water`, `minutes`. Điểm để trống là 0.
 - Hai file này thay [items.toml](../data/items.toml). Sáu món đang có giữ nguyên mã, tên, điểm và thứ tự.
-- Các luật kiểm món đang có giữ nguyên. Thêm: tính năng phải trỏ tới món có trong `items.csv`, và món nào cũng phải có ít nhất một tính năng.
+- Các luật kiểm món đang có giữ nguyên. Thêm: `kind` phải là một loại game biết, bản này chỉ có `food`, để trống hay khác là lỗi; tính năng phải trỏ tới món có trong `items.csv`, và món nào cũng phải có ít nhất một tính năng.
 - Món có phần chung là mã, tên, loại chính, cộng các tính năng. Bản này chỉ có loại `food` và tính năng ăn uống được.
 - Mỗi lần chạy `npm run dev`, DB được làm cho giống file: món mới thì thêm, món đổi thì sửa, món bị xóa khỏi file thì xóa. Sửa tay trong DB sẽ bị ghi đè.
 - Nạp món cũng trọn vẹn: tắt ngang giữa chừng thì DB còn nguyên danh sách cũ, không nửa cũ nửa mới.
@@ -71,7 +71,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 - [ ] Khi thêm món "Chuối", đổi điểm của phở và xóa xôi trong file cấu hình rồi chạy lại, thì `game item list` và DB đều đúng như file.
 - [ ] Khi Na đang ngấm phở mà đổi điểm hoặc xóa phở trong file cấu hình rồi chạy lại, thì phần đang ngấm không đổi.
 - [ ] Khi sửa tay một món trong DB rồi chạy lại, thì món đó trở về như file cấu hình.
-- [ ] Khi file cấu hình món sai, như điểm là chữ, trùng mã, tính năng trỏ tới món không có, hoặc món không có tính năng nào, thì `npm run dev` báo tên file, số dòng, tên cột và lý do, không mở thế giới, DB không đổi.
+- [ ] Khi file cấu hình món sai, như điểm là chữ, trùng mã, `kind` để trống hay lạ, tính năng trỏ tới món không có, hoặc món không có tính năng nào, thì `npm run dev` báo tên file, số dòng, tên cột và lý do, không mở thế giới, DB không đổi.
 - [ ] Khi file món có BOM, xuống dòng kiểu Windows, đổi thứ tự cột, có dòng trống, hoặc tên món có dấu phẩy, thì vẫn đọc đúng.
 - [ ] Khi file món phân cách bằng dấu chấm phẩy, thiếu cột, thừa cột, trùng cột, hoặc không phải UTF-8, thì báo lỗi nói rõ lý do và không mở thế giới.
 - [ ] Khi chuyển sang CSV xong, thì `game item list` in ra y hệt trước đó.
