@@ -315,7 +315,7 @@ sequenceDiagram
 - Cổng bận thì báo cổng đang có chương trình khác dùng, có thể là một thế giới đang chạy, rồi thoát mã 1.
 - Đổi `PORT` để chạy hai thế giới thì phải đổi cả `SAVE` và `EVENTS`, vì không có khóa trên file.
 - Mỗi giây thật có `tickRate` nhịp, mỗi nhịp gọi `advance` với `speed` tick. Nhịp trễ thì không bù. Tốc độ và việc dừng là của server, `core` không biết.
-- Kiểu của yêu cầu và câu trả lời nằm ở `cli/src/protocol.ts`, server dùng chung.
+- Kiểu của yêu cầu và câu trả lời nằm ở [protocol.ts](../cli/src/protocol.ts), server dùng chung.
 - Server in mỗi sự kiện một dòng ở terminal 1, cùng mẫu với `game event`. Hàm đổi sự kiện ra chữ nằm ở `cli/src`, server dùng chung.
 - Server giữ 1000 sự kiện gần nhất trong bộ nhớ, đánh số tăng dần. `game event --watch` hỏi như sau:
   - Lần đầu chỉ lấy số mới nhất làm mốc, không in gì.
@@ -499,7 +499,7 @@ Ngày 1, 06:52 | Na | hết hơi, chuyển sang đi bộ
 
 **Cấu hình, file lưu, nhật ký**
 
-`data/settings.toml` lúc đầu:
+[settings.toml](../data/settings.toml) lúc đầu:
 
 ```toml
 mainCharacter = "Na"
@@ -513,7 +513,7 @@ dayStart = "06:00"
 nightStart = "18:00"
 ```
 
-`data/items.toml`, mỗi món một khối. Điểm nào không ghi thì là 0:
+[items.toml](../data/items.toml), mỗi món một khối. Điểm nào không ghi thì là 0:
 
 ```toml
 [[items]]
@@ -565,6 +565,6 @@ minutes = 10
 - **Trả thế giới mới, không sửa cái cũ.** Why: lệnh lỗi chắc chắn không làm đổi gì, và test dễ so sánh. Rejected: sửa tại chỗ, nhanh hơn nhưng lỗi giữa chừng để lại trạng thái dở. Xem lại khi có số đo thật với nhiều người.
 - **Lưu cả thế giới, không lưu chuỗi lệnh.** Why: mở nhanh, đổi con số trong luật không làm hỏng file cũ. Đổi dạng dữ liệu thì tăng `version`. Từ lúc có người chơi thật thì mỗi lần tăng phải kèm bước chuyển dữ liệu. Rejected: phát lại chuỗi lệnh, vì đổi một con số là mọi file cũ ra kết quả khác.
 - **Thế giới chạy riêng, CLI là lệnh gửi vào.** Why: thế giới sống liên tục như game online thật, và phần này là gốc của server sau này. Rejected: CLI tự giữ thế giới, vì tắt CLI là thế giới dừng. TUI, vì An muốn lệnh thường.
-- **CLI là một file JavaScript, cần có Node.** Why: máy An đã có Node để chạy thế giới, file nhỏ, build nhanh, chạy trên mọi hệ điều hành. `esbuild` gộp file, chỉ dùng lúc build. Rejected: file nhị phân kèm sẵn Node, vì nặng cả trăm MB và mỗi hệ điều hành một file. Làm khi cần đưa cho máy không có Node.
+- **CLI là một file JavaScript, cần có Node.** Why: máy An đã có Node để chạy thế giới, file nhỏ, build nhanh, một file cho mọi hệ điều hành. Giá phải trả: CI kiểm trên Linux và macOS, Windows chưa kiểm. `esbuild` gộp file, chỉ dùng lúc build. Rejected: file nhị phân kèm sẵn Node, vì nặng cả trăm MB và mỗi hệ điều hành một file. Làm khi cần đưa cho máy không có Node.
 - **Server và CLI nói qua HTTP trên cùng máy.** Why: mỗi lệnh một yêu cầu là vừa, Node có sẵn, không thêm thư viện. Rejected: WebSocket ngay lúc này, vì chỉ cần khi client phải nhận tin liên tục. Thêm vào ở feature server.
 - **Cấu hình viết bằng TOML, một kiểu cho cả hai file.** Why: ghi chú được ngay trong file, dễ sửa tay, ít bẫy. Giá phải trả: thêm một thư viện nhỏ ở server. Rejected: JSON, vì không ghi chú được và dễ sai dấu phẩy. YAML, vì sai thụt dòng là sai nghĩa, và giờ như `06:00` có thể bị hiểu thành số. DB, vì chưa cần.
