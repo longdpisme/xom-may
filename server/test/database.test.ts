@@ -178,6 +178,7 @@ test("a file of version 1 opens: old stats and meals kept, the rest like new", (
 						},
 					],
 					injuries: [],
+					reviving: false,
 					dry: 0,
 					rhythm: {
 						start: 1320,
@@ -213,8 +214,9 @@ test("a file of version 2 opens: every stat, thirst and first aid kept", () => {
 	expect(file.world.characters).toMatchObject([
 		{
 			id: 4,
-			life: { cause: "thirst", reviving: true },
+			life: { kind: "alive" },
 			body: {
+				reviving: true,
 				food: 1,
 				water: 0,
 				energy: 3,
@@ -229,7 +231,7 @@ test("a file of version 2 opens: every stat, thirst and first aid kept", () => {
 	file.close();
 });
 
-test("injuries, fainting, death and the sleep window come back as saved", () => {
+test("injuries, first aid, death and the sleep window come back as saved", () => {
 	const path = makePath();
 	const file = open(path);
 	const made = worldOf("Na", "Mận", "Bà Tư");
@@ -255,14 +257,9 @@ test("injuries, fainting, death and the sleep window come back as saved", () => 
 			},
 			{
 				...man,
-				life: {
-					kind: "unconscious",
-					since: 4000,
-					cause: "blood-loss",
-					reviving: true,
-				},
 				body: {
 					...man.body,
+					reviving: true,
 					injuries: [
 						{
 							id: 2,

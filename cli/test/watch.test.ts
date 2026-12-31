@@ -23,6 +23,7 @@ function fakeSend(
 		name,
 		activity: "walk",
 		life: { kind: "alive" },
+		faint: null,
 		physique: "muscular",
 		conditions: ["hungry", "thirsty", "tired", "dizzy"],
 		sleepStart: 22 * 60,
@@ -95,10 +96,9 @@ test.each(["Na", "Nguyễn Văn An Bì", "李".repeat(16)])(
 	},
 );
 
-test("the longest cause of death still leaves a frame 68 wide", async () => {
-	const life = { kind: "unconscious", since: 0, reviving: true } as const;
+test("the longest cause of fainting still leaves a frame 68 wide", async () => {
 	const send = fakeSend(POINT, "Nguyễn Văn An Bì", {
-		life: { ...life, cause: "blood-loss" },
+		faint: { cause: "blood-loss", reviving: true },
 	});
 	const { out } = await watchFake(send, { columns: 70 });
 	const frame = lastFrame(out);

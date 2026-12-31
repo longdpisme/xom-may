@@ -4,6 +4,7 @@ import type {
 	Clock,
 	CommandError,
 	Condition,
+	Faint,
 	Gauge,
 	Injury,
 	Item,
@@ -56,6 +57,7 @@ export type CharacterView = {
 	readonly name: string;
 	readonly activity: Activity;
 	readonly life: Life;
+	readonly faint: Faint | null;
 };
 
 export type BodyView = CharacterView & {

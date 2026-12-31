@@ -24,6 +24,8 @@ export type Body = StatValues & {
 	// Still digesting.
 	readonly meals: readonly Meal[];
 	readonly injuries: readonly Injury[];
+	// Someone is giving first aid.
+	readonly reviving: boolean;
 	// How long water has been empty without a break.
 	readonly dry: number;
 	readonly rhythm: Rhythm;
@@ -41,6 +43,7 @@ export function newBody(stats: Stats): Body {
 		...mapStats((code) => toParts(stats[code].start)),
 		meals: [],
 		injuries: [],
+		reviving: false,
 		dry: 0,
 		rhythm: newRhythm(),
 	};

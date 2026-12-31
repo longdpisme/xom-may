@@ -55,18 +55,13 @@ function decodeLife(data: unknown, time: number): Life | null {
 	if (!isRecord(data)) {
 		return null;
 	}
-	const { kind, since, cause, reviving } = data;
+	const { kind, since, cause } = data;
 	if (kind === "alive") {
-		const isPlain = (since ?? cause ?? null) === null && !reviving;
-		return isPlain ? ALIVE : null;
+		return (since ?? cause ?? null) === null ? ALIVE : null;
 	}
-	if (!isIntegerBetween(since, 0, time) || !isOneOf(CAUSES, cause)) {
-		return null;
-	}
-	if (kind === "dead") {
-		return reviving ? null : { kind, since, cause };
-	}
-	return kind === "unconscious" && typeof reviving === "boolean"
-		? { kind, since, cause, reviving }
-		: null;
+	const isValid =
+		kind === "dead" &&
+		isIntegerBetween(since, 0, time) &&
+		isOneOf(CAUSES, cause);
+	return isValid ? { kind, since, cause } : null;
 }

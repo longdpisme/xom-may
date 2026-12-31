@@ -1,6 +1,7 @@
 import { type Body, clampParts, isEmpty, toParts } from "./body.ts";
 import { digest, gainWithin } from "./digestion.ts";
 import { heal, type Injury } from "./injuries.ts";
+import { needsAid } from "./life.ts";
 import { type Moment, rates } from "./rates.ts";
 import {
 	mapStats,
@@ -33,6 +34,7 @@ export function step(
 		...values,
 		meals: meals.filter((meal) => meal.elapsed < meal.duration),
 		injuries,
+		reviving: body.reviving,
 		dry:
 			values.water <= toParts(stats.water.min)
 				? body.dry + units
@@ -40,7 +42,10 @@ export function step(
 		rhythm: body.rhythm,
 	};
 	return {
-		body: next,
+		body: {
+			...next,
+			reviving: next.reviving && needsAid(next, stats),
+		},
 		digested: meals
 			.filter((meal) => meal.elapsed === meal.duration)
 			.map((meal) => meal.item),

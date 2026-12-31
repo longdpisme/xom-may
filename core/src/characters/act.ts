@@ -4,11 +4,11 @@ import {
 	addMeal,
 	type BodyPart,
 	bandage,
+	faintOf,
 	fallAsleep,
 	isEmpty,
 	isExhausted,
 	isWeak,
-	type Life,
 	MAX_BLEED,
 	MAX_INJURIES,
 	newBody,
@@ -21,7 +21,7 @@ import { consumableOf, type Item } from "../items/index.ts";
 import { isIntegerBetween, unreachable } from "../shared/index.ts";
 import type { Character } from "./character.ts";
 import type { EventBody } from "./events.ts";
-import { physiqueEvents } from "./tick.ts";
+import { faintEvents, lieDown, physiqueEvents } from "./tick.ts";
 
 type Move = "stand" | "walk" | "run" | "train";
 
@@ -79,20 +79,24 @@ export function act(
 	switch (life.kind) {
 		case "dead":
 			return actDead(character, command, context.stats);
-		case "unconscious":
-			return actUnconscious(
-				character,
-				life,
-				command,
-				context.stats,
-			);
 		case "alive":
-			return character.activity === "sleep"
-				? actAsleep(character, command, context)
-				: actAwake(character, command, context);
+			return actAlive(character, command, context);
 		default:
 			return unreachable(life);
 	}
+}
+
+function actAlive(
+	character: Character,
+	command: CharacterCommand,
+	context: ActContext,
+): ActResult {
+	if (faintOf(character.body, context.stats) !== null) {
+		return actUnconscious(character, command, context.stats);
+	}
+	return character.activity === "sleep"
+		? actAsleep(character, command, context)
+		: actAwake(character, command, context);
 }
 
 function actDead(
@@ -119,7 +123,6 @@ function actDead(
 
 function actUnconscious(
 	character: Character,
-	life: Extract<Life, { kind: "unconscious" }>,
 	command: CharacterCommand,
 	stats: Stats,
 ): ActResult {
@@ -132,7 +135,7 @@ function actUnconscious(
 		case "bandage":
 			return bandageOne(character, command.injury);
 		case "revive":
-			return revive(character, life);
+			return revive(character);
 		case "set":
 		case "injure":
 		case "reset":
@@ -304,20 +307,16 @@ function bandageOne(character: Character, id: number): ActResult {
 	]);
 }
 
-function revive(
-	character: Character,
-	life: Extract<Life, { kind: "unconscious" }>,
-): ActResult {
-	if (life.reviving) {
+function revive(character: Character): ActResult {
+	const { body } = character;
+	if (body.reviving) {
 		return fail({ kind: "already-reviving" });
 	}
-	const { body } = character;
 	const injuries = body.injuries.map(bandage);
 	return done(
 		{
 			...character,
-			life: { ...life, reviving: true },
-			body: { ...body, injuries },
+			body: { ...body, injuries, reviving: true },
 		},
 		[{ kind: "reviving" }],
 	);
@@ -337,12 +336,13 @@ function setPoints(
 		return fail({ kind: "bad-points", min, max });
 	}
 	const { body, emptied } = setStat(character.body, stat, points, stats);
-	return done({ ...character, body }, [
+	return done(lieDown({ ...character, body }, stats), [
 		{ kind: "stat-set", stat, points },
 		...emptied.map((empty) => ({
 			kind: "empty" as const,
 			stat: empty,
 		})),
+		...faintEvents(character.body, body, character.life, stats),
 		...physiqueEvents(character.body, body, stats),
 	]);
 }

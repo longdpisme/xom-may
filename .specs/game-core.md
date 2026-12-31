@@ -232,12 +232,12 @@ classDiagram
     id: số nguyên, tự cấp
     name: tên
     activity: stand, walk, run, sleep, train
-    life: alive, unconscious, dead
+    life: alive, dead
     body: Body
   }
   class Body {
     food, water, energy, stamina, fat, muscle, blood: số phần, trong khoảng của từng chỉ số
-    injuries, dry, rhythm: xem body.md
+    injuries, reviving, dry, rhythm: xem body.md
   }
   class Meal {
     item: mã món

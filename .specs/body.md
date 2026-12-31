@@ -73,8 +73,9 @@ Mở rộng bộ máy sức khỏe của [game-core.md](game-core.md). Luật n�
 
 **Xỉu và chết**
 
-- Mỗi nhân vật luôn ở một trong ba trạng thái: sống, xỉu, chết. Cuối mỗi tick, trạng thái được tính lại từ các chỉ số. Không có gì khác làm nó đổi, trừ hồi sinh và lệnh làm lại.
-- Đổi trạng thái thì sinh một sự kiện, để ghi nhật ký và báo cho client. Sự kiện là kết quả, không phải nguyên nhân.
+- Mỗi nhân vật chỉ có hai trạng thái được lưu: sống và chết. Cuối mỗi tick, chỉ số xuống dưới mốc chết thì thành chết.
+- Xỉu không phải trạng thái. Đó là nhãn tính từ chỉ số, như choáng và yếu: chỉ số dưới mốc xỉu, hoặc đang được cứu, thì là đang xỉu. Chỉ số đổi thì nhãn đổi ngay.
+- Bắt đầu xỉu, tỉnh, chết, hồi sinh thì sinh một sự kiện, để ghi nhật ký và báo cho client. Sự kiện là kết quả, không phải nguyên nhân.
 - Ba nguyên nhân:
 
 | Nguyên nhân | Xỉu khi | Chết khi |
@@ -83,11 +84,11 @@ Mở rộng bộ máy sức khỏe của [game-core.md](game-core.md). Luật n�
 | Khát | Khát bằng 0 liên tục 48 phút | Khát bằng 0 liên tục 96 phút |
 | Đói | No bằng 0, mỡ bằng 0, cơ dưới 10 | No, mỡ, cơ đều bằng 0 |
 
-- Luôn xỉu trước khi chết, ít nhất một tick. Đúng nhiều dòng thì lấy dòng trên.
+- Mốc xỉu luôn cao hơn mốc chết, nên chỉ số giảm dần thì xỉu trước rồi mới chết. Đúng nhiều dòng thì lấy dòng trên.
 - Đói không cần đồng hồ riêng: cơ thể đốt mỡ trước, hết mỡ mới đốt cơ. Người béo nhịn đói được lâu hơn. Người mới tạo bỏ ăn thì xỉu vì đói sau khoảng 9 giờ thật: no 80 hết sau 320 phút, mỡ 30 sau 120 phút, cơ từ 30 xuống 9 sau 84 phút, tổng 524 phút. Khát thì tới trước nhiều.
-- Đang xỉu: mọi chỉ số vẫn chạy như lúc đứng, đồ ăn vẫn ngấm. Không làm được gì, trừ người khác cứu và băng cho.
-- Cứu: lệnh `game char revive --char <id>`. Mọi vết đang hở được băng lại, rồi máu, no, khát mỗi thứ tăng đúng 10 điểm mỗi phút cho tới khi tỉnh. Trong lúc đó vết thương không làm mất máu. Cứu hai lần thì báo lỗi.
-- Tỉnh lại khi máu từ 65, no và khát đều trên 0. Người đang được cứu thì no và khát phải từ 10. Tỉnh thì đứng dậy. Không ai cứu mà máu tự hồi đủ thì cũng tỉnh.
+- Đang xỉu: mọi chỉ số vẫn chạy như lúc đứng, đồ ăn vẫn ngấm. Đứng yên, không làm được gì, trừ người khác cứu và băng cho.
+- Cứu: lệnh `game char revive --char <id>`. Mọi vết đang hở được băng lại, rồi máu, no, khát mỗi thứ tăng đúng 10 điểm mỗi phút cho tới khi máu từ 65, no và khát từ 10 thì cứu xong. Trong lúc đó vết thương không làm mất máu. Cứu hai lần thì báo lỗi.
+- Tỉnh khi không còn nguyên nhân nào ở trên, và không còn đang được cứu. Tỉnh thì đứng dậy. Không ai cứu mà máu tự hồi tới 60 thì cũng tỉnh. Được cứu thì tỉnh ở máu 65, để không xỉu lại ngay.
 - Chết: mọi thứ đứng yên 1 phút, rồi tự hồi sinh ở bệnh viện. Mọi lệnh cho nhân vật đều báo lỗi, trừ các lệnh để thử.
 - Hồi sinh: no, khát, sức 50, hơi 100, máu 100, hết vết thương, hết đồ đang ngấm, đang đứng. Mỡ, cơ, khung giờ ngủ giữ nguyên.
 - Bệnh viện mới là chữ trong sự kiện. Mất viện phí và đồ đang cầm thì làm khi có tiền, túi đồ và nơi chốn, ở feature thành phố.
@@ -95,12 +96,9 @@ Mở rộng bộ máy sức khỏe của [game-core.md](game-core.md). Luật n�
 ```mermaid
 stateDiagram-v2
   state "Sống" as alive
-  state "Xỉu" as unconscious
   state "Chết" as dead
   [*] --> alive
-  alive --> unconscious: chỉ số xuống dưới mốc xỉu
-  unconscious --> alive: chỉ số hồi đủ
-  unconscious --> dead: chỉ số xuống dưới mốc chết
+  alive --> dead: chỉ số xuống dưới mốc chết
   dead --> alive: sau 1 phút, ở bệnh viện
 ```
 
@@ -208,7 +206,8 @@ Mỗi tiêu chí dùng thế giới mới ở 06:00, chỉ có Na, 1 tick mỗi 
 - [x] Khi bị một vết 10 điểm mỗi phút và không ai cứu, thì có sự kiện xỉu, chết, rồi hồi sinh sau 1 phút với máu 100, mỡ và cơ như trước khi chết.
 - [x] Khi đang xỉu vì mất máu mà được cứu, thì tỉnh lại, đang đứng, máu từ 65, và có sự kiện được cứu, tỉnh.
 - [x] Khi đặt khát 0 rồi chờ 47 phút, thì còn sống. Chờ thêm 1 phút thì xỉu vì khát. Uống được trước đó thì tính lại từ đầu.
-- [x] Khi đặt no 0, mỡ 0, cơ 9, thì xỉu vì đói ở tick tới. Đặt cơ 0 thì chết ở tick sau đó.
+- [x] Khi đặt no 0, mỡ 0, cơ 9, thì xỉu vì đói ngay. Đặt cơ 0 thì chết ở tick tới.
+- [x] Khi đang chạy mà đặt máu 55, thì xỉu ngay, đang đứng, có sự kiện xỉu. Đặt máu 60 thì có sự kiện tỉnh.
 - [x] Khi đang xỉu, thì mọi lệnh thường báo lỗi, trừ băng và cứu. Khi đã chết, thì băng và cứu cũng báo lỗi. Khi đang sống mà cứu, thì báo lỗi.
 - [x] Khi băng một vết không có, băng hai lần, hay gây vết thứ 11, thì báo lỗi và không gì thay đổi.
 - [x] Khi khát, no và sức cùng bằng 0, thì hiện đủ `hungry`, `thirsty`, `exhausted`.
@@ -222,7 +221,8 @@ Mỗi tiêu chí dùng thế giới mới ở 06:00, chỉ có Na, 1 tick mỗi 
   - Đang thức thì ăn mỗi khi ăn được: thành `heavy` trong 4 đến 7 ngày.
   - Không ăn gì: thành `thin` trong 6 đến 9 ngày.
   - Ăn khi no và phần chờ ngấm cộng lại dưới 60. Từ 08:00 đến 16:00 thì tập, hết hơi thì đứng tới khi hơi 100 rồi tập tiếp: thành `muscular` trong 8 đến 16 ngày.
-- [x] Khi tắt thế giới rồi mở lại, thì mỡ, cơ, máu, vết thương, xỉu hay chết, khung giờ ngủ như lần lưu cuối.
+- [x] Khi tắt thế giới rồi mở lại, thì mỡ, cơ, máu, vết thương, đang được cứu, chết, khung giờ ngủ như lần lưu cuối.
+- [x] Khi mở bằng DB có người đang xỉu của bản trước, thì người đó là sống, chỉ số và việc đang được cứu còn nguyên.
 - [x] Khi mở bằng DB của bản trước, thì no, khát, sức, hơi và đồ đang ngấm còn nguyên, id là số, mỡ 30, cơ 30, máu 100, khung ngủ từ 22:00. Người đang ngủ vẫn ngủ, không có giờ bắt đầu ngủ.
 - [x] Khi gõ `game body`, thì thấy bảy thanh, vóc dáng, khung giờ ngủ, mọi nhãn đang đúng và mọi vết thương.
 
@@ -237,7 +237,7 @@ core/src/health/body.ts           Cơ thể mới, cơ thể sau hồi sinh.
 core/src/health/rates.ts          Một phần trăm cho mỗi tốc độ, nhân vào tốc độ gốc.
 core/src/health/step.ts           Một tick: ngấm, cộng trừ, chặn, vết thương, đếm lúc khát.
 core/src/health/injuries.ts       Vết thương: thêm, băng, chảy, lành.
-core/src/health/life.ts           Sống, xỉu, chết, tính từ chỉ số.
+core/src/health/life.ts           Sống hay chết, và nhãn xỉu, tính từ chỉ số.
 core/src/health/rhythm.ts         Khung giờ ngủ, và lúc nào thì dời.
 core/src/health/signs.ts          Vóc dáng và các nhãn, suy ra từ chỉ số.
 core/src/characters/act.ts        Lệnh cho một nhân vật, chia theo trạng thái.
@@ -248,9 +248,11 @@ core/src/characters/save-body.ts  Kiểm cơ thể đọc từ file lưu.
 ```ts
 type Life =
 	| { kind: "alive" }
-	| { kind: "unconscious"; since: number; cause: Cause; reviving: boolean }
 	| { kind: "dead"; since: number; cause: Cause };
 type Cause = "blood-loss" | "thirst" | "hunger";
+
+// Không lưu. null là đang tỉnh.
+type Faint = { readonly cause: Cause | null; readonly reviving: boolean };
 
 type Injury = {
 	readonly id: number;
@@ -260,9 +262,10 @@ type Injury = {
 };
 ```
 
-- `nextLife(life, body, time)` là hàm thuần, `switch (life.kind)` đủ nhánh. `world` so trạng thái trước và sau để sinh sự kiện.
-- Lệnh chia theo trạng thái trước, rồi mới tới hoạt động: chết, xỉu, ngủ, thức. Mỗi trạng thái một hàm, mỗi hàm một `switch` đủ nhánh.
-- Thứ tự một tick: đồng hồ game, chỉ số và vết thương, trạng thái sống, hết hơi, quá yếu hay quá mệt, vóc dáng. Vừa xỉu thì bỏ qua bước hết hơi.
+- `nextLife` là hàm thuần, `switch (life.kind)` đủ nhánh. `faintOf(body, stats)` trả về nhãn xỉu. `characters` so trước và sau để sinh sự kiện.
+- `reviving` nằm trong `Body`, vì đang được cứu thì không suy ra được từ chỉ số. Cứu xong thì tự tắt.
+- Lệnh chia theo thứ tự: chết, xỉu, ngủ, thức. Mỗi trường hợp một hàm, mỗi hàm một `switch` đủ nhánh.
+- Thứ tự một tick: đồng hồ game, chỉ số và vết thương, sống hay chết, hết hơi, quá yếu hay quá mệt, xỉu hay tỉnh, vóc dáng. Đang xỉu thì bỏ qua bước hết hơi.
 - Nhãn không lưu, chỉ tính lúc xem.
 - `advance` và `apply` nhận thêm cài đặt đồng hồ, vì khung giờ ngủ cần giờ trong game. Bộ máy sức khỏe chỉ nhận một số: phút trong game từ đầu thế giới. Nó vẫn không biết đồng hồ là gì.
 - Một điểm từ 14400 thành 14400000 phần, để 0,5% của tốc độ nhỏ nhất vẫn là số nguyên hoặc làm tròn không đáng kể. Mỗi tick làm tròn một lần, nên chia lần chờ kiểu nào cũng ra một kết quả.
@@ -270,7 +273,7 @@ type Injury = {
 
 **Trong DB**
 
-Bước nâng cấp thứ hai. Bước thứ ba đổi `character_vitals` thành `character_stats`, chuyển `dry_units` sang `characters`, đổi tên `aided` thành `reviving`, xem [stats.md#approach](stats.md#approach):
+Bước nâng cấp thứ hai. Bước thứ ba đổi `character_vitals` thành `character_stats`, chuyển `dry_units` sang `characters`, đổi tên `aided` thành `reviving`, xem [stats.md#approach](stats.md#approach). Bước thứ tư đổi mọi người đang `unconscious` thành `alive`:
 
 ```mermaid
 erDiagram
@@ -279,7 +282,7 @@ erDiagram
     int position
     text name
     text activity
-    text life "alive, unconscious, dead"
+    text life "alive, dead"
     int life_since "trống khi sống"
     text life_cause "trống khi sống"
     int reviving "0 hoặc 1"
@@ -322,7 +325,7 @@ erDiagram
 
 ### Decisions
 
-- **Trạng thái tính từ chỉ số ở mỗi tick, sự kiện chỉ để báo.** Why: nhìn chỉ số là biết trạng thái phải là gì, mở lại file lưu không bao giờ lệch, chia lần chờ kiểu nào cũng như nhau. Rejected: chỉ số bắn sự kiện, sự kiện đổi trạng thái, vì lỡ hay lặp một sự kiện là sai mãi.
+- **Chỉ lưu sống và chết, xỉu là nhãn.** Why: An chốt. Nhìn chỉ số là biết, code nhẹ hơn, không có hai nơi để lệch nhau. Chết vẫn phải lưu, vì cần giờ chết để hồi sinh, và chỉ số tăng lại không làm người chết sống dậy. Rejected: lưu xỉu thành trạng thái riêng.- **Trạng thái tính từ chỉ số ở mỗi tick, sự kiện chỉ để báo.** Why: nhìn chỉ số là biết trạng thái phải là gì, mở lại file lưu không bao giờ lệch, chia lần chờ kiểu nào cũng như nhau. Rejected: chỉ số bắn sự kiện, sự kiện đổi trạng thái, vì lỡ hay lặp một sự kiện là sai mãi.
 - **Hồi sinh như GTA.** Why: An chốt. Người chơi không mất nhân vật. Rejected: chết hẳn, vì dễ làm người chơi bỏ game.
 - **Máu là phần trăm máu thật, vết thương là tốc độ chảy.** Why: An muốn theo người thật, và có khoảng thời gian để cứu. Rejected: thanh máu trừ thẳng khi trúng đòn, vì không có lúc nào để cứu.
 - **Cứu làm chỉ số tăng dần, không đặt thẳng.** Why: giữ luật chung là mọi chỉ số tăng giảm dần. Rejected: tỉnh ngay, vì chỉ số còn dưới mốc nên tick sau lại xỉu.

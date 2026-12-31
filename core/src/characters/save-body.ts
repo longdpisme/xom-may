@@ -24,7 +24,12 @@ import {
 } from "../shared/index.ts";
 
 export function decodeBody(data: unknown, stats: Stats): Body | null {
-	if (!isRecord(data) || !isStatValues(data) || !isCount(data.dry)) {
+	if (
+		!isRecord(data) ||
+		!isStatValues(data) ||
+		!isCount(data.dry) ||
+		typeof data.reviving !== "boolean"
+	) {
 		return null;
 	}
 	const meals = decodeList(data.meals, decodeMeal);
@@ -37,9 +42,12 @@ export function decodeBody(data: unknown, stats: Stats): Body | null {
 	if (ids.size < injuries.length || injuries.length > MAX_INJURIES) {
 		return null;
 	}
-	const { dry } = data;
+	const { dry, reviving } = data;
 	const values = mapStats((code) => data[code]);
-	return fitBody({ ...values, meals, injuries, dry, rhythm }, stats);
+	return fitBody(
+		{ ...values, meals, injuries, reviving, dry, rhythm },
+		stats,
+	);
 }
 
 function decodeMeal(data: Fields): Meal | null {

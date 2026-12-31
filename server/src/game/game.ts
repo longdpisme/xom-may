@@ -7,6 +7,7 @@ import {
 	clock,
 	conditions,
 	currentGauges,
+	faintOf,
 	isIntegerBetween,
 	MAX_SPEED,
 	physique,
@@ -104,7 +105,11 @@ export function handle(game: Game, request: Request): Handled {
 			return reply(game, {
 				kind: "characters",
 				characters: game.world.characters.map(
-					toCharacterView,
+					(character) =>
+						toCharacterView(
+							character,
+							game.rules,
+						),
 				),
 			});
 		case "bodies":
@@ -213,7 +218,10 @@ function create(game: Game, name: string): Handled {
 				...change,
 				response: {
 					kind: "created",
-					character: toCharacterView(character),
+					character: toCharacterView(
+						character,
+						game.rules,
+					),
 				},
 			};
 }
@@ -237,7 +245,10 @@ function act(game: Game, char: CharRef, command: CharacterCommand): Handled {
 		...change,
 		response: {
 			kind: "acted",
-			character: toCharacterView(after ?? found.character),
+			character: toCharacterView(
+				after ?? found.character,
+				game.rules,
+			),
 			events: change.fresh,
 		},
 	};
@@ -327,16 +338,20 @@ function findCharacter(game: Game, char: CharRef): Found {
 		: { kind: "ok", character };
 }
 
-function toCharacterView(character: Character): CharacterView {
-	const { id, name, activity, life } = character;
-	return { id, name, activity, life };
+function toCharacterView(
+	character: Character,
+	{ stats }: Rules,
+): CharacterView {
+	const { id, name, activity, life, body } = character;
+	const faint = life.kind === "dead" ? null : faintOf(body, stats);
+	return { id, name, activity, life, faint };
 }
 
 function toBodyView(character: Character, game: Game): BodyView {
 	const { body } = character;
 	const { world, rules } = game;
 	return {
-		...toCharacterView(character),
+		...toCharacterView(character, game.rules),
 		physique: physique(body, rules.stats),
 		conditions: conditions(body, rules.stats),
 		sleepStart: body.rhythm.start,
