@@ -131,6 +131,18 @@ describe("moving", () => {
 		expect(at(wait(world, 5))).toEqual(at(world));
 	});
 
+	test("going to where it is now: stops there", () => {
+		const walking = wait(act(fresh, go(10, 0)), 5);
+		const here = act(walking, go(Number(at(walking)[0]), 0));
+		expect(character(here)).toMatchObject({
+			activity: "stand",
+			goal: null,
+		});
+		expect(at(wait(here, 5))).toEqual(at(walking));
+		const training = act(fresh, move("train"));
+		expect(act(training, go(0, 0))).toEqual(training);
+	});
+
 	test("fainting on the way stops it", () => {
 		const start = act(fresh, go(60, 6));
 		const down = wait(set(start, { blood: 55 }), 1);

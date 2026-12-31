@@ -23,6 +23,7 @@ Là phần đầu của feature thành phố ở [foundation.md#in-scope](founda
 
 - Tới nơi thì đứng lại. Hết hơi, quá yếu, quá mệt thì đi bộ nốt, theo luật cũ.
 - Đứng lại, tập, ngủ, xỉu, chết thì bỏ đích.
+- Đi tới đúng chỗ đang đứng: đang đi, đang chạy thì đứng lại, bỏ đích cũ. Đang đứng, tập thì không có gì đổi.
 - `run` và `walk` khi chưa có đích thì chạy, đi tại chỗ như cũ.
 
 **Tương tác**
@@ -88,6 +89,7 @@ Mỗi tiêu chí dùng thế giới mới, có Na và khi cần thì có Mận, 
 - [x] Khi đang chạy mà hết hơi, thì đi bộ nốt tới đích.
 - [x] Khi chờ một lần 9 giây hay chín lần 1 giây, thì vị trí y hệt.
 - [x] Khi đứng lại, tập, ngủ, làm lại, xỉu giữa đường, thì không đi tiếp.
+- [x] Khi đang đi mà đích mới là đúng chỗ đang đứng, thì đứng lại ở đó.
 - [x] Khi đích xa hơn 10000 m, hoặc không phải số, thì báo lỗi.
 
 **Tương tác**

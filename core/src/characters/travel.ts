@@ -29,7 +29,7 @@ export function go(
 		return { kind: "error", error };
 	}
 	if (distance(position, goal) === 0) {
-		return { kind: "ok", character, events: [] };
+		return { kind: "ok", ...stayHere(character) };
 	}
 	const to = activity === "run" ? "run" : "walk";
 	const events: EventBody[] = [{ kind: "heading", to: goal }];
@@ -38,4 +38,24 @@ export function go(
 	}
 	const next: Character = { ...character, activity: to, goal };
 	return { kind: "ok", character: next, events };
+}
+
+function stayHere(character: Character): Done {
+	const { activity } = character;
+	return activity === "walk" || activity === "run"
+		? {
+				character: {
+					...character,
+					activity: "stand",
+					goal: null,
+				},
+				events: [
+					{
+						kind: "activity",
+						from: activity,
+						to: "stand",
+					},
+				],
+			}
+		: { character, events: [] };
 }
