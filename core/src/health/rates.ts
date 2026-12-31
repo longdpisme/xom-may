@@ -22,6 +22,13 @@ export type Moment = {
 
 const WINDOW_FACTOR = 1.5;
 const REVIVE_RATE = perMinute(10);
+const REVIVE_RATES = {
+	satiety: REVIVE_RATE,
+	hydration: REVIVE_RATE,
+	blood: REVIVE_RATE,
+	alcohol: -REVIVE_RATE,
+	toxin: -REVIVE_RATE,
+};
 // For each kg above or below the start.
 const PERCENT_PER_FAT = 1.25;
 const PERCENT_PER_MUSCLE = 1;
@@ -60,6 +67,7 @@ export function rates(
 	});
 }
 
+// Before the boosts of meals. First aid takes over some of the rates.
 function plainRates(
 	body: Body,
 	moment: Moment,
@@ -67,58 +75,36 @@ function plainRates(
 ): Readonly<Record<StatCode, number>> {
 	const { activity, minute } = moment;
 	const base = (code: StatCode) => stats[code].rates[activity];
-	const { reviving } = body;
 	const percent = percents(body, activity, stats);
 	const window = isInWindow(body.rhythm, minute) ? WINDOW_FACTOR : 1;
 	const energy = base("energy") > 0 ? percent.rest : percent.fatigue;
 	const stamina =
 		base("stamina") > 0 ? percent.recovery : percent.exertion;
-	const vomit = has(body, stats, "sick") ? VOMIT : NO_VOMIT;
-	const flush = (code: "alcohol" | "toxin") =>
-		reviving ? -REVIVE_RATE : perMinute(base(code));
+	const isSick = has(body, stats, "sick");
+	const vomit = isSick ? VOMIT : NO_VOMIT;
+	const satiety = (base("satiety") * percent.hunger) / 100;
+	const hydration = (base("hydration") * percent.thirst) / 100;
+	const beats = pullTo(
+		body,
+		stats,
+		"heart_rate",
+		extraBeats(body, stats),
+	);
+	const degrees = pullTo(body, stats, "temperature", isSick ? FEVER : 0);
 	return {
-		satiety: reviving
-			? REVIVE_RATE
-			: perMinute(
-					(base("satiety") * percent.hunger) /
-						100 -
-						vomit.satiety,
-				),
-		hydration: reviving
-			? REVIVE_RATE
-			: perMinute(
-					(base("hydration") * percent.thirst) /
-						100 -
-						vomit.hydration,
-				),
+		satiety: perMinute(satiety - vomit.satiety),
+		hydration: perMinute(hydration - vomit.hydration),
 		energy: perMinute((base("energy") * energy * window) / 100),
 		stamina: perMinute((base("stamina") * stamina) / 100),
 		fat: perMinute(fatChange(body, base("fat"), stats)),
 		muscle: perMinute(muscleChange(body, base("muscle"), stats)),
-		blood: reviving
-			? REVIVE_RATE
-			: bloodRate(body, base("blood"), stats),
-		heart_rate: perMinute(
-			base("heart_rate") +
-				pullTo(
-					body,
-					stats,
-					"heart_rate",
-					extraBeats(body, stats),
-				),
-		),
-		temperature: perMinute(
-			base("temperature") +
-				pullTo(
-					body,
-					stats,
-					"temperature",
-					has(body, stats, "sick") ? FEVER : 0,
-				),
-		),
+		blood: bloodRate(body, base("blood"), stats),
+		heart_rate: perMinute(base("heart_rate") + beats),
+		temperature: perMinute(base("temperature") + degrees),
 		hygiene: perMinute(base("hygiene")),
-		alcohol: flush("alcohol"),
-		toxin: flush("toxin"),
+		alcohol: perMinute(base("alcohol")),
+		toxin: perMinute(base("toxin")),
+		...(body.reviving ? REVIVE_RATES : {}),
 	};
 }
 
