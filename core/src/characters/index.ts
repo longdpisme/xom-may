@@ -13,4 +13,4 @@ export { holdProblem } from "./move-item.ts";
 export { MAX_NAME_LENGTH, parseName, sameName } from "./names.ts";
 export type { InteractError } from "./outcome.ts";
 export { decodeCharacter } from "./save.ts";
-export { type TickContext, tick } from "./tick.ts";
+export { tick } from "./tick.ts";

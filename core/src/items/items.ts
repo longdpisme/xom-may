@@ -2,7 +2,7 @@ import type { Effect } from "../health/index.ts";
 
 // How it looks to use one. For the GUI, the rules are the same.
 export const ITEM_ACTIONS = ["eat", "drink"] as const;
-export type ItemAction = (typeof ITEM_ACTIONS)[number];
+type ItemAction = (typeof ITEM_ACTIONS)[number];
 
 export type Consumable = {
 	readonly kind: "consumable";

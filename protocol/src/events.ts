@@ -20,7 +20,7 @@ export function eventLine(view: EventView): string {
 	return `${dayTimeText(view.clock)} | ${padName(name)} | ${text}`;
 }
 
-export function eventText(
+function eventText(
 	body: EventBody,
 	{ subject, item, into }: Pick<EventView, "subject" | "item" | "into">,
 ): string {

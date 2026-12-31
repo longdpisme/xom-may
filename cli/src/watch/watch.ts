@@ -1,7 +1,7 @@
 import { unreachable } from "@city/core";
 import type { CharRef, Request, Response } from "@city/protocol";
 import { clockText, eventLine } from "@city/protocol";
-import type { Style, Topic } from "../args.ts";
+import type { Style, Topic } from "../action.ts";
 import type { Send } from "../client.ts";
 import {
 	LOST_TEXT,

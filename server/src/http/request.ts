@@ -1,17 +1,17 @@
 import {
 	BODY_PARTS,
-	type BodyPart,
 	type Cell,
 	type CharacterCommand,
+	type Fields,
 	type Interaction,
+	isOneOf,
+	isRecord,
 	isTurn,
 	STAT_CODES,
-	type StatCode,
 	type ThingRef,
 } from "@city/core";
 import type { CharRef, Request } from "@city/protocol";
 
-type Fields = Readonly<Record<string, unknown>>;
 type Parser = (fields: Fields) => Request | null;
 
 const PARSERS: Readonly<Record<Request["kind"], Parser>> = {
@@ -82,11 +82,11 @@ const COMMAND_PARSERS: Readonly<
 	place: ({ x, y }) =>
 		isNumber(x) && isNumber(y) ? { kind: "place", x, y } : null,
 	injure: ({ part, bleed }) =>
-		isBodyPart(part) && isNumber(bleed)
+		isOneOf(BODY_PARTS, part) && isNumber(bleed)
 			? { kind: "injure", part, bleed }
 			: null,
 	set: ({ stat, points }) =>
-		isStat(stat) && isNumber(points)
+		isOneOf(STAT_CODES, stat) && isNumber(points)
 			? { kind: "set", stat, points }
 			: null,
 	reset: () => ({ kind: "reset" }),
@@ -94,26 +94,26 @@ const COMMAND_PARSERS: Readonly<
 
 export function parseRequest(text: string): Request | null {
 	const data = parseJson(text);
-	return isFields(data) && isKeyOf(PARSERS, data.kind)
+	return isRecord(data) && isKeyOf(PARSERS, data.kind)
 		? PARSERS[data.kind](data)
 		: null;
 }
 
 function parseCharacterCommand(data: unknown): CharacterCommand | null {
-	return isFields(data) && isKeyOf(COMMAND_PARSERS, data.kind)
+	return isRecord(data) && isKeyOf(COMMAND_PARSERS, data.kind)
 		? COMMAND_PARSERS[data.kind](data)
 		: null;
 }
 
 function parseInteraction(data: unknown): Interaction | null {
-	if (!isFields(data)) {
+	if (!isRecord(data)) {
 		return null;
 	}
 	const { code, target, item, part, into, at, turn } = data;
 	return isString(code) &&
 		(target === null || isNumber(target)) &&
 		(item === null || isThingRef(item)) &&
-		(part === null || isBodyPart(part)) &&
+		(part === null || isOneOf(BODY_PARTS, part)) &&
 		(into === null || isThingRef(into)) &&
 		(at === null || isCell(at)) &&
 		(turn === null || isTurn(turn))
@@ -137,14 +137,6 @@ function isKeyOf<K extends string>(
 	return isString(key) && Object.hasOwn(table, key);
 }
 
-function isFields(value: unknown): value is Fields {
-	return (
-		typeof value === "object" &&
-		value !== null &&
-		!Array.isArray(value)
-	);
-}
-
 function isListOf<T>(
 	value: unknown,
 	check: (entry: unknown) => entry is T,
@@ -166,7 +158,7 @@ function isCharRef(value: unknown): value is CharRef {
 
 function isThingRef(value: unknown): value is ThingRef {
 	return (
-		isFields(value) &&
+		isRecord(value) &&
 		isString(value.code) &&
 		(value.id === null || isNumber(value.id))
 	);
@@ -174,16 +166,8 @@ function isThingRef(value: unknown): value is ThingRef {
 
 function isCell(value: unknown): value is Cell {
 	return (
-		isFields(value) &&
+		isRecord(value) &&
 		Number.isSafeInteger(value.x) &&
 		Number.isSafeInteger(value.y)
 	);
-}
-
-function isBodyPart(value: unknown): value is BodyPart {
-	return BODY_PARTS.some((part) => part === value);
-}
-
-function isStat(value: unknown): value is StatCode {
-	return STAT_CODES.some((stat) => stat === value);
 }

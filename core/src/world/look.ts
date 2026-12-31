@@ -1,27 +1,19 @@
 import { type Character, loadOf } from "../characters/index.ts";
 import { type Gauge, gauges } from "../health/index.ts";
-import { heldBy, totalWeight } from "../things/index.ts";
+import { carriedWeight } from "../things/index.ts";
 import { minuteAt } from "../time/index.ts";
 import { unitsPerTick } from "./advance.ts";
-import type { Rules } from "./commands.ts";
+import type { Rules } from "./rules.ts";
 import type { World } from "./world.ts";
-
-// Grams, with all that is in the bags.
-export function carriedWeight(
-	{ things }: Pick<World, "things">,
-	{ items }: Pick<Rules, "items">,
-	{ id }: Character,
-): number {
-	return totalWeight(things, items, heldBy(things, id));
-}
 
 // Percent of the most this character can carry.
 export function currentLoad(
-	world: Pick<World, "things">,
+	{ things }: Pick<World, "things">,
 	rules: Rules,
 	character: Character,
 ): number {
-	return loadOf(character, carriedWeight(world, rules, character), rules);
+	const grams = carriedWeight(things, rules.items, character.id);
+	return loadOf(character, grams, rules);
 }
 
 // The rates shown are those of the next tick.

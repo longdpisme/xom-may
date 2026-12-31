@@ -19,7 +19,7 @@ import type { Outcome } from "../game/index.ts";
 import { ruleText } from "./config-error.ts";
 import { type CsvRow, readCsv } from "./csv.ts";
 
-export type TablePaths<T extends string> = Readonly<Record<T, string>>;
+type TablePaths<T extends string> = Readonly<Record<T, string>>;
 export type DataPaths = {
 	readonly items: TablePaths<keyof typeof ITEM_TABLES>;
 	readonly stats: TablePaths<keyof typeof STAT_TABLES>;

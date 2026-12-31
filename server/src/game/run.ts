@@ -6,8 +6,9 @@ import {
 	type Request,
 	type Response,
 } from "@city/protocol";
-import { beat, type Change, type Game, handle } from "./game.ts";
+import { beat, type Change, handle } from "./game.ts";
 import type { EventLog, WorldStore } from "./ports.ts";
+import type { Game } from "./state.ts";
 
 export type RunOptions = {
 	readonly store: WorldStore;

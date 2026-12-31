@@ -1,5 +1,5 @@
 export * from "./body.ts";
-export { addMeal, calmMeals, type MealResult } from "./digestion.ts";
+export { addMeal, calmMeals } from "./digestion.ts";
 export { type EffectView, viewEffects } from "./effects.ts";
 export { type Gauge, gauges, type Trend } from "./gauges.ts";
 export {
@@ -29,7 +29,6 @@ export {
 	RATING_CODES,
 	RATING_LOSSES,
 	type Rating,
-	type RatingCode,
 	type RatingLoss,
 	type RatingView,
 	ratingsOf,
@@ -59,8 +58,6 @@ export {
 export * from "./stats.ts";
 export {
 	exert,
-	type SetStatResult,
-	type StepResult,
 	setStat,
 	step,
 } from "./step.ts";

@@ -3,9 +3,9 @@ export {
 	apply,
 	type Command,
 	type CommandError,
-	type Rules,
 } from "./commands.ts";
-export { carriedWeight, currentGauges, currentLoad } from "./look.ts";
+export { currentGauges, currentLoad } from "./look.ts";
+export type { Rules } from "./rules.ts";
 export { type DecodeResult, decode } from "./save.ts";
 export { MAX_SPEED, parseSettings, type Settings } from "./settings.ts";
 export {

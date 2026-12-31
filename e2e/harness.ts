@@ -12,7 +12,7 @@ import { expect, onTestFinished } from "vitest";
 import { type Output, runCli, type WatchOptions } from "../cli/test/harness.ts";
 import { type Paths, type StartResult, start } from "../server/src/index.ts";
 
-export const DATA = fileURLToPath(new URL("../data", import.meta.url));
+const DATA = fileURLToPath(new URL("../data", import.meta.url));
 export const SETTINGS = `main_character = "Na"
 tick_rate = 1
 speed = 1

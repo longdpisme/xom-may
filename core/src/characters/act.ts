@@ -24,13 +24,14 @@ import { faintEvents, lieDown, signEvents } from "./tick.ts";
 
 type Move = "stand" | "walk" | "run" | "train";
 
-export type CharacterCommand =
+export type CharacterCommand = BodyCommand | DevCommand;
+
+type BodyCommand =
 	| { kind: "move"; to: Move }
 	| { kind: "sleep" }
 	| { kind: "wake" }
 	| { kind: "bandage"; injury: number }
-	| { kind: "revive" }
-	| DevCommand;
+	| { kind: "revive" };
 
 type DevCommand =
 	// Meters. At once, however far.
@@ -71,57 +72,35 @@ export function act(
 	command: CharacterCommand,
 	context: ActContext,
 ): ActResult {
-	const { life } = character;
-	switch (life.kind) {
-		case "dead":
-			return actDead(character, command, context);
-		case "alive":
-			return actAlive(character, command, context);
-		default:
-			return unreachable(life);
-	}
-}
-
-function actAlive(
-	character: Character,
-	command: CharacterCommand,
-	context: ActContext,
-): ActResult {
-	if (faintOf(character.body, context.stats) !== null) {
-		return actUnconscious(character, command, context);
-	}
-	return character.activity === "sleep"
-		? actAsleep(character, command, context)
-		: actAwake(character, command, context);
-}
-
-function actDead(
-	character: Character,
-	command: CharacterCommand,
-	context: ActContext,
-): ActResult {
 	switch (command.kind) {
-		case "move":
-		case "sleep":
-		case "wake":
-		case "bandage":
-		case "revive":
-			return fail({ kind: "dead" });
 		case "place":
 		case "set":
 		case "injure":
 		case "reset":
 			return actDev(character, command, context);
 		default:
-			return unreachable(command);
+			return actBody(character, command, context);
 	}
 }
 
-function actUnconscious(
+function actBody(
 	character: Character,
-	command: CharacterCommand,
+	command: BodyCommand,
 	context: ActContext,
 ): ActResult {
+	const { life, body, activity } = character;
+	if (life.kind === "dead") {
+		return fail({ kind: "dead" });
+	}
+	if (faintOf(body, context.stats) !== null) {
+		return actUnconscious(character, command);
+	}
+	return activity === "sleep"
+		? actAsleep(character, command, context)
+		: actAwake(character, command, context);
+}
+
+function actUnconscious(character: Character, command: BodyCommand): ActResult {
 	switch (command.kind) {
 		case "move":
 		case "sleep":
@@ -131,11 +110,6 @@ function actUnconscious(
 			return bandageOne(character, command.injury);
 		case "revive":
 			return reviveBody(character);
-		case "place":
-		case "set":
-		case "injure":
-		case "reset":
-			return actDev(character, command, context);
 		default:
 			return unreachable(command);
 	}
@@ -143,7 +117,7 @@ function actUnconscious(
 
 function actAsleep(
 	character: Character,
-	command: CharacterCommand,
+	command: BodyCommand,
 	context: ActContext,
 ): ActResult {
 	switch (command.kind) {
@@ -155,11 +129,6 @@ function actAsleep(
 			return fail({ kind: "asleep" });
 		case "revive":
 			return fail({ kind: "not-unconscious" });
-		case "place":
-		case "set":
-		case "injure":
-		case "reset":
-			return actDev(character, command, context);
 		default:
 			return unreachable(command);
 	}
@@ -167,7 +136,7 @@ function actAsleep(
 
 function actAwake(
 	character: Character,
-	command: CharacterCommand,
+	command: BodyCommand,
 	context: ActContext,
 ): ActResult {
 	switch (command.kind) {
@@ -181,11 +150,6 @@ function actAwake(
 			return bandageOne(character, command.injury);
 		case "revive":
 			return fail({ kind: "not-unconscious" });
-		case "place":
-		case "set":
-		case "injure":
-		case "reset":
-			return actDev(character, command, context);
 		default:
 			return unreachable(command);
 	}
@@ -342,6 +306,15 @@ function injure(
 	if (!isIntegerBetween(bleed, 1, MAX_BLEED)) {
 		return fail({ kind: "bad-bleed", max: MAX_BLEED });
 	}
+	return wound(character, part, bleed);
+}
+
+// Who calls this checks how hard it bleeds.
+export function wound(
+	character: Character,
+	part: BodyPart,
+	bleed: number,
+): ActResult {
 	const { body } = character;
 	if (body.injuries.length >= MAX_INJURIES) {
 		return fail({ kind: "too-many-injuries", max: MAX_INJURIES });

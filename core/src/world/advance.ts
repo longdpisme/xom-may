@@ -1,9 +1,9 @@
 import { type Character, loadOf, tick } from "../characters/index.ts";
 import { UNITS_PER_SECOND } from "../health/index.ts";
 import type { Item } from "../items/index.ts";
-import { dropAll, heldBy, type Things, totalWeight } from "../things/index.ts";
+import { carriedWeight, dropAll, type Things } from "../things/index.ts";
 import { minuteAt } from "../time/index.ts";
-import type { Rules } from "./commands.ts";
+import type { Rules } from "./rules.ts";
 import type { Settings } from "./settings.ts";
 import { toEvents, type World, type WorldEvent } from "./world.ts";
 
@@ -79,7 +79,7 @@ function weightsOf(
 	return new Map(
 		characters.map(({ id }) => [
 			id,
-			totalWeight(things, items, heldBy(things, id)),
+			carriedWeight(things, items, id),
 		]),
 	);
 }

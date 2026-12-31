@@ -57,6 +57,15 @@ export function totalWeight(
 	);
 }
 
+// In the hands, with all that is in the bags.
+export function carriedWeight(
+	things: Things,
+	items: readonly Item[],
+	person: number,
+): number {
+	return totalWeight(things, items, heldBy(things, person));
+}
+
 export function kilograms(grams: number): number {
 	return grams / GRAMS_PER_KG;
 }

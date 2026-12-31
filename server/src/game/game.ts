@@ -1,56 +1,36 @@
 import {
 	advance,
 	apply,
-	bmiOf,
-	type Character,
 	type Command,
-	carriedWeight,
-	carryLimit,
 	clock,
-	conditions,
 	consumableOf,
-	currentGauges,
-	currentLoad,
 	DEFAULT_HEIGHT,
-	faintOf,
-	fatPercentOf,
 	isIntegerBetween,
-	kilograms,
 	MAX_SPEED,
-	peopleAround,
-	physique,
 	type Rules,
-	ratingsOf,
-	thingsAround,
 	unreachable,
 	viewEffects,
 	type World,
 	type WorldEvent,
-	weightOf,
 } from "@city/core";
 import type {
-	BodyView,
-	CharacterView,
 	CharRef,
 	EventView,
 	Request,
 	Response,
 	ServerError,
 } from "@city/protocol";
-import { emptyHistory, type History, missedSince, record } from "./history.ts";
+import { emptyHistory, missedSince, record } from "./history.ts";
+import { findCharacter, type Game } from "./state.ts";
+import {
+	toCharacterView,
+	viewBodies,
+	viewPosition,
+	viewThings,
+} from "./views.ts";
 
 const RECENT_COUNT = 20;
 const MAX_WAIT_SECONDS = 24 * 60 * 60;
-
-export type Pace = { kind: "running" } | { kind: "paused" };
-
-export type Game = {
-	readonly rules: Rules;
-	readonly world: World;
-	readonly speed: number;
-	readonly pace: Pace;
-	readonly history: History;
-};
 
 export type Change = {
 	readonly game: Game;
@@ -180,59 +160,6 @@ export function handle(game: Game, request: Request): Handled {
 		default:
 			return unreachable(request);
 	}
-}
-
-function viewBodies(game: Game, chars: readonly CharRef[]): Response {
-	const bodies: BodyView[] = [];
-	for (const char of chars) {
-		const found = findCharacter(game, char);
-		if (found.kind === "error") {
-			return found;
-		}
-		bodies.push(toBodyView(found.character, game));
-	}
-	return {
-		kind: "bodies",
-		clock: clock(game.world, game.rules.settings.clock),
-		tickRate: game.rules.settings.tickRate,
-		bodies,
-	};
-}
-
-function viewPosition(game: Game, char: CharRef): Response {
-	const found = findCharacter(game, char);
-	if (found.kind === "error") {
-		return found;
-	}
-	const { character } = found;
-	return {
-		kind: "position",
-		character: toCharacterView(character, game.rules),
-		position: character.position,
-		people: peopleAround(game.world, character, game.rules),
-	};
-}
-
-function viewThings(game: Game, char: CharRef): Response {
-	const found = findCharacter(game, char);
-	if (found.kind === "error") {
-		return found;
-	}
-	const { character } = found;
-	const { world, rules } = game;
-	return {
-		kind: "things",
-		character: toCharacterView(character, rules),
-		...carrying(character, game),
-		...thingsAround(world, character, rules.items),
-	};
-}
-
-function carrying(character: Character, { world, rules }: Game) {
-	return {
-		carried: kilograms(carriedWeight(world, rules, character)),
-		carryLimit: carryLimit(character, rules),
-	};
 }
 
 function recentEvents(game: Game, chars: readonly number[]): Response {
@@ -399,59 +326,4 @@ function reply(game: Game, response: Response): Handled {
 
 function refuse(game: Game, error: ServerError): Handled {
 	return reply(game, { kind: "error", error });
-}
-
-type Found =
-	| { kind: "ok"; character: Character }
-	| { kind: "error"; error: { kind: "unknown-character"; id: number } };
-
-function findCharacter(game: Game, char: CharRef): Found {
-	const { characters } = game.world;
-	const character =
-		char === null
-			? characters[0]
-			: characters.find((entry) => entry.id === char);
-	return character === undefined
-		? {
-				kind: "error",
-				error: {
-					kind: "unknown-character",
-					id: char ?? 0,
-				},
-			}
-		: { kind: "ok", character };
-}
-
-function toCharacterView(
-	character: Character,
-	{ stats }: Rules,
-): CharacterView {
-	const { id, name, activity, life, body } = character;
-	const faint = life.kind === "dead" ? null : faintOf(body, stats);
-	return { id, name, activity, life, faint };
-}
-
-function toBodyView(character: Character, game: Game): BodyView {
-	const { body } = character;
-	const { world, rules } = game;
-	return {
-		...toCharacterView(character, game.rules),
-		physique: physique(body, rules.stats),
-		conditions: conditions(body, rules.stats),
-		height: character.height,
-		weight: weightOf(body, character.height),
-		fatPercent: fatPercentOf(body, character.height),
-		bmi: bmiOf(body, character.height),
-		...carrying(character, game),
-		ratings: ratingsOf(
-			body,
-			character.height,
-			currentLoad(world, rules, character),
-			rules.stats,
-			rules.ratings,
-		),
-		sleepStart: body.rhythm.start,
-		gauges: currentGauges(world, rules, character),
-		injuries: body.injuries,
-	};
 }

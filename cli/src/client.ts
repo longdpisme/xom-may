@@ -1,5 +1,6 @@
 import { type RequestOptions, request } from "node:http";
 import { text } from "node:stream/consumers";
+import { isRecord } from "@city/core";
 import { COMMAND_PATH, type Envelope, type Request } from "@city/protocol";
 
 export type Reply =
@@ -73,10 +74,5 @@ function toReply(answer: string): Reply {
 }
 
 function isEnvelope(data: unknown): data is Envelope {
-	return (
-		typeof data === "object" &&
-		data !== null &&
-		"session" in data &&
-		"response" in data
-	);
+	return isRecord(data) && "session" in data && "response" in data;
 }

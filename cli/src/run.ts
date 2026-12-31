@@ -1,7 +1,8 @@
 import { unreachable } from "@city/core";
 import type { CharRef, Request, Response } from "@city/protocol";
 import { clockText, eventLine } from "@city/protocol";
-import { type Action, parseArgs, type Topic } from "./args.ts";
+import type { Action, Topic } from "./action.ts";
+import { parseArgs } from "./args.ts";
 import type { Send } from "./client.ts";
 import { readSelection, writeSelection } from "./selection.ts";
 import {

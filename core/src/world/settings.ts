@@ -17,12 +17,12 @@ export type Settings = {
 	readonly clock: ClockSettings;
 	readonly checks: CheckSettings;
 };
-export type CheckSettings = {
+type CheckSettings = {
 	// false: whoever asks is trusted to be near enough.
 	readonly range: boolean;
 };
 
-export const TICK_RATES: readonly number[] = [1, 2, 4, 5, 10, 20];
+const TICK_RATES: readonly number[] = [1, 2, 4, 5, 10, 20];
 export const MAX_SPEED = 3600;
 
 export function parseSettings(data: unknown): ConfigResult<Settings> {
