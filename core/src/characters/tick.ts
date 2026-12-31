@@ -1,8 +1,10 @@
 import {
 	type Activity,
+	AILMENTS,
 	type Body,
 	faintOf,
 	forgetSleep,
+	has,
 	isEmpty,
 	isExhausted,
 	isWeak,
@@ -92,7 +94,7 @@ function live(
 		...slowed.events,
 		...faintEvents(character.body, result.body, after, stats),
 		...deathEvents(after),
-		...physiqueEvents(character.body, result.body, stats),
+		...signEvents(character.body, result.body, stats),
 	];
 	const next = {
 		...character,
@@ -161,11 +163,25 @@ export function faintEvents(
 		: [{ kind: "fainted", cause: is.cause }];
 }
 
-export function physiqueEvents(
+// Physique, and what starts or ends, like being drunk.
+export function signEvents(
 	before: Body,
 	after: Body,
 	stats: Stats,
 ): readonly EventBody[] {
 	const to = physique(after, stats);
-	return physique(before, stats) === to ? [] : [{ kind: "physique", to }];
+	const shape: readonly EventBody[] =
+		physique(before, stats) === to
+			? []
+			: [{ kind: "physique", to }];
+	const changed = AILMENTS.filter(
+		(ailment) =>
+			has(before, stats, ailment) !==
+			has(after, stats, ailment),
+	).map((ailment) => ({
+		kind: "ailment" as const,
+		ailment,
+		isOver: has(before, stats, ailment),
+	}));
+	return [...shape, ...changed];
 }

@@ -14,6 +14,7 @@ export function writeWorld(db: DatabaseSync, world: World): void {
 	db.prepare("UPDATE world SET time = ?").run(world.time);
 	// First: these rows point to characters.
 	db.exec(`
+		DELETE FROM meal_effects;
 		DELETE FROM meals;
 		DELETE FROM injuries;
 		DELETE FROM character_stats;
@@ -33,12 +34,14 @@ function writeCharacters(
 		INSERT INTO characters (
 			id, position, name, height, activity,
 			life, life_since, life_cause, reviving,
-			sleep_start, asleep_at, sleep_shifted_at, dry_units
+			sleep_start, asleep_at, sleep_shifted_at, dry_units,
+			racing_units
 		)
 		VALUES (
 			:id, :position, :name, :height, :activity,
 			:life, :since, :cause, :reviving,
-			:start, :asleepAt, :shiftedAt, :dry
+			:start, :asleepAt, :shiftedAt, :dry,
+			:racing
 		)
 		ON CONFLICT (id) DO UPDATE SET
 			position = excluded.position,
@@ -52,7 +55,8 @@ function writeCharacters(
 			sleep_start = excluded.sleep_start,
 			asleep_at = excluded.asleep_at,
 			sleep_shifted_at = excluded.sleep_shifted_at,
-			dry_units = excluded.dry_units
+			dry_units = excluded.dry_units,
+			racing_units = excluded.racing_units
 	`);
 	for (const [position, character] of characters.entries()) {
 		const { id, name, height, activity, life, body } = character;
@@ -65,6 +69,7 @@ function writeCharacters(
 			...lifeColumns(life),
 			...body.rhythm,
 			dry: body.dry,
+			racing: body.racing,
 			reviving: Number(body.reviving),
 		});
 	}
@@ -118,19 +123,33 @@ function writeInjuries(
 }
 
 function writeMeals(db: DatabaseSync, characters: readonly Character[]): void {
-	const insert = db.prepare(`
+	const insertMeal = db.prepare(`
 		INSERT INTO meals (
-			character_id, position, item, satiety_parts,
-			hydration_parts, energy_parts, duration, elapsed
+			character_id, position, item, duration, elapsed
 		)
-		VALUES (
-			:id, :position, :item, :satiety,
-			:hydration, :energy, :duration, :elapsed
+		VALUES (:id, :position, :item, :duration, :elapsed)
+	`);
+	const insertEffect = db.prepare(`
+		INSERT INTO meal_effects (
+			character_id, meal, position, stat_id, mode, amount
 		)
+		SELECT :id, :meal, :position, id, :mode, :amount
+		FROM stats WHERE code = :stat
 	`);
 	for (const { id, body } of characters) {
-		for (const [position, meal] of body.meals.entries()) {
-			insert.run({ id, position, ...meal });
+		for (const [
+			meal,
+			{ effects, ...columns },
+		] of body.meals.entries()) {
+			insertMeal.run({ id, position: meal, ...columns });
+			for (const [position, effect] of effects.entries()) {
+				insertEffect.run({
+					id,
+					meal,
+					position,
+					...effect,
+				});
+			}
 		}
 	}
 }
@@ -153,7 +172,7 @@ function readCharacters(db: DatabaseSync) {
 				life_cause AS cause, reviving,
 				sleep_start AS start, asleep_at AS asleepAt,
 				sleep_shifted_at AS shiftedAt,
-				dry_units AS dry
+				dry_units AS dry, racing_units AS racing
 			FROM characters
 			ORDER BY position
 		`)
@@ -171,6 +190,7 @@ function readCharacters(db: DatabaseSync) {
 			body: {
 				...values.get(row.id),
 				dry: row.dry,
+				racing: row.racing,
 				reviving: toBoolean(row.reviving),
 				meals: meals.filter(({ id }) => id === row.id),
 				injuries: injuries.filter(
@@ -198,15 +218,27 @@ function readStatValues(db: DatabaseSync) {
 }
 
 function readMeals(db: DatabaseSync) {
-	return db
+	const effects = db
 		.prepare(`
-			SELECT character_id AS id, item,
-				satiety_parts AS satiety,
-				hydration_parts AS hydration,
-				energy_parts AS energy, duration, elapsed
-			FROM meals ORDER BY character_id, position
+			SELECT character_id AS id, meal, code AS stat, mode, amount
+			FROM meal_effects JOIN stats ON stats.id = stat_id
+			ORDER BY character_id, meal, meal_effects.position
 		`)
 		.all();
+	return db
+		.prepare(`
+			SELECT character_id AS id, position, item, duration, elapsed
+			FROM meals ORDER BY character_id, position
+		`)
+		.all()
+		.map((row) => ({
+			...row,
+			id: row.id,
+			effects: effects.filter(
+				({ id, meal }) =>
+					id === row.id && meal === row.position,
+			),
+		}));
 }
 
 function readInjuries(db: DatabaseSync) {

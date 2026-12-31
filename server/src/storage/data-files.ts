@@ -2,7 +2,10 @@ import {
 	ITEM_TABLES,
 	type Item,
 	parseItems,
+	parseRatings,
 	parseStats,
+	RATING_TABLES,
+	type Rating,
 	type Rows,
 	STAT_TABLES,
 	type Stats,
@@ -17,6 +20,7 @@ export type TablePaths<T extends string> = Readonly<Record<T, string>>;
 export type DataPaths = {
 	readonly items: TablePaths<keyof typeof ITEM_TABLES>;
 	readonly stats: TablePaths<keyof typeof STAT_TABLES>;
+	readonly ratings: TablePaths<keyof typeof RATING_TABLES>;
 };
 type Files<T extends string> = Readonly<Record<T, readonly CsvRow[]>>;
 
@@ -26,6 +30,12 @@ export function loadItems(paths: DataPaths["items"]): Outcome<readonly Item[]> {
 
 export function loadStats(paths: DataPaths["stats"]): Outcome<Stats> {
 	return loadTables(paths, STAT_TABLES, parseStats);
+}
+
+export function loadRatings(
+	paths: DataPaths["ratings"],
+): Outcome<readonly Rating[]> {
+	return loadTables(paths, RATING_TABLES, parseRatings);
 }
 
 // One file per table.

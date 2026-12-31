@@ -1,4 +1,4 @@
-export { eventLine } from "./events.ts";
+export { effectsText, eventLine } from "./events.ts";
 export {
 	ACTIVITY_LABELS,
 	CAUSE_LABELS,
@@ -16,6 +16,7 @@ export {
 	COMMAND_PATH,
 	type Envelope,
 	type EventView,
+	type ItemView,
 	parsePort,
 	type Request,
 	type Response,

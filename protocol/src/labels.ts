@@ -19,6 +19,9 @@ export const PART_LABELS: Readonly<Record<BodyPart, string>> = {
 
 export const CAUSE_LABELS: Readonly<Record<Cause, string>> = {
 	"blood-loss": "blood loss",
+	poisoning: "poisoning",
+	alcohol: "alcohol",
+	heart: "a racing heart",
 	thirst: "thirst",
 	hunger: "hunger",
 };

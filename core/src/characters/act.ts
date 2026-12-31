@@ -2,8 +2,10 @@ import {
 	ALIVE,
 	addInjury,
 	addMeal,
+	type Body,
 	type BodyPart,
 	bandage,
+	calmMeals,
 	faintOf,
 	fallAsleep,
 	isEmpty,
@@ -15,13 +17,14 @@ import {
 	type StatCode,
 	type Stats,
 	setStat,
+	viewEffects,
 	wakeUp,
 } from "../health/index.ts";
 import { consumableOf, type Item } from "../items/index.ts";
 import { isIntegerBetween, unreachable } from "../shared/index.ts";
 import type { Character } from "./character.ts";
 import type { EventBody } from "./events.ts";
-import { faintEvents, lieDown, physiqueEvents } from "./tick.ts";
+import { faintEvents, lieDown, signEvents } from "./tick.ts";
 
 type Move = "stand" | "walk" | "run" | "train";
 
@@ -233,14 +236,18 @@ function useItem(
 		return fail({ kind: "not-usable", item: code });
 	}
 	const { effects, minutes } = consumable;
-	const meal = { code, minutes, ...effects };
+	const meal = { code, minutes, effects };
 	const result = addMeal(character.body, meal, stats);
 	switch (result.kind) {
 		case "full":
 			return fail({ kind: "full", item: code });
 		case "ok":
 			return done({ ...character, body: result.body }, [
-				{ kind: "used", item: code, effects },
+				{
+					kind: "used",
+					item: code,
+					effects: viewEffects(effects, stats),
+				},
 			]);
 		default:
 			return unreachable(result);
@@ -312,14 +319,13 @@ function revive(character: Character): ActResult {
 	if (body.reviving) {
 		return fail({ kind: "already-reviving" });
 	}
-	const injuries = body.injuries.map(bandage);
-	return done(
-		{
-			...character,
-			body: { ...body, injuries, reviving: true },
-		},
-		[{ kind: "reviving" }],
-	);
+	const next: Body = {
+		...body,
+		injuries: body.injuries.map(bandage),
+		meals: calmMeals(body.meals),
+		reviving: true,
+	};
+	return done({ ...character, body: next }, [{ kind: "reviving" }]);
 }
 
 function setPoints(
@@ -343,7 +349,7 @@ function setPoints(
 			stat: empty,
 		})),
 		...faintEvents(character.body, body, character.life, stats),
-		...physiqueEvents(character.body, body, stats),
+		...signEvents(character.body, body, stats),
 	]);
 }
 
@@ -369,7 +375,7 @@ function reset(character: Character, stats: Stats): ActResult {
 	const body = newBody(stats);
 	return done({ ...character, activity: "stand", life: ALIVE, body }, [
 		{ kind: "reset" },
-		...physiqueEvents(character.body, body, stats),
+		...signEvents(character.body, body, stats),
 	]);
 }
 

@@ -80,7 +80,7 @@ test.each([
 	],
 	[
 		"food near 100, still digesting",
-		act(set(fresh, { satiety: 69 }), eat("banh-mi")),
+		act(set(fresh, { satiety: 69 }), eat("banh_mi")),
 		600,
 	],
 ])("one long wait equals many short ones: %s", (_, start, seconds) => {
@@ -224,7 +224,7 @@ const COMMANDS: Readonly<Record<string, CharacterCommand>> = {
 	train: move("train"),
 	bandage: { kind: "bandage", injury: 1 },
 	revive: { kind: "revive" },
-	use: eat("nuoc-loc"),
+	use: eat("water"),
 	stand: move("stand"),
 	walk: move("walk"),
 	run: move("run"),
@@ -303,7 +303,7 @@ test("sleep and wake at once: standing, no stat changes", () => {
 });
 
 test("bread at food 75: 84 after 5 minutes, 100 after 15, nothing pending", () => {
-	const ate = act(set(fresh, { satiety: 75 }), eat("banh-mi"));
+	const ate = act(set(fresh, { satiety: 75 }), eat("banh_mi"));
 	expect(points(ate, "satiety")).toBe(75);
 	expect(Math.ceil(points(wait(ate, 5 * MINUTE), "satiety"))).toBe(84);
 	const done = wait(ate, 15 * MINUTE);
@@ -312,7 +312,7 @@ test("bread at food 75: 84 after 5 minutes, 100 after 15, nothing pending", () =
 });
 
 test("iced tea at water 20: 25 after 1 minute, 43 after 5", () => {
-	const drank = act(set(fresh, { hydration: 20 }), eat("tra-da"));
+	const drank = act(set(fresh, { hydration: 20 }), eat("iced_tea"));
 	expect(Math.ceil(points(wait(drank, MINUTE), "hydration"))).toBe(25);
 	expect(Math.ceil(points(wait(drank, 5 * MINUTE), "hydration"))).toBe(
 		43,
@@ -323,7 +323,7 @@ test("soy milk at 50 and 50: food 58, water 75 after 10 minutes", () => {
 	const world = wait(
 		act(
 			set(fresh, { satiety: 50, hydration: 50 }),
-			eat("sua-dau-nanh"),
+			eat("soy_milk"),
 		),
 		600,
 	);
@@ -335,7 +335,7 @@ test("soy milk at 50 and 50: food 58, water 75 after 10 minutes", () => {
 
 test("bread and pho together digest side by side", () => {
 	const ate = act(
-		act(set(fresh, { satiety: 20 }), eat("banh-mi")),
+		act(set(fresh, { satiety: 20 }), eat("banh_mi")),
 		eat("pho"),
 	);
 	const result = advance(ate, RULES, 15 * MINUTE);
@@ -352,14 +352,14 @@ test("bread and pho together digest side by side", () => {
 test("full counts what is still pending; one hungry stat is enough", () => {
 	const ate = act(
 		set(fresh, { satiety: 75, hydration: 70 }),
-		eat("banh-mi"),
+		eat("banh_mi"),
 	);
 	expect(errorOf(ate, eat("pho"))).toBe("full");
-	expect(errorOf(ate, eat("nuoc-loc"))).toBe("none");
+	expect(errorOf(ate, eat("water"))).toBe("none");
 	expect(
 		errorOf(
 			set(fresh, { satiety: 100, hydration: 50 }),
-			eat("sua-dau-nanh"),
+			eat("soy_milk"),
 		),
 	).toBe("none");
 	expect(errorOf(fresh, eat("bong"))).toBe("unknown-item");
@@ -437,105 +437,121 @@ test.each([
 });
 
 const A = { code: "a", name: "A", kind: "food", weight: "1", volume: "1" };
-const EAT_A = { item_code: "a", action: "eat", satiety: "1", digest_min: "1" };
+const EAT_A = { item_code: "a", action: "eat", digest_min: "1" };
+const FILL_A = { item_code: "a", stat: "satiety", mode: "add", amount: "1" };
+const GOOD_ITEMS = { items: [A], consumables: [EAT_A], item_effects: [FILL_A] };
 
-test("items take their abilities by code, empty points are 0", () => {
+test("items take their abilities and effects by code", () => {
 	const items = [A, { ...A, code: "b" }];
 	const consumables = [{ ...EAT_A, item_code: "b" }, EAT_A];
-	expect(parseItems({ items, consumables })).toEqual({
-		kind: "ok",
-		value: ["a", "b"].map((code) => ({
-			...food(code, "A", { satiety: 1 }, 1),
-		})),
-	});
+	const item_effects = [
+		FILL_A,
+		{ ...FILL_A, item_code: "b", stat: "toxin", amount: "-0.5" },
+		{ ...FILL_A, item_code: "b", stat: "muscle", mode: "boost" },
+	];
+	const [a, b] = parsedItems({ items, consumables, item_effects });
+	expect(a).toEqual(food("a", "A", { satiety: 1 }, 1));
+	expect(b?.abilities).toEqual([
+		{
+			kind: "consumable",
+			action: "eat",
+			minutes: 1,
+			effects: [
+				{ stat: "toxin", mode: "add", amount: -0.5 },
+				{ stat: "muscle", mode: "boost", amount: 1 },
+			],
+		},
+	]);
 });
 
+function parsedItems(rows: Parameters<typeof parseItems>[0]) {
+	const result = parseItems(rows);
+	if (result.kind === "error") {
+		throw new Error(JSON.stringify(result.error));
+	}
+	return result.value;
+}
+
 test.each([
-	["items", [], [], null, "no-items"],
-	["items", [{ ...A, code: "A!" }], [], [0, "code"], "code"],
-	["items", [A, A], [EAT_A], [1, "code"], "duplicate-code"],
-	["items", [{ ...A, name: " " }], [], [0, "name"], "text"],
-	["items", [{ ...A, kind: "" }], [], [0, "kind"], "one-of"],
-	["items", [{ ...A, kind: "gun" }], [], [0, "kind"], "one-of"],
-	["items", [{ ...A, weight: "0" }], [], [0, "weight"], "decimal"],
-	["items", [{ ...A, volume: "" }], [], [0, "volume"], "decimal"],
+	["items", [], null, "no-items"],
+	["items", [{ ...A, code: "A!" }], [0, "code"], "code"],
+	["items", [A, A], [1, "code"], "duplicate-code"],
+	["items", [{ ...A, name: " " }], [0, "name"], "text"],
+	["items", [{ ...A, kind: "" }], [0, "kind"], "one-of"],
+	["items", [{ ...A, kind: "gun" }], [0, "kind"], "one-of"],
+	["items", [{ ...A, weight: "0" }], [0, "weight"], "decimal"],
+	["items", [{ ...A, volume: "" }], [0, "volume"], "decimal"],
 	[
 		"items",
 		[{ ...A, durability_max: "0" }],
-		[],
 		[0, "durability_max"],
 		"integer",
 	],
-	["items", [A], [], [0, "code"], "no-ability"],
+	["items", [A, { ...A, code: "b" }], [1, "code"], "no-ability"],
 	[
 		"consumables",
-		[A],
 		[{ ...EAT_A, action: "wear" }],
 		[0, "action"],
 		"one-of",
 	],
+	["consumables", [EAT_A, EAT_A], [1, "item_code"], "duplicate-code"],
 	[
 		"consumables",
-		[A],
-		[{ ...EAT_A, energy: "x" }],
-		[0, "energy"],
-		"integer",
-	],
-	[
-		"consumables",
-		[A],
-		[EAT_A, EAT_A],
-		[1, "item_code"],
-		"duplicate-code",
-	],
-	[
-		"consumables",
-		[A],
 		[EAT_A, { ...EAT_A, item_code: "b" }],
 		[1, "item_code"],
 		"unknown-item",
 	],
-	...["many", "-1", "1.5", "101", "1e1"].map(
+	...["", "0", "1.5", "121"].map(
 		(bad) =>
 			[
 				"consumables",
-				[A],
-				[{ ...EAT_A, satiety: bad }],
-				[0, "satiety"],
+				[{ ...EAT_A, digest_min: bad }],
+				[0, "digest_min"],
 				"integer",
 			] as const,
 	),
+	["item_effects", [{ ...FILL_A, stat: "luck" }], [0, "stat"], "one-of"],
+	["item_effects", [{ ...FILL_A, mode: "set" }], [0, "mode"], "one-of"],
 	[
-		"consumables",
-		[A],
-		[{ ...EAT_A, satiety: "0" }],
-		[0, "satiety"],
-		"no-effect",
+		"item_effects",
+		[FILL_A, { ...FILL_A, item_code: "b" }],
+		[1, "item_code"],
+		"unknown-item",
 	],
+	["item_effects", [FILL_A, FILL_A], [1, "mode"], "duplicate-code"],
+	...["", "many", "-101", "101", "1e1", "0.001"].map(
+		(bad) =>
+			[
+				"item_effects",
+				[{ ...FILL_A, amount: bad }],
+				[0, "amount"],
+				"decimal",
+			] as const,
+	),
 	[
-		"consumables",
-		[A],
-		[{ ...EAT_A, digest_min: "" }],
-		[0, "digest_min"],
-		"integer",
+		"item_effects",
+		[{ ...FILL_A, amount: "0" }],
+		[0, "amount"],
+		"not-zero",
 	],
-	[
-		"consumables",
-		[A],
-		[{ ...EAT_A, digest_min: "0" }],
-		[0, "digest_min"],
-		"integer",
-	],
-] as const)(
-	"bad items in %s %j %j: at %j, %s",
-	(table, items, consumables, at, kind) => {
-		const cell = at === null ? null : { row: at[0], column: at[1] };
-		expect(parseItems({ items, consumables })).toMatchObject({
-			kind: "error",
-			error: { table, cell, rule: { kind } },
-		});
-	},
-);
+] as const)("bad rows in %s %j: at %j, %s", (table, rows, at, kind) => {
+	const cell = at === null ? null : { row: at[0], column: at[1] };
+	expect(parseItems({ ...GOOD_ITEMS, [table]: rows })).toMatchObject({
+		kind: "error",
+		error: { table, cell, rule: { kind } },
+	});
+});
+
+test("a consumable with no effect at all is refused", () => {
+	expect(parseItems({ ...GOOD_ITEMS, item_effects: [] })).toMatchObject({
+		kind: "error",
+		error: {
+			table: "consumables",
+			cell: { row: 0, column: "item_code" },
+			rule: { kind: "no-effect" },
+		},
+	});
+});
 
 test("an hour awake from 06:00 crosses one night: energy 39", () => {
 	const awake = wait(set(fresh, { energy: 100 }), 60 * MINUTE);

@@ -41,7 +41,17 @@ function points(body: Body, stat: StatCode): number {
 function eat(body: Body, satiety: number, minutes: number): Body {
 	const result = addMeal(
 		body,
-		{ code: "test", satiety, hydration: 0, energy: 0, minutes },
+		{
+			code: "test",
+			effects: [
+				{
+					stat: "satiety",
+					mode: "add",
+					amount: satiety,
+				},
+			],
+			minutes,
+		},
 		STATS,
 	);
 	if (result.kind === "full") {
@@ -153,8 +163,13 @@ test("trend is still only when the next tick changes nothing", () => {
 		["hydration", "still"],
 		["energy", "down"],
 		["stamina", "still"],
+		["blood", "still"],
+		["heart_rate", "still"],
+		["temperature", "still"],
 		["fat", "still"],
 		["muscle", "still"],
-		["blood", "still"],
+		["hygiene", "down"],
+		["alcohol", "still"],
+		["toxin", "still"],
 	]);
 });

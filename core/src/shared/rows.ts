@@ -17,7 +17,7 @@ export type RowResult<V> =
 	| { kind: "ok"; value: V }
 	| { kind: "error"; column: string; rule: ConfigRule };
 
-const DIGITS_PATTERN = /^\d+$/;
+const DIGITS_PATTERN = /^-?\d+$/;
 const DECIMAL_PATTERN = /^-?\d+(?:\.\d{1,2})?$/;
 
 // keys: the columns that together name one row.

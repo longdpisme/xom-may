@@ -71,7 +71,7 @@ stateDiagram-v2
 
 - Bộ máy sức khỏe là phần riêng trong Game Core, giữ mọi chỉ số. Nó chỉ nhận bốn loại tin: nhân vật đang làm gì, vừa dùng món gì, giờ trong game, và vết thương, băng bó, cứu.
 - Chỉ bộ máy sức khỏe được đổi chỉ số, luôn bằng cách cộng trừ từ mức đang có. Chỉ có bốn ngoại lệ được đặt thẳng: lúc tạo nhân vật, lúc hồi sinh, lệnh đặt chỉ số và lệnh làm lại.
-- Bốn chỉ số no, khát, sức, hơi, từ 0 đến 100, cao là tốt. Khoảng, mức lúc đầu, tốc độ gốc và mốc của mọi chỉ số chỉnh được, xem [stats.md](stats.md). Mỗi chỉ số có một thanh. Ba chỉ số nữa, mỡ, cơ, máu, ở [body.md](body.md). Hơi là sức chạy trước mắt, lên xuống nhanh.
+- Bốn chỉ số no, khát, sức, hơi, từ 0 đến 100, cao là tốt. Khoảng, mức lúc đầu, tốc độ gốc và mốc của mọi chỉ số chỉnh được, xem [stats.md](stats.md). Mỗi chỉ số có một thanh. Mỡ, cơ, máu ở [body.md](body.md). Nhịp tim, thân nhiệt, độ sạch, rượu, độc ở [health.md](health.md). Hơi là sức chạy trước mắt, lên xuống nhanh.
 - Mọi chỉ số của mọi nhân vật đổi cùng lúc, ở mỗi tick. 
 - Tốc độ gốc của bản này, tính ra điểm mỗi phút. Cơ thể từng người làm nó nhanh hay chậm hơn, xem [body.md](body.md):
 
@@ -103,42 +103,42 @@ stateDiagram-v2
 | Chạm 0 | No, khát hoặc sức đang trên 0 mà về 0, kể cả do lệnh đặt chỉ số |
 | Đặt chỉ số, làm lại | Dùng lệnh để thử |
 | Vết thương, xỉu, chết, vóc dáng, giờ ngủ | Xem [body.md](body.md) |
+| Bắt đầu, hết say, đau bụng, nóng quá, lạnh, hôi | Xem [health.md](health.md) |
 
 **Đồ ăn, đồ uống**
 
 - Ăn và uống là một việc: dùng món. Món cộng gì, ngấm nhanh hay chậm là do file cấu hình món.
 - Mỗi món có:
-  - Mã: chữ thường không dấu, số và gạch nối. Không trùng nhau.
+  - Mã: tiếng Anh, chữ thường, số và gạch dưới, như `draft_beer`. Tên: tiếng Việt. Không trùng nhau.
   - Tên.
   - Loại chính: `food` hoặc `drink`, để xếp nhóm.
   - Khối lượng tính bằng kg, thể tích tính bằng lít, độ bền tối đa. Bản này chỉ để xem, túi đồ sau này mới dùng.
   - Một hay nhiều tính năng. Bản này chỉ có ăn uống được, gồm:
     - Cách dùng: `eat` hoặc `drink`. Giao diện sau này chọn động tác theo nó, luật thì như nhau.
-    - Điểm no, điểm khát, điểm sức, số nguyên từ 0 đến 100. Ít nhất một số lớn hơn 0.
+    - Các tác động lên chỉ số, ít nhất một. Tăng hay giảm đều được, có lợi hay có hại đều được. Các kiểu ở [health.md#in-scope](health.md#in-scope).
     - Số phút ngấm hết, số nguyên từ 1 đến 120.
 - Bản này không có túi đồ, không có cách kiếm đồ: món nào trong danh sách cũng dùng được, không hết. Túi và chỗ kiếm đồ làm ở feature thành phố.
 - Một chỉ số coi là đã đủ khi số trên thanh cộng số còn chờ ngấm từ 100 trở lên. Cộng hai số đang hiện, đã làm tròn lên, để người chơi tự tính được.
-- Mọi chỉ số mà món đó cộng đều đã đủ thì không dùng được, báo lỗi. Còn ít nhất một chỉ số chưa đủ thì dùng được.
-- Món có sẵn lúc đầu:
+- No, khát, sức, rượu: mọi chỉ số trong bốn cái này mà món làm tăng đều đã đủ thì không dùng được, báo lỗi. Còn ít nhất một cái chưa đủ thì dùng được.
+- Có sẵn 32 món. Món mặn ngọt thường ngày ở dưới, tác động đầy đủ của mọi món ở [item_effects.csv](../data/item_effects.csv), món có hại có lợi ở [health.md#in-scope](health.md#in-scope):
 
 | Món | Mã | No | Khát | Sức | Ngấm hết trong |
 | --- | --- | --- | --- | --- | --- |
 | Phở bò | `pho` | 40 | 10 | 0 | 20 phút |
-| Bún chả | `bun-cha` | 40 | 0 | 0 | 18 phút |
-| Cơm tấm | `com-tam` | 45 | 0 | 0 | 20 phút |
-| Bánh mì | `banh-mi` | 30 | 0 | 0 | 15 phút |
-| Xôi | `xoi` | 25 | 0 | 0 | 12 phút |
-| Mì gói | `mi-goi` | 25 | 10 | 0 | 10 phút |
-| Trứng vịt lộn | `trung-vit-lon` | 15 | 0 | 0 | 10 phút |
-| Chè đậu | `che-dau` | 15 | 10 | 3 | 10 phút |
-| Chuối | `chuoi` | 10 | 3 | 2 | 8 phút |
-| Nước lọc | `nuoc-loc` | 0 | 30 | 0 | 5 phút |
-| Trà đá | `tra-da` | 0 | 25 | 0 | 5 phút |
-| Sữa đậu nành | `sua-dau-nanh` | 10 | 30 | 0 | 10 phút |
-| Nước mía | `nuoc-mia` | 5 | 25 | 3 | 6 phút |
-| Sinh tố bơ | `sinh-to-bo` | 15 | 15 | 3 | 10 phút |
-| Cà phê sữa | `ca-phe-sua` | 0 | 15 | 10 | 10 phút |
-| Bia hơi | `bia-hoi` | 5 | 20 | 0 | 10 phút |
+| Bún chả | `grilled_pork_noodles` | 40 | 0 | 0 | 18 phút |
+| Cơm tấm | `broken_rice` | 45 | 0 | 0 | 20 phút |
+| Bánh mì | `banh_mi` | 30 | 0 | 0 | 15 phút |
+| Xôi | `sticky_rice` | 25 | 0 | 0 | 12 phút |
+| Mì gói | `instant_noodles` | 25 | 10 | 0 | 10 phút |
+| Trứng vịt lộn | `balut` | 15 | 0 | 0 | 10 phút |
+| Chè đậu | `sweet_bean_soup` | 15 | 10 | 3 | 10 phút |
+| Chuối | `banana` | 10 | 3 | 2 | 8 phút |
+| Nước lọc | `water` | 0 | 30 | 0 | 5 phút |
+| Trà đá | `iced_tea` | 0 | 25 | 0 | 5 phút |
+| Sữa đậu nành | `soy_milk` | 10 | 30 | 0 | 10 phút |
+| Nước mía | `sugarcane_juice` | 5 | 25 | 3 | 6 phút |
+| Sinh tố bơ | `avocado_smoothie` | 15 | 15 | 3 | 10 phút |
+| Cà phê sữa | `milk_coffee` | 0 | 15 | 10 | 10 phút |
 
 **Trạng thái**
 
@@ -249,12 +249,13 @@ classDiagram
     body: Body
   }
   class Body {
-    satiety, hydration, energy, stamina, fat, muscle, blood: số phần, trong khoảng của từng chỉ số
+    mỗi mã chỉ số: số phần, trong khoảng của chỉ số đó
     injuries, reviving, dry, rhythm: xem body.md
+    racing: xem health.md
   }
   class Meal {
     item: mã món
-    satiety, hydration, energy: tổng số phần của món
+    effects: các tác động lúc ăn, xem health.md
     duration, elapsed: thời gian ngấm và đã ngấm, đếm bằng 1/20 giây
   }
   World "1" --> "*" Character
@@ -265,7 +266,7 @@ classDiagram
 - Một điểm là 14400000 phần. Chỉ cộng trừ số phần nguyên.
 - Thời gian đếm bằng phần 1/20 giây. Một tick dài 20 chia `tick_rate` phần đó. Đổi `tick_rate` thì file lưu cũ vẫn đúng.
 - Đồng hồ game tính từ `time` và cài đặt: phút trong game = giờ bắt đầu + `time` x 24 chia (20 x `day_minutes`), bỏ phần lẻ. Không lưu riêng. Đổi bất kỳ mục nào trong `[clock]` với file lưu cũ thì ngày, giờ, ngày đêm tính lại hết theo cài đặt mới.
-- Phần đã ngấm = tổng số phần × `elapsed` / `duration`, chia nguyên, bỏ lẻ. Một tick ngấm phần đã ngấm sau tick trừ phần đã ngấm trước tick. Không lưu tốc độ làm tròn, nên món nào cũng ngấm hết đúng số phút, chia tick kiểu nào cũng ra một kết quả. Tổng số phần và `duration` lưu kèm món đang ngấm, nên sửa file cấu hình không đổi món đã ăn.
+- Phần đã ngấm = tổng số phần × `elapsed` / `duration`, chia nguyên, bỏ lẻ. Một tick ngấm phần đã ngấm sau tick trừ phần đã ngấm trước tick. Không lưu tốc độ làm tròn, nên món nào cũng ngấm hết đúng số phút, chia tick kiểu nào cũng ra một kết quả. Các tác động và `duration` lưu kèm món đang ngấm, nên sửa file cấu hình không đổi món đã ăn.
 
 **Hàm của `core`**
 
@@ -273,10 +274,11 @@ classDiagram
 | --- | --- |
 | `createWorld()` | Thế giới mới |
 | `parseSettings(data)` | Kiểm cài đặt server đã đọc từ file. Trả dữ liệu, hoặc lỗi kèm chỗ sai |
-| `parseItems(tables)` | Nhận các dòng của từng bảng, như `items` và `consumables`, kiểm rồi ghép tính năng vào món. Trả danh sách món, hoặc lỗi kèm bảng, dòng, cột. Dạng của món ở [database.md](database.md) |
+| `parseItems(tables)` | Nhận các dòng của từng bảng, như `items`, `consumables`, `item_effects`, kiểm rồi ghép tính năng vào món. Trả danh sách món, hoặc lỗi kèm bảng, dòng, cột. Dạng của món ở [database.md](database.md) |
 | `parseStats(tables)` | Như `parseItems`, cho hai bảng `stats` và `thresholds`. Xem [stats.md](stats.md) |
+| `parseRatings(tables)` | Như trên, cho bảng `ratings`. Xem [health.md](health.md) |
 | `clock(world, settings)` | Ngày, giờ phút, ban ngày hay ban đêm |
-| `apply(world, rules, command)` | `rules` là danh sách món, bảng chỉ số và cài đặt. Chạy một lệnh, gồm cả tạo nhân vật. Trả thế giới mới và sự kiện, hoặc mã lỗi |
+| `apply(world, rules, command)` | `rules` là danh sách món, bảng chỉ số, chỉ số thẻ và cài đặt. Chạy một lệnh, gồm cả tạo nhân vật. Trả thế giới mới và sự kiện, hoặc mã lỗi |
 | `advance(world, rules, ticks)` | Chạy tick. Trả thế giới mới và sự kiện |
 | `decode(data, stats)` | Nhận dữ liệu đọc từ file lưu, kiểm từng trường, trả thế giới hoặc chỗ sai. Cách lưu ở [database.md](database.md) |
 

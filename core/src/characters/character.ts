@@ -4,12 +4,13 @@ import {
 	type Body,
 	type Life,
 	newBody,
+	STANDARD_HEIGHT,
 	type Stats,
 } from "../health/index.ts";
 
 export const MIN_HEIGHT = 140;
 export const MAX_HEIGHT = 200;
-export const DEFAULT_HEIGHT = 165;
+export const DEFAULT_HEIGHT = STANDARD_HEIGHT;
 
 export type Character = {
 	// 1, 2, 3... in the order of creation. Never changes.

@@ -185,12 +185,12 @@ describe("coffee", () => {
 	test("fills energy, slowly, also when hydration is full", () => {
 		const start = set(fresh, { hydration: 100, energy: 50 });
 		const plain = minutes(start, 10);
-		const awake = minutes(act(start, eat("ca-phe-sua")), 10);
+		const awake = minutes(act(start, eat("milk_coffee")), 10);
 		expect(
 			points(awake, "energy") - points(plain, "energy"),
 		).toBeCloseTo(10);
 		const full = set(start, { energy: 100 });
-		expect(errorOf(full, eat("ca-phe-sua"))).toBe("full");
+		expect(errorOf(full, eat("milk_coffee"))).toBe("full");
 	});
 });
 
@@ -397,7 +397,7 @@ describe("fainting and death", () => {
 			kind: "dead",
 			cause: "thirst",
 		});
-		const drank = act(minutes(dry, 40), eat("nuoc-loc"));
+		const drank = act(minutes(dry, 40), eat("water"));
 		expect(lifeOf(minutes(drank, 48)).kind).toBe("alive");
 	});
 
@@ -502,7 +502,7 @@ test("10 game days in one wait equal minute by minute, deaths included", () => {
 
 test("1 or 20 ticks a second: under a point apart after an hour", () => {
 	const start = act(
-		act(set(fresh, { satiety: 90, fat: 18 }), eat("banh-mi")),
+		act(set(fresh, { satiety: 90, fat: 18 }), eat("banh_mi")),
 		move("run"),
 	);
 	const slow = wait(start, 60 * MINUTE);

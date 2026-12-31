@@ -1,7 +1,7 @@
 import type { Injury } from "./injuries.ts";
 import { newRhythm, type Rhythm } from "./rhythm.ts";
 import {
-	type Effects,
+	type Effect,
 	mapStats,
 	type StatCode,
 	type Stats,
@@ -13,8 +13,9 @@ export const PARTS_PER_POINT = 14_400_000;
 export const UNITS_PER_SECOND = 20;
 export const UNITS_PER_MINUTE = 60 * UNITS_PER_SECOND;
 
-export type Meal = Effects & {
+export type Meal = {
 	readonly item: string;
+	readonly effects: readonly Effect[];
 	readonly duration: number;
 	readonly elapsed: number;
 };
@@ -27,10 +28,13 @@ export type Body = StatValues & {
 	readonly reviving: boolean;
 	// How long hydration has been empty without a break.
 	readonly dry: number;
+	// How long the heart has been too fast without a break.
+	readonly racing: number;
 	readonly rhythm: Rhythm;
 };
 
-export type Nutrition = Effects & {
+export type Nutrition = {
+	readonly effects: readonly Effect[];
 	readonly code: string;
 	readonly minutes: number;
 };
@@ -42,6 +46,7 @@ export function newBody(stats: Stats): Body {
 		injuries: [],
 		reviving: false,
 		dry: 0,
+		racing: 0,
 		rhythm: newRhythm(),
 	};
 }
@@ -83,7 +88,14 @@ export function isEmpty(body: Body, stats: Stats, code: StatCode): boolean {
 }
 
 export function toParts(points: number): number {
-	return points * PARTS_PER_POINT;
+	// Rounded: a point may have decimals, like 0.3 kg.
+	return Math.round(points * PARTS_PER_POINT);
+}
+
+// The number on screen.
+export function shownPoints(body: Body, stats: Stats, code: StatCode): number {
+	const scale = 10 ** stats[code].decimals;
+	return Math.ceil((body[code] * scale) / PARTS_PER_POINT) / scale;
 }
 
 export function toWholePoints(parts: number): number {

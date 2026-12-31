@@ -1,4 +1,4 @@
-import { type Body, toWholePoints, UNITS_PER_MINUTE } from "./body.ts";
+import { type Body, shownPoints, UNITS_PER_MINUTE } from "./body.ts";
 import { pendingParts } from "./digestion.ts";
 import type { Moment } from "./rates.ts";
 import { listStats, type StatCode, type Stats } from "./stats.ts";
@@ -10,6 +10,7 @@ export type Gauge = {
 	readonly stat: StatCode;
 	readonly name: string;
 	readonly unit: string;
+	readonly decimals: number;
 	readonly min: number;
 	readonly max: number;
 	readonly points: number;
@@ -26,15 +27,17 @@ export function gauges(
 	stats: Stats,
 ): readonly Gauge[] {
 	const next = nextValues(body, moment, units, stats);
-	return listStats(stats).map(({ code, name, unit, min, max }) => {
+	return listStats(stats).map((stat) => {
+		const { code, name, unit, decimals, min, max } = stat;
 		const change = next[code] - body[code];
 		return {
 			stat: code,
 			name,
 			unit,
+			decimals,
 			min,
 			max,
-			points: toWholePoints(body[code]),
+			points: shownPoints(body, stats, code),
 			trend: trendOf(change),
 			parts: body[code],
 			perMinute: (change * UNITS_PER_MINUTE) / units,

@@ -7,6 +7,7 @@ import {
 	createWorld,
 	currentGauges,
 	decode,
+	parseRatings,
 	parseStats,
 	type Row,
 	type Rows,
@@ -28,7 +29,7 @@ import {
 	set,
 	wait,
 } from "./harness.ts";
-import { STAT_ROWS, STATS, statsFrom } from "./stats.ts";
+import { RATING_ROWS, STAT_ROWS, STATS, statsFrom } from "./stats.ts";
 
 const MINUTE = 60;
 
@@ -322,6 +323,13 @@ test.each([
 		"points",
 		"integer",
 	],
+	[
+		"stats",
+		edit("stats", "blood", { decimals: "3" }),
+		"decimals",
+		"integer",
+	],
+	["stats", edit("stats", "blood", { pull: "-1" }), "pull", "integer"],
 	["thresholds", without("thresholds", "tired"), null, "missing-rows"],
 	[
 		"thresholds",
@@ -353,6 +361,13 @@ test.each([
 		"code",
 		"duplicate-code",
 	],
+	// A new body must not be sick.
+	[
+		"thresholds",
+		edit("stats", "toxin", { start: "20" }),
+		"points",
+		"integer",
+	],
 	// Fainting must come before death, and a new body must be awake.
 	[
 		"thresholds",
@@ -379,3 +394,34 @@ test.each([
 		});
 	},
 );
+
+test.each([
+	["code", "luck", "one-of"],
+	["code", "strength", "duplicate-code"],
+	["name", "", "short-text"],
+	["start", "100", "integer"],
+	["muscle", "11", "decimal"],
+	["fat_percent", "x", "decimal"],
+	["height", "", "decimal"],
+	["tired", "101", "integer"],
+	["sick", "-1", "integer"],
+])("a rating with a bad %s, %j, is refused: %s", (column, cell, kind) => {
+	const [first = {}, ...rest] = RATING_ROWS.ratings;
+	const ratings = [...rest, { ...first, [column]: cell }];
+	expect(parseRatings({ ratings })).toMatchObject({
+		kind: "error",
+		error: {
+			table: "ratings",
+			cell: { row: 2, column },
+			rule: { kind },
+		},
+	});
+});
+
+test("all three ratings must be there", () => {
+	const ratings = RATING_ROWS.ratings.slice(1);
+	expect(parseRatings({ ratings })).toMatchObject({
+		kind: "error",
+		error: { rule: { kind: "missing-rows", rows: ["speed"] } },
+	});
+});

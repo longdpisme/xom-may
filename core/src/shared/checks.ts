@@ -10,10 +10,11 @@ export type ConfigRule =
 	| { kind: "code" }
 	| { kind: "missing-rows"; rows: readonly string[] }
 	| { kind: "duplicate-code" }
-	| { kind: "no-effect"; columns: readonly string[] }
+	| { kind: "no-effect" }
+	| { kind: "not-zero" }
 	| { kind: "no-items" }
 	| { kind: "no-ability" }
-	| { kind: "unknown-item" }
+	| { kind: "unknown-item"; table: string }
 	| { kind: "table" }
 	| { kind: "unknown-key" };
 

@@ -3,16 +3,22 @@ import type { BodyView } from "@city/protocol";
 import { clockText, displayWidth } from "@city/protocol";
 import { barText } from "../text/bar.ts";
 import { decimalText, rateText } from "../text/numbers.ts";
-import { signsText, sizeText, stateText, windowText } from "../text/views.ts";
+import {
+	ratingsText,
+	signsText,
+	sizeText,
+	stateText,
+	windowText,
+} from "../text/views.ts";
 import { drawChart, MAX_COLUMNS, type Series } from "./chart.ts";
 
-export const MIN_WIDTH = 75;
-const LABEL_WIDTH = 10;
+export const MIN_WIDTH = 77;
+const LABEL_WIDTH = 12;
 const VALUE_WIDTH = 6;
-const UNIT_WIDTH = 2;
+const UNIT_WIDTH = 3;
 const RATE_WIDTH = 11;
 const PENDING_WIDTH = 16;
-const BASE_WIDTH = 73;
+const BASE_WIDTH = 75;
 const CHART_LABELS_WIDTH = 16;
 const MIN_CHART_COLUMNS = 10;
 
@@ -35,7 +41,8 @@ export function frameLines(
 	return [
 		headerLine(clock, body, width),
 		textLine(signsText(body), "", width),
-		textLine(sizeText(body), windowText(body), width),
+		textLine(sizeText(body), "", width),
+		textLine(ratingsText(body), windowText(body), width),
 		...body.gauges.map((gauge) => {
 			const chart = chartText(
 				series?.[gauge.stat],
@@ -62,20 +69,22 @@ function headerLine(clock: Clock, body: BodyView, width: number): string {
 }
 
 function textLine(left: string, right: string, width: number): string {
-	const room = width - "│ ".length - " │".length - left.length;
-	return `│ ${left}${right.padStart(room)} │`;
+	const room = width - "│ ".length - " │".length;
+	const isLong = left.length > room;
+	const shown = isLong ? `${left.slice(0, room - 1)}…` : left;
+	return `│ ${shown}${right.padStart(room - shown.length)} │`;
 }
 
 function gaugeText(gauge: Gauge): string {
 	const pending =
-		gauge.pending > 0
-			? `digesting ${decimalText(gauge.pending)}`
-			: "";
+		gauge.pending === 0
+			? ""
+			: `digesting ${decimalText(gauge.pending)}`;
 	return [
 		fitName(gauge.name, LABEL_WIDTH - 1).padEnd(LABEL_WIDTH),
 		barText(gauge),
 		` ${decimalText(gauge.parts).padStart(VALUE_WIDTH)}`,
-		` ${gauge.unit.padEnd(UNIT_WIDTH)}`,
+		gauge.unit.padEnd(UNIT_WIDTH),
 		` ${rateText(gauge).padStart(RATE_WIDTH)}`,
 		`  ${pending.padEnd(PENDING_WIDTH)}`,
 	].join("");

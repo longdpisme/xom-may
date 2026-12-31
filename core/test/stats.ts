@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import {
+	parseRatings,
 	parseStats,
+	type RatingTable,
 	type Row,
 	type Rows,
 	type Stats,
@@ -9,7 +11,7 @@ import {
 
 // The numbers of the game itself: what the specs promise is tested
 // against the files that people edit. No cell there needs quotes.
-function readRows(table: StatTable): readonly Row[] {
+function readRows(table: StatTable | RatingTable): readonly Row[] {
 	const url = new URL(`../../data/${table}.csv`, import.meta.url);
 	const [header = [], ...lines] = readFileSync(url, "utf8")
 		.trim()
@@ -39,3 +41,10 @@ export function statsFrom(rows: Rows<StatTable>): Stats {
 }
 
 export const STATS = statsFrom(STAT_ROWS);
+
+export const RATING_ROWS = { ratings: readRows("ratings") };
+const parsed = parseRatings(RATING_ROWS);
+if (parsed.kind === "error") {
+	throw new Error(JSON.stringify(parsed.error));
+}
+export const RATINGS = parsed.value;

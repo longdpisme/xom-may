@@ -1,10 +1,11 @@
 import { existsSync, realpathSync, statSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import type { Item, Stats, World } from "@city/core";
+import type { Item, Rating, Stats, World } from "@city/core";
 import type { Outcome, WorldStore } from "../game/index.ts";
 import { attempt } from "./attempt.ts";
 import { readItems, syncItems } from "./item-table.ts";
 import { MIGRATIONS } from "./migrations.ts";
+import { readRatings, syncRatings } from "./rating-table.ts";
 import { readStats, syncStats } from "./stat-table.ts";
 import { readWorld, writeWorld } from "./world-table.ts";
 
@@ -12,6 +13,7 @@ import { readWorld, writeWorld } from "./world-table.ts";
 export type MasterData = {
 	readonly items: readonly Item[];
 	readonly stats: Stats;
+	readonly ratings: readonly Rating[];
 };
 
 export type SaveFile = MasterData & {
@@ -78,7 +80,7 @@ function lockSave(path: string): Outcome<DatabaseSync> {
 	}
 }
 
-type Opened = Pick<SaveFile, "items" | "stats" | "world"> & {
+type Opened = Pick<SaveFile, "items" | "stats" | "ratings" | "world"> & {
 	readonly db: DatabaseSync;
 };
 
@@ -101,8 +103,9 @@ function openLocked(
 	const opened = attempt(() => {
 		const loaded = transaction(db.value, () => {
 			migrate(db.value, version.value, migrations);
-			syncItems(db.value, data.items);
 			syncStats(db.value, data.stats);
+			syncRatings(db.value, data.ratings);
+			syncItems(db.value, data.items);
 			return load(db.value, path);
 		});
 		// Only now: turning WAL on writes to the file, and a refused
@@ -156,15 +159,21 @@ function migrate(
 	db.exec(`PRAGMA user_version = ${migrations.length}`);
 }
 
-function load(
-	db: DatabaseSync,
-	path: string,
-): Outcome<Pick<SaveFile, "items" | "stats" | "world">> {
+function load(db: DatabaseSync, path: string): Outcome<Omit<Opened, "db">> {
 	const items = readItems(db);
 	const stats = readStats(db);
+	const ratings = readRatings(db);
 	const result = readWorld(db, stats);
 	return result.kind === "ok"
-		? { kind: "ok", value: { items, stats, world: result.world } }
+		? {
+				kind: "ok",
+				value: {
+					items,
+					stats,
+					ratings,
+					world: result.world,
+				},
+			}
 		: fail(`Save file ${path} is corrupted at: ${result.where}`);
 }
 

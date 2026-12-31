@@ -11,7 +11,7 @@ import {
 	type World,
 } from "@city/core";
 import { expect, test } from "vitest";
-import { loadStats } from "../src/storage/data-files.ts";
+import { loadRatings, loadStats } from "../src/storage/data-files.ts";
 import { openSave, type SaveFile } from "../src/storage/database.ts";
 import { MIGRATIONS } from "../src/storage/migrations.ts";
 
@@ -23,7 +23,7 @@ function food(code: string, points: number): Item {
 	const ability = {
 		kind: "consumable",
 		action: "eat",
-		effects: { satiety: points, hydration: 0, energy: 0 },
+		effects: [{ stat: "satiety", mode: "add", amount: points }],
 		minutes: 10,
 	} as const;
 	return {
@@ -51,14 +51,28 @@ if (stats.kind === "error") {
 	throw new Error(stats.message);
 }
 const STATS = stats.value;
-const RULES = { items: PHO, stats: STATS, settings: settings.value };
+const ratings = loadRatings({ ratings: join(DATA, "ratings.csv") });
+if (ratings.kind === "error") {
+	throw new Error(ratings.message);
+}
+const RATINGS = ratings.value;
+const RULES = {
+	items: PHO,
+	stats: STATS,
+	ratings: RATINGS,
+	settings: settings.value,
+};
 
 function open(
 	path: string,
 	items: readonly Item[] = PHO,
 	migrations = MIGRATIONS,
 ): SaveFile {
-	const result = openSave(path, { items, stats: STATS }, migrations);
+	const result = openSave(
+		path,
+		{ items, stats: STATS, ratings: RATINGS },
+		migrations,
+	);
 	if (result.kind === "error") {
 		throw new Error(result.message);
 	}
@@ -89,10 +103,19 @@ test("loading items that fail halfway keeps the whole old list", () => {
 	const path = makePath();
 	open(path).close();
 	const before = readFileSync(path);
-	const half = [food("pho", 50), food("xoi", 1.5)];
-	expect(openSave(path, { items: half, stats: STATS }).kind).toBe(
-		"error",
-	);
+	// The second item gives satiety twice, which its table refuses.
+	const twice = food("sticky_rice", 5);
+	const half = [
+		food("pho", 50),
+		{
+			...twice,
+			abilities: [...twice.abilities, ...twice.abilities],
+		},
+	];
+	expect(
+		openSave(path, { items: half, stats: STATS, ratings: RATINGS })
+			.kind,
+	).toBe("error");
 	expect(readFileSync(path)).toEqual(before);
 	const again = open(path);
 	expect(again.items).toEqual(PHO);
@@ -125,7 +148,9 @@ test("an older file is upgraded and keeps its world; the newer one is then refus
 	upgraded.close();
 
 	const before = readFileSync(path);
-	expect(openSave(path, { items: PHO, stats: STATS })).toEqual({
+	expect(
+		openSave(path, { items: PHO, stats: STATS, ratings: RATINGS }),
+	).toEqual({
 		kind: "error",
 		message: expect.stringMatching(
 			`${path}.*newer version of the game`,
@@ -140,7 +165,7 @@ test("a failed upgrade leaves the old version whole", () => {
 	const before = readFileSync(path);
 	const bad = "CREATE TABLE extra (id INTEGER) STRICT; SELECT nothing;";
 	expect(
-		openSave(path, { items: PHO, stats: STATS }, [
+		openSave(path, { items: PHO, stats: STATS, ratings: RATINGS }, [
 			...MIGRATIONS,
 			bad,
 		]).kind,
@@ -181,12 +206,21 @@ test("a file of version 1 opens: old stats and meals kept, the rest like new", (
 					fat: 12 * 14_400_000,
 					muscle: 28 * 14_400_000,
 					blood: 1_440_000_000,
+					heart_rate: 70 * 14_400_000,
+					temperature: 37 * 14_400_000,
+					hygiene: 80 * 14_400_000,
+					alcohol: 0,
+					toxin: 0,
 					meals: [
 						{
 							item: "pho",
-							satiety: 576_000_000,
-							hydration: 0,
-							energy: 0,
+							effects: [
+								{
+									stat: "satiety",
+									mode: "add",
+									amount: 40,
+								},
+							],
 							duration: 24000,
 							elapsed: 7,
 						},
@@ -194,6 +228,7 @@ test("a file of version 1 opens: old stats and meals kept, the rest like new", (
 					injuries: [],
 					reviving: false,
 					dry: 0,
+					racing: 0,
 					rhythm: {
 						start: 1320,
 						asleepAt: null,
@@ -262,6 +297,7 @@ test("injuries, first aid, death and the sleep window come back as saved", () =>
 				body: {
 					...na.body,
 					dry: 40,
+					racing: 30,
 					rhythm: {
 						start: 5,
 						asleepAt: 400,
@@ -315,7 +351,7 @@ test("an item comes back with its size, wear and effects", () => {
 	const path = makePath();
 	const items: readonly Item[] = [
 		{
-			code: "ca-phe",
+			code: "coffee",
 			name: "Cà phê",
 			kind: "drink",
 			weight: 0.25,
@@ -325,11 +361,23 @@ test("an item comes back with its size, wear and effects", () => {
 				{
 					kind: "consumable",
 					action: "drink",
-					effects: {
-						satiety: 1,
-						hydration: 15,
-						energy: 10,
-					},
+					effects: [
+						{
+							stat: "energy",
+							mode: "add",
+							amount: -10,
+						},
+						{
+							stat: "fat",
+							mode: "add",
+							amount: 0.25,
+						},
+						{
+							stat: "heart_rate",
+							mode: "shift",
+							amount: 10,
+						},
+					],
 					minutes: 10,
 				},
 			],
@@ -384,6 +432,109 @@ test("a file of version 4 opens: renamed stats keep their ids and values", () =>
 		Object.fromEntries(
 			idsOf(after).map((row) => [row.code, row.id]),
 		),
-	).toEqual({ ...same, satiety: food, hydration: water });
+	).toMatchObject({ ...same, satiety: food, hydration: water });
+	after.close();
+});
+
+test("a file of version 5 opens: meals keep every number, ids stay", () => {
+	const path = makePath();
+	const db = new DatabaseSync(path);
+	for (const migration of MIGRATIONS.slice(0, 5)) {
+		db.exec(migration);
+	}
+	db.exec(`
+		PRAGMA application_id = ${0x63697479};
+		PRAGMA user_version = 5;
+		INSERT INTO items VALUES
+			(7, 'pho', 'food', 'Old', 0, 0.8, 1, NULL);
+		INSERT INTO consumables VALUES (7, 'eat', 40, 10, 0, 20);
+		INSERT INTO characters
+			(id, position, name, activity, life, reviving,
+			sleep_start, dry_units, height)
+		VALUES (3, 0, 'Na', 'run', 'alive', 0, 1320, 0, 180);
+		INSERT INTO character_stats
+		SELECT 3, id, ${30 * 14_400_000} FROM stats;
+		INSERT INTO meals
+			(character_id, position, item, duration,
+			elapsed, satiety_parts, hydration_parts,
+			energy_parts)
+		VALUES (3, 0, 'old', 24000, 7, 576000000, 0, 144000000);
+	`);
+	db.close();
+	const file = open(path);
+	expect(file.world.characters).toMatchObject([
+		{
+			id: 3,
+			height: 180,
+			activity: "run",
+			body: {
+				satiety: 30 * 14_400_000,
+				heart_rate: 70 * 14_400_000,
+				temperature: 37 * 14_400_000,
+				meals: [
+					{
+						item: "old",
+						duration: 24000,
+						elapsed: 7,
+						effects: [
+							{
+								stat: "satiety",
+								mode: "add",
+								amount: 40,
+							},
+							{
+								stat: "energy",
+								mode: "add",
+								amount: 10,
+							},
+						],
+					},
+				],
+			},
+		},
+	]);
+	file.close();
+	const after = new DatabaseSync(path);
+	expect(after.prepare("SELECT id FROM items").all()).toEqual([
+		{ id: 7 },
+	]);
+	after.close();
+});
+
+test("a file of version 6 opens: item codes and meals become English", () => {
+	const path = makePath();
+	const db = new DatabaseSync(path);
+	for (const migration of MIGRATIONS.slice(0, 6)) {
+		db.exec(migration);
+	}
+	db.exec(`
+		PRAGMA application_id = ${0x63697479};
+		PRAGMA user_version = 6;
+		INSERT INTO items VALUES
+			(7, 'pho', 'food', 'Pho', 0, 0.8, 1, NULL),
+			(8, 'bia-hoi', 'drink', 'Beer', 1, 0.3, 0.4, NULL);
+		INSERT INTO characters
+			(id, position, name, activity, life, reviving,
+			sleep_start, dry_units, height)
+		VALUES (3, 0, 'Na', 'stand', 'alive', 0, 1320, 0, 165);
+		INSERT INTO character_stats
+		SELECT 3, id, ${30 * 14_400_000} FROM stats;
+		INSERT INTO meals
+			(character_id, position, item, duration, elapsed)
+		VALUES (3, 0, 'bia-hoi', 24000, 7), (3, 1, 'pho', 24000, 7);
+	`);
+	db.close();
+	open(path, [...PHO, food("draft_beer", 5)]).close();
+	const after = new DatabaseSync(path);
+	expect(
+		after.prepare("SELECT id, code FROM items ORDER BY id").all(),
+	).toEqual([
+		{ id: 7, code: "pho" },
+		{ id: 8, code: "draft_beer" },
+	]);
+	expect(after.prepare("SELECT item FROM meals").all()).toEqual([
+		{ item: "draft_beer" },
+		{ item: "pho" },
+	]);
 	after.close();
 });

@@ -7,19 +7,20 @@ import { textRows } from "./text-rows.ts";
 export function syncStats(db: DatabaseSync, stats: Stats): void {
 	const upsert = db.prepare(`
 		INSERT INTO stats (
-			code, position, name, unit, enabled,
+			code, position, name, unit, decimals, enabled,
 			min, max, start, respawn,
-			stand, walk, run, sleep, train
+			stand, walk, run, sleep, train, pull
 		)
 		VALUES (
-			:code, :position, :name, :unit, :enabled,
+			:code, :position, :name, :unit, :decimals, :enabled,
 			:min, :max, :start, :respawn,
-			:stand, :walk, :run, :sleep, :train
+			:stand, :walk, :run, :sleep, :train, :pull
 		)
 		ON CONFLICT (code) DO UPDATE SET
 			position = excluded.position,
 			name = excluded.name,
 			unit = excluded.unit,
+			decimals = excluded.decimals,
 			enabled = excluded.enabled,
 			min = excluded.min,
 			max = excluded.max,
@@ -29,7 +30,8 @@ export function syncStats(db: DatabaseSync, stats: Stats): void {
 			walk = excluded.walk,
 			run = excluded.run,
 			sleep = excluded.sleep,
-			train = excluded.train
+			train = excluded.train,
+			pull = excluded.pull
 		RETURNING id
 	`);
 	const insert = db.prepare(
@@ -55,10 +57,10 @@ export function readStats(db: DatabaseSync): Stats {
 		stats: textRows(
 			db,
 			`
-			SELECT code, name, unit, min, max, start,
+			SELECT code, name, unit, decimals, min, max, start,
 				iif(enabled, 'yes', 'no') AS enabled,
 				coalesce(respawn, '') AS respawn,
-				stand, walk, run, sleep, train
+				stand, walk, run, sleep, train, pull
 			FROM stats ORDER BY position
 			`,
 		),

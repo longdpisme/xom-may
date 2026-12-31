@@ -8,7 +8,7 @@ import {
 	parseName,
 	sameName,
 } from "../characters/index.ts";
-import type { Stats } from "../health/index.ts";
+import type { Rating, Stats } from "../health/index.ts";
 import type { Item } from "../items/index.ts";
 import { isIntegerBetween, unreachable } from "../shared/index.ts";
 import { minuteAt } from "../time/index.ts";
@@ -37,6 +37,7 @@ export type ApplyResult =
 export type Rules = {
 	readonly items: readonly Item[];
 	readonly stats: Stats;
+	readonly ratings: readonly Rating[];
 	readonly settings: Settings;
 };
 

@@ -1,19 +1,24 @@
 import {
 	advance,
 	apply,
+	bmiOf,
 	type Character,
 	type CharacterCommand,
 	type Command,
 	clock,
 	conditions,
+	consumableOf,
 	currentGauges,
 	DEFAULT_HEIGHT,
 	faintOf,
+	fatPercentOf,
 	isIntegerBetween,
 	MAX_SPEED,
 	physique,
 	type Rules,
+	ratingsOf,
 	unreachable,
+	viewEffects,
 	type World,
 	type WorldEvent,
 	weightOf,
@@ -97,7 +102,14 @@ export function handle(game: Game, request: Request): Handled {
 		case "items":
 			return reply(game, {
 				kind: "items",
-				items: game.rules.items,
+				items: game.rules.items.map((item) => ({
+					...item,
+					effects: viewEffects(
+						consumableOf(item)?.effects ??
+							[],
+						game.rules.stats,
+					),
+				})),
 			});
 		case "stats":
 			return reply(game, {
@@ -363,6 +375,14 @@ function toBodyView(character: Character, game: Game): BodyView {
 		conditions: conditions(body, rules.stats),
 		height: character.height,
 		weight: weightOf(body, character.height),
+		fatPercent: fatPercentOf(body, character.height),
+		bmi: bmiOf(body, character.height),
+		ratings: ratingsOf(
+			body,
+			character.height,
+			rules.stats,
+			rules.ratings,
+		),
 		sleepStart: body.rhythm.start,
 		gauges: currentGauges(character, world.time, rules),
 		injuries: body.injuries,
