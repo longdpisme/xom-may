@@ -325,7 +325,8 @@ erDiagram
 
 ### Decisions
 
-- **Chỉ lưu sống và chết, xỉu là nhãn.** Why: An chốt. Nhìn chỉ số là biết, code nhẹ hơn, không có hai nơi để lệch nhau. Chết vẫn phải lưu, vì cần giờ chết để hồi sinh, và chỉ số tăng lại không làm người chết sống dậy. Rejected: lưu xỉu thành trạng thái riêng.- **Trạng thái tính từ chỉ số ở mỗi tick, sự kiện chỉ để báo.** Why: nhìn chỉ số là biết trạng thái phải là gì, mở lại file lưu không bao giờ lệch, chia lần chờ kiểu nào cũng như nhau. Rejected: chỉ số bắn sự kiện, sự kiện đổi trạng thái, vì lỡ hay lặp một sự kiện là sai mãi.
+- **Chỉ lưu sống và chết, xỉu là nhãn.** Why: An chốt. Nhìn chỉ số là biết, code nhẹ hơn, không có hai nơi để lệch nhau. Chết vẫn phải lưu, vì cần giờ chết để hồi sinh, và chỉ số tăng lại không làm người chết sống dậy. Rejected: lưu xỉu thành trạng thái riêng. Cái giá: không biết xỉu từ lúc nào, và không ép ai xỉu khi chỉ số còn tốt. Feature thành phố cần cả hai cho người thoát game, nên sẽ lưu giờ thoát ở nhân vật, và nhãn xỉu tính thêm từ giờ đó. Không cần thêm trạng thái.
+- **Trạng thái tính từ chỉ số ở mỗi tick, sự kiện chỉ để báo.** Why: nhìn chỉ số là biết trạng thái phải là gì, mở lại file lưu không bao giờ lệch, chia lần chờ kiểu nào cũng như nhau. Rejected: chỉ số bắn sự kiện, sự kiện đổi trạng thái, vì lỡ hay lặp một sự kiện là sai mãi.
 - **Hồi sinh như GTA.** Why: An chốt. Người chơi không mất nhân vật. Rejected: chết hẳn, vì dễ làm người chơi bỏ game.
 - **Máu là phần trăm máu thật, vết thương là tốc độ chảy.** Why: An muốn theo người thật, và có khoảng thời gian để cứu. Rejected: thanh máu trừ thẳng khi trúng đòn, vì không có lúc nào để cứu.
 - **Cứu làm chỉ số tăng dần, không đặt thẳng.** Why: giữ luật chung là mọi chỉ số tăng giảm dần. Rejected: tỉnh ngay, vì chỉ số còn dưới mốc nên tick sau lại xỉu.
