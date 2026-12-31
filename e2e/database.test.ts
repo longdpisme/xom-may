@@ -54,6 +54,33 @@ test("a new world: city.db holds every item, Na, and says so to any tool", async
 	});
 });
 
+test("stat list shows all seven stats with their thresholds", async () => {
+	const city = await openCity();
+	const { out } = await city.game("stat", "list");
+	const lines = out.trimEnd().split("\n");
+	expect(lines.map((line) => line.split(" ")[0])).toEqual([
+		"CODE",
+		"food",
+		"water",
+		"energy",
+		"stamina",
+		"fat",
+		"muscle",
+		"blood",
+	]);
+	for (const thresholds of [
+		"fed 50",
+		"tired 20",
+		"thin 15, heavy 60",
+		"faint 10, thin 15, muscular 60",
+		"dead 50, faint 60, wake 65, weak 70, dizzy 85",
+	]) {
+		expect(lines.some((line) => line.endsWith(thresholds))).toBe(
+			true,
+		);
+	}
+});
+
 test("stats edited in the CSV files reach the DB and the running world", async () => {
 	const folder = makeFolder();
 	const first = await openCity(folder);
