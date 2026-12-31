@@ -276,9 +276,23 @@ describe("two people", () => {
 		expect(error(asleep, give)).toBe("target-not-awake");
 	});
 
-	test("take from the other: only asleep, unconscious or dead", () => {
-		expect(error(world, take, 2)).toBe("target-awake");
+	test("take from the other: awake, asleep, unconscious or dead", () => {
 		const packed = go(world, put("ell", "bag"));
+		expect(attempt(packed, take, 2)).toMatchObject({
+			events: [
+				{
+					name: "Mận",
+					body: { kind: "did", item: "ell" },
+				},
+				{
+					name: "Na",
+					body: { kind: "got", item: "ell" },
+				},
+			],
+		});
+		expect(placeOf(go(packed, take, 2), 2)).toEqual(held(2));
+		const far = act(packed, { kind: "place", x: 1.01, y: 0 });
+		expect(error(far, take, 2)).toBe("too-far");
 		const asleep = act(packed, { kind: "sleep" });
 		expect(placeOf(go(asleep, take, 2), 2)).toEqual(held(2));
 		const down = set(packed, { blood: 55 });

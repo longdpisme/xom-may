@@ -48,7 +48,7 @@ Là phần đồ vật ở [foundation.md#in-scope](foundation.md#in-scope).
 - Tầm đo tới cái nằm dưới đất, hay tới cái túi dưới đất chứa nó. Đồ mình mang thì luôn tới.
 - Chỉ ghi mã món thì lấy cái đầu tiên: trên tay, trong túi, rồi dưới đất từ gần tới xa. Cái đã ở sẵn chỗ muốn đến thì bỏ qua. Ghi `pho:12` là đúng cái số 12.
 - Không ghi id thì không lấy được đồ người khác đang mang.
-- Ghi id mà không phải `give`: lấy đồ của người đó, trên tay hay trong túi. Chỉ được khi họ ngủ, xỉu hay chết. Đang thức thì báo lỗi.
+- Ghi id mà không phải `give`: lấy đồ của người đó, trên tay hay trong túi. Ai đứng trong tầm cũng lấy được, dù họ thức, ngủ, xỉu hay chết. Cả hai có sự kiện, nên người bị lấy biết ngay ai lấy gì.
 - `give`: người nhận phải thức và tỉnh.
 - Luật ai được lục túi ai: người chơi tự đặt, game không có.
 
@@ -107,7 +107,7 @@ Mỗi tiêu chí dùng thế giới mới, có Na và khi cần thì có Mận.
 - [x] Khi món dưới đất cách quá 1 m, thì báo không với tới. Có hai cái thì lấy cái gần hơn, ghi id thì lấy đúng cái đó.
 - [x] Khi mang quá sức, thì báo lỗi. Đồ trong túi đang mang thì vẫn lấy ra tay được.
 - [x] Khi Na đưa búa cho Mận, thì búa ở tay Mận, cả hai có sự kiện. Mận đang ngủ thì báo lỗi.
-- [x] Khi Mận lấy đồ của Na: Na thức thì báo lỗi, Na ngủ, xỉu hay chết thì được, kể cả đồ trong túi.
+- [x] Khi Mận đứng gần Na, thì lấy được đồ của Na dù Na thức, ngủ, xỉu hay chết, kể cả đồ trong túi, cả hai có sự kiện. Đứng xa quá 1 m thì báo lỗi.
 - [x] Khi ăn, thì cái đó biến mất, dù ở trên tay, trong túi hay dưới đất. Ăn lần nữa thì báo không với tới.
 - [x] Khi thiếu món, thiếu `--into`, thừa tùy chọn, bỏ vào thứ không đựng được, thì báo lỗi riêng.
 
@@ -197,6 +197,7 @@ erDiagram
 
 ### Decisions
 
+- **Ai đứng gần cũng lấy được đồ của người khác.** Why: An chốt, theo kim chỉ nam. Được lục đồ hay không là luật người chơi tự đặt. Rejected: chỉ lấy của người ngủ, xỉu, chết, vì đó là game đặt luật thay người chơi.
 - **Một tác dụng `move_item`, cột `destination` nói đến đâu.** Why: An muốn mọi việc là dòng trong bảng. Muốn "giật đồ" hay "cất tủ" thì thêm dòng. Rejected: mỗi việc một tác dụng, vì năm tác dụng chỉ khác nơi đến.
 - **Hình vẽ bằng chữ trong một cột.** Why: An muốn hình chữ L, chữ T, nhìn file là thấy hình. Rejected: chiều rộng, chiều cao, vì chỉ có hình chữ nhật. Danh sách tọa độ, vì khó đọc.
 - **Mỗi cái một dòng, không gộp số lượng.** Why: xếp hình thì cái nào cũng có ô riêng. Rejected: gộp đồ giống nhau, vì phải có hai cách lưu. Giá phải trả: nhiều dòng hơn, nên có mức 1000.

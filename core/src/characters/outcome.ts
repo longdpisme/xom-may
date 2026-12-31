@@ -26,7 +26,6 @@ export type InteractError =
 	| { kind: "too-far"; target: string; distance: number; range: number }
 	| { kind: "target-dead"; target: string }
 	| { kind: "target-not-awake"; target: string }
-	| { kind: "target-awake"; target: string }
 	| MoveError
 	| ActError;
 

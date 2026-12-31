@@ -53,9 +53,10 @@ test("give, take, drop, pick up: between two people and the ground", async () =>
 	expect((await interact("give", "hammer", "2")).out).toMatch(
 		/Na +\| did give Búa with Mận\n.*Mận +\| got give Búa from Na\n$/,
 	);
-	expect((await interact("take", "hammer", "2")).err).toBe(
-		"Mận is awake and holds on to it.\n",
+	expect((await interact("take", "hammer", "2")).out).toMatch(
+		/Na +\| did take Búa with Mận\n.*Mận +\| got take Búa from Na\n$/,
 	);
+	await interact("give", "hammer", "2");
 	expect((await interact("drop", "hammer", "--char", "2")).out).toMatch(
 		/Mận +\| did drop Búa\n$/,
 	);

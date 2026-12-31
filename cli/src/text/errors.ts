@@ -100,8 +100,6 @@ export function serverErrorText(error: ServerError): string {
 			return `${error.target} is dead and will respawn soon.`;
 		case "target-not-awake":
 			return `${error.target} is asleep or unconscious.`;
-		case "target-awake":
-			return `${error.target} is awake and holds on to it.`;
 		case "bad-speed":
 			return "Speed must be an integer from 1 to 3600.";
 		case "bad-wait":

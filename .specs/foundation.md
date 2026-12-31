@@ -37,7 +37,7 @@ Game giống một ngôn ngữ lập trình: chỉ cho những thứ gốc, ngư
   - Chữ viết: viết lên một món, ai cầm cũng đọc được.
   - Hoạt động: đứng, đi, chạy, ngủ, tập nằm trong bảng CSV, thêm được hoạt động mới.
   - Thoát game: cơ thể đứng yên và nằm tại chỗ. Đang ngủ thì ngủ tiếp, sức vẫn hồi. Đang thức thì xỉu. Vào lại thì dậy tại chỗ. Đồng hồ game vẫn chạy.
-  - Ai đang ngủ, xỉu hay thoát game thì người đứng gần lấy đồ được, bằng đúng lệnh lấy đồ chung. Vào lại thì được báo ai đã lấy gì.
+  - Ai đứng gần cũng lấy đồ của người khác được, dù người đó thức, ngủ, xỉu hay thoát game, bằng đúng lệnh lấy đồ chung. Vào lại thì được báo ai đã lấy gì.
 - Server cho nhiều người: mở rộng server nhỏ đã có từ Game Core. Chạy một thế giới duy nhất, lưu dữ liệu vào DB. Ai đăng nhập cũng vào chung thế giới đó, là thành phố.
 - Client làm bằng Godot: đi lại trên bản đồ, thấy và chat với người khác. Là app điện thoại, iOS và Android. Có thêm bản chạy trên trình duyệt để thử nhanh.
 

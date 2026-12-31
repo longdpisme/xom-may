@@ -51,7 +51,7 @@ const ENTRIES: readonly Entry[] = [
 	[
 		"char",
 		"game char interact take | pick_up | drop <item>",
-		"Take out or up, put down. With <id>: from someone asleep",
+		"Take out or up, put down. With <id>: from someone close by",
 	],
 	[
 		"char",

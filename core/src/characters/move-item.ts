@@ -55,12 +55,8 @@ export function moveItem(
 ): Outcome<Effected> {
 	const isOther = actor.id !== target.id;
 	const isGift = move.destination === "target";
-	const awake = isAwake(target, context.stats);
-	if (isGift && !awake) {
+	if (isGift && !isAwake(target, context.stats)) {
 		return fail({ kind: "target-not-awake", target: target.name });
-	}
-	if (isOther && !isGift && awake) {
-		return fail({ kind: "target-awake", target: target.name });
 	}
 	const { things } = context;
 	const source =
