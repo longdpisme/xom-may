@@ -5,6 +5,7 @@ export {
 	MAX_NAME_LENGTH,
 } from "./characters/index.ts";
 export {
+	ACTIVITIES,
 	type Activity,
 	BODY_PARTS,
 	type BodyPart,
@@ -15,11 +16,14 @@ export {
 	type Gauge,
 	type Injury,
 	type Life,
+	listStats,
 	PARTS_PER_POINT,
 	type Physique,
 	physique,
-	STATS,
+	STAT_CODES,
 	type Stat,
+	type StatCode,
+	type Stats,
 	type Trend,
 	toWholePoints,
 	UNITS_PER_MINUTE,
@@ -29,7 +33,12 @@ export {
 	type ConfigError,
 	type ConfigRule,
 	isIntegerBetween,
+	type Row,
+	type Rows,
+	type TableError,
+	type TableResult,
 	unreachable,
 } from "./shared/index.ts";
+export * from "./stats/index.ts";
 export { type Clock, clockAt } from "./time/index.ts";
 export * from "./world/index.ts";

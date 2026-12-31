@@ -23,11 +23,11 @@ import {
 	move,
 	points,
 	RULES,
-	SLOW,
 	set,
 	settings,
 	wait,
 } from "./harness.ts";
+import { STATS } from "./stats.ts";
 
 const MINUTE = 60;
 
@@ -81,11 +81,11 @@ test.each([
 		600,
 	],
 ])("one long wait equals many short ones: %s", (_, start, seconds) => {
-	const once = advance(start, SLOW, seconds);
+	const once = advance(start, RULES, seconds);
 	let world = start;
 	const events: WorldEvent[] = [];
 	for (let i = 0; i < seconds; i++) {
-		const next = advance(world, SLOW, 1);
+		const next = advance(world, RULES, 1);
 		world = next.world;
 		events.push(...next.events);
 	}
@@ -95,7 +95,11 @@ test.each([
 test("20 ticks a second equal 1 tick a second while rates stay the same", () => {
 	const start = act(set(fresh, { food: 50 }), eat("pho"));
 	expect(
-		advance(start, settings({ tick_rate: 20 }), 24000).world,
+		advance(
+			start,
+			{ ...RULES, settings: settings({ tick_rate: 20 }) },
+			24000,
+		).world,
 	).toEqual(wait(start, 1200));
 });
 
@@ -117,7 +121,7 @@ test("setting a stat changes only that stat, and rejects bad points", () => {
 	}
 });
 
-test("reset while asleep and digesting: like new, clock unchanged", () => {
+test("reset while asleep and meals: like new, clock unchanged", () => {
 	const world = wait(act(act(fresh, eat("pho")), { kind: "sleep" }), 100);
 	const after = act(world, { kind: "reset" });
 	expect(character(after)).toEqual(character(fresh));
@@ -125,9 +129,9 @@ test("reset while asleep and digesting: like new, clock unchanged", () => {
 });
 
 test("reaching 0 is one event, also when set to 0 by hand", () => {
-	const drained = advance(set(fresh, { water: 1 }), SLOW, 2 * MINUTE);
+	const drained = advance(set(fresh, { water: 1 }), RULES, 2 * MINUTE);
 	expect(kinds(drained.events)).toEqual(["empty"]);
-	expect(advance(drained.world, SLOW, 600).events).toEqual([]);
+	expect(advance(drained.world, RULES, 600).events).toEqual([]);
 	const command: CharacterCommand = {
 		kind: "set",
 		stat: "water",
@@ -147,10 +151,10 @@ test("reaching 0 is one event, also when set to 0 by hand", () => {
 test("stamina set to 0 while running: run is refused, one tick later walking", () => {
 	const world = set(act(fresh, move("run")), { stamina: 0 });
 	expect(errorOf(world, move("run"))).toBe("no-stamina");
-	const next = advance(world, SLOW, 1);
+	const next = advance(world, RULES, 1);
 	expect(character(next.world).activity).toBe("walk");
 	expect(kinds(next.events)).toEqual(["out-of-stamina"]);
-	expect(advance(next.world, SLOW, 10).events).toEqual([]);
+	expect(advance(next.world, RULES, 10).events).toEqual([]);
 });
 
 test("running 99 seconds: stamina 1; one more: 0, walking, run refused", () => {
@@ -158,7 +162,7 @@ test("running 99 seconds: stamina 1; one more: 0, walking, run refused", () => {
 	expect([points(almost, "stamina"), character(almost).activity]).toEqual(
 		[1, "run"],
 	);
-	const next = advance(almost, SLOW, 1);
+	const next = advance(almost, RULES, 1);
 	expect([
 		points(next.world, "stamina"),
 		character(next.world).activity,
@@ -291,7 +295,7 @@ test("bread at food 75: 84 after 5 minutes, 100 after 15, nothing pending", () =
 	expect(Math.ceil(points(wait(ate, 5 * MINUTE), "food"))).toBe(84);
 	const done = wait(ate, 15 * MINUTE);
 	expect(points(done, "food")).toBe(100);
-	expect(character(done).body.digesting).toEqual([]);
+	expect(character(done).body.meals).toEqual([]);
 });
 
 test("iced tea at water 20: 25 after 1 minute, 43 after 5", () => {
@@ -316,10 +320,10 @@ test("bread and pho together digest side by side", () => {
 		act(set(fresh, { food: 20 }), eat("banh-mi")),
 		eat("pho"),
 	);
-	const result = advance(ate, SLOW, 15 * MINUTE);
+	const result = advance(ate, RULES, 15 * MINUTE);
 	expect(kinds(result.events)).toEqual(["digested"]);
 	expect(Math.ceil(points(result.world, "food"))).toBe(77);
-	const [pho] = character(result.world).body.digesting;
+	const [pho] = character(result.world).body.meals;
 	expect(pho).toMatchObject({
 		item: "pho",
 		elapsed: 18000,
@@ -348,8 +352,8 @@ test("food keeps digesting in sleep", () => {
 	expect(points(wait(ate, 20 * MINUTE), "food")).toBe(85);
 });
 
-test("at 0 for everything you can still eat, run and sleep", () => {
-	const world = set(fresh, { food: 0, water: 0, energy: 0 });
+test("at 0 for food and water you can still eat, run and sleep", () => {
+	const world = set(fresh, { food: 0, water: 0 });
 	for (const command of [
 		eat("pho"),
 		move("run"),
@@ -361,7 +365,10 @@ test("at 0 for everything you can still eat, run and sleep", () => {
 
 test("save and load give the same world, with fractions and meals", () => {
 	const world = wait(act(act(fresh, eat("pho")), move("run")), 7);
-	expect(decode(structuredClone(world))).toEqual({ kind: "ok", world });
+	expect(decode(structuredClone(world), STATS)).toEqual({
+		kind: "ok",
+		world,
+	});
 });
 
 test("a broken save is refused", () => {
@@ -382,13 +389,13 @@ test("a broken save is refused", () => {
 			characters: [
 				{
 					...na,
-					body: { ...na.body, digesting: [{}] },
+					body: { ...na.body, meals: [{}] },
 				},
 			],
 		},
 	];
 	for (const data of [null, "", [], ...broken]) {
-		expect(decode(data).kind).toBe("error");
+		expect(decode(data, STATS).kind).toBe("error");
 	}
 });
 
@@ -424,7 +431,7 @@ test("items take their abilities by code, empty points are 0", () => {
 
 test.each([
 	["items", [], [], null, "no-items"],
-	["items", [{ ...A, code: "A!" }], [], [0, "code"], "item-code"],
+	["items", [{ ...A, code: "A!" }], [], [0, "code"], "code"],
 	["items", [A, A], [EAT_A], [1, "code"], "duplicate-code"],
 	["items", [{ ...A, name: " " }], [], [0, "name"], "text"],
 	["items", [{ ...A, kind: "" }], [], [0, "kind"], "one-of"],
@@ -480,14 +487,11 @@ test.each([
 	},
 );
 
-test("an hour of sleep from 06:00 crosses one night: energy 84", () => {
-	const slept = wait(
-		act(set(fresh, { energy: 50 }), { kind: "sleep" }),
-		60 * MINUTE,
-	);
+test("an hour awake from 06:00 crosses one night: energy 39", () => {
+	const awake = wait(set(fresh, { energy: 100 }), 60 * MINUTE);
 	expect([
-		points(slept, "energy"),
-		points(slept, "food"),
-		points(slept, "water"),
-	]).toEqual([84, 65, 50]);
+		Math.ceil(points(awake, "energy")),
+		points(awake, "food"),
+		points(awake, "water"),
+	]).toEqual([39, 65, 50]);
 });

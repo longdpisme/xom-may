@@ -1,0 +1,292 @@
+import { describe, expect, test } from "vitest";
+import {
+	advance,
+	apply,
+	type CharacterCommand,
+	conditions,
+	createWorld,
+	currentGauges,
+	decode,
+	parseStats,
+	type Row,
+	type Rows,
+	type Rules,
+	type StatTable,
+	type World,
+} from "../src/index.ts";
+import {
+	act,
+	character,
+	create,
+	eat,
+	errorOf,
+	fresh,
+	kinds,
+	move,
+	points,
+	RULES,
+	set,
+	wait,
+} from "./harness.ts";
+import { STAT_ROWS, STATS, statsFrom } from "./stats.ts";
+
+const MINUTE = 60;
+
+function edit(
+	table: StatTable,
+	key: string,
+	change: Readonly<Record<string, string>>,
+): Rows<StatTable> {
+	const rows = STAT_ROWS[table].map((row) =>
+		`${row.stat ?? ""} ${row.code}`.trim() === key
+			? { ...row, ...change }
+			: row,
+	);
+	return { ...STAT_ROWS, [table]: rows };
+}
+
+const without = (table: StatTable, code: string): Rows<StatTable> => ({
+	...STAT_ROWS,
+	[table]: STAT_ROWS[table].filter((row) => row.code !== code),
+});
+const withRow = (table: StatTable, row: Row): Rows<StatTable> => ({
+	...STAT_ROWS,
+	[table]: [...STAT_ROWS[table], row],
+});
+
+describe("energy", () => {
+	test("full, then two game days awake: exhausted", () => {
+		const start = set(fresh, { energy: 100 });
+		const almost = advance(start, RULES, 90 * MINUTE);
+		expect(points(almost.world, "energy")).toBeGreaterThan(0);
+		const { world, events } = advance(start, RULES, 96 * MINUTE);
+		expect(points(world, "energy")).toBe(0);
+		expect(kinds(events)).toContain("empty");
+	});
+
+	test("under 20: tired, stamina comes back at half speed", () => {
+		const rest = (energy: number) =>
+			wait(set(fresh, { energy, stamina: 0 }), MINUTE);
+		expect(points(rest(50), "stamina")).toBe(30);
+		expect(points(rest(19), "stamina")).toBe(15);
+		const shown = (energy: number) =>
+			conditions(
+				character(set(fresh, { energy })).body,
+				STATS,
+			);
+		expect([shown(20), shown(19), shown(0)]).toEqual([
+			[],
+			["tired"],
+			["exhausted"],
+		]);
+	});
+
+	test("tired does not slow down sleep itself", () => {
+		const slept = wait(
+			act(set(fresh, { energy: 0 }), { kind: "sleep" }),
+			5 * MINUTE,
+		);
+		expect(points(slept, "energy")).toBe(15);
+	});
+
+	test.each(["run", "train"] as const)(
+		"at 0 no %s, and who is at it walks on",
+		(to) => {
+			const empty = set(fresh, { energy: 0 });
+			expect(errorOf(empty, move(to))).toBe("too-tired");
+			expect(errorOf(empty, move("walk"))).toBe("none");
+			const busy = set(act(fresh, move(to)), { energy: 0 });
+			const next = advance(busy, RULES, 1);
+			expect(character(next.world).activity).toBe("walk");
+			expect(kinds(next.events)).toEqual(["too-tired"]);
+		},
+	);
+});
+
+describe("tuned numbers", () => {
+	const rulesFrom = (rows: Rows<StatTable>): Rules => ({
+		...RULES,
+		stats: statsFrom(rows),
+	});
+	const run = (world: World, rules: Rules, command: CharacterCommand) =>
+		apply(world, rules, { kind: "character", id: 1, command });
+
+	test("start, rate and threshold follow the table", () => {
+		const slow = rulesFrom(
+			edit("stats", "water", { start: "60", stand: "-0.25" }),
+		);
+		const made = apply(createWorld(), slow, {
+			kind: "create",
+			name: "Na",
+		});
+		if (made.kind === "error") {
+			throw new Error(made.error.kind);
+		}
+		const { world } = advance(made.world, slow, 4 * MINUTE);
+		expect(points(world, "water")).toBe(59);
+		const strict = statsFrom(
+			edit("thresholds", "energy tired", { points: "81" }),
+		);
+		expect(conditions(character(fresh).body, strict)).toEqual([
+			"tired",
+		]);
+	});
+
+	test("another range: full at its max, empty at its min", () => {
+		const rules = rulesFrom(
+			edit("stats", "food", { min: "10", max: "200" }),
+		);
+		const ate = run(set(fresh, { food: 100 }), rules, eat("pho"));
+		expect(ate.kind).toBe("ok");
+		const low = run(fresh, rules, {
+			kind: "set",
+			stat: "food",
+			points: 9,
+		});
+		expect(low).toMatchObject({
+			error: { kind: "bad-points", min: 10, max: 200 },
+		});
+		const { world } = advance(
+			set(fresh, { food: 11 }),
+			rules,
+			60 * MINUTE,
+		);
+		expect(points(world, "food")).toBe(10);
+		expect(
+			conditions(character(world).body, rules.stats),
+		).toContain("hungry");
+	});
+
+	test("turned off: hidden, still, harmless; set is refused", () => {
+		const rules = rulesFrom(
+			edit("stats", "blood", { enabled: "no" }),
+		);
+		const hurt = act(set(fresh, { blood: 55 }), {
+			kind: "injure",
+			part: "head",
+			bleed: 20,
+		});
+		const loaded = decode(structuredClone(hurt), rules.stats);
+		if (loaded.kind === "error") {
+			throw new Error(loaded.where);
+		}
+		const { world } = advance(loaded.world, rules, 10 * MINUTE);
+		expect(points(world, "blood")).toBe(100);
+		expect(character(world).life.kind).toBe("alive");
+		const shown = currentGauges(
+			character(world),
+			world.time,
+			rules,
+		);
+		expect(shown.map(({ stat }) => stat)).not.toContain("blood");
+		expect(
+			run(world, rules, {
+				kind: "set",
+				stat: "blood",
+				points: 50,
+			}),
+		).toMatchObject({ error: { kind: "stat-disabled" } });
+	});
+
+	test("a smaller max: a saved value moves down to it", () => {
+		const { stats } = rulesFrom(
+			edit("stats", "stamina", {
+				max: "90",
+				start: "90",
+				respawn: "90",
+			}),
+		);
+		const loaded = decode(
+			structuredClone(create(fresh, "Mận")),
+			stats,
+		);
+		expect(loaded).toMatchObject({
+			world: {
+				characters: [
+					{ body: { stamina: 90 * 14_400_000 } },
+					{},
+				],
+			},
+		});
+	});
+});
+
+test.each([
+	["stats", edit("stats", "food", { name: " " }), "name", "short-text"],
+	["stats", edit("stats", "food", { enabled: "" }), "enabled", "one-of"],
+	["stats", edit("stats", "food", { min: "-1" }), "min", "integer"],
+	["stats", edit("stats", "food", { max: "9" }), "max", "integer"],
+	["stats", edit("stats", "food", { start: "101" }), "start", "integer"],
+	[
+		"stats",
+		edit("stats", "food", { respawn: "x" }),
+		"respawn",
+		"integer",
+	],
+	["stats", edit("stats", "food", { walk: "" }), "walk", "decimal"],
+	["stats", edit("stats", "food", { run: "0.125" }), "run", "decimal"],
+	["stats", edit("stats", "food", { code: "mood" }), "code", "one-of"],
+	[
+		"stats",
+		edit("stats", "water", { code: "food" }),
+		"code",
+		"duplicate-code",
+	],
+	["stats", without("stats", "blood"), null, "missing-rows"],
+	["thresholds", without("thresholds", "tired"), null, "missing-rows"],
+	[
+		"thresholds",
+		withRow("thresholds", {
+			stat: "water",
+			code: "low",
+			points: "1",
+		}),
+		"stat",
+		"one-of",
+	],
+	[
+		"thresholds",
+		withRow("thresholds", {
+			stat: "blood",
+			code: "low",
+			points: "1",
+		}),
+		"code",
+		"one-of",
+	],
+	[
+		"thresholds",
+		withRow("thresholds", {
+			stat: "blood",
+			code: "dead",
+			points: "1",
+		}),
+		"code",
+		"duplicate-code",
+	],
+	// Fainting must come before death, and a new body must be awake.
+	[
+		"thresholds",
+		edit("thresholds", "blood dead", { points: "60" }),
+		"points",
+		"integer",
+	],
+	[
+		"thresholds",
+		edit("stats", "blood", { start: "64" }),
+		"points",
+		"integer",
+	],
+] as const)(
+	"bad %s table: at %#, column %s, %s",
+	(table, rows, column, kind) => {
+		expect(parseStats(rows)).toMatchObject({
+			kind: "error",
+			error: {
+				table,
+				cell: column === null ? null : { column },
+				rule: { kind },
+			},
+		});
+	},
+);

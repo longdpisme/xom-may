@@ -1,0 +1,8 @@
+code,name,enabled,min,max,start,respawn,stand,walk,run,sleep,train
+food,Food,yes,0,100,80,50,-0.25,-0.25,-0.5,-0.25,-0.75
+water,Water,yes,0,100,80,50,-0.5,-0.5,-1,-0.5,-1.5
+energy,Energy,yes,0,100,80,50,-0.9,-0.9,-1.8,3,-3
+stamina,Stamina,yes,0,100,100,100,30,-3,-60,30,-30
+fat,Fat,yes,0,100,30,,0,-0.1,-0.5,0,-0.2
+muscle,Muscle,yes,0,100,30,,0,0,0,0,0.5
+blood,Blood,yes,0,100,100,100,0.1,0.1,0.1,0.1,0.1

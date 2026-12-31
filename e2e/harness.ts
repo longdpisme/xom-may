@@ -33,6 +33,10 @@ export function makeFolder(settings = SETTINGS) {
 			items: join(dir, "items.csv"),
 			consumables: join(dir, "consumables.csv"),
 		},
+		stats: {
+			stats: join(dir, "stats.csv"),
+			thresholds: join(dir, "thresholds.csv"),
+		},
 		save: join(dir, "city.db"),
 		events: join(dir, "events.log"),
 		selection: join(dir, "game-cli.json"),
@@ -40,6 +44,8 @@ export function makeFolder(settings = SETTINGS) {
 	writeFileSync(folder.settings, settings);
 	copyFileSync(`${DATA}/items.csv`, folder.items.items);
 	copyFileSync(`${DATA}/consumables.csv`, folder.items.consumables);
+	copyFileSync(`${DATA}/stats.csv`, folder.stats.stats);
+	copyFileSync(`${DATA}/thresholds.csv`, folder.stats.thresholds);
 	return folder;
 }
 
@@ -48,11 +54,13 @@ export type Tables = Readonly<Record<string, readonly unknown[]>>;
 const TABLES = [
 	"items",
 	"consumables",
+	"stats",
+	"thresholds",
 	"world",
 	"characters",
-	"character_vitals",
+	"character_stats",
 	"injuries",
-	"digesting",
+	"meals",
 ];
 
 // Every row of every table, read the way any SQLite tool would.

@@ -1,4 +1,4 @@
 export { loadSettings } from "./config.ts";
+export { type DataPaths, loadItems, loadStats } from "./data-files.ts";
 export { openSave } from "./database.ts";
 export { eventFile } from "./event-file.ts";
-export { type ItemPaths, loadItems } from "./item-files.ts";

@@ -12,6 +12,8 @@ function fakeSend(
 ): Send {
 	const gauge = {
 		points: 100,
+		min: 0,
+		max: 100,
 		trend: "down",
 		perMinute: -199.75 * POINT,
 	} as const;
@@ -26,13 +28,18 @@ function fakeSend(
 		sleepStart: 22 * 60,
 		injuries: [],
 		gauges: [
-			{ ...big, stat: "food" },
-			{ ...big, stat: "water", parts: waterParts },
-			{ ...big, stat: "energy" },
-			{ ...big, stat: "stamina" },
-			{ ...big, stat: "fat" },
-			{ ...big, stat: "muscle" },
-			{ ...big, stat: "blood" },
+			{ ...big, stat: "food", name: "Food" },
+			{
+				...big,
+				stat: "water",
+				name: "Water",
+				parts: waterParts,
+			},
+			{ ...big, stat: "energy", name: "Energy" },
+			{ ...big, stat: "stamina", name: "Stamina" },
+			{ ...big, stat: "fat", name: "Fat" },
+			{ ...big, stat: "muscle", name: "Muscle" },
+			{ ...big, stat: "blood", name: "Blood" },
 		],
 		...state,
 	};
@@ -89,7 +96,7 @@ test.each(["Na", "Nguyễn Văn An Bì", "李".repeat(16)])(
 );
 
 test("the longest cause of death still leaves a frame 68 wide", async () => {
-	const life = { kind: "unconscious", since: 0, aided: true } as const;
+	const life = { kind: "unconscious", since: 0, reviving: true } as const;
 	const send = fakeSend(POINT, "Nguyễn Văn An Bì", {
 		life: { ...life, cause: "blood-loss" },
 	});

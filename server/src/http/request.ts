@@ -2,8 +2,8 @@ import {
 	BODY_PARTS,
 	type BodyPart,
 	type CharacterCommand,
-	STATS,
-	type Stat,
+	STAT_CODES,
+	type StatCode,
 } from "@city/core";
 import type { CharRef, Request } from "@city/protocol";
 
@@ -13,6 +13,7 @@ type Parser = (fields: Fields) => Request | null;
 const PARSERS: Readonly<Record<Request["kind"], Parser>> = {
 	time: () => ({ kind: "time" }),
 	items: () => ({ kind: "items" }),
+	stats: () => ({ kind: "stats" }),
 	characters: () => ({ kind: "characters" }),
 	bodies: ({ chars }) =>
 		isListOf(chars, isCharRef) ? { kind: "bodies", chars } : null,
@@ -59,9 +60,9 @@ const COMMAND_PARSERS: Readonly<
 	bandage: ({ injury }) =>
 		isNumber(injury) ? { kind: "bandage", injury } : null,
 	revive: () => ({ kind: "revive" }),
-	hurt: ({ part, bleed }) =>
+	injure: ({ part, bleed }) =>
 		isBodyPart(part) && isNumber(bleed)
-			? { kind: "hurt", part, bleed }
+			? { kind: "injure", part, bleed }
 			: null,
 	set: ({ stat, points }) =>
 		isStat(stat) && isNumber(points)
@@ -130,6 +131,6 @@ function isBodyPart(value: unknown): value is BodyPart {
 	return BODY_PARTS.some((part) => part === value);
 }
 
-function isStat(value: unknown): value is Stat {
-	return STATS.some((stat) => stat === value);
+function isStat(value: unknown): value is StatCode {
+	return STAT_CODES.some((stat) => stat === value);
 }

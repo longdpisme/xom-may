@@ -2,11 +2,14 @@ import {
 	type Activity,
 	type Body,
 	forgetSleep,
+	isEmpty,
+	isExhausted,
 	isWeak,
 	type Life,
 	nextLife,
 	physique,
 	respawnBody,
+	type Stats,
 	step,
 } from "../health/index.ts";
 import { unreachable } from "../shared/index.ts";
@@ -24,20 +27,25 @@ export function tick(
 	units: number,
 	time: number,
 	minute: number,
+	stats: Stats,
 ): TickResult {
 	switch (character.life.kind) {
 		case "dead":
-			return waitForRespawn(character, time);
+			return waitForRespawn(character, time, stats);
 		case "alive":
 		case "unconscious":
-			return live(character, units, time, minute);
+			return live(character, units, time, minute, stats);
 		default:
 			return unreachable(character.life);
 	}
 }
 
-function waitForRespawn(character: Character, time: number): TickResult {
-	const life = nextLife(character.life, character.body, time);
+function waitForRespawn(
+	character: Character,
+	time: number,
+	stats: Stats,
+): TickResult {
+	const life = nextLife(character.life, character.body, time, stats);
 	return life.kind === "dead"
 		? { character, events: [] }
 		: {
@@ -45,7 +53,10 @@ function waitForRespawn(character: Character, time: number): TickResult {
 					...character,
 					activity: "stand",
 					life,
-					body: respawnBody(character.body),
+					body: respawnBody(
+						character.body,
+						stats,
+					),
 				},
 				events: [{ kind: "respawned" }],
 			};
@@ -56,17 +67,18 @@ function live(
 	units: number,
 	time: number,
 	minute: number,
+	stats: Stats,
 ): TickResult {
 	const { life } = character;
-	const aided = life.kind === "unconscious" && life.aided;
-	const moment = { activity: character.activity, minute, aided };
-	const result = step(character.body, moment, units);
+	const reviving = life.kind === "unconscious" && life.reviving;
+	const moment = { activity: character.activity, minute, reviving };
+	const result = step(character.body, moment, units, stats);
 	const { digested, healed, emptied } = result;
-	const after = nextLife(life, result.body, time);
+	const after = nextLife(life, result.body, time, stats);
 	const falls = after.kind !== "alive";
 	const slowed = falls
 		? { activity: "stand" as const, events: [] }
-		: slowDown(character.activity, result.body);
+		: slowDown(character.activity, result.body, stats);
 	const events: EventBody[] = [
 		...digested.map((item) => ({
 			kind: "digested" as const,
@@ -79,7 +91,7 @@ function live(
 		...emptied.map((stat) => ({ kind: "empty" as const, stat })),
 		...slowed.events,
 		...lifeEvents(life, after),
-		...physiqueEvents(character.body, result.body),
+		...physiqueEvents(character.body, result.body, stats),
 	];
 	return {
 		character: {
@@ -102,14 +114,18 @@ function live(
 function slowDown(
 	activity: Activity,
 	body: Body,
+	stats: Stats,
 ): { activity: Activity; events: readonly EventBody[] } {
 	if (activity !== "run" && activity !== "train") {
 		return { activity, events: [] };
 	}
-	if (isWeak(body)) {
+	if (isWeak(body, stats)) {
 		return { activity: "walk", events: [{ kind: "too-weak" }] };
 	}
-	if (body.stamina > 0) {
+	if (isExhausted(body, stats)) {
+		return { activity: "walk", events: [{ kind: "too-tired" }] };
+	}
+	if (!isEmpty(body, stats, "stamina")) {
 		return { activity, events: [] };
 	}
 	const to = activity === "run" ? "walk" : "stand";
@@ -135,7 +151,8 @@ function lifeEvents(before: Life, after: Life): readonly EventBody[] {
 export function physiqueEvents(
 	before: Body,
 	after: Body,
+	stats: Stats,
 ): readonly EventBody[] {
-	const to = physique(after);
-	return physique(before) === to ? [] : [{ kind: "physique", to }];
+	const to = physique(after, stats);
+	return physique(before, stats) === to ? [] : [{ kind: "physique", to }];
 }

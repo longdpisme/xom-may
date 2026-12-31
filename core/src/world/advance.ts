@@ -1,6 +1,7 @@
 import { tick } from "../characters/index.ts";
 import { UNITS_PER_SECOND } from "../health/index.ts";
 import { minuteAt } from "../time/index.ts";
+import type { Rules } from "./commands.ts";
 import type { Settings } from "./settings.ts";
 import { toEvents, type World, type WorldEvent } from "./world.ts";
 
@@ -15,7 +16,7 @@ export function unitsPerTick(settings: Pick<Settings, "tickRate">): number {
 
 export function advance(
 	world: World,
-	settings: Pick<Settings, "tickRate" | "clock">,
+	{ stats, settings }: Pick<Rules, "stats" | "settings">,
 	ticks: number,
 ): AdvanceResult {
 	const units = unitsPerTick(settings);
@@ -26,7 +27,13 @@ export function advance(
 		const now = time;
 		const minute = minuteAt(time, settings.clock);
 		characters = characters.map((character) => {
-			const result = tick(character, units, now, minute);
+			const result = tick(
+				character,
+				units,
+				now,
+				minute,
+				stats,
+			);
 			if (result.events.length > 0) {
 				events.push(
 					...toEvents(

@@ -30,7 +30,7 @@ const MS_PER_SECOND = 1000;
 
 export function run(opened: Change, options: RunOptions): RunningGame {
 	const session = randomUUID();
-	const { tickRate } = opened.game.settings;
+	const { tickRate } = opened.game.rules.settings;
 	let game = opened.game;
 	let beats = 0;
 

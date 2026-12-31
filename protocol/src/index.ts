@@ -5,9 +5,7 @@ export {
 	clockText,
 	dayTimeText,
 	PART_LABELS,
-	STAT_LABELS,
 	sleepWindowText,
-	statName,
 	timeText,
 } from "./labels.ts";
 export {

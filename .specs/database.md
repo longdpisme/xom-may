@@ -11,11 +11,12 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 | Dữ liệu | Nơi giữ |
 | --- | --- |
 | Danh sách món | DB, nạp từ các file CSV trong [data/](../data/) |
-| Đồng hồ game, nhân vật, chỉ số, đồ đang ngấm | DB |
+| Bảng chỉ số: khoảng, mức lúc đầu, tốc độ gốc, mốc | DB, nạp từ các file CSV trong [data/](../data/), xem [stats.md](stats.md) |
+| Đồng hồ game, nhân vật, giá trị chỉ số, đồ đang ngấm | DB |
 | Cài đặt thế giới | [settings.toml](../data/settings.toml), như cũ |
 | Cổng, đường dẫn file | Biến môi trường, như cũ |
 | Nhân vật đang chọn | File riêng của CLI, như cũ |
-| Tốc độ của chỉ số, chỉ số lúc đầu, số nhân vật tối đa | Trong code, như cũ |
+| Luật chơi, số nhân vật tối đa | Trong code, như cũ |
 
 - Mỗi thế giới một DB, là một file. Món, nhân vật, và túi đồ sau này nằm chung file đó, để liên kết và lưu cùng lúc được. Tắt thế giới bằng Ctrl+C rồi chép hoặc xóa file đó là sao lưu hoặc làm lại. Sau này có nhiều thế giới thì mỗi thế giới một file riêng.
 - File mặc định là `city.db` ở thư mục gốc, đổi bằng biến môi trường `SAVE`. Tắt rồi xóa `city.db` là có thế giới mới, kể cả khi file phụ cũ còn sót lại.
@@ -24,6 +25,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 
 **Danh sách món**
 
+- Không file nào có id số. Dòng nào cũng gọi bằng `code`, đã đặt thì không đổi. Id số do DB tự sinh, chỉ dùng trong DB. Lý do ở [stats.md#decisions](stats.md#decisions).
 - Bản gốc là file CSV trong [data/](../data/), để sửa bằng bảng tính được, và mọi thay đổi xem lại được trong PR. Sửa món ở đây, không sửa trong DB:
   - [items.csv](../data/items.csv): phần chung, mỗi món một dòng. Cột `code`, `name`, `kind`.
   - [consumables.csv](../data/consumables.csv): tính năng ăn uống được. Cột `code`, `food`, `water`, `minutes`. Điểm để trống là 0.
@@ -103,7 +105,8 @@ server/src/storage/migrations.ts    Các bước tạo và nâng cấp bảng, t
 server/src/storage/item-table.ts    Nạp và đọc món trong DB.
 server/src/storage/world-table.ts   Ghi và đọc thế giới trong DB.
 server/src/storage/csv.ts           Đọc một file CSV, kiểm dòng tiêu đề.
-server/src/storage/item-files.ts    Đọc hai file món, đổi lỗi ra tên file và số dòng.
+server/src/storage/stat-table.ts    Nạp và đọc chỉ số trong DB.
+server/src/storage/data-files.ts    Đọc các file CSV, đổi lỗi ra tên file và số dòng.
 core/src/items/parse.ts             Kiểm món, ghép tính năng. Không biết CSV hay DB.
 core/src/world/save.ts              Kiểm dữ liệu đọc lên có thành thế giới hợp lệ không, từng nhân vật do `characters` kiểm. Không còn JSON.
 ```
@@ -117,13 +120,14 @@ core/src/world/save.ts              Kiểm dữ liệu đọc lên có thành th
 ```mermaid
 erDiagram
   items {
-    text code PK
+    int id PK "DB tự sinh"
+    text code UK
     text kind "loại chính, như food"
     text name
     int position "thứ tự trong items.csv"
   }
   consumables {
-    text code PK, FK
+    int item_id PK, FK
     int food_points
     int water_points
     int minutes
@@ -138,7 +142,7 @@ erDiagram
     text name
     text activity
   }
-  digesting {
+  meals {
     int character_id PK, FK
     int position PK "thứ tự ăn"
     text item "mã món lúc ăn"
@@ -148,20 +152,20 @@ erDiagram
     int elapsed
   }
   items ||--o| consumables : "nếu ăn uống được"
-  characters ||--o{ digesting : "đang ngấm"
+  characters ||--o{ meals : "đang ngấm"
 ```
 
-- Chỉ số, trạng thái sống, giờ ngủ và vết thương của nhân vật: các cột và bảng ở [body.md#approach](body.md#approach).
-- Bảng nào cũng `STRICT`: sai kiểu là SQLite từ chối. Mọi cột `NOT NULL`, trừ các cột ghi ở [body.md#approach](body.md#approach).
+- Chỉ số, trạng thái sống, giờ ngủ và vết thương của nhân vật: các cột và bảng ở [body.md#approach](body.md#approach) và [stats.md#approach](stats.md#approach).
+- Bảng nào cũng `STRICT`: sai kiểu là SQLite từ chối. Mọi cột `NOT NULL`, trừ các cột ghi "trống" ở [body.md#approach](body.md#approach) và [stats.md#approach](stats.md#approach).
 - Chỉ số lưu bằng phần nhỏ, số nguyên, nên không mất phần lẻ.
-- `digesting.item` không trỏ tới `items`, vì món đang ngấm phải còn dù món đã bị xóa khỏi file cấu hình.
+- `meals.item` không trỏ tới `items`, vì món đang ngấm phải còn dù món đã bị xóa khỏi file cấu hình.
 
 **Món: một loại chính, nhiều tính năng**
 
 Game hướng tới đồ vật đa dạng. Một món thường làm được nhiều việc: chai bia vừa uống được vừa ném được. Nên chia ba lớp:
 
 - `items`: phần món nào cũng có. `kind` là loại chính, để xếp nhóm và hiển thị, không quyết định món làm được gì.
-- Tính năng: mỗi tính năng một bảng, khóa là `code` của món. Món có dòng ở bảng nào thì có tính năng đó, mỗi tính năng nhiều nhất một lần. Bản này chỉ có `consumables`.
+- Tính năng: mỗi tính năng một bảng, khóa là id của món. Món có dòng ở bảng nào thì có tính năng đó, mỗi tính năng nhiều nhất một lần. Bản này chỉ có `consumables`.
 - Trạng thái của từng cái cụ thể, như súng còn mấy viên: sau này, xem dưới.
 
 Trong `core`, mỗi tính năng là một nhánh của union:
@@ -233,7 +237,7 @@ flowchart TD
   - `application_id` khác số của game: không phải file của game, từ chối.
   - `user_version` lớn hơn bản đang chạy: do bản mới hơn tạo, từ chối.
 - **Nâng cấp**: `migrations.ts` là một danh sách. Bước thứ n đưa file từ phiên bản n-1 lên n. Lỗi thì file còn nguyên bản cũ. Bước đã vào `main` thì không sửa nữa, chỉ thêm bước mới.
-- **Nạp món**: thêm hoặc sửa từng món theo `code`, rồi xóa món không còn trong file. Không xóa hết món rồi ghi lại, để sau này túi đồ trỏ tới món mà không bị gãy. Dòng tính năng thì xóa hết rồi ghi lại, vì không gì trỏ tới nó. Đọc lên lại đi qua đúng hàm kiểm món của `core`.
+- **Nạp món và chỉ số**: thêm hoặc sửa từng món theo `code`, rồi xóa món không còn trong file. Không xóa hết món rồi ghi lại, để sau này túi đồ trỏ tới món mà không bị gãy. Dòng tính năng thì xóa hết rồi ghi lại, vì không gì trỏ tới nó. Đọc lên lại đi qua đúng hàm kiểm món của `core`.
 - **Đọc và kiểm**: dữ liệu đọc lên được `core` kiểm như bây giờ. Sai thì hủy cả giao dịch, báo `Save file <path> is corrupted at: <where>`.
 - Nâng cấp, nạp món và kiểm nằm chung một giao dịch, nên file có dữ liệu sai không bị đổi một byte. Đã thử trên SQLite thật. Bật chế độ `WAL` sau khi giao dịch xong và file được nhận, vì bật là đã ghi vào file.
 - Ngoại lệ: lần trước bị tắt ngang thì SQLite được gộp phần đã lưu ở file phụ vào `city.db` khi mở, kể cả khi sau đó file bị từ chối. Đó là dữ liệu đã lưu từ trước, không phải thay đổi mới.
@@ -241,7 +245,7 @@ flowchart TD
 
 **Lưu**
 
-- Một giao dịch: ghi `world.time`, xóa hết `digesting`, `injuries`, `character_vitals`, thêm hoặc sửa từng dòng `characters` theo `id`, xóa nhân vật không còn, rồi ghi lại ba bảng kia. Xóa ba bảng trước, vì chúng trỏ tới nhân vật. Không xóa rồi tạo lại nhân vật, để sau này túi đồ trỏ tới nhân vật mà không bị mất theo. Thử cách xóa hết rồi ghi lại, nặng hơn cách này, trên máy này với 20 nhân vật, mỗi người 20 món đang ngấm: thường dưới 1 ms, chậm nhất 5 ms.
+- Một giao dịch: ghi `world.time`, xóa hết `meals`, `injuries`, `character_stats`, thêm hoặc sửa từng dòng `characters` theo `id`, xóa nhân vật không còn, rồi ghi lại ba bảng kia. Xóa ba bảng trước, vì chúng trỏ tới nhân vật. Không xóa rồi tạo lại nhân vật, để sau này túi đồ trỏ tới nhân vật mà không bị mất theo. Thử cách xóa hết rồi ghi lại, nặng hơn cách này, trên máy này với 20 nhân vật, mỗi người 20 món đang ngấm: thường dưới 1 ms, chậm nhất 5 ms.
 - Chế độ `WAL`, để công cụ khác đọc lâu cũng không chặn việc lưu. `synchronous = FULL`, để mất điện không mất lần đã lưu.
 - Công cụ khác đang giữ quyền ghi thì chờ tối đa 200 ms, rồi in cảnh báo và để lần sau. Lâu hơn thì nhịp game bị khựng.
 - Tắt bằng Ctrl+C thì lưu, đóng DB, gộp hết vào `city.db`. Sao lưu lúc này là chép một file. Đang chạy, hoặc vừa bị tắt ngang, thì đừng chép riêng `city.db`, vì dữ liệu mới có thể còn ở file phụ. Mở lại rồi tắt bằng Ctrl+C, sau đó mới chép. Ghi điều này vào [README.md](../README.md).

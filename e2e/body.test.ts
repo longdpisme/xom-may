@@ -2,14 +2,14 @@ import { expect, test } from "vitest";
 import { lines } from "../cli/test/harness.ts";
 import { openCity, readTables } from "./harness.ts";
 
-test("hurt, look, bandage: the injury shows in both views", async () => {
+test("injure, look, bandage: the injury shows in both views", async () => {
 	const city = await openCity();
 	expect((await city.game("char", "injuries")).out).toBe(
 		"Na: no injuries.\n",
 	);
-	expect((await city.game("char", "hurt", "left-arm", "10")).out).toMatch(
-		/left arm injured, bleeding 10\/min\n$/,
-	);
+	expect(
+		(await city.game("char", "injure", "left-arm", "10")).out,
+	).toMatch(/left arm injured, bleeding 10\/min\n$/);
 	const open = "Injury 1: left arm, bleeding 10/min";
 	expect(lines(await city.game("char", "injuries"))).toEqual([open]);
 	expect(lines(await city.game("body")).slice(-2)).toEqual([
@@ -71,7 +71,7 @@ test("a restart keeps injuries, first aid and the sleep window", async () => {
 	expect((await city.game("char", "wake")).out).toContain(
 		"sleep window moved to 21:00-05:00",
 	);
-	await city.game("char", "hurt", "head", "3");
+	await city.game("char", "injure", "head", "3");
 	await city.game("body", "set", "blood", "55");
 	city.seconds(1);
 	await city.game("char", "revive");

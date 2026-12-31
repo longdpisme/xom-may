@@ -4,25 +4,24 @@ import {
 	dayTimeText,
 	PART_LABELS,
 	sleepWindowText,
-	statName,
 } from "./labels.ts";
 import type { EventView } from "./messages.ts";
 import { padName } from "./width.ts";
 
 export function eventLine(view: EventView): string {
 	const { body, name } = view.event;
-	const text = eventText(body, view.itemName);
+	const text = eventText(body, view.subject);
 	return `${dayTimeText(view.clock)} | ${padName(name)} | ${text}`;
 }
 
-export function eventText(body: EventBody, itemName: string | null): string {
+export function eventText(body: EventBody, subject: string | null): string {
 	switch (body.kind) {
 		case "created":
 			return "created";
 		case "used":
-			return usedText(itemName ?? body.item, body);
+			return usedText(subject ?? body.item, body);
 		case "digested":
-			return `finished digesting ${itemName ?? body.item}`;
+			return `finished digesting ${subject ?? body.item}`;
 		case "activity":
 			return activityText(body.from, body.to);
 		case "out-of-stamina":
@@ -31,6 +30,8 @@ export function eventText(body: EventBody, itemName: string | null): string {
 				: "out of stamina, stopped training";
 		case "too-weak":
 			return "too weak, slowed to a walk";
+		case "too-tired":
+			return "too tired, slowed to a walk";
 		case "injured":
 			return `${PART_LABELS[body.part]} injured, bleeding ${body.bleed}/min`;
 		case "bandaged":
@@ -39,7 +40,7 @@ export function eventText(body: EventBody, itemName: string | null): string {
 			return `${PART_LABELS[body.part]} healed`;
 		case "fainted":
 			return `fell unconscious from ${CAUSE_LABELS[body.cause]}`;
-		case "aided":
+		case "reviving":
 			return "being revived";
 		case "came-to":
 			return "regained consciousness";
@@ -52,9 +53,9 @@ export function eventText(body: EventBody, itemName: string | null): string {
 		case "sleep-window":
 			return `sleep window moved to ${sleepWindowText(body.start)}`;
 		case "empty":
-			return `${statName(body.stat)} depleted`;
+			return `${(subject ?? body.stat).toLowerCase()} depleted`;
 		case "stat-set":
-			return `${statName(body.stat)} set to ${body.points}`;
+			return `${(subject ?? body.stat).toLowerCase()} set to ${body.points}`;
 		case "reset":
 			return "reset to initial state";
 		default:

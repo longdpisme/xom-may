@@ -1,14 +1,4 @@
-import type { Activity, BodyPart, Cause, Clock, Stat } from "@city/core";
-
-export const STAT_LABELS: Readonly<Record<Stat, string>> = {
-	food: "Food",
-	water: "Water",
-	energy: "Energy",
-	stamina: "Stamina",
-	fat: "Fat",
-	muscle: "Muscle",
-	blood: "Blood",
-};
+import type { Activity, BodyPart, Cause, Clock } from "@city/core";
 
 export const ACTIVITY_LABELS: Readonly<Record<Activity, string>> = {
 	stand: "standing",
@@ -36,11 +26,6 @@ export const CAUSE_LABELS: Readonly<Record<Cause, string>> = {
 const MINUTES_PER_HOUR = 60;
 const HOURS_PER_DAY = 24;
 const WINDOW_HOURS = 8;
-
-// The stat inside a sentence.
-export function statName(stat: Stat): string {
-	return STAT_LABELS[stat].toLowerCase();
-}
 
 export function dayTimeText(clock: Clock): string {
 	return `Day ${clock.day}, ${timeText(clock)}`;

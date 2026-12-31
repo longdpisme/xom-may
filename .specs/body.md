@@ -37,12 +37,13 @@ Mở rộng bộ máy sức khỏe của [game-core.md](game-core.md). Luật n�
 **Tập**
 
 - Thêm hoạt động thứ năm: tập, lệnh `game char train`. Giữ tới khi đổi, như đi bộ và chạy. Đang ngủ thì không tập được.
-- Tốc độ khi tập, điểm mỗi phút: no -0,75, khát -1,5, sức -1, hơi -30.
+- Tốc độ khi tập, điểm mỗi phút: no -0,75, khát -1,5, sức -3, hơi -30.
 - Hơi về 0 thì tự đứng nghỉ, có sự kiện hết hơi. Hơi 0 thì không tập được.
 - Bản này tập ở đâu cũng được. Phòng gym là một nơi chốn, làm ở feature thành phố.
 
 **Vóc dáng**
 
+- Mốc của vóc dáng và máu ở dưới chỉnh được, xem [stats.md](stats.md).
 - Vóc dáng suy ra từ mỡ và cơ, tính theo số trên thanh, lấy dòng đầu tiên đúng. Client sau này dùng để vẽ nhân vật:
 
 | Vóc dáng | Điều kiện | Chữ hiện ra |
@@ -68,7 +69,7 @@ Mở rộng bộ máy sức khỏe của [game-core.md](game-core.md). Luật n�
 | Dưới 60 | Xỉu | |
 | Dưới 50 | Chết | |
 
-- Chưa có gì trong game gây thương tích. Có lệnh để thử: `game char hurt <part> <bleed>`, số nguyên từ 1 đến 20 điểm mỗi phút, mỗi người tối đa 10 vết.
+- Chưa có gì trong game gây thương tích. Có lệnh để thử: `game char injure <part> <bleed>`, số nguyên từ 1 đến 20 điểm mỗi phút, mỗi người tối đa 10 vết.
 
 **Xỉu và chết**
 
@@ -114,6 +115,7 @@ stateDiagram-v2
 | Đói | +0,5% | Không đổi | Không đổi |
 | Khát, mệt | Không đổi | +0,5% | Không đổi |
 
+- Sức dưới 20 thì hồi hơi thêm -50%, hồi sức không đổi.
 - Dưới 30 thì ngược dấu. Tính theo số trên thanh, đã làm tròn lên. Cộng hết lại, rồi chặn trong khoảng 50% đến 150%.
 - Với sức, tốc độ là: tốc độ gốc, nhân phần trăm vừa chặn, nhân 1,5 nếu đang trong khung giờ ngủ.
 - Đây cũng là chỗ thói quen có tác dụng: tập đều thì hồi ngày càng nhanh, bỏ bê thì cơ tụt và hồi chậm lại. Không có thêm chỉ số ẩn nào.
@@ -125,7 +127,7 @@ stateDiagram-v2
 - Khung dời theo thói quen: khi dậy sau một giấc dài từ 4 giờ trong game, khung dời về phía giờ vừa bắt đầu ngủ, tối đa 1 giờ. Đi theo chiều gần hơn, bằng nhau thì dời muộn hơn.
 - Lần dời sau phải cách lần dời trước ít nhất 20 giờ trong game, tính từ lúc dời. Không lấy 24 giờ, vì người dậy sớm dần mỗi ngày sẽ bị lỡ.
 - Xỉu lúc đang ngủ thì giấc đó không tính.
-- Không ép ngủ. Thức khuya chỉ mệt nhanh hơn.
+- Không ép ngủ. Thức khuya thì mệt nhanh hơn. Mệt có tác dụng gì ở [stats.md#in-scope](stats.md#in-scope).
 
 **Xem và thử**
 
@@ -142,7 +144,8 @@ stateDiagram-v2
 | Vóc dáng | `physique` |
 | Khung giờ ngủ | `sleep window` |
 | Vết thương, băng, lành | `injury`, `bandaged`, `healed` |
-| Đói, khát, mệt: no, khát, sức bằng 0 | `hungry`, `thirsty`, `tired` |
+| Đói, khát: no, khát bằng 0 | `hungry`, `thirsty` |
+| Mệt, kiệt sức: sức dưới 20, sức bằng 0 | `tired`, `exhausted` |
 | Choáng, yếu | `dizzy`, `weak` |
 | Xỉu, chết | `unconscious`, `dead` |
 | Cứu, đang được cứu | `revive`, `being revived` |
@@ -156,7 +159,7 @@ stateDiagram-v2
 - Tốc độ không còn giống nhau cho mọi người, và các chỉ số ảnh hưởng tới nhau.
 - Phần no dư thành mỡ, không mất đi.
 - Nhân vật xỉu và chết được. Hồi sinh là ngoại lệ thứ tư được đặt thẳng chỉ số.
-- `tired` chỉ còn là sức bằng 0. Đói và khát có nhãn riêng.
+- Mệt không còn gộp với đói và khát. Đói và khát có nhãn riêng.
 - Đồng hồ game có ảnh hưởng tới tốc độ của sức, qua khung giờ ngủ. Các chỉ số khác thì không.
 - Bộ máy sức khỏe nhận thêm hai loại tin: giờ trong game, và vết thương, băng bó, cứu.
 - Đổi số tick mỗi giây thì kết quả lệch chút ít, vì tốc độ đổi theo số trên thanh. Lệch dưới 1 điểm sau một giờ. Chờ một lần hay chia nhỏ thì vẫn y hệt.
@@ -190,10 +193,10 @@ Mỗi tiêu chí dùng thế giới mới ở 06:00, chỉ có Na, 1 tick mỗi 
 
 **Giờ ngủ**
 
-- [x] Khi chờ tới 22:00, đặt sức 50 rồi ngủ 4 phút, thì sức 53.
-- [x] Khi chờ tới 22:00, đặt sức 50 rồi đứng 8 phút, thì sức 47.
-- [x] Khi chờ tới 10:00, đặt sức 50 rồi ngủ 4 phút, thì sức 52.
-- [x] Khi chờ tới 22:00, đặt sức 50, cơ 70 rồi ngủ 15 phút, thì sức 64, vì hồi 0,5 x 120% x 1,5 mỗi phút.
+- [x] Khi chờ tới 22:00, đặt sức 50 rồi ngủ 4 phút, thì sức 68.
+- [x] Khi chờ tới 22:00, đặt sức 50 rồi đứng 8 phút, thì sức 40.
+- [x] Khi chờ tới 10:00, đặt sức 50 rồi ngủ 4 phút, thì sức 62.
+- [x] Khi chờ tới 22:00, đặt sức 50, cơ 70 rồi ngủ 5 phút, thì sức 77, vì hồi 3 x 120% x 1,5 mỗi phút.
 - [x] Khi ngủ lúc 18:00 rồi dậy lúc 02:00, thì khung là 21:00 đến 05:00 và có một sự kiện. Ngủ rồi dậy sau 3 giờ trong game thì khung không đổi.
 - [x] Khi khung vừa dời lúc 02:00, rồi ngủ 4 giờ và dậy lúc 21:00, thì khung không dời nữa. Dậy lúc 23:00 thì dời.
 
@@ -208,7 +211,7 @@ Mỗi tiêu chí dùng thế giới mới ở 06:00, chỉ có Na, 1 tick mỗi 
 - [x] Khi đặt no 0, mỡ 0, cơ 9, thì xỉu vì đói ở tick tới. Đặt cơ 0 thì chết ở tick sau đó.
 - [x] Khi đang xỉu, thì mọi lệnh thường báo lỗi, trừ băng và cứu. Khi đã chết, thì băng và cứu cũng báo lỗi. Khi đang sống mà cứu, thì báo lỗi.
 - [x] Khi băng một vết không có, băng hai lần, hay gây vết thứ 11, thì báo lỗi và không gì thay đổi.
-- [x] Khi khát, no và sức cùng bằng 0, thì hiện đủ `hungry`, `thirsty`, `tired`.
+- [x] Khi khát, no và sức cùng bằng 0, thì hiện đủ `hungry`, `thirsty`, `exhausted`.
 
 **Chung**
 
@@ -230,8 +233,8 @@ Mỗi tiêu chí dùng thế giới mới ở 06:00, chỉ có Na, 1 tick mỗi 
 **Trong `core`**
 
 ```text
-core/src/health/body.ts           Các chỉ số, cơ thể mới, cơ thể sau hồi sinh.
-core/src/health/rates.ts          Bảng tốc độ gốc, và một phần trăm cho mỗi tốc độ.
+core/src/health/body.ts           Cơ thể mới, cơ thể sau hồi sinh.
+core/src/health/rates.ts          Một phần trăm cho mỗi tốc độ, nhân vào tốc độ gốc.
 core/src/health/step.ts           Một tick: ngấm, cộng trừ, chặn, vết thương, đếm lúc khát.
 core/src/health/injuries.ts       Vết thương: thêm, băng, chảy, lành.
 core/src/health/life.ts           Sống, xỉu, chết, tính từ chỉ số.
@@ -245,7 +248,7 @@ core/src/characters/save-body.ts  Kiểm cơ thể đọc từ file lưu.
 ```ts
 type Life =
 	| { kind: "alive" }
-	| { kind: "unconscious"; since: number; cause: Cause; aided: boolean }
+	| { kind: "unconscious"; since: number; cause: Cause; reviving: boolean }
 	| { kind: "dead"; since: number; cause: Cause };
 type Cause = "blood-loss" | "thirst" | "hunger";
 
@@ -259,7 +262,7 @@ type Injury = {
 
 - `nextLife(life, body, time)` là hàm thuần, `switch (life.kind)` đủ nhánh. `world` so trạng thái trước và sau để sinh sự kiện.
 - Lệnh chia theo trạng thái trước, rồi mới tới hoạt động: chết, xỉu, ngủ, thức. Mỗi trạng thái một hàm, mỗi hàm một `switch` đủ nhánh.
-- Thứ tự một tick: đồng hồ game, chỉ số và vết thương, trạng thái sống, hết hơi hay quá yếu, vóc dáng. Vừa xỉu thì bỏ qua bước hết hơi.
+- Thứ tự một tick: đồng hồ game, chỉ số và vết thương, trạng thái sống, hết hơi, quá yếu hay quá mệt, vóc dáng. Vừa xỉu thì bỏ qua bước hết hơi.
 - Nhãn không lưu, chỉ tính lúc xem.
 - `advance` và `apply` nhận thêm cài đặt đồng hồ, vì khung giờ ngủ cần giờ trong game. Bộ máy sức khỏe chỉ nhận một số: phút trong game từ đầu thế giới. Nó vẫn không biết đồng hồ là gì.
 - Một điểm từ 14400 thành 14400000 phần, để 0,5% của tốc độ nhỏ nhất vẫn là số nguyên hoặc làm tròn không đáng kể. Mỗi tick làm tròn một lần, nên chia lần chờ kiểu nào cũng ra một kết quả.
@@ -267,7 +270,7 @@ type Injury = {
 
 **Trong DB**
 
-Bước nâng cấp thứ hai:
+Bước nâng cấp thứ hai. Bước thứ ba đổi `character_vitals` thành `character_stats`, chuyển `dry_units` sang `characters`, đổi tên `aided` thành `reviving`, xem [stats.md#approach](stats.md#approach):
 
 ```mermaid
 erDiagram
@@ -279,20 +282,10 @@ erDiagram
     text life "alive, unconscious, dead"
     int life_since "trống khi sống"
     text life_cause "trống khi sống"
-    int aided "0 hoặc 1"
+    int reviving "0 hoặc 1"
     int sleep_start "phút trong ngày"
     int asleep_at "trống khi thức"
     int sleep_shifted_at "trống khi chưa dời"
-  }
-  character_vitals {
-    int character_id PK, FK
-    int food_parts
-    int water_parts
-    int energy_parts
-    int stamina_parts
-    int fat_parts
-    int muscle_parts
-    int blood_parts
     int dry_units "đã khát bằng 0 bao lâu"
   }
   injuries {
@@ -302,7 +295,6 @@ erDiagram
     int bleed
     int healing_left "trống khi chưa băng"
   }
-  characters ||--|| character_vitals : ""
   characters ||--o{ injuries : ""
 ```
 
@@ -312,7 +304,7 @@ erDiagram
 
 **Trong CLI**
 
-- Thêm lệnh `train`, `injuries`, `bandage`, `revive`, `hurt`. `injuries` hỏi server như `game body`, rồi chỉ in phần vết thương.
+- Thêm lệnh `train`, `injuries`, `bandage`, `revive`, `injure`. `injuries` hỏi server như `game body`, rồi chỉ in phần vết thương.
 - Khung theo dõi có thêm một dòng dưới tên: vóc dáng, các nhãn, khung giờ ngủ.
 
 **Spec cũ bị đổi**
@@ -336,4 +328,4 @@ erDiagram
 - **Cứu làm chỉ số tăng dần, không đặt thẳng.** Why: giữ luật chung là mọi chỉ số tăng giảm dần. Rejected: tỉnh ngay, vì chỉ số còn dưới mốc nên tick sau lại xỉu.
 - **Mọi ảnh hưởng gộp vào một phần trăm có chặn.** Why: thêm tâm trạng, thân nhiệt sau này chỉ là thêm một cột, không thành vòng xoáy. Rejected: nhân dồn từng hệ số.
 - **Đói dùng mỡ và cơ, khát dùng bộ đếm.** Why: mỡ và cơ đã là phần dự trữ của cơ thể, còn nước thì không có gì dự trữ. Rejected: bộ đếm cho cả hai, vì béo hay gầy sẽ nhịn đói như nhau.
-- **Chỉ số nằm ở bảng `character_vitals` riêng.** Why: thêm chỉ số không đụng bảng nhân vật, nơi túi đồ và nơi chốn sẽ trỏ tới. Rejected: thêm cột vào `characters`, ít bảng hơn nhưng bảng đó phình ra theo từng feature.
+- **Giá trị chỉ số nằm ở bảng `character_stats`, mỗi giá trị một dòng.** Why: chỉ số là một bảng riêng để chỉnh được, nhân vật nối với nó nhiều nhiều. Rejected: mỗi chỉ số một cột, vì thêm chỉ số là đổi cấu trúc bảng, và không gắn được với định nghĩa của nó.

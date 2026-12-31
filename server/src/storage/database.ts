@@ -1,14 +1,20 @@
 import { existsSync, realpathSync, statSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import type { Item, World } from "@city/core";
+import type { Item, Stats, World } from "@city/core";
 import type { Outcome, WorldStore } from "../game/index.ts";
 import { attempt } from "./attempt.ts";
 import { readItems, syncItems } from "./item-table.ts";
 import { MIGRATIONS } from "./migrations.ts";
+import { readStats, syncStats } from "./stat-table.ts";
 import { readWorld, writeWorld } from "./world-table.ts";
 
-export type SaveFile = {
+// What the CSV files say.
+export type MasterData = {
 	readonly items: readonly Item[];
+	readonly stats: Stats;
+};
+
+export type SaveFile = MasterData & {
 	readonly world: World;
 	readonly store: WorldStore;
 	readonly close: () => void;
@@ -22,14 +28,14 @@ const BUSY_MS = 200;
 
 export function openSave(
 	path: string,
-	items: readonly Item[],
+	data: MasterData,
 	migrations: readonly string[] = MIGRATIONS,
 ): Outcome<SaveFile> {
 	const lock = lockSave(path);
 	if (lock.kind === "error") {
 		return lock;
 	}
-	const opened = openLocked(path, items, migrations);
+	const opened = openLocked(path, data, migrations);
 	if (opened.kind === "error") {
 		lock.value.close();
 		return opened;
@@ -72,11 +78,13 @@ function lockSave(path: string): Outcome<DatabaseSync> {
 	}
 }
 
-type Opened = Pick<SaveFile, "items" | "world"> & { readonly db: DatabaseSync };
+type Opened = Pick<SaveFile, "items" | "stats" | "world"> & {
+	readonly db: DatabaseSync;
+};
 
 function openLocked(
 	path: string,
-	items: readonly Item[],
+	data: MasterData,
 	migrations: readonly string[],
 ): Outcome<Opened> {
 	const version = attempt(() => readVersion(path));
@@ -93,7 +101,8 @@ function openLocked(
 	const opened = attempt(() => {
 		const loaded = transaction(db.value, () => {
 			migrate(db.value, version.value, migrations);
-			syncItems(db.value, items);
+			syncItems(db.value, data.items);
+			syncStats(db.value, data.stats);
 			return load(db.value, path);
 		});
 		// Only now: turning WAL on writes to the file, and a refused
@@ -150,11 +159,12 @@ function migrate(
 function load(
 	db: DatabaseSync,
 	path: string,
-): Outcome<Pick<SaveFile, "items" | "world">> {
+): Outcome<Pick<SaveFile, "items" | "stats" | "world">> {
 	const items = readItems(db);
-	const result = readWorld(db);
+	const stats = readStats(db);
+	const result = readWorld(db, stats);
 	return result.kind === "ok"
-		? { kind: "ok", value: { items, world: result.world } }
+		? { kind: "ok", value: { items, stats, world: result.world } }
 		: fail(`Save file ${path} is corrupted at: ${result.where}`);
 }
 

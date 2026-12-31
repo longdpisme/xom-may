@@ -1,38 +1,37 @@
 import {
 	type Body,
-	type Digesting,
-	MAX_POINTS,
+	type Meal,
 	type Nutrition,
-	PARTS_PER_POINT,
-	type Stat,
+	toParts,
 	toWholePoints,
 	UNITS_PER_MINUTE,
 } from "./body.ts";
+import type { StatCode, Stats } from "./stats.ts";
 
 export type MealResult = { kind: "ok"; body: Body } | { kind: "full" };
 
-export function addMeal(body: Body, item: Nutrition): MealResult {
+export function addMeal(body: Body, item: Nutrition, stats: Stats): MealResult {
 	const fedStats = (["food", "water"] as const).filter(
-		(stat) => item[stat] > 0,
+		(code) => stats[code].enabled && item[code] > 0,
 	);
-	if (fedStats.every((stat) => isFull(body, stat))) {
+	if (fedStats.every((code) => isFull(body, stats, code))) {
 		return { kind: "full" };
 	}
-	const meal: Digesting = {
+	const meal: Meal = {
 		item: item.code,
-		food: item.food * PARTS_PER_POINT,
-		water: item.water * PARTS_PER_POINT,
+		food: toParts(item.food),
+		water: toParts(item.water),
 		duration: item.minutes * UNITS_PER_MINUTE,
 		elapsed: 0,
 	};
 	return {
 		kind: "ok",
-		body: { ...body, digesting: [...body.digesting, meal] },
+		body: { ...body, meals: [...body.meals, meal] },
 	};
 }
 
-export function pendingParts(body: Body, stat: Stat): number {
-	return body.digesting.reduce(
+export function pendingParts(body: Body, stat: StatCode): number {
+	return body.meals.reduce(
 		(sum, meal) =>
 			sum +
 			mealTotal(meal, stat) -
@@ -42,8 +41,8 @@ export function pendingParts(body: Body, stat: Stat): number {
 }
 
 export function gainWithin(
-	meals: readonly Digesting[],
-	stat: Stat,
+	meals: readonly Meal[],
+	stat: StatCode,
 	units: number,
 ): number {
 	let gain = 0;
@@ -58,10 +57,7 @@ export function gainWithin(
 	return gain;
 }
 
-export function digest(
-	meals: readonly Digesting[],
-	units: number,
-): readonly Digesting[] {
+export function digest(meals: readonly Meal[], units: number): readonly Meal[] {
 	return meals.map((meal) => ({
 		...meal,
 		elapsed: Math.min(meal.duration, meal.elapsed + units),
@@ -70,20 +66,20 @@ export function digest(
 
 // Adds the two numbers on screen, both rounded up, so players can check
 // the rule themselves.
-function isFull(body: Body, stat: "food" | "water"): boolean {
+function isFull(body: Body, stats: Stats, code: "food" | "water"): boolean {
 	return (
-		toWholePoints(body[stat]) +
-			toWholePoints(pendingParts(body, stat)) >=
-		MAX_POINTS
+		toWholePoints(body[code]) +
+			toWholePoints(pendingParts(body, code)) >=
+		stats[code].max
 	);
 }
 
 // From total and elapsed, never a stored rate: a rounded rate ends meals
 // early or late.
-function absorbed(meal: Digesting, stat: Stat, elapsed: number): number {
+function absorbed(meal: Meal, stat: StatCode, elapsed: number): number {
 	return Math.floor((mealTotal(meal, stat) * elapsed) / meal.duration);
 }
 
-function mealTotal(meal: Digesting, stat: Stat): number {
+function mealTotal(meal: Meal, stat: StatCode): number {
 	return stat === "food" || stat === "water" ? meal[stat] : 0;
 }

@@ -40,15 +40,57 @@ test("a new world: city.db holds every item, Na, and says so to any tool", async
 	const { items, consumables, characters } = tables;
 	expect(items).toHaveLength(6);
 	expect(consumables).toContainEqual({
-		code: "sua-dau-nanh",
+		item_id: 6,
 		food_points: 10,
 		water_points: 30,
 		minutes: 10,
 	});
 	expect(characters).toMatchObject([{ id: 1, name: "Na" }]);
-	expect(tables.character_vitals).toMatchObject([
-		{ character_id: 1, food_parts: 80 * 14_400_000 },
-	]);
+	expect(tables.character_stats).toHaveLength(7);
+	expect(tables.character_stats).toContainEqual({
+		character_id: 1,
+		stat_id: 1,
+		parts: 80 * 14_400_000,
+	});
+});
+
+test("stats edited in the CSV files reach the DB and the running world", async () => {
+	const folder = makeFolder();
+	const first = await openCity(folder);
+	await first.stop();
+	const before = readTables(folder.save);
+	editFile(folder.stats.stats, "water,Water,yes", "water,Thirst,yes");
+	editFile(folder.stats.stats, "energy,Energy,yes", "energy,Energy,no");
+	editFile(folder.stats.thresholds, "blood,dizzy,85", "blood,dizzy,80");
+	const city = await openCity(folder);
+	const { out } = await city.game("stat", "list");
+	expect(out).toMatch(/water +Thirst +0-100 +80/);
+	expect(out).toMatch(/energy +Energy +off/);
+	expect(out).toMatch(/weak 70, dizzy 80/);
+	const body = (await city.game("body")).out;
+	expect(body).toContain("Thirst");
+	expect(body).not.toContain("Energy");
+	expect((await city.game("body", "set", "water", "0")).out).toContain(
+		"thirst depleted",
+	);
+	expect((await city.game("body", "set", "energy", "5")).err).toContain(
+		"Energy is turned off",
+	);
+	const ids = (tables: typeof before) =>
+		tables.stats?.map((row) => Object(row).id);
+	expect(ids(readTables(folder.save))).toEqual(ids(before));
+});
+
+test("a bad stats file names the file, line and column; the save stays", async () => {
+	const folder = makeFolder();
+	await (await openCity(folder)).stop();
+	const before = readFileSync(folder.save);
+	editFile(folder.stats.thresholds, "blood,faint,60", "blood,faint,50");
+	expect(await tryStart(folder)).toEqual({
+		kind: "error",
+		message: `${folder.stats.thresholds} line 10, points: must be an integer from 51 to 100`,
+	});
+	expect(readFileSync(folder.save)).toEqual(before);
 });
 
 test("item list prints the same as when items were in TOML", async () => {
@@ -83,8 +125,8 @@ test("added, changed and removed items reach the list and the database; meals st
 	await city.game("char", "eat", "pho");
 	await city.game("char", "eat", "xoi");
 	await city.stop();
-	const { digesting } = readTables(save);
-	expect(digesting).toHaveLength(2);
+	const { meals } = readTables(save);
+	expect(meals).toHaveLength(2);
 
 	editFile(items.items, "xoi,Xôi,food", "chuoi,Chuối,food");
 	editFile(items.consumables, "xoi,25,,12", "chuoi,15,,5");
@@ -96,7 +138,7 @@ test("added, changed and removed items reach the list and the database; meals st
 	expect(list).not.toContain("xoi");
 	const after = readTables(save);
 	expect(after.items).toHaveLength(6);
-	expect(after.digesting).toEqual(digesting);
+	expect(after.meals).toEqual(meals);
 });
 
 test("an item changed by hand in the database goes back to the file", async () => {
@@ -221,8 +263,8 @@ test("a database of another program is refused and stays untouched", async () =>
 });
 
 test.each([
-	"UPDATE character_vitals SET food_parts = -1",
-	"DELETE FROM character_vitals",
+	"UPDATE character_stats SET parts = -1",
+	"DELETE FROM character_stats",
 	"UPDATE characters SET life = 'dead'",
 	"UPDATE characters SET life_cause = 'thirst'",
 	"UPDATE characters SET life_since = 0",
@@ -232,7 +274,7 @@ test.each([
 	"INSERT INTO injuries VALUES (1, 1, 'head', 21, NULL)",
 	"INSERT INTO injuries VALUES (1, 1, 'head', 5, 0)",
 	"UPDATE characters SET activity = 'fly'",
-	"UPDATE digesting SET elapsed = duration",
+	"UPDATE meals SET elapsed = duration",
 	"UPDATE world SET time = -1",
 	"DELETE FROM world",
 ])("bad data, %s: says where, not one byte changes", async (sql) => {
@@ -262,7 +304,7 @@ test("a second world on the same save fails, by any name of the file; the first 
 	}
 	expect((await city.game("item", "list")).out).toMatch(/pho.* 40 /);
 	expect(readTables(save).consumables).toContainEqual(
-		expect.objectContaining({ code: "pho", food_points: 40 }),
+		expect.objectContaining({ item_id: 2, food_points: 40 }),
 	);
 	await city.game("char", "walk");
 	expect(readTables(save).characters).toMatchObject([
