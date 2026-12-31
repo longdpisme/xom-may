@@ -176,7 +176,6 @@ stateDiagram-v2
 - Thứ gây thương tích, như té ngã, xe. Tác dụng riêng của từng chỗ bị thương.
 - Bệnh viện, viện phí, mất đồ, phòng gym, tiền tập: feature thành phố.
 - Tự ngủ gục khi hết sức.
-- Người cứu phải đứng gần: cần nơi chốn, làm ở feature thành phố. Bản này ai cũng cứu được.
 - Thoát game thì cơ thể đứng yên: cần có đăng nhập, làm ở feature thành phố và server.
 - Tâm trạng, thuốc, và các chỉ số khác trong mục [foundation.md#later](foundation.md#later).
 - Giới tính, tuổi.
