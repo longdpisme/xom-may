@@ -8,9 +8,12 @@ import type {
 	Faint,
 	Gauge,
 	Injury,
+	Interaction,
 	Item,
 	Life,
+	NearPerson,
 	Physique,
+	Point,
 	RatingView,
 	Stat,
 	WorldEvent,
@@ -49,6 +52,12 @@ export type Request =
 	  }
 	| { kind: "create"; name: string; height: number }
 	| { kind: "act"; char: CharRef; command: CharacterCommand }
+	| {
+			kind: "interact";
+			char: CharRef;
+			interaction: Interaction;
+	  }
+	| { kind: "position"; char: CharRef }
 	| { kind: "speed"; speed: number }
 	| { kind: "pause" }
 	| { kind: "resume" }
@@ -84,7 +93,7 @@ export type EventView = {
 	readonly seq: number;
 	readonly clock: Clock;
 	readonly event: WorldEvent;
-	// Name of the item or stat it is about.
+	// Name of the item, stat or person it is about.
 	readonly subject: string | null;
 };
 
@@ -115,6 +124,12 @@ export type Response =
 			missed: number;
 	  }
 	| { kind: "created"; character: CharacterView }
+	| {
+			kind: "position";
+			character: CharacterView;
+			position: Point;
+			people: readonly NearPerson[];
+	  }
 	| {
 			kind: "acted";
 			character: CharacterView;

@@ -17,8 +17,11 @@ import {
 	CAUSE_LABELS,
 	dayTimeText,
 	effectsText,
+	lengthText,
 	PART_LABELS,
 	padName,
+	pointText,
+	type Response,
 	sleepWindowText,
 } from "@city/protocol";
 import { barText } from "./bar.ts";
@@ -150,6 +153,25 @@ export function characterLines(
 		stateText(character),
 	]);
 	return alignColumns(rows, "   ");
+}
+
+export function positionLines({
+	character,
+	position,
+	people,
+}: Extract<Response, { kind: "position" }>): readonly string[] {
+	const rows = people.map((person) => [
+		`${person.id}`,
+		person.name,
+		pointText(person.position),
+		lengthText(person.distance),
+		person.inReach.join(", ") || "-",
+	]);
+	const header = ["ID", "NAME", "POSITION", "DISTANCE", "IN REACH"];
+	return [
+		`${character.name}, ${stateText(character)}, at ${pointText(position)}`,
+		...alignColumns([header, ...rows], "  "),
+	];
 }
 
 export function itemLines(items: readonly ItemView[]): readonly string[] {

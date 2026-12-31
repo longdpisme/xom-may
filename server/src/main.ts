@@ -29,6 +29,9 @@ async function open(): Promise<StartResult> {
 				thresholds: data("thresholds.csv"),
 			},
 			ratings: { ratings: data("ratings.csv") },
+			interactions: {
+				interactions: data("interactions.csv"),
+			},
 			save: SAVE || root("city.db"),
 			events: EVENTS || root("data/events.log"),
 		},

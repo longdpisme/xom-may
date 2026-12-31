@@ -15,6 +15,7 @@ import {
 	characterLines,
 	injuryListLines,
 	itemLines,
+	positionLines,
 	statLines,
 } from "./text/views.ts";
 import type { Screen } from "./watch/screen.ts";
@@ -83,6 +84,24 @@ async function perform(action: Action, context: Context): Promise<Outcome> {
 					kind: "act",
 					char: action.char ?? selected(context),
 					command: action.command,
+				},
+				context,
+				action.char === null,
+			);
+		case "interact":
+			return ask(
+				{
+					...action,
+					char: action.char ?? selected(context),
+				},
+				context,
+				action.char === null,
+			);
+		case "position":
+			return ask(
+				{
+					kind: "position",
+					char: action.char ?? selected(context),
 				},
 				context,
 				action.char === null,
@@ -239,6 +258,8 @@ function responseLines(response: Success, context: Context): readonly string[] {
 				clockText(response.clock),
 				...response.bodies.flatMap(bodyLines),
 			];
+		case "position":
+			return positionLines(response);
 		case "events":
 			return response.events.length > 0
 				? response.events.map(eventLine)

@@ -76,7 +76,7 @@ Mở rộng bộ máy sức khỏe của [game-core.md](game-core.md). Nhịp ti
 | Dưới 60 | Xỉu | |
 | Dưới 50 | Chết | |
 
-- Chưa có gì trong game gây thương tích. Có lệnh để thử: `game char injure <part> <bleed>`, số nguyên từ 1 đến 20 điểm mỗi phút, mỗi người tối đa 10 vết.
+- Trong game, vết thương do đánh nhau, xem [interactions.md](interactions.md). Có lệnh để thử: `game char injure <part> <bleed>`, số nguyên từ 1 đến 20 điểm mỗi phút, mỗi người tối đa 10 vết.
 
 **Xỉu và chết**
 
@@ -94,7 +94,7 @@ Mở rộng bộ máy sức khỏe của [game-core.md](game-core.md). Nhịp ti
 - Mốc xỉu luôn cao hơn mốc chết, nên chỉ số giảm dần thì xỉu trước rồi mới chết. Đúng nhiều dòng thì lấy dòng trên.
 - Đói không cần đồng hồ riêng: cơ thể đốt mỡ trước, hết mỡ mới đốt cơ. Người béo nhịn đói được lâu hơn. Người mới tạo bỏ ăn thì xỉu vì đói sau khoảng 9 giờ thật: no 80 hết sau 320 phút, mỡ 12 sau 120 phút, cơ từ 28 xuống dưới 18 sau 81 phút, tổng 521 phút. Khát thì tới trước nhiều.
 - Đang xỉu: mọi chỉ số vẫn chạy như lúc đứng, đồ ăn vẫn ngấm. Đứng yên, không làm được gì, trừ người khác cứu và băng cho.
-- Cứu: lệnh `game char revive --char <id>`. Mọi vết đang hở được băng lại, rồi máu, no, khát mỗi thứ tăng đúng 10 điểm mỗi phút cho tới khi máu từ 65, no và khát từ 10 thì cứu xong. Say, đau bụng, tim nhanh thì phải hết đã, xem [health.md#in-scope](health.md#in-scope). Trong lúc đó vết thương không làm mất máu. Cứu hai lần thì báo lỗi.
+- Cứu: lệnh `game char interact revive <id>`, người cứu đứng gần, xem [interactions.md](interactions.md). Mọi vết đang hở được băng lại, rồi máu, no, khát mỗi thứ tăng đúng 10 điểm mỗi phút cho tới khi máu từ 65, no và khát từ 10 thì cứu xong. Say, đau bụng, tim nhanh thì phải hết đã, xem [health.md#in-scope](health.md#in-scope). Trong lúc đó vết thương không làm mất máu. Cứu hai lần thì báo lỗi.
 - Tỉnh khi không còn nguyên nhân nào ở trên, và không còn đang được cứu. Tỉnh thì đứng dậy. Không ai cứu mà máu tự hồi tới 60 thì cũng tỉnh. Được cứu thì tỉnh ở máu 65, để không xỉu lại ngay.
 - Chết: mọi thứ đứng yên 1 phút, rồi tự hồi sinh ở bệnh viện. Mọi lệnh cho nhân vật đều báo lỗi, trừ các lệnh để thử.
 - Hồi sinh: no, khát, sức 50, hơi 100, máu 100, độ sạch 100, nhịp tim 70, thân nhiệt 37, hết rượu, hết độc, hết vết thương, hết đồ đang ngấm, đang đứng. Mỡ, cơ, khung giờ ngủ giữ nguyên.
@@ -173,10 +173,9 @@ stateDiagram-v2
 
 ### Out of scope
 
-- Thứ gây thương tích, như té ngã, xe, đánh nhau. Tác dụng riêng của từng chỗ bị thương.
+- Thứ gây thương tích, như té ngã, xe. Tác dụng riêng của từng chỗ bị thương.
 - Bệnh viện, viện phí, mất đồ, phòng gym, tiền tập: feature thành phố.
 - Tự ngủ gục khi hết sức.
-- Người cứu phải đứng gần: cần nơi chốn, làm ở feature thành phố. Bản này ai cũng cứu được.
 - Thoát game thì cơ thể đứng yên: cần có đăng nhập, làm ở feature thành phố và server.
 - Tâm trạng, thuốc, và các chỉ số khác trong mục [foundation.md#later](foundation.md#later).
 - Giới tính, tuổi.

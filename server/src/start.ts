@@ -5,6 +5,7 @@ import { close, listen, parseRequest, serve } from "./http/index.ts";
 import {
 	type DataPaths,
 	eventFile,
+	loadInteractions,
 	loadItems,
 	loadRatings,
 	loadSettings,
@@ -48,6 +49,10 @@ export async function start(options: StartOptions): Promise<StartResult> {
 	if (ratings.kind === "error") {
 		return ratings;
 	}
+	const interactions = loadInteractions(paths.interactions);
+	if (interactions.kind === "error") {
+		return interactions;
+	}
 	// Port first, save second: a second world on the same port
 	// must not touch the save.
 	const listening = await listen(options.port);
@@ -59,24 +64,14 @@ export async function start(options: StartOptions): Promise<StartResult> {
 		items: items.value,
 		stats: stats.value,
 		ratings: ratings.value,
+		interactions: interactions.value,
 	});
 	if (save.kind === "error") {
 		await close(server);
 		return save;
 	}
-	const {
-		items: savedItems,
-		stats: savedStats,
-		ratings: savedRatings,
-		world,
-		store,
-	} = save.value;
-	const rules = {
-		items: savedItems,
-		stats: savedStats,
-		ratings: savedRatings,
-		settings: settings.value,
-	};
+	const { world, store } = save.value;
+	const rules = { ...save.value, settings: settings.value };
 	print(`World running on port ${port}. Press Ctrl+C to stop.`);
 	print(clockText(clock(world, settings.value.clock)));
 	const game = run(openGame(rules, world), {

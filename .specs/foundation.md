@@ -20,7 +20,7 @@ Luật chơi nằm trong Game Core, tách hẳn khỏi giao diện.
   - Đồng hồ sinh học: mỗi nhân vật có nhịp ngày đêm riêng, là phần nặng nhất của feature này.
     - Đến giờ ngủ của mình mà còn thức thì sức giảm nhanh hơn. Ngủ đúng giờ thì hồi nhanh hơn ngủ lệch giờ.
     - Nhịp dời dần theo giờ ngủ, thức thật của nhân vật, không đổi ngay trong một ngày. Tính theo giờ trong game.
-- Thành phố: làm sau cơ thể. Nơi chốn, túi đồ, và luật khi thoát game:
+- Thành phố: làm sau cơ thể. Nơi chốn, túi đồ, và luật khi thoát game. Vị trí và tương tác giữa hai người đã có, xem [interactions.md](interactions.md):
   - Sáu nơi: nhà, đường phố, chợ, ao cá, phòng gym, cổng bệnh viện. Đường phố thông với năm nơi kia. Nhà là nơi chung.
   - Thoát game thì cơ thể đứng yên, trừ sức vẫn hồi nếu thoát lúc đang ngủ ở nhà. Đồng hồ game vẫn chạy.
   - Ngủ chỉ được ở nhà. Mỗi người có túi đồ, ăn uống thì bớt đồ trong túi. Chợ có quầy phát đồ ăn miễn phí.
@@ -38,7 +38,7 @@ Mỗi phần là một feature, có spec và PR riêng.
 - Chợ mua bán giữa người chơi: bản sau.
 - Tài khoản, mật khẩu. Bản đầu vào chơi bằng biệt danh.
 - Đưa app lên App Store, Google Play. Bản đầu cài thử trực tiếp.
-- Bắn súng, đánh nhau, vũ khí.
+- Bắn súng, vũ khí.
 - Nạp tiền.
 - Chơi offline.
 - Nhiều thế giới, chọn máy chủ hay chọn kênh.
@@ -65,7 +65,7 @@ Mỗi phần là một feature, có spec và PR riêng.
 - Đồng hồ trong game nhanh hơn ngoài đời: một ngày trong game dài 48 phút thật, chỉnh được trong file cài đặt. Dùng để hiện ngày đêm và cho các tính năng theo ngày đêm. Chung cho mọi người, vẫn chạy khi có người thoát, người chơi không tua được.
 - Thoát kiểu nào nhân vật cũng xỉu tại chỗ và bị lục đồ được, trừ khi đang ngủ ở nhà. Chi tiết ở [In scope](#in-scope).
 - Mọi chỉ số chạy theo một tick chung của thế giới, mặc định mỗi giây thật 5 tick, không chạy theo đồng hồ game. Số tick mỗi giây chỉnh được mà không làm chỉ số nhanh hơn. Người làm game có lệnh để thử: chỉnh tốc độ, dừng, nhảy qua một đoạn thời gian. Người chơi không có. Không chỉ số nào có đồng hồ riêng.
-- Mọi chỉ số do một bộ máy sức khỏe riêng trong Game Core giữ, tăng giảm dần, không bị đặt thẳng thành một mức. Ngoại lệ: lúc tạo nhân vật, lúc hồi sinh, và lệnh để thử của người làm game. Phần khác chỉ báo nhân vật đang làm gì, ăn uống gì, bị thương hay được cứu, và giờ trong game.
+- Mọi chỉ số do một bộ máy sức khỏe riêng trong Game Core giữ, tăng giảm dần, không bị đặt thẳng thành một mức. Ngoại lệ: lúc tạo nhân vật, lúc hồi sinh, hơi trả ngay cho một tương tác, và lệnh để thử của người làm game. Phần khác chỉ báo nhân vật đang làm gì, ăn uống gì, bị thương hay được cứu, và giờ trong game.
 - Mọi chỉ số, kể cả hơi, mỡ và cơ, đều có thanh cho người chơi thấy mức hiện tại và đang tăng hay giảm.
 - Game Core không biết giao diện hay DB nào đang dùng. Đổi giao diện không sửa luật chơi. Đọc ghi file, DB, mạng là việc của server.
 - Một trạng thái của Game Core là trọn một thế giới, không dùng chung gì với bên ngoài. Sau này thêm thế giới là thêm trạng thái, không sửa luật chơi.

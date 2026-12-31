@@ -1,9 +1,14 @@
-import { copyFileSync, mkdtempSync, writeFileSync } from "node:fs";
+import {
+	copyFileSync,
+	mkdtempSync,
+	readFileSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
-import { onTestFinished } from "vitest";
+import { expect, onTestFinished } from "vitest";
 import { type Output, runCli, type WatchOptions } from "../cli/test/harness.ts";
 import { type Paths, type StartResult, start } from "../server/src/index.ts";
 
@@ -39,6 +44,9 @@ export function makeFolder(settings = SETTINGS) {
 			thresholds: join(dir, "thresholds.csv"),
 		},
 		ratings: { ratings: join(dir, "ratings.csv") },
+		interactions: {
+			interactions: join(dir, "interactions.csv"),
+		},
 		save: join(dir, "city.db"),
 		events: join(dir, "events.log"),
 		selection: join(dir, "game-cli.json"),
@@ -48,9 +56,19 @@ export function makeFolder(settings = SETTINGS) {
 	copyFileSync(`${DATA}/consumables.csv`, folder.items.consumables);
 	copyFileSync(`${DATA}/item_effects.csv`, folder.items.item_effects);
 	copyFileSync(`${DATA}/ratings.csv`, folder.ratings.ratings);
+	copyFileSync(
+		`${DATA}/interactions.csv`,
+		folder.interactions.interactions,
+	);
 	copyFileSync(`${DATA}/stats.csv`, folder.stats.stats);
 	copyFileSync(`${DATA}/thresholds.csv`, folder.stats.thresholds);
 	return folder;
+}
+
+export function editFile(path: string, from: string, to: string): void {
+	const text = readFileSync(path, "utf8");
+	expect(text).toContain(from);
+	writeFileSync(path, text.replace(from, to));
 }
 
 export type Tables = Readonly<Record<string, readonly unknown[]>>;
@@ -60,6 +78,7 @@ const TABLES = [
 	"consumables",
 	"item_effects",
 	"ratings",
+	"interactions",
 	"meal_effects",
 	"stats",
 	"thresholds",

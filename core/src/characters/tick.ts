@@ -16,6 +16,7 @@ import {
 	step,
 } from "../health/index.ts";
 import { unreachable } from "../shared/index.ts";
+import { ORIGIN } from "../space/index.ts";
 import type { Character } from "./character.ts";
 import type { EventBody } from "./events.ts";
 
@@ -53,6 +54,7 @@ function waitForRespawn(
 		: {
 				character: {
 					...character,
+					position: ORIGIN,
 					activity: "stand",
 					life,
 					body: respawnBody(

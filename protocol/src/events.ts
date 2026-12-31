@@ -8,6 +8,7 @@ import {
 	CAUSE_LABELS,
 	dayTimeText,
 	PART_LABELS,
+	pointText,
 	sleepWindowText,
 } from "./labels.ts";
 import type { EventView } from "./messages.ts";
@@ -29,6 +30,12 @@ export function eventText(body: EventBody, subject: string | null): string {
 			return `finished digesting ${subject ?? body.item}`;
 		case "activity":
 			return activityText(body.from, body.to);
+		case "placed":
+			return `placed at ${pointText(body.at)}`;
+		case "did":
+			return `did ${body.interaction} on ${subject ?? body.to}`;
+		case "got":
+			return `got ${body.interaction} from ${subject ?? body.from}`;
 		case "out-of-stamina":
 			return body.to === "walk"
 				? "out of stamina, slowed to a walk"

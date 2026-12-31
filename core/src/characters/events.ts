@@ -8,6 +8,14 @@ import type {
 	Physique,
 	StatCode,
 } from "../health/index.ts";
+import type { Point } from "../space/index.ts";
+import type { Character } from "./character.ts";
+
+// A changed character, and what to tell about it.
+export type Done = {
+	readonly character: Character;
+	readonly events: readonly EventBody[];
+};
 
 // What happened to one character.
 export type EventBody =
@@ -15,6 +23,9 @@ export type EventBody =
 	| { kind: "used"; item: string; effects: readonly EffectView[] }
 	| { kind: "digested"; item: string }
 	| { kind: "activity"; from: Activity; to: Activity }
+	| { kind: "placed"; at: Point }
+	| { kind: "did"; interaction: string; to: number }
+	| { kind: "got"; interaction: string; from: number }
 	| { kind: "out-of-stamina"; to: "walk" | "stand" }
 	| { kind: "too-weak" }
 	| { kind: "too-tired" }

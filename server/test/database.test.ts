@@ -11,7 +11,11 @@ import {
 	type World,
 } from "@city/core";
 import { expect, test } from "vitest";
-import { loadRatings, loadStats } from "../src/storage/data-files.ts";
+import {
+	loadInteractions,
+	loadRatings,
+	loadStats,
+} from "../src/storage/data-files.ts";
 import { openSave, type SaveFile } from "../src/storage/database.ts";
 import { MIGRATIONS } from "../src/storage/migrations.ts";
 
@@ -56,10 +60,18 @@ if (ratings.kind === "error") {
 	throw new Error(ratings.message);
 }
 const RATINGS = ratings.value;
+const interactions = loadInteractions({
+	interactions: join(DATA, "interactions.csv"),
+});
+if (interactions.kind === "error") {
+	throw new Error(interactions.message);
+}
+const INTERACTIONS = interactions.value;
 const RULES = {
 	items: PHO,
 	stats: STATS,
 	ratings: RATINGS,
+	interactions: INTERACTIONS,
 	settings: settings.value,
 };
 
@@ -70,7 +82,12 @@ function open(
 ): SaveFile {
 	const result = openSave(
 		path,
-		{ items, stats: STATS, ratings: RATINGS },
+		{
+			items,
+			stats: STATS,
+			ratings: RATINGS,
+			interactions: INTERACTIONS,
+		},
 		migrations,
 	);
 	if (result.kind === "error") {
@@ -91,9 +108,14 @@ function worldOf(...names: readonly string[]): World {
 		}
 		const id = made.world.characters.at(-1)?.id ?? 0;
 		const ate = apply(made.world, RULES, {
-			kind: "character",
+			kind: "interact",
 			id,
-			command: { kind: "use", item: "pho" },
+			interaction: {
+				code: "use",
+				target: null,
+				item: "pho",
+				part: null,
+			},
 		});
 		return ate.kind === "ok" ? ate.world : made.world;
 	}, createWorld());
@@ -113,8 +135,12 @@ test("loading items that fail halfway keeps the whole old list", () => {
 		},
 	];
 	expect(
-		openSave(path, { items: half, stats: STATS, ratings: RATINGS })
-			.kind,
+		openSave(path, {
+			items: half,
+			stats: STATS,
+			ratings: RATINGS,
+			interactions: INTERACTIONS,
+		}).kind,
 	).toBe("error");
 	expect(readFileSync(path)).toEqual(before);
 	const again = open(path);
@@ -149,7 +175,12 @@ test("an older file is upgraded and keeps its world; the newer one is then refus
 
 	const before = readFileSync(path);
 	expect(
-		openSave(path, { items: PHO, stats: STATS, ratings: RATINGS }),
+		openSave(path, {
+			items: PHO,
+			stats: STATS,
+			ratings: RATINGS,
+			interactions: INTERACTIONS,
+		}),
 	).toEqual({
 		kind: "error",
 		message: expect.stringMatching(
@@ -165,10 +196,16 @@ test("a failed upgrade leaves the old version whole", () => {
 	const before = readFileSync(path);
 	const bad = "CREATE TABLE extra (id INTEGER) STRICT; SELECT nothing;";
 	expect(
-		openSave(path, { items: PHO, stats: STATS, ratings: RATINGS }, [
-			...MIGRATIONS,
-			bad,
-		]).kind,
+		openSave(
+			path,
+			{
+				items: PHO,
+				stats: STATS,
+				ratings: RATINGS,
+				interactions: INTERACTIONS,
+			},
+			[...MIGRATIONS, bad],
+		).kind,
 	).toBe("error");
 	expect(readFileSync(path)).toEqual(before);
 	open(path).close();
@@ -196,6 +233,7 @@ test("a file of version 1 opens: old stats and meals kept, the rest like new", (
 				id: 1,
 				name: "Na",
 				height: 165,
+				position: { x: 0, y: 0 },
 				activity: "sleep",
 				life: { kind: "alive" },
 				body: {

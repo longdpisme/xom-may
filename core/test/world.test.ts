@@ -15,6 +15,7 @@ import {
 	character,
 	create,
 	createError,
+	type Doing,
 	eat,
 	errorOf,
 	food,
@@ -23,6 +24,7 @@ import {
 	move,
 	points,
 	RULES,
+	run,
 	set,
 	settings,
 	wait,
@@ -220,7 +222,7 @@ test("a later character starts its own countdown", () => {
 	expect([bar(later, 1), bar(later, 2)]).toEqual([79, 80]);
 });
 
-const COMMANDS: Readonly<Record<string, CharacterCommand>> = {
+const COMMANDS: Readonly<Record<string, Doing>> = {
 	train: move("train"),
 	bandage: { kind: "bandage", injury: 1 },
 	revive: { kind: "revive" },
@@ -267,11 +269,7 @@ test.each([
 	const start = act(fresh, COMMANDS[from] ?? move("stand"));
 	const outcomes = Object.entries(COMMANDS).map(([name, command]) => {
 		const before = structuredClone(start);
-		const result = apply(start, RULES, {
-			kind: "character",
-			id: 1,
-			command,
-		});
+		const result = run(start, command);
 		expect(start).toEqual(before);
 		const outcome =
 			result.kind === "ok"

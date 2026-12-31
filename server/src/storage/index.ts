@@ -1,6 +1,7 @@
 export { loadSettings } from "./config.ts";
 export {
 	type DataPaths,
+	loadInteractions,
 	loadItems,
 	loadRatings,
 	loadStats,

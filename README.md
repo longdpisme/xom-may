@@ -13,7 +13,8 @@ Game online 2D, nhìn từ trên xuống, giả lập đời sống trong một 
 | Bảng chỉ số, luật sức | [stats.md](.specs/stats.md) | Xong, thử bằng lệnh `game` |
 | Cơ thể: vóc dáng, tập gym, giờ ngủ, máu, xỉu, chết | [body.md](.specs/body.md) | Xong, thử bằng lệnh `game` |
 | Sức khỏe: nhịp tim, thân nhiệt, rượu, độc, chỉ số thẻ | [health.md](.specs/health.md) | Xong, thử bằng lệnh `game` |
-| Thành phố: nơi chốn, túi đồ, xỉu, bệnh viện | Chưa có | Làm sau cơ thể |
+| Thành phố: vị trí, tương tác giữa hai người | [interactions.md](.specs/interactions.md) | Xong, thử bằng lệnh `game` |
+| Thành phố: nơi chốn, túi đồ, thoát game, xe cấp cứu | Chưa có | Làm tiếp |
 | Server cho nhiều người | Chưa có | Làm sau thành phố |
 | Client Godot: app điện thoại | Chưa có | Làm sau server |
 | Mini game | Chưa có | Làm sau client |
@@ -100,6 +101,10 @@ Luật chung cho mọi file CSV:
 [thresholds.csv](data/thresholds.csv), các mốc, như dưới bao nhiêu máu thì xỉu: `stat` là mã chỉ số, `code` là tên mốc, `points` là số điểm. Ý nghĩa từng mốc ở [stats.md#in-scope](.specs/stats.md#in-scope). Xem số đang dùng: `game stat list`.
 
 [ratings.csv](data/ratings.csv), tốc độ, sức mạnh, sức bền tính từ cơ thể ra sao: gốc, mỗi kg cơ, mỗi % mỡ, mỗi cm cao, và mất bao nhiêu phần trăm khi đói, mệt, choáng, say, đau bụng. Ý nghĩa từng cột ở [health.md#in-scope](.specs/health.md#in-scope).
+
+## Tương tác
+
+[interactions.csv](data/interactions.csv): mỗi dòng là một việc làm với người khác, trong tầm bao nhiêu mét, tốn bao nhiêu hơi, tác dụng gì. Muốn có "đá" hay "ôm" thì thêm một dòng, không sửa code. Các tác dụng có sẵn ở [interactions.md#in-scope](.specs/interactions.md#in-scope).
 
 ## Đọc gì trước
 

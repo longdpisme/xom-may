@@ -2,7 +2,6 @@ import { describe, expect, test } from "vitest";
 import {
 	advance,
 	apply,
-	type CharacterCommand,
 	conditions,
 	createWorld,
 	currentGauges,
@@ -19,6 +18,7 @@ import {
 	act,
 	character,
 	create,
+	type Doing,
 	eat,
 	errorOf,
 	fresh,
@@ -26,6 +26,7 @@ import {
 	move,
 	points,
 	RULES,
+	run,
 	set,
 	wait,
 } from "./harness.ts";
@@ -109,8 +110,8 @@ describe("tuned numbers", () => {
 		...RULES,
 		stats: statsFrom(rows),
 	});
-	const run = (world: World, rules: Rules, command: CharacterCommand) =>
-		apply(world, rules, { kind: "character", id: 1, command });
+	const runWith = (world: World, rules: Rules, doing: Doing) =>
+		run(world, doing, 1, rules);
 
 	test("start, rate and threshold follow the table", () => {
 		const slow = rulesFrom(
@@ -141,13 +142,13 @@ describe("tuned numbers", () => {
 		const rules = rulesFrom(
 			edit("stats", "satiety", { min: "10", max: "200" }),
 		);
-		const ate = run(
+		const ate = runWith(
 			set(fresh, { satiety: 100 }),
 			rules,
 			eat("pho"),
 		);
 		expect(ate.kind).toBe("ok");
-		const low = run(fresh, rules, {
+		const low = runWith(fresh, rules, {
 			kind: "set",
 			stat: "satiety",
 			points: 9,
@@ -172,7 +173,7 @@ describe("tuned numbers", () => {
 		expect(conditions(character(world).body, rules.stats)).toEqual([
 			"exhausted",
 		]);
-		expect(run(world, rules, move("run"))).toMatchObject({
+		expect(runWith(world, rules, move("run"))).toMatchObject({
 			error: { kind: "too-tired" },
 		});
 	});
@@ -200,7 +201,7 @@ describe("tuned numbers", () => {
 		);
 		expect(shown.map(({ stat }) => stat)).not.toContain("blood");
 		expect(
-			run(world, rules, {
+			runWith(world, rules, {
 				kind: "set",
 				stat: "blood",
 				points: 50,
@@ -246,7 +247,7 @@ describe("tuned numbers", () => {
 		const rules = rulesFrom(
 			edit("stats", "satiety", { enabled: "no" }),
 		);
-		expect(run(fresh, rules, eat("pho"))).toMatchObject({
+		expect(runWith(fresh, rules, eat("pho"))).toMatchObject({
 			error: { kind: "full" },
 		});
 	});

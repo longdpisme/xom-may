@@ -28,6 +28,8 @@ export function ruleText(rule: ConfigRule): string {
 			return `has no line for ${rule.rows.join(", ")}`;
 		case "duplicate-code":
 			return "code is already used by an earlier line";
+		case "empty":
+			return "must be empty for this effect";
 		case "no-effect":
 			return "item has no effect, add its code to item_effects.csv";
 		case "not-zero":

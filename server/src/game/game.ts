@@ -3,7 +3,6 @@ import {
 	apply,
 	bmiOf,
 	type Character,
-	type CharacterCommand,
 	type Command,
 	clock,
 	conditions,
@@ -14,6 +13,7 @@ import {
 	fatPercentOf,
 	isIntegerBetween,
 	MAX_SPEED,
+	peopleAround,
 	physique,
 	type Rules,
 	ratingsOf,
@@ -143,7 +143,19 @@ export function handle(game: Game, request: Request): Handled {
 		case "create":
 			return create(game, request);
 		case "act":
-			return act(game, request.char, request.command);
+			return act(game, request.char, (id) => ({
+				kind: "character",
+				id,
+				command: request.command,
+			}));
+		case "interact":
+			return act(game, request.char, (id) => ({
+				kind: "interact",
+				id,
+				interaction: request.interaction,
+			}));
+		case "position":
+			return reply(game, viewPosition(game, request.char));
 		case "speed":
 			return setSpeed(game, request.speed);
 		case "pause":
@@ -171,6 +183,24 @@ function viewBodies(game: Game, chars: readonly CharRef[]): Response {
 		clock: clock(game.world, game.rules.settings.clock),
 		tickRate: game.rules.settings.tickRate,
 		bodies,
+	};
+}
+
+function viewPosition(game: Game, char: CharRef): Response {
+	const found = findCharacter(game, char);
+	if (found.kind === "error") {
+		return found;
+	}
+	const { character } = found;
+	return {
+		kind: "position",
+		character: toCharacterView(character, game.rules),
+		position: character.position,
+		people: peopleAround(
+			game.world,
+			character,
+			game.rules.interactions,
+		),
 	};
 }
 
@@ -245,14 +275,17 @@ function create(
 			};
 }
 
-function act(game: Game, char: CharRef, command: CharacterCommand): Handled {
+function act(
+	game: Game,
+	char: CharRef,
+	commandFor: (id: number) => Command,
+): Handled {
 	const found = findCharacter(game, char);
 	if (found.kind === "error") {
 		return { game, fresh: [], response: found };
 	}
 	const { id } = found.character;
-	const full: Command = { kind: "character", id, command };
-	const result = apply(game.world, game.rules, full);
+	const result = apply(game.world, game.rules, commandFor(id));
 	if (result.kind === "error") {
 		return refuse(game, result.error);
 	}
@@ -323,6 +356,7 @@ function commit(
 	const { history, fresh } = record(
 		game.history,
 		next.events,
+		next.world,
 		game.rules,
 	);
 	return { game: { ...game, world: next.world, history }, fresh };

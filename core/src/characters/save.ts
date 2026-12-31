@@ -7,6 +7,7 @@ import {
 	type Stats,
 } from "../health/index.ts";
 import { isIntegerBetween, isOneOf, isRecord } from "../shared/index.ts";
+import { isOnPlane, type Point } from "../space/index.ts";
 import { type Character, MAX_HEIGHT, MIN_HEIGHT } from "./character.ts";
 import { parseName } from "./names.ts";
 import { decodeBody } from "./save-body.ts";
@@ -27,17 +28,27 @@ export function decodeCharacter(
 	const parsedName = typeof name === "string" ? parseName(name) : null;
 	const life = decodeLife(data.life, time);
 	const body = decodeBody(data.body, stats);
+	const position = decodePoint(data.position);
 	if (
 		parsedName?.kind !== "ok" ||
 		!isIntegerBetween(height, MIN_HEIGHT, MAX_HEIGHT) ||
 		!isOneOf(ACTIVITIES, activity) ||
 		life === null ||
 		body === null ||
+		position === null ||
 		!agree(activity, life, body.rhythm.asleepAt)
 	) {
 		return null;
 	}
-	return { id, name: parsedName.name, height, activity, life, body };
+	return {
+		id,
+		name: parsedName.name,
+		height,
+		position,
+		activity,
+		life,
+		body,
+	};
 }
 
 // Asleep without a start is fine: saves of the first version lack it.
@@ -50,6 +61,19 @@ function agree(
 		(life.kind === "alive" || activity === "stand") &&
 		(asleepAt === null || activity === "sleep")
 	);
+}
+
+function decodePoint(data: unknown): Point | null {
+	return isRecord(data) &&
+		isWhole(data.x) &&
+		isWhole(data.y) &&
+		isOnPlane({ x: data.x, y: data.y })
+		? { x: data.x, y: data.y }
+		: null;
+}
+
+function isWhole(value: unknown): value is number {
+	return Number.isSafeInteger(value);
 }
 
 function decodeLife(data: unknown, time: number): Life | null {

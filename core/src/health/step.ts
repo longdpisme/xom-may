@@ -117,6 +117,24 @@ export function setStat(
 	return { body: next, emptied: emptiedStats(body, next, stats) };
 }
 
+// One effort, like a punch. null: not enough stamina for it.
+export function exert(
+	body: Body,
+	points: number,
+	stats: Stats,
+): SetStatResult | null {
+	const { enabled, min } = stats.stamina;
+	if (!enabled) {
+		return { body, emptied: [] };
+	}
+	const stamina = body.stamina - toParts(points);
+	if (stamina < toParts(min)) {
+		return null;
+	}
+	const next = { ...body, stamina };
+	return { body: next, emptied: emptiedStats(body, next, stats) };
+}
+
 function emptiedStats(
 	before: Body,
 	after: Body,

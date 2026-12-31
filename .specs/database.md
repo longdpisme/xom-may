@@ -113,6 +113,7 @@ server/src/storage/world-table.ts   Ghi và đọc thế giới trong DB.
 server/src/storage/csv.ts           Đọc một file CSV, kiểm dòng tiêu đề.
 server/src/storage/stat-table.ts    Nạp và đọc chỉ số trong DB.
 server/src/storage/rating-table.ts  Nạp và đọc chỉ số thẻ trong DB.
+server/src/storage/interaction-table.ts  Nạp và đọc tương tác trong DB.
 server/src/storage/data-files.ts    Đọc các file CSV, đổi lỗi ra tên file và số dòng.
 core/src/items/parse.ts             Kiểm món, ghép tính năng. Không biết CSV hay DB.
 core/src/world/save.ts              Kiểm dữ liệu đọc lên có thành thế giới hợp lệ không, từng nhân vật do `characters` kiểm. Không còn JSON.
@@ -163,6 +164,7 @@ erDiagram
   characters ||--o{ meals : "đang ngấm"
 ```
 
+- Bảng `interactions`, và vị trí của nhân vật: [interactions.md#approach](interactions.md#approach).
 - Tác động của món, của món đang ngấm, và chỉ số thẻ: bảng `item_effects`, `meal_effects`, `ratings` ở [health.md#approach](health.md#approach).
 - Chỉ số, trạng thái sống, giờ ngủ và vết thương của nhân vật: các cột và bảng ở [body.md#approach](body.md#approach) và [stats.md#approach](stats.md#approach).
 - Bảng nào cũng `STRICT`: sai kiểu là SQLite từ chối. Mọi cột `NOT NULL`, trừ các cột ghi "trống" ở [body.md#approach](body.md#approach) và [stats.md#approach](stats.md#approach).

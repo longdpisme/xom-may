@@ -371,4 +371,19 @@ export const MIGRATIONS: readonly string[] = [
 
 	DROP TABLE new_codes;
 	`,
+	// Where people are, and what they can do to each other.
+	`
+	CREATE TABLE interactions (
+		code TEXT NOT NULL PRIMARY KEY,
+		position INTEGER NOT NULL,
+		name TEXT NOT NULL,
+		range_m REAL NOT NULL,
+		stamina_cost INTEGER NOT NULL,
+		effect TEXT NOT NULL,
+		amount REAL
+	) STRICT;
+
+	ALTER TABLE characters ADD COLUMN x INTEGER NOT NULL DEFAULT 0;
+	ALTER TABLE characters ADD COLUMN y INTEGER NOT NULL DEFAULT 0;
+	`,
 ];

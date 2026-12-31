@@ -124,7 +124,7 @@ Mở rộng [body.md](body.md). Chỉ số là gì, chỉnh ở đâu: [stats.md
 
 - Các phần mất cộng lại, tối đa 80%.
 - Hệ số vóc dáng từ -10 đến 10. Phần mất từ 0 đến 100.
-- Bản này chỉ số thẻ chỉ để xem. Sau này đi nhanh hay chậm, vác được bao nhiêu thì đọc từ đây.
+- `strength` quyết định đánh đau cỡ nào, xem [interactions.md](interactions.md). Hai số kia bản này chỉ để xem, sau này đi nhanh hay chậm thì đọc từ đây.
 - Hai số nữa cũng tính ra lúc xem: phần trăm mỡ cơ thể là mỡ chia cân nặng, BMI là cân nặng chia bình phương chiều cao tính bằng mét.
 
 **Từ trên terminal**

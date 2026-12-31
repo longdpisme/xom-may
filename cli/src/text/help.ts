@@ -33,7 +33,22 @@ const ENTRIES: readonly Entry[] = [
 	["char", "game char sleep | wake", "Sleep, wake up"],
 	["char", "game char injuries", "List injuries with their numbers"],
 	["char", "game char bandage <n>", "Bandage injury n"],
-	["char", "game char revive", "Revive an unconscious character"],
+	[
+		"char",
+		"game char position",
+		"Show the position, how far everybody is and what is in reach",
+	],
+	[
+		"char",
+		"game char position <x> <y>",
+		"Dev: put the character there at once, in meters",
+	],
+	[
+		"char",
+		"game char interact <code> <id> [--item <item>] [--part <part>]",
+		"Do one of data/interactions.csv to someone close by",
+	],
+	["char", "game char revive", "Dev: revive with nobody near"],
 	[
 		"char",
 		"game char injure <part> <bleed>",

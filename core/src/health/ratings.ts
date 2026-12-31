@@ -77,6 +77,18 @@ export function ratingsOf(
 	});
 }
 
+// One rating. 0 when the table lacks it.
+export function pointsOf(
+	code: RatingCode,
+	body: Body,
+	height: number,
+	stats: Stats,
+	ratings: readonly Rating[],
+): number {
+	const rating = ratings.filter((entry) => entry.code === code);
+	return ratingsOf(body, height, stats, rating)[0]?.points ?? 0;
+}
+
 function activeLosses(body: Body, stats: Stats): readonly RatingLoss[] {
 	const active: Readonly<Record<RatingLoss, boolean>> = {
 		hungry: isEmpty(body, stats, "satiety"),

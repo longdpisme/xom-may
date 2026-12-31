@@ -2,6 +2,7 @@ import {
 	BODY_PARTS,
 	type BodyPart,
 	type CharacterCommand,
+	type Interaction,
 	STAT_CODES,
 	type StatCode,
 } from "@city/core";
@@ -35,6 +36,14 @@ const PARSERS: Readonly<Record<Request["kind"], Parser>> = {
 			? { kind: "act", char, command: parsed }
 			: null;
 	},
+	interact: ({ char, interaction }) => {
+		const parsed = parseInteraction(interaction);
+		return isCharRef(char) && parsed !== null
+			? { kind: "interact", char, interaction: parsed }
+			: null;
+	},
+	position: ({ char }) =>
+		isCharRef(char) ? { kind: "position", char } : null,
 	speed: ({ speed }) =>
 		isNumber(speed) ? { kind: "speed", speed } : null,
 	pause: () => ({ kind: "pause" }),
@@ -49,7 +58,6 @@ const COMMAND_PARSERS: Readonly<
 		(fields: Fields) => CharacterCommand | null
 	>
 > = {
-	use: ({ item }) => (isString(item) ? { kind: "use", item } : null),
 	move: ({ to }) =>
 		to === "stand" ||
 		to === "walk" ||
@@ -62,6 +70,8 @@ const COMMAND_PARSERS: Readonly<
 	bandage: ({ injury }) =>
 		isNumber(injury) ? { kind: "bandage", injury } : null,
 	revive: () => ({ kind: "revive" }),
+	place: ({ x, y }) =>
+		isNumber(x) && isNumber(y) ? { kind: "place", x, y } : null,
 	injure: ({ part, bleed }) =>
 		isBodyPart(part) && isNumber(bleed)
 			? { kind: "injure", part, bleed }
@@ -83,6 +93,19 @@ export function parseRequest(text: string): Request | null {
 function parseCharacterCommand(data: unknown): CharacterCommand | null {
 	return isFields(data) && isKeyOf(COMMAND_PARSERS, data.kind)
 		? COMMAND_PARSERS[data.kind](data)
+		: null;
+}
+
+function parseInteraction(data: unknown): Interaction | null {
+	if (!isFields(data)) {
+		return null;
+	}
+	const { code, target, item, part } = data;
+	return isString(code) &&
+		(target === null || isNumber(target)) &&
+		(item === null || isString(item)) &&
+		(part === null || isBodyPart(part))
+		? { code, target, item, part }
 		: null;
 }
 

@@ -4,7 +4,9 @@ export {
 	CAUSE_LABELS,
 	clockText,
 	dayTimeText,
+	lengthText,
 	PART_LABELS,
+	pointText,
 	sleepWindowText,
 	timeText,
 } from "./labels.ts";

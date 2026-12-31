@@ -133,7 +133,10 @@ scripts/             Script build.
 | `game char sleep`, `wake` | Ngủ, dậy |
 | `game char injuries` | Các vết thương kèm số thứ tự |
 | `game char bandage <n>` | Băng vết số `<n>` |
-| `game char revive` | Cứu người đang xỉu |
+| `game char position` | Vị trí, mọi người cách bao xa, tương tác nào tới được |
+| `game char position <x> <y>` | Để thử: đặt nhân vật ở đó ngay, tính bằng mét |
+| `game char interact <code> <id>` | Làm một tương tác trong [interactions.csv](../data/interactions.csv) với người ở gần. `--item <item>` chọn món, `--part <part>` chọn chỗ trên người |
+| `game char revive` | Để thử: cứu mà không cần ai ở gần |
 | `game char injure <part> <bleed>` | Để thử: gây một vết, chảy 1 đến 20 điểm mỗi phút |
 | `game char reset` | Để thử: làm lại nhân vật |
 | `game body` | Cơ thể: giờ, tên, hoạt động, vóc dáng, chiều cao, cân nặng, chỉ số thẻ, mười hai thanh, vết thương |

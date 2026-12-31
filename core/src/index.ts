@@ -43,6 +43,7 @@ export {
 	viewEffects,
 	weightOf,
 } from "./health/index.ts";
+export * from "./interactions/index.ts";
 export * from "./items/index.ts";
 export {
 	type ConfigError,
@@ -54,6 +55,7 @@ export {
 	type TableResult,
 	unreachable,
 } from "./shared/index.ts";
+export * from "./space/index.ts";
 export * from "./stats/index.ts";
 export { type Clock, clockAt } from "./time/index.ts";
 export * from "./world/index.ts";

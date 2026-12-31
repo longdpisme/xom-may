@@ -1,7 +1,5 @@
 import {
-	ALIVE,
 	addInjury,
-	addMeal,
 	type Body,
 	type BodyPart,
 	bandage,
@@ -13,23 +11,20 @@ import {
 	isWeak,
 	MAX_BLEED,
 	MAX_INJURIES,
-	newBody,
 	type StatCode,
 	type Stats,
 	setStat,
-	viewEffects,
 	wakeUp,
 } from "../health/index.ts";
-import { consumableOf, type Item } from "../items/index.ts";
 import { isIntegerBetween, unreachable } from "../shared/index.ts";
-import type { Character } from "./character.ts";
-import type { EventBody } from "./events.ts";
+import { isOnPlane, MAX_COORDINATE, MM_PER_METER } from "../space/index.ts";
+import { type Character, newCharacter } from "./character.ts";
+import type { Done, EventBody } from "./events.ts";
 import { faintEvents, lieDown, signEvents } from "./tick.ts";
 
 type Move = "stand" | "walk" | "run" | "train";
 
 export type CharacterCommand =
-	| { kind: "use"; item: string }
 	| { kind: "move"; to: Move }
 	| { kind: "sleep" }
 	| { kind: "wake" }
@@ -38,14 +33,13 @@ export type CharacterCommand =
 	| DevCommand;
 
 type DevCommand =
+	// Meters. At once, however far.
+	| { kind: "place"; x: number; y: number }
 	| { kind: "set"; stat: StatCode; points: number }
 	| { kind: "injure"; part: BodyPart; bleed: number }
 	| { kind: "reset" };
 
 export type ActError =
-	| { kind: "unknown-item"; code: string }
-	| { kind: "not-usable"; item: string }
-	| { kind: "full"; item: string }
 	| { kind: "asleep" }
 	| { kind: "already-awake" }
 	| { kind: "no-stamina" }
@@ -60,14 +54,13 @@ export type ActError =
 	| { kind: "too-many-injuries"; max: number }
 	| { kind: "bad-bleed"; max: number }
 	| { kind: "bad-points"; min: number; max: number }
-	| { kind: "stat-disabled"; name: string };
+	| { kind: "stat-disabled"; name: string }
+	| { kind: "off-plane"; max: number };
 
-export type ActResult =
-	| { kind: "ok"; character: Character; events: readonly EventBody[] }
-	| { kind: "error"; error: ActError };
+type ActDone = Done & { readonly kind: "ok" };
+export type ActResult = ActDone | { kind: "error"; error: ActError };
 
 export type ActContext = {
-	readonly items: readonly Item[];
 	readonly stats: Stats;
 	// Game minutes since the start of the world.
 	readonly minute: number;
@@ -81,7 +74,7 @@ export function act(
 	const { life } = character;
 	switch (life.kind) {
 		case "dead":
-			return actDead(character, command, context.stats);
+			return actDead(character, command, context);
 		case "alive":
 			return actAlive(character, command, context);
 		default:
@@ -95,7 +88,7 @@ function actAlive(
 	context: ActContext,
 ): ActResult {
 	if (faintOf(character.body, context.stats) !== null) {
-		return actUnconscious(character, command, context.stats);
+		return actUnconscious(character, command, context);
 	}
 	return character.activity === "sleep"
 		? actAsleep(character, command, context)
@@ -105,20 +98,20 @@ function actAlive(
 function actDead(
 	character: Character,
 	command: CharacterCommand,
-	stats: Stats,
+	context: ActContext,
 ): ActResult {
 	switch (command.kind) {
-		case "use":
 		case "move":
 		case "sleep":
 		case "wake":
 		case "bandage":
 		case "revive":
 			return fail({ kind: "dead" });
+		case "place":
 		case "set":
 		case "injure":
 		case "reset":
-			return actDev(character, command, stats);
+			return actDev(character, command, context);
 		default:
 			return unreachable(command);
 	}
@@ -127,10 +120,9 @@ function actDead(
 function actUnconscious(
 	character: Character,
 	command: CharacterCommand,
-	stats: Stats,
+	context: ActContext,
 ): ActResult {
 	switch (command.kind) {
-		case "use":
 		case "move":
 		case "sleep":
 		case "wake":
@@ -138,11 +130,12 @@ function actUnconscious(
 		case "bandage":
 			return bandageOne(character, command.injury);
 		case "revive":
-			return revive(character);
+			return reviveBody(character);
+		case "place":
 		case "set":
 		case "injure":
 		case "reset":
-			return actDev(character, command, stats);
+			return actDev(character, command, context);
 		default:
 			return unreachable(command);
 	}
@@ -151,22 +144,22 @@ function actUnconscious(
 function actAsleep(
 	character: Character,
 	command: CharacterCommand,
-	{ minute, stats }: ActContext,
+	context: ActContext,
 ): ActResult {
 	switch (command.kind) {
 		case "wake":
-			return getUp(character, minute);
-		case "use":
+			return getUp(character, context.minute);
 		case "move":
 		case "sleep":
 		case "bandage":
 			return fail({ kind: "asleep" });
 		case "revive":
 			return fail({ kind: "not-unconscious" });
+		case "place":
 		case "set":
 		case "injure":
 		case "reset":
-			return actDev(character, command, stats);
+			return actDev(character, command, context);
 		default:
 			return unreachable(command);
 	}
@@ -175,25 +168,24 @@ function actAsleep(
 function actAwake(
 	character: Character,
 	command: CharacterCommand,
-	{ items, minute, stats }: ActContext,
+	context: ActContext,
 ): ActResult {
 	switch (command.kind) {
-		case "use":
-			return useItem(character, items, command.item, stats);
 		case "move":
-			return move(character, command.to, stats);
+			return move(character, command.to, context.stats);
 		case "sleep":
-			return goToSleep(character, minute);
+			return goToSleep(character, context.minute);
 		case "wake":
 			return fail({ kind: "already-awake" });
 		case "bandage":
 			return bandageOne(character, command.injury);
 		case "revive":
 			return fail({ kind: "not-unconscious" });
+		case "place":
 		case "set":
 		case "injure":
 		case "reset":
-			return actDev(character, command, stats);
+			return actDev(character, command, context);
 		default:
 			return unreachable(command);
 	}
@@ -202,55 +194,24 @@ function actAwake(
 function actDev(
 	character: Character,
 	command: DevCommand,
-	stats: Stats,
+	context: ActContext,
 ): ActResult {
 	switch (command.kind) {
+		case "place":
+			return place(character, command);
 		case "set":
 			return setPoints(
 				character,
 				command.stat,
 				command.points,
-				stats,
+				context.stats,
 			);
 		case "injure":
 			return injure(character, command.part, command.bleed);
 		case "reset":
-			return reset(character, stats);
+			return reset(character, context);
 		default:
 			return unreachable(command);
-	}
-}
-
-function useItem(
-	character: Character,
-	items: readonly Item[],
-	code: string,
-	stats: Stats,
-): ActResult {
-	const item = items.find((entry) => entry.code === code);
-	if (item === undefined) {
-		return fail({ kind: "unknown-item", code });
-	}
-	const consumable = consumableOf(item);
-	if (consumable === undefined) {
-		return fail({ kind: "not-usable", item: code });
-	}
-	const { effects, minutes } = consumable;
-	const meal = { code, minutes, effects };
-	const result = addMeal(character.body, meal, stats);
-	switch (result.kind) {
-		case "full":
-			return fail({ kind: "full", item: code });
-		case "ok":
-			return done({ ...character, body: result.body }, [
-				{
-					kind: "used",
-					item: code,
-					effects: viewEffects(effects, stats),
-				},
-			]);
-		default:
-			return unreachable(result);
 	}
 }
 
@@ -277,12 +238,16 @@ function goToSleep(character: Character, minute: number): ActResult {
 	const { activity, body } = character;
 	const rhythm = fallAsleep(body.rhythm, minute);
 	return done(
-		{ ...character, activity: "sleep", body: { ...body, rhythm } },
+		{
+			...character,
+			activity: "sleep",
+			body: { ...body, rhythm },
+		},
 		[{ kind: "activity", from: activity, to: "sleep" }],
 	);
 }
 
-function getUp(character: Character, minute: number): ActResult {
+export function getUp(character: Character, minute: number): ActDone {
 	const { body } = character;
 	const rhythm = wakeUp(body.rhythm, minute);
 	const events: EventBody[] = [
@@ -314,7 +279,8 @@ function bandageOne(character: Character, id: number): ActResult {
 	]);
 }
 
-function revive(character: Character): ActResult {
+// Of an unconscious one: who calls this checks that.
+export function reviveBody(character: Character): ActResult {
 	const { body } = character;
 	if (body.reviving) {
 		return fail({ kind: "already-reviving" });
@@ -326,6 +292,21 @@ function revive(character: Character): ActResult {
 		reviving: true,
 	};
 	return done({ ...character, body: next }, [{ kind: "reviving" }]);
+}
+
+function place(
+	character: Character,
+	{ x, y }: Extract<DevCommand, { kind: "place" }>,
+): ActResult {
+	const position = {
+		x: Math.round(x * MM_PER_METER),
+		y: Math.round(y * MM_PER_METER),
+	};
+	return isOnPlane(position)
+		? done({ ...character, position }, [
+				{ kind: "placed", at: position },
+			])
+		: fail({ kind: "off-plane", max: MAX_COORDINATE });
 }
 
 function setPoints(
@@ -371,15 +352,18 @@ function injure(
 	]);
 }
 
-function reset(character: Character, stats: Stats): ActResult {
-	const body = newBody(stats);
-	return done({ ...character, activity: "stand", life: ALIVE, body }, [
+function reset(
+	{ id, name, height, body: before }: Character,
+	{ stats }: ActContext,
+): ActResult {
+	const next = newCharacter(id, name, height, stats);
+	return done(next, [
 		{ kind: "reset" },
-		...signEvents(character.body, body, stats),
+		...signEvents(before, next.body, stats),
 	]);
 }
 
-function done(character: Character, events: readonly EventBody[]): ActResult {
+function done(character: Character, events: readonly EventBody[]): ActDone {
 	return { kind: "ok", character, events };
 }
 

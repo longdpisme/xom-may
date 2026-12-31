@@ -37,7 +37,7 @@ test("fainting, first aid, death and the hospital, as the terminal tells it", as
 		"Na, unconscious from blood loss\n",
 	);
 	const refused = await city.game("char", "walk");
-	expect(refused.err).toContain("game char revive");
+	expect(refused.err).toContain("game char interact revive");
 	expect((await city.game("char", "revive")).out).toMatch(
 		/being revived\n$/,
 	);
