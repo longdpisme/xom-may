@@ -7,6 +7,7 @@ import {
 	clock,
 	conditions,
 	currentGauges,
+	DEFAULT_HEIGHT,
 	faintOf,
 	isIntegerBetween,
 	MAX_SPEED,
@@ -15,6 +16,7 @@ import {
 	unreachable,
 	type World,
 	type WorldEvent,
+	weightOf,
 } from "@city/core";
 import type {
 	BodyView,
@@ -60,6 +62,7 @@ export function openGame(rules: Rules, world: World): Change {
 	const result = apply(world, rules, {
 		kind: "create",
 		name: rules.settings.mainCharacter,
+		height: DEFAULT_HEIGHT,
 	});
 	return result.kind === "ok"
 		? commit(game, result)
@@ -126,7 +129,7 @@ export function handle(game: Game, request: Request): Handled {
 				),
 			);
 		case "create":
-			return create(game, request.name);
+			return create(game, request);
 		case "act":
 			return act(game, request.char, request.command);
 		case "speed":
@@ -202,10 +205,14 @@ function filterEvents(
 	};
 }
 
-function create(game: Game, name: string): Handled {
+function create(
+	game: Game,
+	{ name, height }: Extract<Request, { kind: "create" }>,
+): Handled {
 	const result = apply(game.world, game.rules, {
 		kind: "create",
 		name,
+		height,
 	});
 	if (result.kind === "error") {
 		return refuse(game, result.error);
@@ -354,6 +361,8 @@ function toBodyView(character: Character, game: Game): BodyView {
 		...toCharacterView(character, game.rules),
 		physique: physique(body, rules.stats),
 		conditions: conditions(body, rules.stats),
+		height: character.height,
+		weight: weightOf(body, character.height),
 		sleepStart: body.rhythm.start,
 		gauges: currentGauges(character, world.time, rules),
 		injuries: body.injuries,

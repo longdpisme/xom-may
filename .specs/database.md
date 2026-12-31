@@ -27,17 +27,22 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 
 - Không file nào có id số. Dòng nào cũng gọi bằng `code`, đã đặt thì không đổi. Id số do DB tự sinh, chỉ dùng trong DB. Lý do ở [stats.md#decisions](stats.md#decisions).
 - Bản gốc là file CSV trong [data/](../data/), để sửa bằng bảng tính được, và mọi thay đổi xem lại được trong PR. Sửa món ở đây, không sửa trong DB:
-  - [items.csv](../data/items.csv): phần chung, mỗi món một dòng. Cột `code`, `name`, `kind`.
-  - [consumables.csv](../data/consumables.csv): tính năng ăn uống được. Cột `code`, `food`, `water`, `minutes`. Điểm để trống là 0.
-- Hai file này thay `items.toml`. Sáu món đang có giữ nguyên mã, tên, điểm và thứ tự.
-- Các luật kiểm món đang có giữ nguyên. Thêm: `kind` phải là một loại game biết, bản này chỉ có `food`, để trống hay khác là lỗi; `code` không được trùng trong cùng một file; tính năng phải trỏ tới món có trong `items.csv`, và món nào cũng phải có ít nhất một tính năng.
+  - [items.csv](../data/items.csv): phần chung, mỗi món một dòng. Cột `code`, `name`, `kind`, `weight`, `volume`, `durability_max`.
+  - [consumables.csv](../data/consumables.csv): tính năng ăn uống được. Cột `item_code`, `action`, `satiety`, `hydration`, `energy`, `digest_min`. Điểm để trống là 0.
+  - Số đo của món, đơn vị ghi ở đây, không nằm trong tên cột:
+    - `weight`: kg, từ 0,01 đến 10000, tối đa 2 số lẻ. Tính cả vỏ chai, ly.
+    - `volume`: lít, là chỗ món chiếm trong túi, từ 0,01 đến 10000, tối đa 2 số lẻ.
+    - `durability_max`: số lần dùng của một cái mới, số nguyên 1 đến 10000. Để trống là không hao mòn, như đồ ăn. Độ bền còn lại của từng cái nằm ở `item_instances` sau này.
+  - `item_code` trỏ tới `code` trong `items.csv`. `action` là `eat` hoặc `drink`, để giao diện chọn động tác.
+- Hai file này thay `items.toml`.
+- Các luật kiểm món đang có giữ nguyên. Thêm: `kind` phải là một loại game biết, bản này có `food` và `drink`, để trống hay khác là lỗi; `code` và `item_code` không được trùng trong cùng một file; tính năng phải trỏ tới món có trong `items.csv`, và món nào cũng phải có ít nhất một tính năng.
 - Thiếu một trong hai file, file rỗng, hoặc danh sách không có món nào thì báo lỗi, không coi là xóa hết món.
-- Món có phần chung là mã, tên, loại chính, cộng các tính năng. Bản này chỉ có loại `food` và tính năng ăn uống được.
+- Món có phần chung là mã, tên, loại chính, cộng các tính năng. Bản này có loại `food`, `drink` và tính năng ăn uống được.
 - Mỗi lần chạy `npm run dev`, DB được làm cho giống file: món mới thì thêm, món đổi thì sửa, món bị xóa khỏi file thì xóa. Sửa tay trong DB sẽ bị ghi đè.
 - Nạp món cũng trọn vẹn: tắt ngang giữa chừng thì DB còn nguyên danh sách cũ, không nửa cũ nửa mới.
 - Sau khi nạp, server chỉ dùng danh sách trong DB.
 - Món đang ngấm giữ số điểm lúc ăn. Sửa hay xóa món không đổi phần đang ngấm.
-- File sai thì báo tên file, số dòng, tên cột và lý do, không mở thế giới, DB không đổi. Ví dụ: `data/consumables.csv line 3, food: must be an integer from 0 to 100`.
+- File sai thì báo tên file, số dòng, tên cột và lý do, không mở thế giới, DB không đổi. Ví dụ: `data/consumables.csv line 3, satiety: must be an integer from 0 to 100`.
 
 **Lưu**
 
@@ -71,7 +76,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 - [x] Khi chạy `npm run dev` lần đầu, thì có file `city.db`, trong đó có đủ món của file cấu hình và nhân vật Na.
 - [x] Khi đặt `SAVE`, thì file nằm đúng đường dẫn đó và không có `city.db` ở thư mục gốc.
 - [x] Khi xóa `city.db` rồi chạy lại, dù còn file phụ của lần bị tắt ngang, thì có thế giới mới với Na ở chỉ số lúc đầu.
-- [x] Khi thêm món "Chuối", đổi điểm của phở và xóa xôi trong file cấu hình rồi chạy lại, thì `game item list` và DB đều đúng như file.
+- [x] Khi thêm món "Cam", đổi điểm của phở và xóa xôi trong file cấu hình rồi chạy lại, thì `game item list` và DB đều đúng như file.
 - [x] Khi Na đang ngấm phở mà đổi điểm hoặc xóa phở trong file cấu hình rồi chạy lại, thì phần đang ngấm không đổi.
 - [x] Khi sửa tay một món trong DB rồi chạy lại, thì món đó trở về như file cấu hình.
 - [x] Khi file cấu hình món sai, như điểm là chữ, trùng mã trong `items.csv` hay `consumables.csv`, `kind` để trống hay lạ, tính năng trỏ tới món không có, hoặc món không có tính năng nào, thì `npm run dev` báo tên file, số dòng, tên cột và lý do, không mở thế giới, DB không đổi.
@@ -122,15 +127,20 @@ erDiagram
   items {
     int id PK "DB tự sinh"
     text code UK
-    text kind "loại chính, như food"
+    text kind "loại chính: food, drink"
     text name
     int position "thứ tự trong items.csv"
+    real weight "kg"
+    real volume "lít"
+    int durability_max "trống: không hao mòn"
   }
   consumables {
     int item_id PK, FK
-    int food_points
-    int water_points
-    int minutes
+    text action "eat, drink"
+    int satiety
+    int hydration
+    int energy
+    int digest_min
   }
   world {
     int id PK "luôn là 1"
@@ -140,14 +150,16 @@ erDiagram
     int id PK
     int position "thứ tự tạo"
     text name
+    int height "cm"
     text activity
   }
   meals {
     int character_id PK, FK
     int position PK "thứ tự ăn"
     text item "mã món lúc ăn"
-    int food_parts
-    int water_parts
+    int satiety_parts
+    int hydration_parts
+    int energy_parts
     int duration
     int elapsed
   }
@@ -171,20 +183,29 @@ Game hướng tới đồ vật đa dạng. Một món thường làm được n
 Trong `core`, mỗi tính năng là một nhánh của union:
 
 ```ts
-type Ability = { kind: "consumable"; food: number; water: number; minutes: number };
+type Effects = { satiety: number; hydration: number; energy: number };
+type Ability = {
+	kind: "consumable";
+	action: "eat" | "drink";
+	effects: Effects;
+	minutes: number;
+};
 // later: | { kind: "throwable"; damage: number } | { kind: "wearable"; slot: Slot } | ...
 
 type Item = {
 	readonly code: string;
 	readonly name: string;
-	readonly kind: "food"; // later: "food" | "weapon" | "furniture" | ...
+	readonly kind: "food" | "drink"; // later: | "weapon" | "furniture" | ...
+	readonly weight: number;
+	readonly volume: number;
+	readonly durabilityMax: number | null;
 	readonly abilities: readonly Ability[];
 };
 ```
 
 - Thêm một tính năng: một bước nâng cấp tạo bảng, một nhánh trong `Ability`. Type check chỉ ra mọi `switch` chưa xử lý. Không sửa bảng `items` và các bảng cũ.
 - Lệnh `use` tìm tính năng dùng được của món, bản này là `consumable`. Món không có thì báo lỗi `not-usable`. Bản này chưa có món nào như vậy.
-- Bộ máy sức khỏe vẫn chỉ nhận mã, điểm no, điểm khát, số phút. Nó không biết có loại hay tính năng.
+- Bộ máy sức khỏe vẫn chỉ nhận mã, điểm no, khát, sức, số phút. Nó không biết có loại hay tính năng.
 
 Hướng cho túi đồ sau này. Không làm ở bản này, chi tiết chốt lúc làm:
 

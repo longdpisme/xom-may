@@ -4,20 +4,21 @@ import { heal, type Injury } from "./injuries.ts";
 import { needsAid } from "./life.ts";
 import { type Moment, rates } from "./rates.ts";
 import {
+	EFFECT_CODES,
+	type EffectCode,
 	mapStats,
 	type StatCode,
 	type Stats,
 	type StatValues,
 } from "./stats.ts";
 
-export type NeedStat = "food" | "water" | "energy";
-const NEEDS: readonly NeedStat[] = ["food", "water", "energy"];
-const FOOD_PER_FAT = 10;
+// Satiety beyond the maximum that makes 1 kg of fat.
+const SURPLUS_PER_FAT = 25;
 
 export type StepResult = {
 	readonly body: Body;
 	readonly digested: readonly string[];
-	readonly emptied: readonly NeedStat[];
+	readonly emptied: readonly EffectCode[];
 	readonly healed: readonly Injury[];
 };
 
@@ -36,7 +37,7 @@ export function step(
 		injuries,
 		reviving: body.reviving,
 		dry:
-			values.water <= toParts(stats.water.min)
+			values.hydration <= toParts(stats.hydration.min)
 				? body.dry + units
 				: 0,
 		rhythm: body.rhythm,
@@ -62,22 +63,25 @@ export function nextValues(
 ): StatValues {
 	const rate = rates(body, moment, stats);
 	const { meals } = body;
-	const food =
-		body.food +
-		rate.food * units +
-		gainWithin(meals, "food", units);
-	const water =
-		body.water +
-		rate.water * units +
-		gainWithin(meals, "water", units);
+	const satiety =
+		body.satiety +
+		rate.satiety * units +
+		gainWithin(meals, "satiety", units);
+	const hydration =
+		body.hydration +
+		rate.hydration * units +
+		gainWithin(meals, "hydration", units);
 	const fat = settle(body.fat, rate.fat * units, stats.fat.start);
-	const surplus = Math.max(0, food - toParts(stats.food.max));
+	const surplus = Math.max(0, satiety - toParts(stats.satiety.max));
 	const next: StatValues = {
-		food,
-		water,
-		energy: body.energy + rate.energy * units,
+		satiety,
+		hydration,
+		energy:
+			body.energy +
+			rate.energy * units +
+			gainWithin(meals, "energy", units),
 		stamina: body.stamina + rate.stamina * units,
-		fat: fat + Math.floor(surplus / FOOD_PER_FAT),
+		fat: fat + Math.floor(surplus / SURPLUS_PER_FAT),
 		muscle: settle(
 			body.muscle,
 			rate.muscle * units,
@@ -94,7 +98,7 @@ export function nextValues(
 
 export type SetStatResult = {
 	readonly body: Body;
-	readonly emptied: readonly NeedStat[];
+	readonly emptied: readonly EffectCode[];
 };
 
 export function setStat(
@@ -111,8 +115,8 @@ function emptiedStats(
 	before: Body,
 	after: Body,
 	stats: Stats,
-): readonly NeedStat[] {
-	return NEEDS.filter(
+): readonly EffectCode[] {
+	return EFFECT_CODES.filter(
 		(code) =>
 			!isEmpty(before, stats, code) &&
 			isEmpty(after, stats, code),

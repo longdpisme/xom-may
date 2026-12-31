@@ -13,7 +13,7 @@ test("injure, look, bandage: the injury shows in both views", async () => {
 	const open = "Injury 1: left arm, bleeding 10/min";
 	expect(lines(await city.game("char", "injuries"))).toEqual([open]);
 	expect(lines(await city.game("body")).slice(-2)).toEqual([
-		"Blood   ████████████████████ 100 falling",
+		"Blood     ████████████████████ 100% falling",
 		open,
 	]);
 	expect((await city.game("char", "bandage", "1")).out).toMatch(

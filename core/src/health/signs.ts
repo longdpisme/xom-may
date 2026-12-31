@@ -1,5 +1,8 @@
-import { type Body, isEmpty, toWholePoints } from "./body.ts";
+import { type Body, isEmpty, PARTS_PER_POINT, toWholePoints } from "./body.ts";
 import type { Stats } from "./stats.ts";
+
+// Bones, organs and skin weigh this much per square meter of height.
+const FRAME_FACTOR = 8;
 
 export type Physique = "heavy" | "muscular" | "thin" | "average";
 export type Condition =
@@ -20,6 +23,12 @@ export function physique(body: Body, stats: Stats): Physique {
 	return isThin ? "thin" : "average";
 }
 
+// Kilograms, never stored. height: centimeters.
+export function weightOf(body: Body, height: number): number {
+	const frame = FRAME_FACTOR * (height / 100) ** 2;
+	return frame + (body.fat + body.muscle) / PARTS_PER_POINT;
+}
+
 export function isDizzy(body: Body, stats: Stats): boolean {
 	return toWholePoints(body.blood) < stats.blood.thresholds.dizzy;
 }
@@ -38,10 +47,10 @@ export function isExhausted(body: Body, stats: Stats): boolean {
 
 export function conditions(body: Body, stats: Stats): readonly Condition[] {
 	const found: Condition[] = [];
-	if (isEmpty(body, stats, "food")) {
+	if (isEmpty(body, stats, "satiety")) {
 		found.push("hungry");
 	}
-	if (isEmpty(body, stats, "water")) {
+	if (isEmpty(body, stats, "hydration")) {
 		found.push("thirsty");
 	}
 	if (isExhausted(body, stats)) {

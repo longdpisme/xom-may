@@ -5,15 +5,18 @@ import {
 	type BodyPart,
 	type CharacterCommand,
 	conditions,
+	createWorld,
 	faintOf,
 	physique,
 	type StatCode,
 	type World,
 	type WorldEvent,
+	weightOf,
 } from "../src/index.ts";
 import {
 	act,
 	character,
+	create,
 	eat,
 	errorOf,
 	fresh,
@@ -69,57 +72,57 @@ function eventsOf(world: World, command: CharacterCommand) {
 }
 
 describe("fat, muscle, training, physique", () => {
-	test("new: fat 30, muscle 30, blood 100, average, window from 22:00", () => {
+	test("new: fat 12 kg, muscle 28 kg, blood 100, average, window from 22:00", () => {
 		expect([
 			points(fresh, "fat"),
 			points(fresh, "muscle"),
 			points(fresh, "blood"),
 			shapeOf(fresh),
 			windowOf(fresh),
-		]).toEqual([30, 30, 100, "average", 22]);
+		]).toEqual([12, 28, 100, "average", 22]);
 	});
 
-	test("food over 100 turns into fat, food under 100 does not", () => {
+	test("satiety over 100 turns into fat, under 100 it does not", () => {
 		const full = minutes(
-			act(set(fresh, { food: 99 }), eat("pho")),
+			act(set(fresh, { satiety: 99 }), eat("pho")),
 			20,
 		);
 		// Pho is refused at 100, so 99 lets almost all of it over.
-		expect([points(full, "food"), bar(full, "fat")]).toEqual([
-			100, 34,
+		expect([points(full, "satiety"), bar(full, "fat")]).toEqual([
+			100, 14,
 		]);
 		const half = minutes(
-			act(set(fresh, { food: 50 }), eat("pho")),
+			act(set(fresh, { satiety: 50 }), eat("pho")),
 			20,
 		);
-		expect(points(half, "fat")).toBe(30);
+		expect(points(half, "fat")).toBe(12);
 	});
 
 	test("starving burns fat first, then muscle", () => {
-		const thin = minutes(set(fresh, { food: 0 }), 4);
+		const thin = minutes(set(fresh, { satiety: 0 }), 4);
 		expect([points(thin, "fat"), points(thin, "muscle")]).toEqual([
-			29, 30,
+			11.6, 28,
 		]);
-		const bare = minutes(set(fresh, { food: 0, fat: 0 }), 4);
-		expect(points(bare, "muscle")).toBe(29);
+		const bare = minutes(set(fresh, { satiety: 0, fat: 0 }), 4);
+		expect(points(bare, "muscle")).toBe(27.5);
 	});
 
-	test("a minute of running: stamina 34 at fat 50, 46 at muscle 50", () => {
+	test("a minute of running: stamina 34 at fat 20 kg, 46 at muscle 38 kg", () => {
 		const run = (stats: Partial<Record<StatCode, number>>) =>
 			bar(
 				minutes(act(set(fresh, stats), move("run")), 1),
 				"stamina",
 			);
-		expect([run({ fat: 50 }), run({ muscle: 50 })]).toEqual([
+		expect([run({ fat: 20 }), run({ muscle: 38 })]).toEqual([
 			34, 46,
 		]);
 	});
 
-	test("training 2 minutes: muscle 31; not without food", () => {
+	test("training 2 minutes: half a kilogram of muscle; not without food", () => {
 		const train = (world: World) =>
 			points(minutes(act(world, move("train")), 2), "muscle");
-		expect(train(fresh)).toBe(31);
-		expect(train(set(fresh, { food: 0 }))).toBe(30);
+		expect(train(fresh)).toBe(28.5);
+		expect(train(set(fresh, { satiety: 0 }))).toBe(28);
 	});
 
 	test("training 4 minutes: standing, out of stamina, refused at 0", () => {
@@ -134,21 +137,60 @@ describe("fat, muscle, training, physique", () => {
 		);
 	});
 
-	test("physique: muscular at 60, heavy wins, thin at 14; one event", () => {
-		const strong = set(fresh, { muscle: 60 });
+	test("physique: muscular at 43 kg, heavy wins, thin under 6 kg of fat; one event", () => {
+		const strong = set(fresh, { muscle: 43 });
 		expect(shapeOf(strong)).toBe("muscular");
 		expect(
 			eventsOf(fresh, {
 				kind: "set",
 				stat: "muscle",
-				points: 60,
+				points: 43,
 			}),
 		).toEqual([
-			{ kind: "stat-set", stat: "muscle", points: 60 },
+			{ kind: "stat-set", stat: "muscle", points: 43 },
 			{ kind: "physique", to: "muscular" },
 		]);
-		expect(shapeOf(set(strong, { fat: 60 }))).toBe("heavy");
-		expect(shapeOf(set(fresh, { fat: 14 }))).toBe("thin");
+		expect(shapeOf(set(strong, { fat: 24 }))).toBe("heavy");
+		expect(shapeOf(set(fresh, { fat: 5 }))).toBe("thin");
+		expect(shapeOf(set(fresh, { muscle: 20 }))).toBe("thin");
+	});
+});
+
+describe("weight", () => {
+	const weight = (world: World) =>
+		weightOf(character(world).body, character(world).height);
+
+	test("height, fat and muscle add up, a taller one weighs more", () => {
+		expect(weight(fresh)).toBeCloseTo(61.78);
+		expect(weight(set(fresh, { fat: 22 }))).toBeCloseTo(71.78);
+		expect(weight(create(createWorld(), "Na", 180))).toBeCloseTo(
+			65.92,
+		);
+	});
+
+	test.each([139, 201, 165.5])("height %s is refused", (height) => {
+		expect(
+			apply(createWorld(), RULES, {
+				kind: "create",
+				name: "Na",
+				height,
+			}),
+		).toMatchObject({
+			error: { kind: "bad-height", min: 140, max: 200 },
+		});
+	});
+});
+
+describe("coffee", () => {
+	test("fills energy, slowly, also when hydration is full", () => {
+		const start = set(fresh, { hydration: 100, energy: 50 });
+		const plain = minutes(start, 10);
+		const awake = minutes(act(start, eat("ca-phe-sua")), 10);
+		expect(
+			points(awake, "energy") - points(plain, "energy"),
+		).toBeCloseTo(10);
+		const full = set(start, { energy: 100 });
+		expect(errorOf(full, eat("ca-phe-sua"))).toBe("full");
 	});
 });
 
@@ -165,8 +207,8 @@ describe("sleep window", () => {
 		expect(points(minutes(act(day, SLEEP), 4), "energy")).toBe(62);
 	});
 
-	test("muscle 70: 5 minutes in the window give energy 77", () => {
-		const strong = act(set(night, { muscle: 70 }), SLEEP);
+	test("muscle 48 kg: 5 minutes in the window give energy 77", () => {
+		const strong = act(set(night, { muscle: 48 }), SLEEP);
 		expect(bar(minutes(strong, 5), "energy")).toBe(77);
 	});
 
@@ -274,8 +316,8 @@ describe("blood", () => {
 describe("fainting and death", () => {
 	test("nobody helps: unconscious, dead, back a minute later", () => {
 		const start = set(act(fresh, hurt(10)), {
-			fat: 40,
-			muscle: 20,
+			fat: 16,
+			muscle: 23,
 		});
 		const { world, events } = advance(start, RULES, 7 * MINUTE);
 		expect(events.map(({ body }) => body)).toEqual([
@@ -294,10 +336,10 @@ describe("fainting and death", () => {
 		});
 		expect([
 			bar(world, "blood"),
-			bar(world, "food"),
+			bar(world, "satiety"),
 			bar(world, "fat"),
 			bar(world, "muscle"),
-		]).toEqual([100, 50, 40, 21]);
+		]).toEqual([100, 50, 16, 24]);
 	});
 
 	test("the dead stand still", () => {
@@ -327,24 +369,25 @@ describe("fainting and death", () => {
 		expect(bar(next.world, "blood")).toBe(65);
 	});
 
-	test("first aid brings food and water to 10 first", () => {
+	test("first aid brings satiety and hydration to 10 first", () => {
 		const start = set(fresh, {
-			food: 0,
-			water: 0,
+			satiety: 0,
+			hydration: 0,
 			fat: 0,
-			muscle: 9,
+			muscle: 17,
 		});
 		const helped = act(wait(start, 1), REVIVE);
 		expect(lifeOf(wait(helped, 59)).kind).toBe("unconscious");
 		const awake = wait(helped, 60);
 		expect(lifeOf(awake).kind).toBe("alive");
-		expect([points(awake, "food"), points(awake, "water")]).toEqual(
-			[10, 10],
-		);
+		expect([
+			points(awake, "satiety"),
+			points(awake, "hydration"),
+		]).toEqual([10, 10]);
 	});
 
-	test("water 0: fine for 47 minutes, unconscious at 48, dead at 96", () => {
-		const dry = set(fresh, { water: 0 });
+	test("hydration 0: fine for 47 minutes, unconscious at 48, dead at 96", () => {
+		const dry = set(fresh, { hydration: 0 });
 		expect(lifeOf(minutes(dry, 47)).kind).toBe("alive");
 		expect(lifeOf(minutes(dry, 48))).toMatchObject({
 			kind: "unconscious",
@@ -358,15 +401,15 @@ describe("fainting and death", () => {
 		expect(lifeOf(minutes(drank, 48)).kind).toBe("alive");
 	});
 
-	test("no food, no fat: unconscious under muscle 10, dead at 0", () => {
-		const start = set(fresh, { food: 0, fat: 0, muscle: 9 });
+	test("no food, no fat: unconscious under 18 kg of muscle, dead at 13", () => {
+		const start = set(fresh, { satiety: 0, fat: 0, muscle: 17 });
 		const fainted = wait(start, 1);
 		expect(lifeOf(fainted)).toMatchObject({
 			kind: "unconscious",
 			cause: "hunger",
 		});
 		expect(
-			lifeOf(wait(set(fainted, { muscle: 0 }), 1)),
+			lifeOf(wait(set(fainted, { muscle: 13 }), 1)),
 		).toMatchObject({ kind: "dead", cause: "hunger" });
 	});
 
@@ -425,8 +468,8 @@ describe("fainting and death", () => {
 
 	test("every condition that is true shows at the same time", () => {
 		const world = set(fresh, {
-			food: 0,
-			water: 0,
+			satiety: 0,
+			hydration: 0,
 			energy: 0,
 			blood: 84,
 		});
@@ -459,7 +502,7 @@ test("10 game days in one wait equal minute by minute, deaths included", () => {
 
 test("1 or 20 ticks a second: under a point apart after an hour", () => {
 	const start = act(
-		act(set(fresh, { food: 90, fat: 45 }), eat("banh-mi")),
+		act(set(fresh, { satiety: 90, fat: 18 }), eat("banh-mi")),
 		move("run"),
 	);
 	const slow = wait(start, 60 * MINUTE);
@@ -469,8 +512,8 @@ test("1 or 20 ticks a second: under a point apart after an hour", () => {
 		20 * 60 * MINUTE,
 	).world;
 	for (const stat of [
-		"food",
-		"water",
+		"satiety",
+		"hydration",
 		"energy",
 		"stamina",
 		"fat",

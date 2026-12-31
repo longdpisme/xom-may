@@ -4,6 +4,7 @@ import {
 	type Cause,
 	type Clock,
 	consumableOf,
+	EFFECT_CODES,
 	type Gauge,
 	type Injury,
 	type Item,
@@ -23,7 +24,7 @@ import {
 	sleepWindowText,
 } from "@city/protocol";
 import { barText } from "./bar.ts";
-import { decimalText, rateText } from "./numbers.ts";
+import { decimalText, rateText, withUnit } from "./numbers.ts";
 
 const TREND_LABELS: Readonly<Record<Trend, string>> = {
 	up: "rising",
@@ -54,6 +55,10 @@ export function signsText(body: BodyView): string {
 	return [body.physique, ...body.conditions].join(", ");
 }
 
+export function sizeText({ height, weight }: BodyView): string {
+	return `${height} cm, ${weight.toFixed(1)} kg`;
+}
+
 export function windowText(body: BodyView): string {
 	return `sleep window ${sleepWindowText(body.sleepStart)}`;
 }
@@ -62,7 +67,8 @@ export function bodyLines(body: BodyView): readonly string[] {
 	const width = Math.max(...body.gauges.map(({ name }) => name.length));
 	return [
 		`${body.name}, ${stateText(body)}${body.faint?.reviving ? ", being revived" : ""}`,
-		`${signsText(body)}, ${windowText(body)}`,
+		signsText(body),
+		`${sizeText(body)}, ${windowText(body)}`,
 		...body.gauges.map((gauge) => gaugeLine(gauge, width)),
 		...body.injuries.map(injuryLine),
 	];
@@ -97,7 +103,8 @@ function gaugeLine(gauge: Gauge, width: number): string {
 			? `, digesting ${toWholePoints(gauge.pending)}`
 			: "";
 	const trend = TREND_LABELS[gauge.trend];
-	return `${label} ${barText(gauge)} ${gauge.points} ${trend}${pending}`;
+	const value = withUnit(gauge.points, gauge.unit);
+	return `${label} ${barText(gauge)} ${value} ${trend}${pending}`;
 }
 
 export function bodyLogLine(clock: Clock, body: BodyView): string {
@@ -106,7 +113,7 @@ export function bodyLogLine(clock: Clock, body: BodyView): string {
 			gauge.pending > 0
 				? `, digesting ${decimalText(gauge.pending)}`
 				: "";
-		const value = decimalText(gauge.parts);
+		const value = withUnit(decimalText(gauge.parts), gauge.unit);
 		const change = `${rateText(gauge)}${pending}`;
 		return `${gauge.name.toLowerCase()} ${value} (${change})`;
 	});
@@ -115,6 +122,7 @@ export function bodyLogLine(clock: Clock, body: BodyView): string {
 		padName(body.name),
 		stateText(body),
 		signsText(body),
+		sizeText(body),
 		...gauges,
 	].join(" | ");
 }
@@ -137,16 +145,38 @@ export function itemLines(items: readonly Item[]): readonly string[] {
 		const consumable = consumableOf(item);
 		const effect =
 			consumable === undefined
-				? ["-", "-", "-"]
+				? ["-", "-", "-", "-", "-"]
 				: [
-						String(consumable.food),
-						String(consumable.water),
+						consumable.action,
+						...EFFECT_CODES.map((code) =>
+							String(
+								consumable
+									.effects[
+									code
+								],
+							),
+						),
 						`${consumable.minutes} min`,
 					];
-		return [item.code, item.name, ...effect];
+		const size = [`${item.weight} kg`, `${item.volume} l`];
+		return [item.code, item.name, item.kind, ...size, ...effect];
 	});
 	return alignColumns(
-		[["CODE", "NAME", "FOOD", "WATER", "DIGESTS IN"], ...rows],
+		[
+			[
+				"CODE",
+				"NAME",
+				"KIND",
+				"WEIGHT",
+				"VOLUME",
+				"ACTION",
+				...EFFECT_CODES.map((code) =>
+					code.toUpperCase(),
+				),
+				"DIGESTS IN",
+			],
+			...rows,
+		],
 		"  ",
 	);
 }
@@ -155,6 +185,7 @@ export function statLines(stats: readonly Stat[]): readonly string[] {
 	const rows = stats.map((stat) => [
 		stat.code,
 		stat.name,
+		stat.unit,
 		stat.enabled ? `${stat.min}-${stat.max}` : "off",
 		String(stat.start),
 		...ACTIVITIES.map((activity) => String(stat.rates[activity])),
@@ -168,6 +199,7 @@ export function statLines(stats: readonly Stat[]): readonly string[] {
 			[
 				"CODE",
 				"NAME",
+				"UNIT",
 				"RANGE",
 				"START",
 				...activities,

@@ -25,8 +25,10 @@ const PARSERS: Readonly<Record<Request["kind"], Parser>> = {
 		isListOf(chars, isNumber) && (after === null || isNumber(after))
 			? { kind: "events-after", after, chars }
 			: null,
-	create: ({ name }) =>
-		isString(name) ? { kind: "create", name } : null,
+	create: ({ name, height }) =>
+		isString(name) && isNumber(height)
+			? { kind: "create", name, height }
+			: null,
 	act: ({ char, command }) => {
 		const parsed = parseCharacterCommand(command);
 		return isCharRef(char) && parsed !== null

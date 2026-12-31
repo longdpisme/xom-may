@@ -1,8 +1,11 @@
 export {
 	type Character,
 	type CharacterCommand,
+	DEFAULT_HEIGHT,
 	type EventBody,
+	MAX_HEIGHT,
 	MAX_NAME_LENGTH,
+	MIN_HEIGHT,
 } from "./characters/index.ts";
 export {
 	ACTIVITIES,
@@ -13,6 +16,8 @@ export {
 	type Cause,
 	type Condition,
 	conditions,
+	EFFECT_CODES,
+	type Effects,
 	type Faint,
 	faintOf,
 	type Gauge,
@@ -29,6 +34,7 @@ export {
 	type Trend,
 	toWholePoints,
 	UNITS_PER_MINUTE,
+	weightOf,
 } from "./health/index.ts";
 export * from "./items/index.ts";
 export {

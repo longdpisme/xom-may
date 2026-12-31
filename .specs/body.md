@@ -10,29 +10,36 @@ Mở rộng bộ máy sức khỏe của [game-core.md](game-core.md). Luật n�
 
 **Mỡ và cơ**
 
-- Thêm hai chỉ số `fat` và `muscle`, từ 0 đến 100, có thanh, tăng giảm từng tick như các chỉ số khác. Khác một điểm: cao không phải lúc nào cũng tốt.
-- Nhân vật mới có mỡ 30, cơ 30. Đây là mức bình thường.
+- Thêm hai chỉ số `fat` và `muscle`, tính bằng kg. Mỡ từ 0 đến 40, cơ từ 13 đến 63. Cơ không về 0, vì tim phổi cũng là cơ. Có thanh, tăng giảm từng tick như các chỉ số khác. Khác một điểm: cao không phải lúc nào cũng tốt.
+- Nhân vật mới có mỡ 12 kg, cơ 28 kg. Đây là mức bình thường.
 - Mỡ đổi như sau. Các dòng đúng cùng lúc thì cộng lại:
 
-| Khi | Mỡ |
+| Khi | Mỡ, kg |
 | --- | --- |
-| Thanh no đã 100 mà đồ ăn vẫn ngấm | Cứ 10 điểm no dư thành 1 điểm mỡ |
-| Đi bộ | -0,1 mỗi phút |
-| Tập | -0,2 mỗi phút |
-| Chạy | -0,5 mỗi phút |
-| No bằng 0 | -0,25 mỗi phút |
-| Mỡ dưới 30, no từ 50 trở lên | +0,05 mỗi phút, tới 30 thì thôi |
+| Thanh no đã 100 mà đồ ăn vẫn ngấm | Cứ 25 điểm no dư thành 1 kg mỡ |
+| Đi bộ | -0,04 mỗi phút |
+| Tập | -0,08 mỗi phút |
+| Chạy | -0,2 mỗi phút |
+| No bằng 0 | -0,1 mỗi phút |
+| Mỡ dưới 12, no từ 50 trở lên | +0,02 mỗi phút, tới 12 thì thôi |
 
 - Cơ đổi theo dòng đầu tiên đúng:
 
-| Khi | Cơ |
+| Khi | Cơ, kg |
 | --- | --- |
-| Đang tập, no và sức đều trên 0 | +0,5 mỗi phút |
-| No bằng 0, mỡ bằng 0 | -0,25 mỗi phút |
-| Cơ trên 30 | -0,04 mỗi phút, tới 30 thì thôi |
-| Cơ dưới 30, no từ 50 trở lên | +0,05 mỗi phút, tới 30 thì thôi |
+| Đang tập, no và sức đều trên 0 | +0,25 mỗi phút |
+| No bằng 0, mỡ bằng 0 | -0,125 mỗi phút |
+| Cơ trên 28 | -0,02 mỗi phút, tới 28 thì thôi |
+| Cơ dưới 28, no từ 50 trở lên | +0,025 mỗi phút, tới 28 thì thôi |
 
-- Nước dư không thành mỡ.
+- Nước dư, sức dư không thành mỡ.
+- Số trong game nhanh hơn người thật nhiều, để thấy cơ thể đổi trong vài ngày trong game.
+
+**Chiều cao và cân nặng**
+
+- Chiều cao là số riêng của từng nhân vật, chọn lúc tạo: số nguyên từ 140 đến 200 cm. Không ghi thì là 165. Sau đó không đổi, lệnh làm lại cũng giữ nguyên.
+- Cân nặng tính ra, không lưu: 8 nhân bình phương chiều cao tính bằng mét, cộng mỡ, cộng cơ. Phần đầu là xương, da, nội tạng. Cao 165 cm, mỡ 12, cơ 28 thì nặng 61,8 kg.
+- Bản này chiều cao và cân nặng chỉ để xem, chưa ảnh hưởng tốc độ nào. Mỡ và cơ thì có.
 
 **Tập**
 
@@ -48,9 +55,9 @@ Mở rộng bộ máy sức khỏe của [game-core.md](game-core.md). Luật n�
 
 | Vóc dáng | Điều kiện | Chữ hiện ra |
 | --- | --- | --- |
-| Béo | Mỡ từ 60 | `heavy` |
-| To cơ | Cơ từ 60 | `muscular` |
-| Gầy | Mỡ hoặc cơ dưới 15 | `thin` |
+| Béo | Mỡ từ 24 | `heavy` |
+| To cơ | Cơ từ 43 | `muscular` |
+| Gầy | Mỡ dưới 6, hoặc cơ dưới 21 | `thin` |
 | Bình thường | Còn lại | `average` |
 
 **Máu và vết thương**
@@ -82,10 +89,10 @@ Mở rộng bộ máy sức khỏe của [game-core.md](game-core.md). Luật n�
 | --- | --- | --- |
 | Mất máu | Máu dưới 60 | Máu dưới 50 |
 | Khát | Khát bằng 0 liên tục 48 phút | Khát bằng 0 liên tục 96 phút |
-| Đói | No bằng 0, mỡ bằng 0, cơ dưới 10 | No, mỡ, cơ đều bằng 0 |
+| Đói | No bằng 0, mỡ bằng 0, cơ dưới 18 | No, mỡ bằng 0, cơ bằng 13 |
 
 - Mốc xỉu luôn cao hơn mốc chết, nên chỉ số giảm dần thì xỉu trước rồi mới chết. Đúng nhiều dòng thì lấy dòng trên.
-- Đói không cần đồng hồ riêng: cơ thể đốt mỡ trước, hết mỡ mới đốt cơ. Người béo nhịn đói được lâu hơn. Người mới tạo bỏ ăn thì xỉu vì đói sau khoảng 9 giờ thật: no 80 hết sau 320 phút, mỡ 30 sau 120 phút, cơ từ 30 xuống 9 sau 84 phút, tổng 524 phút. Khát thì tới trước nhiều.
+- Đói không cần đồng hồ riêng: cơ thể đốt mỡ trước, hết mỡ mới đốt cơ. Người béo nhịn đói được lâu hơn. Người mới tạo bỏ ăn thì xỉu vì đói sau khoảng 9 giờ thật: no 80 hết sau 320 phút, mỡ 12 sau 120 phút, cơ từ 28 xuống 17 sau 88 phút, tổng 528 phút. Khát thì tới trước nhiều.
 - Đang xỉu: mọi chỉ số vẫn chạy như lúc đứng, đồ ăn vẫn ngấm. Đứng yên, không làm được gì, trừ người khác cứu và băng cho.
 - Cứu: lệnh `game char revive --char <id>`. Mọi vết đang hở được băng lại, rồi máu, no, khát mỗi thứ tăng đúng 10 điểm mỗi phút cho tới khi máu từ 65, no và khát từ 10 thì cứu xong. Trong lúc đó vết thương không làm mất máu. Cứu hai lần thì báo lỗi.
 - Tỉnh khi không còn nguyên nhân nào ở trên, và không còn đang được cứu. Tỉnh thì đứng dậy. Không ai cứu mà máu tự hồi tới 60 thì cũng tỉnh. Được cứu thì tỉnh ở máu 65, để không xỉu lại ngay.
@@ -104,17 +111,17 @@ stateDiagram-v2
 
 **Cơ thể quyết định tốc độ**
 
-- Mọi ảnh hưởng gộp thành một phần trăm cho mỗi tốc độ, để không chồng lên nhau thành vòng xoáy. Ở mỡ 30, cơ 30, máu từ 85 thì là 100%:
+- Mọi ảnh hưởng gộp thành một phần trăm cho mỗi tốc độ, để không chồng lên nhau thành vòng xoáy. Ở mỡ 12, cơ 28, máu từ 85 thì là 100%:
 
-| Tốc độ | Mỗi điểm cơ trên 30 | Mỗi điểm mỡ trên 30 | Máu dưới 85 |
+| Tốc độ | Mỗi kg cơ trên 28 | Mỗi kg mỡ trên 12 | Máu dưới 85 |
 | --- | --- | --- | --- |
-| Tụt hơi | -0,5% | +0,5% | +50% |
-| Hồi hơi, hồi sức | +0,5% | -0,5% | -50% |
-| Đói | +0,5% | Không đổi | Không đổi |
-| Khát, mệt | Không đổi | +0,5% | Không đổi |
+| Tụt hơi | -1% | +1,25% | +50% |
+| Hồi hơi, hồi sức | +1% | -1,25% | -50% |
+| Đói | +1% | Không đổi | Không đổi |
+| Khát, mệt | Không đổi | +1,25% | Không đổi |
 
 - Sức dưới 20 thì hồi hơi thêm -50%, hồi sức không đổi.
-- Dưới 30 thì ngược dấu. Tính theo số trên thanh, đã làm tròn lên. Cộng hết lại, rồi chặn trong khoảng 50% đến 150%.
+- Dưới 28 kg cơ, 12 kg mỡ thì ngược dấu. Tính theo số trên thanh, đã làm tròn lên. Cộng hết lại, rồi chặn trong khoảng 50% đến 150%.
 - Với sức, tốc độ là: tốc độ gốc, nhân phần trăm vừa chặn, nhân 1,5 nếu đang trong khung giờ ngủ.
 - Đây cũng là chỗ thói quen có tác dụng: tập đều thì hồi ngày càng nhanh, bỏ bê thì cơ tụt và hồi chậm lại. Không có thêm chỉ số ẩn nào.
 
@@ -129,7 +136,7 @@ stateDiagram-v2
 
 **Xem và thử**
 
-- `game body` và khi theo dõi có thêm thanh mỡ, cơ, máu, vóc dáng, khung giờ ngủ, và mọi nhãn đang đúng cùng lúc. Đang xỉu hay chết thì hiện thay cho hoạt động, kèm nguyên nhân.
+- `game body` và khi theo dõi có thêm thanh mỡ, cơ, máu, vóc dáng, chiều cao, cân nặng, khung giờ ngủ, và mọi nhãn đang đúng cùng lúc. Đang xỉu hay chết thì hiện thay cho hoạt động, kèm nguyên nhân.
 - `game char injuries` liệt kê vết thương.
 - Lệnh đặt chỉ số nhận thêm `fat`, `muscle`, `blood`. Lệnh làm lại đưa mọi thứ về như lúc đầu, kể cả người đang xỉu hay chết, và quên luôn lần dời khung giờ ngủ trước đó.
 - Sự kiện mới: bắt đầu tập, đổi vóc dáng, dời khung giờ ngủ, bị thương, băng, lành, yếu nên phải đi bộ, xỉu, được cứu, tỉnh, chết, hồi sinh.
@@ -171,7 +178,8 @@ stateDiagram-v2
 - Người cứu phải đứng gần: cần nơi chốn, làm ở feature thành phố. Bản này ai cũng cứu được.
 - Thoát game thì cơ thể đứng yên: cần có đăng nhập, làm ở feature thành phố và server.
 - Thân nhiệt, độ sạch, tâm trạng, cồn, caffeine, thuốc, và các chỉ số khác trong mục [foundation.md#later](foundation.md#later).
-- Chiều cao, giới tính, tuổi.
+- Giới tính, tuổi. Chiều cao và cân nặng làm nhanh hay chậm, như đi khó hơn khi nặng.
+- Cà phê làm khó ngủ, bia làm say: chờ các chỉ số trên.
 
 ### Acceptance criteria
 
@@ -179,22 +187,24 @@ Mỗi tiêu chí dùng thế giới mới ở 06:00, chỉ có Na, 1 tick mỗi 
 
 **Mỡ, cơ, tập, vóc dáng**
 
-- [x] Khi vừa tạo, thì mỡ 30, cơ 30, máu 100, vóc dáng `average`, khung giờ ngủ 22:00 đến 06:00.
-- [x] Khi đặt no 99, ăn phở rồi chờ 20 phút, thì no 100, mỡ 34.
-- [x] Khi đặt no 50, ăn phở rồi chờ 20 phút, thì mỡ vẫn 30.
-- [x] Khi đặt no 0 rồi chờ 4 phút, thì mỡ 29, cơ 30. Khi đặt thêm mỡ 0 rồi chờ 4 phút, thì cơ 29.
-- [x] Khi đặt mỡ 50 rồi chạy 1 phút, thì hơi 34.
-- [x] Khi đặt cơ 50 rồi chạy 1 phút, thì hơi 46.
-- [x] Khi tập 2 phút, thì cơ 31. Khi tập mà no bằng 0, thì cơ không tăng.
+- [x] Khi vừa tạo, thì mỡ 12, cơ 28, máu 100, vóc dáng `average`, khung giờ ngủ 22:00 đến 06:00.
+- [x] Khi đặt no 99, ăn phở rồi chờ 20 phút, thì no 100, mỡ 14 trên thanh.
+- [x] Khi đặt no 50, ăn phở rồi chờ 20 phút, thì mỡ vẫn 12.
+- [x] Khi đặt no 0 rồi chờ 4 phút, thì mỡ 11,6, cơ 28. Khi đặt thêm mỡ 0 rồi chờ 4 phút, thì cơ 27,5.
+- [x] Khi đặt mỡ 20 rồi chạy 1 phút, thì hơi 34.
+- [x] Khi đặt cơ 38 rồi chạy 1 phút, thì hơi 46.
+- [x] Khi tập 2 phút, thì cơ 28,5. Khi tập mà no bằng 0, thì cơ không tăng.
 - [x] Khi tập 4 phút, thì đang đứng và có sự kiện hết hơi. Khi hơi 0 mà gõ tập, thì báo lỗi.
-- [x] Khi đặt cơ 60, thì vóc dáng là `muscular` và có một sự kiện đổi vóc dáng. Đặt thêm mỡ 60 thì là `heavy`. Đặt mỡ 14, cơ 30 thì là `thin`.
+- [x] Khi đặt cơ 43, thì vóc dáng là `muscular` và có một sự kiện đổi vóc dáng. Đặt thêm mỡ 24 thì là `heavy`. Mỡ 5 hoặc cơ 20 thì là `thin`.
+- [x] Khi tạo nhân vật không ghi chiều cao, thì cao 165 cm, nặng 61,8 kg. Cao 180 cm thì nặng 65,9 kg. Thêm 10 kg mỡ thì nặng thêm đúng 10 kg. Cao 139, 201 hay 165,5 thì báo lỗi, không tạo.
+- [x] Khi khát 100, sức 50 mà uống cà phê sữa, thì sau 10 phút sức cao hơn người không uống đúng 10. Khi khát và sức đều 100, thì báo đã đủ.
 
 **Giờ ngủ**
 
 - [x] Khi chờ tới 22:00, đặt sức 50 rồi ngủ 4 phút, thì sức 68.
 - [x] Khi chờ tới 22:00, đặt sức 50 rồi đứng 8 phút, thì sức 40.
 - [x] Khi chờ tới 10:00, đặt sức 50 rồi ngủ 4 phút, thì sức 62.
-- [x] Khi chờ tới 22:00, đặt sức 50, cơ 70 rồi ngủ 5 phút, thì sức 77, vì hồi 3 x 120% x 1,5 mỗi phút.
+- [x] Khi chờ tới 22:00, đặt sức 50, cơ 48 rồi ngủ 5 phút, thì sức 77, vì hồi 3 x 120% x 1,5 mỗi phút.
 - [x] Khi ngủ lúc 18:00 rồi dậy lúc 02:00, thì khung là 21:00 đến 05:00 và có một sự kiện. Ngủ rồi dậy sau 3 giờ trong game thì khung không đổi.
 - [x] Khi khung vừa dời lúc 02:00, rồi ngủ 4 giờ và dậy lúc 21:00, thì khung không dời nữa. Dậy lúc 23:00 thì dời.
 
@@ -206,7 +216,7 @@ Mỗi tiêu chí dùng thế giới mới ở 06:00, chỉ có Na, 1 tick mỗi 
 - [x] Khi bị một vết 10 điểm mỗi phút và không ai cứu, thì có sự kiện xỉu, chết, rồi hồi sinh sau 1 phút với máu 100, mỡ và cơ như trước khi chết.
 - [x] Khi đang xỉu vì mất máu mà được cứu, thì tỉnh lại, đang đứng, máu từ 65, và có sự kiện được cứu, tỉnh.
 - [x] Khi đặt khát 0 rồi chờ 47 phút, thì còn sống. Chờ thêm 1 phút thì xỉu vì khát. Uống được trước đó thì tính lại từ đầu.
-- [x] Khi đặt no 0, mỡ 0, cơ 9, thì xỉu vì đói ngay. Đặt cơ 0 thì chết ở tick tới.
+- [x] Khi đặt no 0, mỡ 0, cơ 17, thì xỉu vì đói ngay. Đặt cơ 13 thì chết ở tick tới.
 - [x] Khi đang chạy mà đặt máu 55, thì xỉu ngay, đang đứng, có sự kiện xỉu. Đặt máu 60 thì có sự kiện tỉnh.
 - [x] Khi đang xỉu, thì mọi lệnh thường báo lỗi, trừ băng và cứu. Khi đã chết, thì băng và cứu cũng báo lỗi. Khi đang sống mà cứu, thì báo lỗi.
 - [x] Khi băng một vết không có, băng hai lần, hay gây vết thứ 11, thì báo lỗi và không gì thay đổi.
@@ -216,15 +226,15 @@ Mỗi tiêu chí dùng thế giới mới ở 06:00, chỉ có Na, 1 tick mỗi 
 
 - [x] Khi chờ 10 ngày trong game một lần, hay chia thành từng phút, thì trạng thái và sự kiện y hệt nhau, kể cả khi có xỉu, chết, hồi sinh.
 - [x] Khi đặt 1 hay 20 tick mỗi giây rồi chờ một giờ, vừa chạy vừa ngấm đồ ăn, thì mọi chỉ số lệch nhau dưới 1 điểm.
-- [x] Khi giả lập nhiều ngày trong game, bắt đầu từ mỡ 30, cơ 30, thì đúng như dưới. Ca nào cũng ăn phở, uống nước lọc mỗi khi khát dưới 50, ngủ từ 22:00 đến 06:00, còn lại đứng yên, trừ khi ghi khác:
-  - Ăn khi no và phần chờ ngấm cộng lại dưới 50: sau 30 ngày mỡ và cơ vẫn 30.
+- [x] Khi giả lập nhiều ngày trong game, bắt đầu từ mỡ 12, cơ 28, thì đúng như dưới. Ca nào cũng ăn phở, uống nước lọc mỗi khi khát dưới 50, ngủ từ 22:00 đến 06:00, còn lại đứng yên, trừ khi ghi khác:
+  - Ăn khi no và phần chờ ngấm cộng lại dưới 50: sau 30 ngày mỡ vẫn 12, cơ vẫn 28.
   - Đang thức thì ăn mỗi khi ăn được: thành `heavy` trong 4 đến 7 ngày.
   - Không ăn gì: thành `thin` trong 6 đến 9 ngày.
-  - Ăn khi no và phần chờ ngấm cộng lại dưới 60. Từ 08:00 đến 16:00 thì tập, hết hơi thì đứng tới khi hơi 100 rồi tập tiếp: thành `muscular` trong 8 đến 16 ngày.
+  - Ăn khi no và phần chờ ngấm cộng lại dưới 60. Từ 08:00 đến 16:00 thì tập, hết hơi thì đứng tới khi hơi 100 rồi tập tiếp: thành `muscular` trong 7 đến 16 ngày.
 - [x] Khi tắt thế giới rồi mở lại, thì mỡ, cơ, máu, vết thương, đang được cứu, chết, khung giờ ngủ như lần lưu cuối.
 - [x] Khi mở bằng DB có người đang xỉu của bản trước, thì người đó là sống, chỉ số và việc đang được cứu còn nguyên.
-- [x] Khi mở bằng DB của bản trước, thì no, khát, sức, hơi và đồ đang ngấm còn nguyên, id là số, mỡ 30, cơ 30, máu 100, khung ngủ từ 22:00. Người đang ngủ vẫn ngủ, không có giờ bắt đầu ngủ.
-- [x] Khi gõ `game body`, thì thấy bảy thanh, vóc dáng, khung giờ ngủ, mọi nhãn đang đúng và mọi vết thương.
+- [x] Khi mở bằng DB của bản trước, thì no, khát, sức, hơi và đồ đang ngấm còn nguyên, id là số, cao 165 cm, mỡ 12, cơ 28, máu 100, khung ngủ từ 22:00. Người đang ngủ vẫn ngủ, không có giờ bắt đầu ngủ.
+- [x] Khi gõ `game body`, thì thấy bảy thanh, vóc dáng, chiều cao, cân nặng, khung giờ ngủ, mọi nhãn đang đúng và mọi vết thương.
 
 ## Solution
 
@@ -268,12 +278,12 @@ type Injury = {
 - Thứ tự một tick: đồng hồ game, chỉ số và vết thương, sống hay chết, hết hơi, quá yếu hay quá mệt, xỉu hay tỉnh, vóc dáng. Đang xỉu thì bỏ qua bước hết hơi.
 - Nhãn không lưu, chỉ tính lúc xem.
 - `advance` và `apply` nhận thêm cài đặt đồng hồ, vì khung giờ ngủ cần giờ trong game. Bộ máy sức khỏe chỉ nhận một số: phút trong game từ đầu thế giới. Nó vẫn không biết đồng hồ là gì.
-- Một điểm từ 14400 thành 14400000 phần, để 0,5% của tốc độ nhỏ nhất vẫn là số nguyên hoặc làm tròn không đáng kể. Mỗi tick làm tròn một lần, nên chia lần chờ kiểu nào cũng ra một kết quả.
+- Một điểm từ 14400 thành 14400000 phần, để 1% của tốc độ nhỏ nhất vẫn là số nguyên hoặc làm tròn không đáng kể. Mỗi tick làm tròn một lần, nên chia lần chờ kiểu nào cũng ra một kết quả.
 - Tốc độ đang hiện lấy bằng phần thay đổi của tick tới, đổi ra mỗi phút. Không còn công thức thứ hai để lệch với luật.
 
 **Trong DB**
 
-Bước nâng cấp thứ hai. Bước thứ ba đổi `character_vitals` thành `character_stats`, chuyển `dry_units` sang `characters`, đổi tên `aided` thành `reviving`, xem [stats.md#approach](stats.md#approach). Bước thứ tư đổi mọi người đang `unconscious` thành `alive`:
+Bước nâng cấp thứ hai. Bước thứ ba đổi `character_vitals` thành `character_stats`, chuyển `dry_units` sang `characters`, đổi tên `aided` thành `reviving`, xem [stats.md#approach](stats.md#approach). Bước thứ tư đổi mọi người đang `unconscious` thành `alive`. Bước thứ năm thêm `height`, người cũ cao 165 cm, và đổi mỡ, cơ ra kg:
 
 ```mermaid
 erDiagram
@@ -281,6 +291,7 @@ erDiagram
     int id PK
     int position
     text name
+    int height "cm"
     text activity
     text life "alive, dead"
     int life_since "trống khi sống"
@@ -308,7 +319,7 @@ erDiagram
 **Trong CLI**
 
 - Thêm lệnh `train`, `injuries`, `bandage`, `revive`, `injure`. `injuries` hỏi server như `game body`, rồi chỉ in phần vết thương.
-- Khung theo dõi có thêm một dòng dưới tên: vóc dáng, các nhãn, khung giờ ngủ.
+- Khung theo dõi có thêm hai dòng dưới tên: vóc dáng và các nhãn, rồi chiều cao, cân nặng và khung giờ ngủ.
 
 **Spec cũ bị đổi**
 
@@ -333,3 +344,5 @@ erDiagram
 - **Mọi ảnh hưởng gộp vào một phần trăm có chặn.** Why: thêm tâm trạng, thân nhiệt sau này chỉ là thêm một cột, không thành vòng xoáy. Rejected: nhân dồn từng hệ số.
 - **Đói dùng mỡ và cơ, khát dùng bộ đếm.** Why: mỡ và cơ đã là phần dự trữ của cơ thể, còn nước thì không có gì dự trữ. Rejected: bộ đếm cho cả hai, vì béo hay gầy sẽ nhịn đói như nhau.
 - **Giá trị chỉ số nằm ở bảng `character_stats`, mỗi giá trị một dòng.** Why: chỉ số là một bảng riêng để chỉnh được, nhân vật nối với nó nhiều nhiều. Rejected: mỗi chỉ số một cột, vì thêm chỉ số là đổi cấu trúc bảng, và không gắn được với định nghĩa của nó.
+- **Cân nặng tính ra, không lưu.** Why: chỉ có một nơi giữ mỡ và cơ, không bao giờ lệch. Rejected: cân nặng là chỉ số thứ tám, vì ăn một món phải sửa hai chỗ.
+- **Chiều cao là cột của nhân vật.** Why: không đổi theo từng tick, không có tốc độ, không có mốc. Rejected: là chỉ số, vì mọi cột của bảng chỉ số đều vô nghĩa với nó.

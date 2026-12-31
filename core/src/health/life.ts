@@ -31,7 +31,7 @@ export type Faint = {
 const FAINT_DRY = 48 * UNITS_PER_MINUTE;
 const DEADLY_DRY = 96 * UNITS_PER_MINUTE;
 const RESPAWN_UNITS = UNITS_PER_MINUTE;
-// Food and water above empty when first aid is done.
+// Satiety and hydration above empty when first aid is done.
 const REVIVED_POINTS = 10;
 
 // Only from the numbers, at the end of every tick. A dead one comes
@@ -69,12 +69,12 @@ export function faintOf(body: Body, stats: Stats): Faint | null {
 }
 
 export function needsAid(body: Body, stats: Stats): boolean {
-	const isLow = (code: "food" | "water") =>
+	const isLow = (code: "satiety" | "hydration") =>
 		body[code] < toParts(stats[code].min + REVIVED_POINTS);
 	return (
 		toWholePoints(body.blood) < stats.blood.thresholds.wake ||
-		isLow("food") ||
-		isLow("water")
+		isLow("satiety") ||
+		isLow("hydration")
 	);
 }
 
@@ -105,5 +105,5 @@ function deathCause(body: Body, stats: Stats): Cause | null {
 
 // Fat burns first, so it must be gone too.
 function isStarving(body: Body, stats: Stats): boolean {
-	return isEmpty(body, stats, "food") && isEmpty(body, stats, "fat");
+	return isEmpty(body, stats, "satiety") && isEmpty(body, stats, "fat");
 }

@@ -1,7 +1,17 @@
-code,name,kind
-banh-mi,Bánh mì,food
-pho,Phở,food
-xoi,Xôi,food
-nuoc-loc,Nước lọc,food
-tra-da,Trà đá,food
-sua-dau-nanh,Sữa đậu nành,food
+code,name,kind,weight,volume,durability_max
+pho,Phở bò,food,0.8,1,
+bun-cha,Bún chả,food,0.6,0.9,
+com-tam,Cơm tấm,food,0.5,0.8,
+banh-mi,Bánh mì,food,0.2,0.5,
+xoi,Xôi,food,0.25,0.3,
+mi-goi,Mì gói,food,0.5,0.7,
+trung-vit-lon,Trứng vịt lộn,food,0.08,0.07,
+che-dau,Chè đậu,food,0.3,0.3,
+chuoi,Chuối,food,0.12,0.12,
+nuoc-loc,Nước lọc,drink,0.5,0.5,
+tra-da,Trà đá,drink,0.3,0.35,
+sua-dau-nanh,Sữa đậu nành,drink,0.3,0.3,
+nuoc-mia,Nước mía,drink,0.35,0.4,
+sinh-to-bo,Sinh tố bơ,drink,0.35,0.4,
+ca-phe-sua,Cà phê sữa,drink,0.2,0.25,
+bia-hoi,Bia hơi,drink,0.33,0.4,

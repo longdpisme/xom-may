@@ -7,7 +7,7 @@ import {
 	type Stats,
 } from "../health/index.ts";
 import { isIntegerBetween, isOneOf, isRecord } from "../shared/index.ts";
-import type { Character } from "./character.ts";
+import { type Character, MAX_HEIGHT, MIN_HEIGHT } from "./character.ts";
 import { parseName } from "./names.ts";
 import { decodeBody } from "./save-body.ts";
 
@@ -23,12 +23,13 @@ export function decodeCharacter(
 	) {
 		return null;
 	}
-	const { id, name, activity } = data;
+	const { id, name, height, activity } = data;
 	const parsedName = typeof name === "string" ? parseName(name) : null;
 	const life = decodeLife(data.life, time);
 	const body = decodeBody(data.body, stats);
 	if (
 		parsedName?.kind !== "ok" ||
+		!isIntegerBetween(height, MIN_HEIGHT, MAX_HEIGHT) ||
 		!isOneOf(ACTIVITIES, activity) ||
 		life === null ||
 		body === null ||
@@ -36,7 +37,7 @@ export function decodeCharacter(
 	) {
 		return null;
 	}
-	return { id, name: parsedName.name, activity, life, body };
+	return { id, name: parsedName.name, height, activity, life, body };
 }
 
 // Asleep without a start is fine: saves of the first version lack it.

@@ -113,17 +113,21 @@ describe("tuned numbers", () => {
 
 	test("start, rate and threshold follow the table", () => {
 		const slow = rulesFrom(
-			edit("stats", "water", { start: "60", stand: "-0.25" }),
+			edit("stats", "hydration", {
+				start: "60",
+				stand: "-0.25",
+			}),
 		);
 		const made = apply(createWorld(), slow, {
 			kind: "create",
 			name: "Na",
+			height: 165,
 		});
 		if (made.kind === "error") {
 			throw new Error(made.error.kind);
 		}
 		const { world } = advance(made.world, slow, 4 * MINUTE);
-		expect(points(world, "water")).toBe(59);
+		expect(points(world, "hydration")).toBe(59);
 		const strict = statsFrom(
 			edit("thresholds", "energy tired", { points: "81" }),
 		);
@@ -134,24 +138,28 @@ describe("tuned numbers", () => {
 
 	test("another range: full at its max, empty at its min", () => {
 		const rules = rulesFrom(
-			edit("stats", "food", { min: "10", max: "200" }),
+			edit("stats", "satiety", { min: "10", max: "200" }),
 		);
-		const ate = run(set(fresh, { food: 100 }), rules, eat("pho"));
+		const ate = run(
+			set(fresh, { satiety: 100 }),
+			rules,
+			eat("pho"),
+		);
 		expect(ate.kind).toBe("ok");
 		const low = run(fresh, rules, {
 			kind: "set",
-			stat: "food",
+			stat: "satiety",
 			points: 9,
 		});
 		expect(low).toMatchObject({
 			error: { kind: "bad-points", min: 10, max: 200 },
 		});
 		const { world } = advance(
-			set(fresh, { food: 11 }),
+			set(fresh, { satiety: 11 }),
 			rules,
 			60 * MINUTE,
 		);
-		expect(points(world, "food")).toBe(10);
+		expect(points(world, "satiety")).toBe(10);
 		expect(
 			conditions(character(world).body, rules.stats),
 		).toContain("hungry");
@@ -200,8 +208,8 @@ describe("tuned numbers", () => {
 	});
 
 	test.each([
-		"food",
-		"water",
+		"satiety",
+		"hydration",
 		"energy",
 		"stamina",
 		"fat",
@@ -235,7 +243,7 @@ describe("tuned numbers", () => {
 
 	test("food turned off: a meal has nothing left to fill", () => {
 		const rules = rulesFrom(
-			edit("stats", "food", { enabled: "no" }),
+			edit("stats", "satiety", { enabled: "no" }),
 		);
 		expect(run(fresh, rules, eat("pho"))).toMatchObject({
 			error: { kind: "full" },
@@ -266,23 +274,44 @@ describe("tuned numbers", () => {
 });
 
 test.each([
-	["stats", edit("stats", "food", { name: " " }), "name", "short-text"],
-	["stats", edit("stats", "food", { enabled: "" }), "enabled", "one-of"],
-	["stats", edit("stats", "food", { min: "-1" }), "min", "integer"],
-	["stats", edit("stats", "food", { max: "9" }), "max", "integer"],
-	["stats", edit("stats", "food", { start: "101" }), "start", "integer"],
 	[
 		"stats",
-		edit("stats", "food", { respawn: "x" }),
+		edit("stats", "satiety", { name: " " }),
+		"name",
+		"short-text",
+	],
+	[
+		"stats",
+		edit("stats", "satiety", { enabled: "" }),
+		"enabled",
+		"one-of",
+	],
+	[
+		"stats",
+		edit("stats", "satiety", { unit: "kilo" }),
+		"unit",
+		"short-text",
+	],
+	["stats", edit("stats", "satiety", { min: "-1" }), "min", "integer"],
+	["stats", edit("stats", "satiety", { max: "9" }), "max", "integer"],
+	[
+		"stats",
+		edit("stats", "satiety", { start: "101" }),
+		"start",
+		"integer",
+	],
+	[
+		"stats",
+		edit("stats", "satiety", { respawn: "x" }),
 		"respawn",
 		"integer",
 	],
-	["stats", edit("stats", "food", { walk: "" }), "walk", "decimal"],
-	["stats", edit("stats", "food", { run: "0.125" }), "run", "decimal"],
-	["stats", edit("stats", "food", { code: "mood" }), "code", "one-of"],
+	["stats", edit("stats", "satiety", { walk: "" }), "walk", "decimal"],
+	["stats", edit("stats", "satiety", { run: "0.125" }), "run", "decimal"],
+	["stats", edit("stats", "satiety", { code: "mood" }), "code", "one-of"],
 	[
 		"stats",
-		edit("stats", "water", { code: "food" }),
+		edit("stats", "hydration", { code: "satiety" }),
 		"code",
 		"duplicate-code",
 	],
@@ -297,7 +326,7 @@ test.each([
 	[
 		"thresholds",
 		withRow("thresholds", {
-			stat: "water",
+			stat: "hydration",
 			code: "low",
 			points: "1",
 		}),

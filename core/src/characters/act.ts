@@ -232,15 +232,15 @@ function useItem(
 	if (consumable === undefined) {
 		return fail({ kind: "not-usable", item: code });
 	}
-	const { food, water, minutes } = consumable;
-	const meal = { code, food, water, minutes };
+	const { effects, minutes } = consumable;
+	const meal = { code, minutes, ...effects };
 	const result = addMeal(character.body, meal, stats);
 	switch (result.kind) {
 		case "full":
 			return fail({ kind: "full", item: code });
 		case "ok":
 			return done({ ...character, body: result.body }, [
-				{ kind: "used", item: code, food, water },
+				{ kind: "used", item: code, effects },
 			]);
 		default:
 			return unreachable(result);

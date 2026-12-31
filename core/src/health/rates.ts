@@ -20,6 +20,9 @@ export type Moment = {
 
 const WINDOW_FACTOR = 1.5;
 const REVIVE_RATE = perMinute(10);
+// For each kg above or below the start.
+const PERCENT_PER_FAT = 1.25;
+const PERCENT_PER_MUSCLE = 1;
 
 // Parts per 1/20 second, digestion not included.
 export function rates(
@@ -36,12 +39,12 @@ export function rates(
 	const stamina =
 		base("stamina") > 0 ? percent.recovery : percent.exertion;
 	return {
-		food: reviving
+		satiety: reviving
 			? REVIVE_RATE
-			: perMinute((base("food") * percent.hunger) / 100),
-		water: reviving
+			: perMinute((base("satiety") * percent.hunger) / 100),
+		hydration: reviving
 			? REVIVE_RATE
-			: perMinute((base("water") * percent.thirst) / 100),
+			: perMinute((base("hydration") * percent.thirst) / 100),
 		energy: perMinute((base("energy") * energy * window) / 100),
 		stamina: perMinute((base("stamina") * stamina) / 100),
 		fat: perMinute(fatChange(body, base("fat"), stats)),
@@ -64,8 +67,10 @@ type Percents = {
 // Everything that speeds a rate up or slows it down is summed here and
 // clamped once, so effects cannot pile up into a spiral.
 function percents(body: Body, stats: Stats): Percents {
-	const muscle = (toWholePoints(body.muscle) - stats.muscle.start) / 2;
-	const fat = (toWholePoints(body.fat) - stats.fat.start) / 2;
+	const above = (code: "fat" | "muscle") =>
+		toWholePoints(body[code]) - stats[code].start;
+	const muscle = above("muscle") * PERCENT_PER_MUSCLE;
+	const fat = above("fat") * PERCENT_PER_FAT;
 	const dizzy = isDizzy(body, stats) ? 50 : 0;
 	const tired = isTired(body, stats) ? 50 : 0;
 	return {
@@ -84,29 +89,30 @@ function clampPercent(value: number): number {
 }
 
 function isFed(body: Body, stats: Stats): boolean {
-	return body.food >= toParts(stats.food.thresholds.fed);
+	return body.satiety >= toParts(stats.satiety.thresholds.fed);
 }
 
+// Kilograms a minute, like the one below.
 function fatChange(body: Body, base: number, stats: Stats): number {
-	const starved = isEmpty(body, stats, "food") ? 0.25 : 0;
+	const starved = isEmpty(body, stats, "satiety") ? 0.1 : 0;
 	const isLow = body.fat < toParts(stats.fat.start);
-	const regained = isLow && isFed(body, stats) ? 0.05 : 0;
+	const regained = isLow && isFed(body, stats) ? 0.02 : 0;
 	return base + regained - starved;
 }
 
 function muscleChange(body: Body, base: number, stats: Stats): number {
-	const isHungry = isEmpty(body, stats, "food");
+	const isHungry = isEmpty(body, stats, "satiety");
 	if (base !== 0 && !isHungry && !isEmpty(body, stats, "energy")) {
 		return base;
 	}
 	if (isHungry && isEmpty(body, stats, "fat")) {
-		return -0.25;
+		return -0.125;
 	}
 	const normal = toParts(stats.muscle.start);
 	if (body.muscle > normal) {
-		return -0.04;
+		return -0.02;
 	}
-	return body.muscle < normal && isFed(body, stats) ? 0.05 : 0;
+	return body.muscle < normal && isFed(body, stats) ? 0.025 : 0;
 }
 
 function bloodRate(body: Body, base: number, stats: Stats): number {
@@ -114,7 +120,8 @@ function bloodRate(body: Body, base: number, stats: Stats): number {
 		return -bleedRate(body.injuries);
 	}
 	const isDrained =
-		isEmpty(body, stats, "food") || isEmpty(body, stats, "water");
+		isEmpty(body, stats, "satiety") ||
+		isEmpty(body, stats, "hydration");
 	return isDrained ? 0 : perMinute(base);
 }
 

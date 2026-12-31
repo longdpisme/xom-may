@@ -28,18 +28,18 @@ test("watching time redraws one line in place, Ctrl+C gives the cursor back", as
 
 test("watching a body shows decimals, rate and pending", async () => {
 	const city = await openCity();
-	await city.game("body", "set", "water", "70");
+	await city.game("body", "set", "hydration", "70");
 	await city.game("world", "wait", "1m");
-	await city.game("char", "eat", "pho");
+	await city.game("char", "eat", "com-tam");
 	const frame = lastFrame((await city.watch(["body", "--watch"])).out);
 	expect(frame[0]).toMatch(
 		/^┌ Na, standing ─+ Day 1, 06:30, daytime ─┐$/,
 	);
-	expect(frame.find((line) => line.includes("Water"))).toMatch(
-		/ 69\.50 +-0\.50\/min/,
+	expect(frame.find((line) => line.includes("Hydration"))).toMatch(
+		/ 69\.50 % +-0\.50\/min/,
 	);
-	expect(frame.find((line) => line.includes("Food"))).toMatch(
-		/\+1\.75\/min {2}digesting 40\.00/,
+	expect(frame.find((line) => line.includes("Satiety"))).toMatch(
+		/\+2\.00\/min {2}digesting 45\.00/,
 	);
 });
 
@@ -57,7 +57,7 @@ test("--log, or output to a file, adds a line a second and no control codes", as
 		expect(output.out).not.toContain("\x1b");
 	}
 	expect(lines(log)[1]).toBe(
-		"Day 1, 06:00 | Na               | standing | average | food 79.99 (-0.25/min) | water 79.99 (-0.50/min) | energy 79.98 (-0.90/min) | stamina 100.00 (0.00/min) | fat 30.00 (0.00/min) | muscle 30.00 (0.00/min) | blood 100.00 (0.00/min)",
+		"Day 1, 06:00 | Na               | standing | average | 165 cm, 61.8 kg | satiety 79.99% (-0.25/min) | hydration 79.99% (-0.50/min) | energy 79.98% (-0.90/min) | stamina 100.00% (0.00/min) | fat 12.00 kg (0.00/min) | muscle 28.00 kg (0.00/min) | blood 100.00% (0.00/min)",
 	);
 });
 
@@ -111,24 +111,26 @@ test("--compact: same frame, no chart, however wide the screen is", async () => 
 	const args = ["body", "--watch", "--compact"];
 	const { out } = await city.watch(args, { seconds: 3, columns: 200 });
 	const frame = lastFrame(out);
-	expect(frame).toHaveLength(10);
+	expect(frame).toHaveLength(11);
 	expect(new Set(frame.map((line) => line.length))).toEqual(
-		new Set([68]),
+		new Set([73]),
 	);
-	expect(frame[5]).toMatch(/^│ Stamina █{20} 100\.00 +0\.00\/min +│$/);
+	expect(frame[6]).toMatch(
+		/^│ Stamina {3}█{20} 100\.00 % +0\.00\/min +│$/,
+	);
 	expect(out).not.toMatch(/[▁-▇]| 99\.00/);
-	const narrow = await city.watch(args, { columns: 69 });
+	const narrow = await city.watch(args, { columns: 74 });
 	expect(lines(narrow)[0]).toContain("Terminal is too small");
 	const file = await city.watch(args, { live: false });
 	expect(lines(file)[0]).toMatch(
-		/^Day 1, .* \| Na +\| standing \| average \| food/,
+		/^Day 1, .* \| Na +\| standing \| average \| 165 cm/,
 	);
 });
 
-test("69 columns, or narrowed to 69 midway: says so and prints lines", async () => {
+test("74 columns, or narrowed to 74 midway: says so and prints lines", async () => {
 	const city = await openCity();
 	const narrow = await city.watch(["body", "--watch"], {
-		columns: 69,
+		columns: 74,
 		seconds: 2,
 	});
 	expect(narrow.out).not.toContain("\x1b");
@@ -192,7 +194,7 @@ test("watching events: only new ones, in order; other ids see nothing", async ()
 		at,
 	});
 	const expected = [
-		"Day 1, 06:00 | Na               | used Phở, digesting 40 food",
+		"Day 1, 06:00 | Na               | used Phở bò, digesting 40 satiety, 10 hydration",
 		"Day 1, 06:00 | Na               | started running",
 		"Day 1, 06:50 | Na               | out of stamina, slowed to a walk",
 	];

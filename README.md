@@ -52,16 +52,21 @@ Hai file CSV, mở bằng bảng tính được. Món nào cũng có một dòng
 | --- | --- |
 | `code` | Mã, không trùng: chữ thường không dấu, số, gạch nối |
 | `name` | Tên. Có dấu phẩy thì đặt trong ngoặc kép |
-| `kind` | Loại chính. Hiện chỉ có `food` |
+| `kind` | Loại chính. `food` hoặc `drink` |
+| `weight` | Nặng bao nhiêu kg, từ 0.01, tối đa 2 số lẻ |
+| `volume` | Chiếm bao nhiêu lít, từ 0.01, tối đa 2 số lẻ |
+| `durability_max` | Dùng được mấy lần thì hỏng. Để trống là không hao mòn |
 
 [consumables.csv](data/consumables.csv), món ăn uống được thì cho gì:
 
 | Cột | Ý nghĩa |
 | --- | --- |
-| `code` | Mã của món trong `items.csv` |
-| `food` | Điểm no, 0 đến 100. Để trống là 0 |
-| `water` | Điểm khát, 0 đến 100. Để trống là 0. Không để cả hai bằng 0 |
-| `minutes` | Số phút ngấm hết, 1 đến 120 |
+| `item_code` | Mã của món trong `items.csv` |
+| `action` | `eat` hoặc `drink`, để giao diện vẽ động tác |
+| `satiety` | Điểm no, 0 đến 100. Để trống là 0 |
+| `hydration` | Điểm khát, 0 đến 100. Để trống là 0 |
+| `energy` | Điểm sức, 0 đến 100. Để trống là 0. Không để cả ba bằng 0 |
+| `digest_min` | Số phút ngấm hết, 1 đến 120 |
 
 Luật chung cho mọi file CSV:
 
@@ -76,6 +81,7 @@ Luật chung cho mọi file CSV:
 | --- | --- |
 | `code` | Mã, không đổi |
 | `name` | Tên hiện ra, tối đa 16 ký tự |
+| `unit` | Đơn vị hiện ra, 1 hoặc 2 ký tự: `%`, `kg` |
 | `enabled` | `yes` là dùng, `no` là tắt |
 | `min`, `max` | Mức thấp nhất, cao nhất, 0 đến 999, cách nhau ít nhất 10 |
 | `start` | Mức của nhân vật mới |

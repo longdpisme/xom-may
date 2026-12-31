@@ -26,6 +26,7 @@ export const STAT_TABLES = {
 	stats: [
 		"code",
 		"name",
+		"unit",
 		"enabled",
 		"min",
 		"max",
@@ -52,6 +53,8 @@ const MAX_POINTS = 999;
 const MIN_RANGE = 10;
 const MAX_RATE = 500;
 const MAX_NAME = 16;
+// Fits the column of the live view.
+const MAX_UNIT = 2;
 const YES_NO = ["yes", "no"] as const;
 const LIMITED = STAT_CODES.filter((code) => STAT_THRESHOLDS[code].length > 0);
 
@@ -109,6 +112,10 @@ function parseCommon(row: Row): RowResult<Common> {
 	if (name === "" || name.length > MAX_NAME) {
 		return bad("name", { kind: "short-text", max: MAX_NAME });
 	}
+	const unit = (row.unit ?? "").trim();
+	if (unit === "" || unit.length > MAX_UNIT) {
+		return bad("unit", { kind: "short-text", max: MAX_UNIT });
+	}
 	if (!isOneOf(YES_NO, enabled)) {
 		return bad("enabled", { kind: "one-of", values: YES_NO });
 	}
@@ -123,6 +130,7 @@ function parseCommon(row: Row): RowResult<Common> {
 	return good({
 		code,
 		name,
+		unit,
 		enabled: enabled === "yes",
 		...range.value,
 		rates: rates.value,
@@ -161,7 +169,7 @@ function parseRange(row: Row): RowResult<Range> {
 function parseRates(row: Row): RowResult<Readonly<Record<Activity, number>>> {
 	const rates: [Activity, number][] = [];
 	for (const activity of ACTIVITIES) {
-		const rate = decimalCell(row, activity, MAX_RATE);
+		const rate = decimalCell(row, activity, -MAX_RATE, MAX_RATE);
 		if (rate.kind === "error") {
 			return rate;
 		}

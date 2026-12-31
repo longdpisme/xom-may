@@ -4,8 +4,8 @@ export type Activity = (typeof ACTIVITIES)[number];
 // Each stat with its thresholds, lowest first. The rules below name
 // them, so a new one needs code. All numbers come from outside.
 export const STAT_THRESHOLDS = {
-	food: ["fed"],
-	water: [],
+	satiety: ["fed"],
+	hydration: [],
 	energy: ["tired"],
 	stamina: [],
 	fat: ["thin", "heavy"],
@@ -18,10 +18,18 @@ export const STAT_CODES = Object.keys(STAT_THRESHOLDS) as readonly StatCode[];
 export type ThresholdCode<S extends StatCode> =
 	(typeof STAT_THRESHOLDS)[S][number];
 
-// What one stat is, the same for every body. Points, not parts.
+// What an item can fill, slowly, while it is digested.
+export const EFFECT_CODES = ["satiety", "hydration", "energy"] as const;
+export type EffectCode = (typeof EFFECT_CODES)[number];
+// Points per stat.
+export type Effects = Readonly<Record<EffectCode, number>>;
+
+// What one stat is, the same for every body. Points, not parts: one
+// point is one unit, like 1 kg.
 export type StatOf<S extends StatCode> = {
 	readonly code: S;
 	readonly name: string;
+	readonly unit: string;
 	// Off: stays at start, hidden, and no rule can move it.
 	readonly enabled: boolean;
 	readonly min: number;

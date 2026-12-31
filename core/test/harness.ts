@@ -4,6 +4,8 @@ import {
 	type Character,
 	type CharacterCommand,
 	createWorld,
+	DEFAULT_HEIGHT,
+	type Effects,
 	type Item,
 	PARTS_PER_POINT,
 	parseSettings,
@@ -15,29 +17,36 @@ import {
 } from "../src/index.ts";
 import { STATS } from "./stats.ts";
 
+const SIZE = { weight: 1, volume: 1, durabilityMax: null };
+
 export function food(
 	code: string,
 	name: string,
-	points: { food?: number; water?: number },
+	points: Partial<Effects>,
 	minutes: number,
 ): Item {
 	const ability = {
 		kind: "consumable",
-		food: 0,
-		water: 0,
-		...points,
+		action: "eat",
+		effects: { satiety: 0, hydration: 0, energy: 0, ...points },
 		minutes,
 	} as const;
-	return { code, name, kind: "food", abilities: [ability] };
+	return { ...SIZE, code, name, kind: "food", abilities: [ability] };
 }
 
 const ITEMS: readonly Item[] = [
-	food("banh-mi", "Bánh mì", { food: 30 }, 15),
-	food("pho", "Phở", { food: 40 }, 20),
-	food("nuoc-loc", "Nước lọc", { water: 30 }, 5),
-	food("tra-da", "Trà đá", { water: 25 }, 5),
-	food("sua-dau-nanh", "Sữa đậu nành", { food: 10, water: 30 }, 10),
-	{ code: "ghe", name: "Ghế", kind: "food", abilities: [] },
+	food("banh-mi", "Bánh mì", { satiety: 30 }, 15),
+	food("pho", "Phở", { satiety: 40 }, 20),
+	food("nuoc-loc", "Nước lọc", { hydration: 30 }, 5),
+	food("tra-da", "Trà đá", { hydration: 25 }, 5),
+	food(
+		"sua-dau-nanh",
+		"Sữa đậu nành",
+		{ satiety: 10, hydration: 30 },
+		10,
+	),
+	food("ca-phe-sua", "Cà phê sữa", { hydration: 15, energy: 10 }, 10),
+	{ ...SIZE, code: "ghe", name: "Ghế", kind: "food", abilities: [] },
 ];
 
 export function settings(data: object = {}): Settings {
@@ -51,8 +60,12 @@ export function settings(data: object = {}): Settings {
 export const SLOW = settings();
 export const RULES: Rules = { items: ITEMS, stats: STATS, settings: SLOW };
 
-export function create(world: World, name: string): World {
-	const result = apply(world, RULES, { kind: "create", name });
+export function create(
+	world: World,
+	name: string,
+	height = DEFAULT_HEIGHT,
+): World {
+	const result = apply(world, RULES, { kind: "create", name, height });
 	if (result.kind === "error") {
 		throw new Error(result.error.kind);
 	}
@@ -77,7 +90,11 @@ export function errorOf(world: World, command: CharacterCommand): string {
 }
 
 export function createError(world: World, name: string): string {
-	const result = apply(world, RULES, { kind: "create", name });
+	const result = apply(world, RULES, {
+		kind: "create",
+		name,
+		height: DEFAULT_HEIGHT,
+	});
 	return result.kind === "error" ? result.error.kind : "none";
 }
 

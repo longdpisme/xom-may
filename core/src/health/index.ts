@@ -37,10 +37,10 @@ export {
 	isWeak,
 	type Physique,
 	physique,
+	weightOf,
 } from "./signs.ts";
 export * from "./stats.ts";
 export {
-	type NeedStat,
 	type SetStatResult,
 	type StepResult,
 	setStat,

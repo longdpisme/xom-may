@@ -30,36 +30,37 @@ test("new world: Na standing, clock at day 1, 06:00", async () => {
 	expect(lines(body)).toEqual([
 		"Day 1, 06:00, daytime",
 		"Na, standing",
-		"average, sleep window 22:00-06:00",
-		"Food    ████████████████░░░░ 80 falling",
-		"Water   ████████████████░░░░ 80 falling",
-		"Energy  ████████████████░░░░ 80 falling",
-		"Stamina ████████████████████ 100 steady",
-		"Fat     ██████░░░░░░░░░░░░░░ 30 steady",
-		"Muscle  ██████░░░░░░░░░░░░░░ 30 steady",
-		"Blood   ████████████████████ 100 steady",
+		"average",
+		"165 cm, 61.8 kg, sleep window 22:00-06:00",
+		"Satiety   ████████████████░░░░ 80% falling",
+		"Hydration ████████████████░░░░ 80% falling",
+		"Energy    ████████████████░░░░ 80% falling",
+		"Stamina   ████████████████████ 100% steady",
+		"Fat       ██████░░░░░░░░░░░░░░ 12 kg steady",
+		"Muscle    ██████░░░░░░░░░░░░░░ 28 kg steady",
+		"Blood     ████████████████████ 100% steady",
 	]);
 });
 
-test("water 70 standing shows a falling bar, 0 shows still and thirsty", async () => {
+test("hydration 70 standing shows a falling bar, 0 shows still and thirsty", async () => {
 	const city = await openCity();
-	await city.game("body", "set", "water", "70");
+	await city.game("body", "set", "hydration", "70");
 	expect((await city.game("body")).out).toContain(
-		"Water   ██████████████░░░░░░ 70 falling\n",
+		"Hydration ██████████████░░░░░░ 70% falling\n",
 	);
-	await city.game("body", "set", "water", "0");
+	await city.game("body", "set", "hydration", "0");
 	const { out } = await city.game("body");
-	expect(out).toContain("Water   ░░░░░░░░░░░░░░░░░░░░ 0 steady\n");
-	expect(out).toContain("Na, standing\naverage, thirsty, sleep");
+	expect(out).toContain("Hydration ░░░░░░░░░░░░░░░░░░░░ 0% steady\n");
+	expect(out).toContain("Na, standing\naverage, thirsty\n");
 });
 
-test("speed 60 in settings: two real seconds later it is 07:00 and water 79", async () => {
+test("speed 60 in settings: two real seconds later it is 07:00 and hydration 79", async () => {
 	const city = await openCity(
 		makeFolder(SETTINGS.replace("speed = 1", "speed = 60")),
 	);
 	city.seconds(2);
 	expect((await city.game("time")).out).toBe("Day 1, 07:00, daytime\n");
-	expect((await city.game("body")).out).toContain("79 falling");
+	expect((await city.game("body")).out).toContain("79% falling");
 });
 
 test("speed can change while running, bad speeds keep the old one, reopening resets it", async () => {
@@ -87,7 +88,7 @@ test("pause stops time but not wait, pause twice and resume twice are errors", a
 		"Day 1, 16:00, daytime\n",
 	);
 	expect((await city.game("body")).out).toContain(
-		"Water   ██████████████░░░░░░ 70 falling",
+		"Hydration ██████████████░░░░░░ 70% falling",
 	);
 	await city.game("world", "resume");
 	city.seconds(2);
@@ -125,7 +126,7 @@ test("git-like selection: remembered per world, --char does not change it", asyn
 	await city.game("char", "walk", "--char", "1");
 	const both = await city.game("body", "--char", "1,2");
 	expect(both.out).toMatch(
-		/Na, walking\n.*\n(?:(?!digesting).)*\nWater[\s\S]*Mận, standing\n.*\n.*digesting 30/,
+		/Na, walking\n.*\n.*\n(?:(?!digesting).)*\nHydration[\s\S]*Mận, standing\n.*\n.*\n.*digesting 30/,
 	);
 	expect((await other.game("time")).code).toBe(0);
 	for (const bad of [
@@ -160,8 +161,8 @@ test("a selected character missing from a fresh world asks to choose again", asy
 
 test("item list shows every item; an added item works after a restart", async () => {
 	const folder = makeFolder();
-	appendFileSync(folder.items.items, "chuoi,Chuối,food\n");
-	appendFileSync(folder.items.consumables, "chuoi,15,,5\n");
+	appendFileSync(folder.items.items, "cam,Cam,food,0.2,0.2,\n");
+	appendFileSync(folder.items.consumables, "cam,eat,15,,,5\n");
 	const city = await openCity(folder);
 	const rows = lines(await city.game("item", "list")).map((row) =>
 		row.split(/ {2,}/),
@@ -169,13 +170,29 @@ test("item list shows every item; an added item works after a restart", async ()
 	expect(rows).toContainEqual([
 		"sua-dau-nanh",
 		"Sữa đậu nành",
+		"drink",
+		"0.3 kg",
+		"0.3 l",
+		"drink",
 		"10",
 		"30",
+		"0",
 		"10 min",
 	]);
-	expect(rows).toContainEqual(["chuoi", "Chuối", "15", "0", "5 min"]);
-	expect(rows).toHaveLength(8);
-	await city.game("char", "use", "chuoi");
+	expect(rows).toContainEqual([
+		"cam",
+		"Cam",
+		"food",
+		"0.2 kg",
+		"0.2 l",
+		"eat",
+		"15",
+		"0",
+		"0",
+		"5 min",
+	]);
+	expect(rows).toHaveLength(18);
+	await city.game("char", "use", "cam");
 	expect((await city.game("body")).out).toContain("digesting 15");
 });
 
@@ -200,7 +217,7 @@ test("restart keeps everything, fractions and meals included", async () => {
 	const again = await openCity(city.folder);
 	expect(readTables(again.folder.save)).toEqual(before);
 	expect((await again.game("body")).out).toMatch(
-		/Na, running\n.*\nFood .*digesting 40/,
+		/Na, running\n.*\n.*\nSatiety .*digesting 40/,
 	);
 });
 
@@ -243,11 +260,11 @@ test.each([
 );
 
 test("bad items stop the start and name the item", async () => {
-	const pho = "pho,40,,20";
+	const pho = "pho,eat,40,10,,20";
 	for (const [bad, where] of [
-		[`${pho}\n${pho}`, "consumables.csv line 4, code"],
-		["pho,,,20", "consumables.csv line 3, food"],
-		["pho,40,,0", "consumables.csv line 3, minutes"],
+		[`${pho}\n${pho}`, "consumables.csv line 3, item_code"],
+		["pho,eat,,,,20", "consumables.csv line 2, satiety"],
+		["pho,eat,40,,,0", "consumables.csv line 2, digest_min"],
 	] as const) {
 		const folder = makeFolder();
 		const path = folder.items.consumables;
@@ -309,4 +326,14 @@ test("a log that cannot be written is a warning, the world goes on", async () =>
 	const city = await openCity({ ...folder, events: folder.dir });
 	expect(city.terminal.join("\n")).toContain("Warning");
 	expect((await city.game("time")).code).toBe(0);
+});
+
+test("a tall character: height and weight show, a wrong height is refused", async () => {
+	const city = await openCity();
+	const tall = ["char", "create", "Mận", "--height"];
+	expect((await city.game(...tall, "201")).err).toContain("140 to 200");
+	expect((await city.game(...tall, "180")).code).toBe(0);
+	expect((await city.game("body", "--char", "2")).out).toContain(
+		"180 cm, 65.9 kg, ",
+	);
 });

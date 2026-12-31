@@ -1,10 +1,15 @@
+import { DEFAULT_HEIGHT, MAX_HEIGHT, MIN_HEIGHT, STAT_CODES } from "@city/core";
 import type { Group } from "../args.ts";
 
 type Entry = readonly [group: Group, usage: string, meaning: string];
 
 const ENTRIES: readonly Entry[] = [
 	["time", "game time", "Show the game time, daytime or nighttime"],
-	["char", "game char create <name>", "Create a character, print its ID"],
+	[
+		"char",
+		"game char create <name> [--height <cm>]",
+		"Create a character, print its ID",
+	],
 	[
 		"char",
 		"game char list",
@@ -43,10 +48,14 @@ const ENTRIES: readonly Entry[] = [
 	[
 		"body",
 		"game body set <stat> <value>",
-		"Dev: set food, water, energy, stamina, fat, muscle or blood",
+		`Dev: set ${STAT_CODES.join(", ")}`,
 	],
 	["stat", "game stat list", "List all stats and their numbers"],
-	["item", "game item list", "List all food and drinks"],
+	[
+		"item",
+		"game item list",
+		"List all items: size, effects, time to digest",
+	],
 	["event", "game event", "Show the 20 latest events"],
 	[
 		"world",
@@ -67,6 +76,7 @@ const OPTIONS: readonly string[] = [
 	"--compact    with --watch, body: bars and numbers only, no charts",
 	"--char <id>  char, body, event: use this character for this command",
 	"             body and event accept several: 1,2",
+	`--height <cm>  char create: ${MIN_HEIGHT} to ${MAX_HEIGHT}, ${DEFAULT_HEIGHT} by default`,
 ];
 
 export function helpLines(group: Group | null): readonly string[] {

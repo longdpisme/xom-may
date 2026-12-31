@@ -208,4 +208,47 @@ export const MIGRATIONS: readonly string[] = [
 	SET life = 'alive', life_since = NULL, life_cause = NULL
 	WHERE life = 'unconscious';
 	`,
+	// Food and water become what they fill. Fat and muscle become
+	// kilograms: 0 to 100 points were 0 to 40 kg of fat and 13 to 63 kg
+	// of muscle, so everyone keeps their shape. Items are loaded again.
+	`
+	UPDATE stats SET code = 'satiety' WHERE code = 'food';
+	UPDATE stats SET code = 'hydration' WHERE code = 'water';
+	ALTER TABLE stats ADD COLUMN unit TEXT NOT NULL DEFAULT '%';
+
+	UPDATE character_stats SET parts = parts * 2 / 5
+	WHERE stat_id = (SELECT id FROM stats WHERE code = 'fat');
+	UPDATE character_stats SET parts = parts / 2 + 187200000
+	WHERE stat_id = (SELECT id FROM stats WHERE code = 'muscle');
+
+	ALTER TABLE characters ADD COLUMN height INTEGER NOT NULL DEFAULT 165;
+
+	ALTER TABLE meals RENAME COLUMN food_parts TO satiety_parts;
+	ALTER TABLE meals RENAME COLUMN water_parts TO hydration_parts;
+	ALTER TABLE meals ADD COLUMN energy_parts INTEGER NOT NULL DEFAULT 0;
+
+	DROP TABLE consumables;
+	DROP TABLE items;
+
+	CREATE TABLE items (
+		id INTEGER NOT NULL PRIMARY KEY,
+		code TEXT NOT NULL UNIQUE,
+		kind TEXT NOT NULL,
+		name TEXT NOT NULL,
+		position INTEGER NOT NULL,
+		weight REAL NOT NULL,
+		volume REAL NOT NULL,
+		durability_max INTEGER
+	) STRICT;
+
+	CREATE TABLE consumables (
+		item_id INTEGER NOT NULL PRIMARY KEY
+			REFERENCES items (id) ON DELETE CASCADE,
+		action TEXT NOT NULL,
+		satiety INTEGER NOT NULL,
+		hydration INTEGER NOT NULL,
+		energy INTEGER NOT NULL,
+		digest_min INTEGER NOT NULL
+	) STRICT;
+	`,
 ];

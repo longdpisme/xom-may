@@ -51,15 +51,18 @@ export function decodeBody(data: unknown, stats: Stats): Body | null {
 }
 
 function decodeMeal(data: Fields): Meal | null {
-	const { item, food, water, duration, elapsed } = data;
+	const { item, satiety, hydration, energy, duration, elapsed } = data;
 	const valid =
 		typeof item === "string" &&
-		isCount(food) &&
-		isCount(water) &&
+		isCount(satiety) &&
+		isCount(hydration) &&
+		isCount(energy) &&
 		isCount(duration) &&
 		isCount(elapsed) &&
 		elapsed < duration;
-	return valid ? { item, food, water, duration, elapsed } : null;
+	return valid
+		? { item, satiety, hydration, energy, duration, elapsed }
+		: null;
 }
 
 function decodeInjury(data: Fields): Injury | null {

@@ -22,11 +22,19 @@ const makePath = () => join(mkdtempSync(join(tmpdir(), "city-db-")), "city.db");
 function food(code: string, points: number): Item {
 	const ability = {
 		kind: "consumable",
-		food: points,
-		water: 0,
+		action: "eat",
+		effects: { satiety: points, hydration: 0, energy: 0 },
 		minutes: 10,
 	} as const;
-	return { code, name: code, kind: "food", abilities: [ability] };
+	return {
+		code,
+		name: code,
+		kind: "food",
+		weight: 0.8,
+		volume: 1,
+		durabilityMax: null,
+		abilities: [ability],
+	};
 }
 
 const PHO = [food("pho", 40)];
@@ -59,7 +67,11 @@ function open(
 
 function worldOf(...names: readonly string[]): World {
 	return names.reduce((world, name) => {
-		const made = apply(world, RULES, { kind: "create", name });
+		const made = apply(world, RULES, {
+			kind: "create",
+			name,
+			height: 165,
+		});
 		if (made.kind === "error") {
 			throw new Error(made.error.kind);
 		}
@@ -158,21 +170,23 @@ test("a file of version 1 opens: old stats and meals kept, the rest like new", (
 			{
 				id: 1,
 				name: "Na",
+				height: 165,
 				activity: "sleep",
 				life: { kind: "alive" },
 				body: {
-					food: 14_401_000,
-					water: 0,
+					satiety: 14_401_000,
+					hydration: 0,
 					energy: 720_000_000,
 					stamina: 1_440_000_000,
-					fat: 432_000_000,
-					muscle: 432_000_000,
+					fat: 12 * 14_400_000,
+					muscle: 28 * 14_400_000,
 					blood: 1_440_000_000,
 					meals: [
 						{
 							item: "pho",
-							food: 576_000_000,
-							water: 0,
+							satiety: 576_000_000,
+							hydration: 0,
+							energy: 0,
 							duration: 24000,
 							elapsed: 7,
 						},
@@ -193,7 +207,7 @@ test("a file of version 1 opens: old stats and meals kept, the rest like new", (
 	file.close();
 });
 
-test("a file of version 2 opens: every stat, thirst and first aid kept", () => {
+test("a file of version 2 opens: every stat, thirst and first aid kept, fat and muscle in kg", () => {
 	const path = makePath();
 	const db = new DatabaseSync(path);
 	db.exec(MIGRATIONS[0] ?? "");
@@ -217,12 +231,12 @@ test("a file of version 2 opens: every stat, thirst and first aid kept", () => {
 			life: { kind: "alive" },
 			body: {
 				reviving: true,
-				food: 1,
-				water: 0,
+				satiety: 1,
+				hydration: 0,
 				energy: 3,
 				stamina: 4,
-				fat: 5,
-				muscle: 6,
+				fat: 2,
+				muscle: 13 * 14_400_000 + 3,
 				blood: 7,
 				dry: 77,
 			},
@@ -281,6 +295,7 @@ test("injuries, first aid, death and the sleep window come back as saved", () =>
 			},
 			{
 				...tu,
+				height: 180,
 				life: {
 					kind: "dead",
 					since: 4900,
@@ -294,4 +309,81 @@ test("injuries, first aid, death and the sleep window come back as saved", () =>
 	const again = open(path);
 	expect(again.world).toEqual(world);
 	again.close();
+});
+
+test("an item comes back with its size, wear and effects", () => {
+	const path = makePath();
+	const items: readonly Item[] = [
+		{
+			code: "ca-phe",
+			name: "Cà phê",
+			kind: "drink",
+			weight: 0.25,
+			volume: 0.3,
+			durabilityMax: 5,
+			abilities: [
+				{
+					kind: "consumable",
+					action: "drink",
+					effects: {
+						satiety: 1,
+						hydration: 15,
+						energy: 10,
+					},
+					minutes: 10,
+				},
+			],
+		},
+	];
+	const file = open(path, items);
+	expect(file.items).toEqual(items);
+	file.close();
+});
+
+test("a file of version 4 opens: renamed stats keep their ids and values", () => {
+	const path = makePath();
+	const db = new DatabaseSync(path);
+	for (const migration of MIGRATIONS.slice(0, 4)) {
+		db.exec(migration);
+	}
+	db.exec(`
+		PRAGMA application_id = ${0x63697479};
+		PRAGMA user_version = 4;
+		INSERT INTO characters
+			(id, position, name, activity, life, reviving,
+			sleep_start, dry_units)
+		VALUES (1, 0, 'Na', 'stand', 'alive', 0, 1320, 0);
+	`);
+	const idsOf = (from: DatabaseSync) =>
+		from.prepare("SELECT code, id FROM stats").all();
+	db.exec(`
+		UPDATE stats SET id = id + 10;
+		INSERT INTO character_stats
+		SELECT 1, id, ${30 * 14_400_000} FROM stats;
+	`);
+	const old = Object.fromEntries(
+		idsOf(db).map((row) => [row.code, row.id]),
+	);
+	db.close();
+	const file = open(path);
+	expect(file.world.characters).toMatchObject([
+		{
+			height: 165,
+			body: {
+				satiety: 30 * 14_400_000,
+				hydration: 30 * 14_400_000,
+				fat: 12 * 14_400_000,
+				muscle: 28 * 14_400_000,
+			},
+		},
+	]);
+	file.close();
+	const after = new DatabaseSync(path);
+	const { food, water, ...same } = old;
+	expect(
+		Object.fromEntries(
+			idsOf(after).map((row) => [row.code, row.id]),
+		),
+	).toEqual({ ...same, satiety: food, hydration: water });
+	after.close();
 });

@@ -41,11 +41,14 @@ function liveSecond(world: World, { eatsUnder, trains }: Habit): World {
 	if (isAsleep()) {
 		next = act(next, { kind: "wake" });
 	}
-	if (pointsSoon(next, "food") < eatsUnder) {
+	if (pointsSoon(next, "satiety") < eatsUnder) {
 		const canEat = errorOf(next, eat("pho")) === "none";
 		next = canEat ? act(next, eat("pho")) : next;
 	}
-	if (points(next, "water") < 50 && pointsSoon(next, "water") < 70) {
+	if (
+		points(next, "hydration") < 50 &&
+		pointsSoon(next, "hydration") < 70
+	) {
 		next = act(next, eat("nuoc-loc"));
 	}
 	return wait(trains ? train(next, hour) : next, 1);
@@ -62,7 +65,7 @@ function train(world: World, hour: number): World {
 		: world;
 }
 
-function pointsSoon(world: World, stat: "food" | "water"): number {
+function pointsSoon(world: World, stat: "satiety" | "hydration"): number {
 	const { meals } = character(world).body;
 	const pending = meals.reduce(
 		(sum, meal) =>
@@ -87,28 +90,28 @@ const bar = (world: World, stat: StatCode) => Math.ceil(points(world, stat));
 const faint = (world: World) => faintOf(character(world).body, STATS);
 const shape = (world: World) => physique(character(world).body, STATS);
 
-test("a new one who drinks but never eats: unconscious after 524 minutes", () => {
+test("a new one who drinks but never eats: unconscious after 528 minutes", () => {
 	let world = fresh;
 	let minute = 0;
 	while (faint(world) === null && minute < 600) {
-		const isDry = points(world, "water") < 50;
+		const isDry = points(world, "hydration") < 50;
 		world = wait(isDry ? act(world, eat("nuoc-loc")) : world, 60);
 		minute += 1;
 	}
-	expect(minute).toBe(524);
+	expect(minute).toBe(528);
 	expect(faint(world)).toMatchObject({ cause: "hunger" });
 });
 
-test("eating when hungry: fat and muscle stay 30 for 30 days", () => {
+test("eating when hungry: fat and muscle stay normal for 30 days", () => {
 	const { world } = liveDays({ eatsUnder: 50, trains: false }, 30);
 	expect(character(world).life.kind).toBe("alive");
-	expect([bar(world, "fat"), bar(world, "muscle")]).toEqual([30, 30]);
+	expect([bar(world, "fat"), bar(world, "muscle")]).toEqual([12, 28]);
 });
 
 test.each([
 	["heavy", "always eating", { eatsUnder: 1000, trains: false }, 4, 7],
 	["thin", "never eating", { eatsUnder: 0, trains: false }, 6, 9],
-	["muscular", "training", { eatsUnder: 60, trains: true }, 8, 16],
+	["muscular", "training", { eatsUnder: 60, trains: true }, 7, 16],
 ] as const)("%s from %s, in the days promised", (to, _, habit, min, max) => {
 	const { day } = liveDays(habit, max, to);
 	expect(day).toBeGreaterThanOrEqual(min);

@@ -8,6 +8,7 @@ import {
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, test } from "vitest";
+import { lines } from "../cli/test/harness.ts";
 import {
 	type Folder,
 	makeFolder,
@@ -38,14 +39,24 @@ test("a new world: city.db holds every item, Na, and says so to any tool", async
 	const city = await openCity();
 	const tables = readTables(city.folder.save);
 	const { items, consumables, characters } = tables;
-	expect(items).toHaveLength(6);
+	expect(items).toHaveLength(16);
+	expect(items).toContainEqual(
+		expect.objectContaining({
+			code: "pho",
+			weight: 0.8,
+			volume: 1,
+			durability_max: null,
+		}),
+	);
 	expect(consumables).toContainEqual({
-		item_id: 6,
-		food_points: 10,
-		water_points: 30,
-		minutes: 10,
+		item_id: 12,
+		action: "drink",
+		satiety: 10,
+		hydration: 30,
+		energy: 0,
+		digest_min: 10,
 	});
-	expect(characters).toMatchObject([{ id: 1, name: "Na" }]);
+	expect(characters).toMatchObject([{ id: 1, name: "Na", height: 165 }]);
 	expect(tables.character_stats).toHaveLength(7);
 	expect(tables.character_stats).toContainEqual({
 		character_id: 1,
@@ -60,8 +71,8 @@ test("stat list shows all seven stats with their thresholds", async () => {
 	const lines = out.trimEnd().split("\n");
 	expect(lines.map((line) => line.split(" ")[0])).toEqual([
 		"CODE",
-		"food",
-		"water",
+		"satiety",
+		"hydration",
 		"energy",
 		"stamina",
 		"fat",
@@ -71,8 +82,8 @@ test("stat list shows all seven stats with their thresholds", async () => {
 	for (const thresholds of [
 		"fed 50",
 		"tired 20",
-		"thin 15, heavy 60",
-		"faint 10, thin 15, muscular 60",
+		"thin 6, heavy 24",
+		"faint 18, thin 21, muscular 43",
 		"dead 50, faint 60, wake 65, weak 70, dizzy 85",
 	]) {
 		expect(lines.some((line) => line.endsWith(thresholds))).toBe(
@@ -86,20 +97,28 @@ test("stats edited in the CSV files reach the DB and the running world", async (
 	const first = await openCity(folder);
 	await first.stop();
 	const before = readTables(folder.save);
-	editFile(folder.stats.stats, "water,Water,yes", "water,Thirst,yes");
-	editFile(folder.stats.stats, "energy,Energy,yes", "energy,Energy,no");
+	editFile(
+		folder.stats.stats,
+		"hydration,Hydration,%",
+		"hydration,Thirst,%",
+	);
+	editFile(
+		folder.stats.stats,
+		"energy,Energy,%,yes",
+		"energy,Energy,%,no",
+	);
 	editFile(folder.stats.thresholds, "blood,dizzy,85", "blood,dizzy,80");
 	const city = await openCity(folder);
 	const { out } = await city.game("stat", "list");
-	expect(out).toMatch(/water +Thirst +0-100 +80/);
-	expect(out).toMatch(/energy +Energy +off/);
+	expect(out).toMatch(/hydration +Thirst +% +0-100 +80/);
+	expect(out).toMatch(/energy +Energy +% +off/);
 	expect(out).toMatch(/weak 70, dizzy 80/);
 	const body = (await city.game("body")).out;
 	expect(body).toContain("Thirst");
 	expect(body).not.toContain("Energy");
-	expect((await city.game("body", "set", "water", "0")).out).toContain(
-		"thirst depleted",
-	);
+	expect(
+		(await city.game("body", "set", "hydration", "0")).out,
+	).toContain("thirst depleted");
 	expect((await city.game("body", "set", "energy", "5")).err).toContain(
 		"Energy is turned off",
 	);
@@ -120,19 +139,14 @@ test("a bad stats file names the file, line and column; the save stays", async (
 	expect(readFileSync(folder.save)).toEqual(before);
 });
 
-test("item list prints the same as when items were in TOML", async () => {
+test("item list lines up, with units", async () => {
 	const city = await openCity();
-	expect((await city.game("item", "list")).out.trimEnd()).toBe(
-		[
-			"CODE          NAME          FOOD  WATER  DIGESTS IN",
-			"banh-mi       Bánh mì       30    0      15 min",
-			"pho           Phở           40    0      20 min",
-			"xoi           Xôi           25    0      12 min",
-			"nuoc-loc      Nước lọc      0     30     5 min",
-			"tra-da        Trà đá        0     25     5 min",
-			"sua-dau-nanh  Sữa đậu nành  10    30     10 min",
-		].join("\n"),
-	);
+	const list = lines(await city.game("item", "list"));
+	expect([list[0], list[1], list[15]]).toEqual([
+		"CODE           NAME           KIND   WEIGHT   VOLUME  ACTION  SATIETY  HYDRATION  ENERGY  DIGESTS IN",
+		"pho            Phở bò         food   0.8 kg   1 l     eat     40       10         0       20 min",
+		"ca-phe-sua     Cà phê sữa     drink  0.2 kg   0.25 l  drink   0        15         10      10 min",
+	]);
 });
 
 test("deleting city.db gives a new world, even with leftover side files", async () => {
@@ -148,23 +162,23 @@ test("deleting city.db gives a new world, even with leftover side files", async 
 test("added, changed and removed items reach the list and the database; meals stay", async () => {
 	const city = await openCity();
 	const { items, save } = city.folder;
-	await city.game("body", "set", "food", "10");
+	await city.game("body", "set", "satiety", "10");
 	await city.game("char", "eat", "pho");
 	await city.game("char", "eat", "xoi");
 	await city.stop();
 	const { meals } = readTables(save);
 	expect(meals).toHaveLength(2);
 
-	editFile(items.items, "xoi,Xôi,food", "chuoi,Chuối,food");
-	editFile(items.consumables, "xoi,25,,12", "chuoi,15,,5");
-	editFile(items.consumables, "pho,40,,20", "pho,45,,25");
+	editFile(items.items, "xoi,Xôi,food", "cam,Cam,food");
+	editFile(items.consumables, "xoi,eat,25,,,12", "cam,eat,15,,,5");
+	editFile(items.consumables, "pho,eat,40,10,,20", "pho,eat,45,10,,25");
 	const again = await openCity(city.folder);
 	const list = (await again.game("item", "list")).out;
-	expect(list).toMatch(/chuoi +Chuối +15 +0 +5 min/);
-	expect(list).toMatch(/pho +Phở +45 +0 +25 min/);
+	expect(list).toMatch(/cam +Cam .* 15 +0 +0 +5 min/);
+	expect(list).toMatch(/pho +Phở bò .* 45 +10 +0 +25 min/);
 	expect(list).not.toContain("xoi");
 	const after = readTables(save);
-	expect(after.items).toHaveLength(6);
+	expect(after.items).toHaveLength(16);
 	expect(after.meals).toEqual(meals);
 });
 
@@ -174,7 +188,7 @@ test("an item changed by hand in the database goes back to the file", async () =
 	const before = readTables(city.folder.save);
 	runSql(
 		city.folder.save,
-		"UPDATE items SET name = 'Bún'; UPDATE consumables SET minutes = 1",
+		"UPDATE items SET name = 'Bún'; UPDATE consumables SET digest_min = 1",
 	);
 	const again = await openCity(city.folder);
 	expect(readTables(again.folder.save)).toEqual(before);
@@ -184,31 +198,43 @@ test("spreadsheet files are read: BOM, CRLF, other column order, blank rows, quo
 	const folder = makeFolder();
 	writeFileSync(
 		folder.items.items,
-		'\uFEFFname,kind,code,\r\n"Phở, đặc biệt",food,pho,\r\n,,,\r\n\r\nXôi,food,xoi,\r\n',
+		'\uFEFFname,kind,code,volume,weight,durability_max,\r\n"Phở, đặc biệt",food,pho,1,0.8,,\r\n,,,,,,\r\n\r\nXôi,food,xoi,0.3,0.25,,\r\n',
 	);
 	writeFileSync(
 		folder.items.consumables,
-		"code,minutes,water,food\r\nxoi,12,,25\r\npho,20,,40\r\n",
+		"item_code,digest_min,hydration,satiety,energy,action\r\nxoi,12,,25,,eat\r\npho,20,,40,,eat\r\n",
 	);
 	const city = await openCity(folder);
 	const list = (await city.game("item", "list")).out;
-	expect(list).toMatch(/pho +Phở, đặc biệt +40 +0 +20 min\n *xoi/);
+	expect(list).toMatch(/pho +Phở, đặc biệt .* 40 +0 +0 +20 min\n *xoi/);
 });
 
-const HEADER = "code,food,water,minutes";
+const HEADER = "item_code,action,satiety,hydration,energy,digest_min";
 test.each([
 	[
-		"pho,40",
-		"pho,many",
-		/ line 3, food: must be an integer from 0 to 100$/,
+		"pho,eat,40",
+		"pho,eat,many",
+		/ line 2, satiety: must be an integer from 0 to 100$/,
 	],
-	["pho,40", "bun,40", / line 3, code: no item with this code/],
-	[HEADER, "code;food;water;minutes", / line 1: .*not semicolons$/],
-	[HEADER, "code,food,water", / line 1, minutes: column is missing$/],
+	[
+		"pho,eat,40",
+		"bun,eat,40",
+		/ line 2, item_code: no item with this code/,
+	],
+	[HEADER, "item_code;action;satiety", / line 1: .*not semicolons$/],
+	[
+		HEADER,
+		"item_code,action,satiety,hydration,energy",
+		/ line 1, digest_min: column is missing$/,
+	],
 	[HEADER, `${HEADER},price`, / line 1, price: unknown column$/],
-	[HEADER, `${HEADER},food`, / line 1, food: column appears twice$/],
-	["pho,40,,20", "pho,40,,20,5", / line 3: more cells than columns/],
-	["pho,40", 'pho,"40', /Cannot read /],
+	[HEADER, `${HEADER},energy`, / line 1, energy: column appears twice$/],
+	[
+		"pho,eat,40,10,,20",
+		"pho,eat,40,10,,20,5",
+		/ line 2: more cells than columns/,
+	],
+	["pho,eat,40", 'pho,eat,"40', /Cannot read /],
 ])(
 	"bad consumables, %s -> %s: says where, database unchanged",
 	async (from, to, message) => {
@@ -295,6 +321,7 @@ test.each([
 	"UPDATE characters SET life = 'dead'",
 	"UPDATE characters SET life_cause = 'thirst'",
 	"UPDATE characters SET life_since = 0",
+	"UPDATE characters SET height = 139",
 	"UPDATE characters SET sleep_start = 1440",
 	"UPDATE characters SET asleep_at = 5",
 	"INSERT INTO injuries VALUES (1, 1, 'tail', 5, NULL)",
@@ -311,7 +338,7 @@ test.each([
 	const { save, items } = city.folder;
 	runSql(save, `PRAGMA journal_mode = DELETE; ${sql}`);
 	const before = readFileSync(save);
-	editFile(items.consumables, "pho,40", "pho,45");
+	editFile(items.consumables, "pho,eat,40", "pho,eat,45");
 	expect(await startError(city.folder)).toMatch(
 		/city\.db is corrupted at: (characters\[0\]|time)$/,
 	);
@@ -321,7 +348,7 @@ test.each([
 test("a second world on the same save fails, by any name of the file; the first keeps its items", async () => {
 	const city = await openCity();
 	const { save, items } = city.folder;
-	editFile(items.consumables, "pho,40", "pho,45");
+	editFile(items.consumables, "pho,eat,40", "pho,eat,45");
 	const link = join(city.folder.dir, "link.db");
 	symlinkSync(save, link);
 	for (const path of [save, link]) {
@@ -331,7 +358,7 @@ test("a second world on the same save fails, by any name of the file; the first 
 	}
 	expect((await city.game("item", "list")).out).toMatch(/pho.* 40 /);
 	expect(readTables(save).consumables).toContainEqual(
-		expect.objectContaining({ item_id: 2, food_points: 40 }),
+		expect.objectContaining({ item_id: 1, satiety: 40 }),
 	);
 	await city.game("char", "walk");
 	expect(readTables(save).characters).toMatchObject([
