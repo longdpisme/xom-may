@@ -39,7 +39,7 @@ test("a new world: city.db holds every item, Na, and says so to any tool", async
 	const city = await openCity();
 	const tables = readTables(city.folder.save);
 	const { items, consumables, characters } = tables;
-	expect(items).toHaveLength(16);
+	expect(items).toHaveLength(32);
 	expect(items).toContainEqual(
 		expect.objectContaining({
 			code: "pho",
@@ -51,13 +51,18 @@ test("a new world: city.db holds every item, Na, and says so to any tool", async
 	expect(consumables).toContainEqual({
 		item_id: 12,
 		action: "drink",
-		satiety: 10,
-		hydration: 30,
-		energy: 0,
 		digest_min: 10,
 	});
+	expect(tables.item_effects).toContainEqual({
+		item_id: 12,
+		stat_id: 6,
+		mode: "boost",
+		position: 2,
+		amount: 20,
+	});
+	expect(tables.ratings).toHaveLength(3);
 	expect(characters).toMatchObject([{ id: 1, name: "Na", height: 165 }]);
-	expect(tables.character_stats).toHaveLength(7);
+	expect(tables.character_stats).toHaveLength(12);
 	expect(tables.character_stats).toContainEqual({
 		character_id: 1,
 		stat_id: 1,
@@ -65,7 +70,7 @@ test("a new world: city.db holds every item, Na, and says so to any tool", async
 	});
 });
 
-test("stat list shows all seven stats with their thresholds", async () => {
+test("stat list shows all twelve stats with their thresholds", async () => {
 	const city = await openCity();
 	const { out } = await city.game("stat", "list");
 	const lines = out.trimEnd().split("\n");
@@ -75,16 +80,23 @@ test("stat list shows all seven stats with their thresholds", async () => {
 		"hydration",
 		"energy",
 		"stamina",
+		"blood",
+		"heart_rate",
+		"temperature",
 		"fat",
 		"muscle",
-		"blood",
+		"hygiene",
+		"alcohol",
+		"toxin",
 	]);
 	for (const thresholds of [
-		"fed 50",
-		"tired 20",
-		"thin 6, heavy 24",
-		"faint 18, thin 21, muscular 43",
-		"dead 50, faint 60, wake 65, weak 70, dizzy 85",
+		"fed 50%",
+		"tired 20%",
+		"thin 6kg, heavy 24kg",
+		"faint 18kg, thin 21kg, muscular 43kg",
+		"dead 50%, faint 60%, wake 65%, weak 70%, dizzy 85%",
+		"dizzy 180bpm",
+		"cold 35°C, overheated 39°C",
 	]) {
 		expect(lines.some((line) => line.endsWith(thresholds))).toBe(
 			true,
@@ -104,15 +116,15 @@ test("stats edited in the CSV files reach the DB and the running world", async (
 	);
 	editFile(
 		folder.stats.stats,
-		"energy,Energy,%,yes",
-		"energy,Energy,%,no",
+		"energy,Energy,%,0,yes",
+		"energy,Energy,%,0,no",
 	);
 	editFile(folder.stats.thresholds, "blood,dizzy,85", "blood,dizzy,80");
 	const city = await openCity(folder);
 	const { out } = await city.game("stat", "list");
-	expect(out).toMatch(/hydration +Thirst +% +0-100 +80/);
-	expect(out).toMatch(/energy +Energy +% +off/);
-	expect(out).toMatch(/weak 70, dizzy 80/);
+	expect(out).toMatch(/hydration +Thirst +0-100% +80%/);
+	expect(out).toMatch(/energy +Energy +off/);
+	expect(out).toMatch(/weak 70%, dizzy 80%/);
 	const body = (await city.game("body")).out;
 	expect(body).toContain("Thirst");
 	expect(body).not.toContain("Energy");
@@ -143,9 +155,9 @@ test("item list lines up, with units", async () => {
 	const city = await openCity();
 	const list = lines(await city.game("item", "list"));
 	expect([list[0], list[1], list[15]]).toEqual([
-		"CODE           NAME           KIND   WEIGHT   VOLUME  ACTION  SATIETY  HYDRATION  ENERGY  DIGESTS IN",
-		"pho            Phở bò         food   0.8 kg   1 l     eat     40       10         0       20 min",
-		"ca-phe-sua     Cà phê sữa     drink  0.2 kg   0.25 l  drink   0        15         10      10 min",
+		"CODE            NAME            KIND   WEIGHT  VOLUME  ACTION  DIGESTS IN  EFFECTS",
+		"pho             Phở bò          food   0.8kg   1l      eat     20min       +40% satiety, +10% hydration",
+		"ca-phe-sua      Cà phê sữa      drink  0.2kg   0.25l   drink   10min       +15% hydration, +10% energy, +10bpm heart rate meanwhile",
 	]);
 });
 
@@ -170,15 +182,27 @@ test("added, changed and removed items reach the list and the database; meals st
 	expect(meals).toHaveLength(2);
 
 	editFile(items.items, "xoi,Xôi,food", "cam,Cam,food");
-	editFile(items.consumables, "xoi,eat,25,,,12", "cam,eat,15,,,5");
-	editFile(items.consumables, "pho,eat,40,10,,20", "pho,eat,45,10,,25");
+	editFile(items.consumables, "xoi,eat,12", "cam,eat,5");
+	editFile(items.consumables, "pho,eat,20", "pho,eat,25");
+	editFile(
+		items.item_effects,
+		"xoi,satiety,add,25",
+		"cam,satiety,add,15",
+	);
+	editFile(
+		items.item_effects,
+		"pho,satiety,add,40",
+		"pho,satiety,add,45",
+	);
 	const again = await openCity(city.folder);
 	const list = (await again.game("item", "list")).out;
-	expect(list).toMatch(/cam +Cam .* 15 +0 +0 +5 min/);
-	expect(list).toMatch(/pho +Phở bò .* 45 +10 +0 +25 min/);
+	expect(list).toMatch(/cam +Cam .* 5min +\+15% satiety$/m);
+	expect(list).toMatch(
+		/pho +Phở bò .* 25min +\+45% satiety, \+10% hydration$/m,
+	);
 	expect(list).not.toContain("xoi");
 	const after = readTables(save);
-	expect(after.items).toHaveLength(16);
+	expect(after.items).toHaveLength(32);
 	expect(after.meals).toEqual(meals);
 });
 
@@ -202,55 +226,61 @@ test("spreadsheet files are read: BOM, CRLF, other column order, blank rows, quo
 	);
 	writeFileSync(
 		folder.items.consumables,
-		"item_code,digest_min,hydration,satiety,energy,action\r\nxoi,12,,25,,eat\r\npho,20,,40,,eat\r\n",
+		"digest_min,action,item_code\r\n12,eat,xoi\r\n20,eat,pho\r\n",
+	);
+	writeFileSync(
+		folder.items.item_effects,
+		"amount,stat,item_code,mode\r\n25,satiety,xoi,add\r\n40,satiety,pho,add\r\n",
 	);
 	const city = await openCity(folder);
 	const list = (await city.game("item", "list")).out;
-	expect(list).toMatch(/pho +Phở, đặc biệt .* 40 +0 +0 +20 min\n *xoi/);
+	expect(list).toMatch(
+		/pho +Phở, đặc biệt .* 20min +\+40% satiety\n *xoi/,
+	);
 });
 
-const HEADER = "item_code,action,satiety,hydration,energy,digest_min";
+const HEADER = "item_code,stat,mode,amount";
+const PHO = "pho,satiety,add,40";
 test.each([
 	[
-		"pho,eat,40",
-		"pho,eat,many",
-		/ line 2, satiety: must be an integer from 0 to 100$/,
+		PHO,
+		"pho,satiety,add,many",
+		/ line 2, amount: must be a number from -100 to 100/,
 	],
-	[
-		"pho,eat,40",
-		"bun,eat,40",
-		/ line 2, item_code: no item with this code/,
-	],
-	[HEADER, "item_code;action;satiety", / line 1: .*not semicolons$/],
-	[
-		HEADER,
-		"item_code,action,satiety,hydration,energy",
-		/ line 1, digest_min: column is missing$/,
-	],
+	[PHO, "pho,satiety,add,0", / line 2, amount: must not be 0/],
+	[PHO, "pho,luck,add,40", / line 2, stat: must be one of satiety, /],
+	[PHO, "pho,satiety,set,40", / line 2, mode: must be one of add, /],
+	[PHO, "bun,satiety,add,40", / line 2, item_code: no .*with this code/],
+	[HEADER, "item_code;stat;mode", / line 1: .*not semicolons$/],
+	[HEADER, "item_code,stat,mode", / line 1, amount: column is missing$/],
 	[HEADER, `${HEADER},price`, / line 1, price: unknown column$/],
-	[HEADER, `${HEADER},energy`, / line 1, energy: column appears twice$/],
-	[
-		"pho,eat,40,10,,20",
-		"pho,eat,40,10,,20,5",
-		/ line 2: more cells than columns/,
-	],
-	["pho,eat,40", 'pho,eat,"40', /Cannot read /],
+	[HEADER, `${HEADER},mode`, / line 1, mode: column appears twice$/],
+	[PHO, `${PHO},5`, / line 2: more cells than columns/],
+	[PHO, 'pho,satiety,add,"40', /Cannot read /],
 ])(
-	"bad consumables, %s -> %s: says where, database unchanged",
+	"bad effects, %s -> %s: says where, database unchanged",
 	async (from, to, message) => {
 		const city = await openCity();
 		await city.stop();
 		const { items, save } = city.folder;
 		const before = readFileSync(save);
-		editFile(items.consumables, from, to);
+		editFile(items.item_effects, from, to);
 		const error = await startError(city.folder);
-		expect(error).toContain(items.consumables);
+		expect(error).toContain(items.item_effects);
 		expect(error).toMatch(message);
 		expect(readFileSync(save)).toEqual(before);
 	},
 );
 
-test.each(["items", "consumables"] as const)(
+test("a rating with a bad number stops the start and says where", async () => {
+	const folder = makeFolder();
+	editFile(folder.ratings.ratings, "speed,Speed,60", "speed,Speed,100");
+	expect(await startError(folder)).toBe(
+		`${folder.ratings.ratings} line 2, start: must be an integer from 0 to 99`,
+	);
+});
+
+test.each(["items", "consumables", "item_effects"] as const)(
 	"no %s file, an empty one, only a header, or not UTF-8: an error, items kept",
 	async (table) => {
 		const city = await openCity();
@@ -329,6 +359,9 @@ test.each([
 	"INSERT INTO injuries VALUES (1, 1, 'head', 5, 0)",
 	"UPDATE characters SET activity = 'fly'",
 	"UPDATE meals SET elapsed = duration",
+	"UPDATE meal_effects SET amount = 101",
+	"UPDATE meal_effects SET mode = 'set'",
+	"UPDATE characters SET racing_units = -1",
 	"UPDATE world SET time = -1",
 	"DELETE FROM world",
 ])("bad data, %s: says where, not one byte changes", async (sql) => {
@@ -338,7 +371,7 @@ test.each([
 	const { save, items } = city.folder;
 	runSql(save, `PRAGMA journal_mode = DELETE; ${sql}`);
 	const before = readFileSync(save);
-	editFile(items.consumables, "pho,eat,40", "pho,eat,45");
+	editFile(items.consumables, "pho,eat,20", "pho,eat,25");
 	expect(await startError(city.folder)).toMatch(
 		/city\.db is corrupted at: (characters\[0\]|time)$/,
 	);
@@ -348,7 +381,7 @@ test.each([
 test("a second world on the same save fails, by any name of the file; the first keeps its items", async () => {
 	const city = await openCity();
 	const { save, items } = city.folder;
-	editFile(items.consumables, "pho,eat,40", "pho,eat,45");
+	editFile(items.consumables, "pho,eat,20", "pho,eat,25");
 	const link = join(city.folder.dir, "link.db");
 	symlinkSync(save, link);
 	for (const path of [save, link]) {
@@ -356,9 +389,9 @@ test("a second world on the same save fails, by any name of the file; the first 
 			`Save file ${path} is already in use by another world.`,
 		);
 	}
-	expect((await city.game("item", "list")).out).toMatch(/pho.* 40 /);
-	expect(readTables(save).consumables).toContainEqual(
-		expect.objectContaining({ item_id: 1, satiety: 40 }),
+	expect((await city.game("item", "list")).out).toMatch(/pho.*\+40% /);
+	expect(readTables(save).item_effects).toContainEqual(
+		expect.objectContaining({ item_id: 1, amount: 40 }),
 	);
 	await city.game("char", "walk");
 	expect(readTables(save).characters).toMatchObject([

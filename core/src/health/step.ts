@@ -1,12 +1,18 @@
-import { type Body, clampParts, isEmpty, toParts } from "./body.ts";
+import {
+	type Body,
+	clampParts,
+	isEmpty,
+	shownPoints,
+	toParts,
+} from "./body.ts";
 import { digest, gainWithin } from "./digestion.ts";
 import { heal, type Injury } from "./injuries.ts";
 import { needsAid } from "./life.ts";
 import { type Moment, rates } from "./rates.ts";
 import {
-	EFFECT_CODES,
-	type EffectCode,
 	mapStats,
+	NEED_CODES,
+	type NeedCode,
 	type StatCode,
 	type Stats,
 	type StatValues,
@@ -18,7 +24,7 @@ const SURPLUS_PER_FAT = 25;
 export type StepResult = {
 	readonly body: Body;
 	readonly digested: readonly string[];
-	readonly emptied: readonly EffectCode[];
+	readonly emptied: readonly NeedCode[];
 	readonly healed: readonly Injury[];
 };
 
@@ -31,6 +37,9 @@ export function step(
 	const meals = digest(body.meals, units);
 	const { injuries, healed } = heal(body.injuries, units);
 	const values = nextValues(body, moment, units, stats);
+	const isRacing =
+		shownPoints({ ...body, ...values }, stats, "heart_rate") >=
+		stats.heart_rate.thresholds.dizzy;
 	const next: Body = {
 		...values,
 		meals: meals.filter((meal) => meal.elapsed < meal.duration),
@@ -40,6 +49,7 @@ export function step(
 			values.hydration <= toParts(stats.hydration.min)
 				? body.dry + units
 				: 0,
+		racing: isRacing ? body.racing + units : 0,
 		rhythm: body.rhythm,
 	};
 	return {
@@ -62,32 +72,24 @@ export function nextValues(
 	stats: Stats,
 ): StatValues {
 	const rate = rates(body, moment, stats);
-	const { meals } = body;
-	const satiety =
-		body.satiety +
-		rate.satiety * units +
-		gainWithin(meals, "satiety", units);
-	const hydration =
-		body.hydration +
-		rate.hydration * units +
-		gainWithin(meals, "hydration", units);
-	const fat = settle(body.fat, rate.fat * units, stats.fat.start);
-	const surplus = Math.max(0, satiety - toParts(stats.satiety.max));
+	const moved = mapStats(
+		(code) =>
+			body[code] +
+			rate[code] * units +
+			gainWithin(body.meals, code, units),
+	);
+	const surplus = Math.max(0, moved.satiety - toParts(stats.satiety.max));
 	const next: StatValues = {
-		satiety,
-		hydration,
-		energy:
-			body.energy +
-			rate.energy * units +
-			gainWithin(meals, "energy", units),
-		stamina: body.stamina + rate.stamina * units,
-		fat: fat + Math.floor(surplus / SURPLUS_PER_FAT),
+		...moved,
+		fat:
+			settle(body.fat, rate.fat * units, stats.fat.start) +
+			gainWithin(body.meals, "fat", units) +
+			Math.floor(surplus / SURPLUS_PER_FAT),
 		muscle: settle(
 			body.muscle,
 			rate.muscle * units,
 			stats.muscle.start,
 		),
-		blood: body.blood + rate.blood * units,
 	};
 	return mapStats((code) =>
 		stats[code].enabled
@@ -98,7 +100,7 @@ export function nextValues(
 
 export type SetStatResult = {
 	readonly body: Body;
-	readonly emptied: readonly EffectCode[];
+	readonly emptied: readonly NeedCode[];
 };
 
 export function setStat(
@@ -115,8 +117,8 @@ function emptiedStats(
 	before: Body,
 	after: Body,
 	stats: Stats,
-): readonly EffectCode[] {
-	return EFFECT_CODES.filter(
+): readonly NeedCode[] {
+	return NEED_CODES.filter(
 		(code) =>
 			!isEmpty(before, stats, code) &&
 			isEmpty(after, stats, code),

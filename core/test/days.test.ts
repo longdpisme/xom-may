@@ -67,12 +67,13 @@ function train(world: World, hour: number): World {
 
 function pointsSoon(world: World, stat: "satiety" | "hydration"): number {
 	const { meals } = character(world).body;
-	const pending = meals.reduce(
-		(sum, meal) =>
-			sum + meal[stat] * (1 - meal.elapsed / meal.duration),
-		0,
-	);
-	return points(world, stat) + pending / 14_400_000;
+	const pending = meals.reduce((sum, meal) => {
+		const total = meal.effects
+			.filter((effect) => effect.stat === stat)
+			.reduce((all, { amount }) => all + amount, 0);
+		return sum + total * (1 - meal.elapsed / meal.duration);
+	}, 0);
+	return points(world, stat) + pending;
 }
 
 function liveDays(habit: Habit, days: number, until?: string) {
@@ -90,7 +91,7 @@ const bar = (world: World, stat: StatCode) => Math.ceil(points(world, stat));
 const faint = (world: World) => faintOf(character(world).body, STATS);
 const shape = (world: World) => physique(character(world).body, STATS);
 
-test("a new one who drinks but never eats: unconscious after 528 minutes", () => {
+test("a new one who drinks but never eats: unconscious after 521 minutes", () => {
 	let world = fresh;
 	let minute = 0;
 	while (faint(world) === null && minute < 600) {
@@ -98,7 +99,7 @@ test("a new one who drinks but never eats: unconscious after 528 minutes", () =>
 		world = wait(isDry ? act(world, eat("nuoc-loc")) : world, 60);
 		minute += 1;
 	}
-	expect(minute).toBe(528);
+	expect(minute).toBe(521);
 	expect(faint(world)).toMatchObject({ cause: "hunger" });
 });
 

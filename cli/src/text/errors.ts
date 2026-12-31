@@ -16,7 +16,7 @@ export function serverErrorText(error: ServerError): string {
 		case "bad-name":
 			return "Name must be 2 to 16 characters: letters, digits and single spaces between words.";
 		case "bad-height":
-			return `Height must be an integer from ${error.min} to ${error.max} cm.`;
+			return `Height must be an integer from ${error.min} to ${error.max}cm.`;
 		case "duplicate-name":
 			return `A character named ${error.name} already exists.`;
 		case "too-many-characters":

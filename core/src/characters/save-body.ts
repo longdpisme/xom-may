@@ -3,9 +3,12 @@ import {
 	type Body,
 	type Care,
 	DAY,
+	EFFECT_MODES,
+	type Effect,
 	fitBody,
 	HEAL_UNITS,
 	type Injury,
+	MAX_AMOUNT,
 	MAX_BLEED,
 	MAX_INJURIES,
 	type Meal,
@@ -28,6 +31,7 @@ export function decodeBody(data: unknown, stats: Stats): Body | null {
 		!isRecord(data) ||
 		!isStatValues(data) ||
 		!isCount(data.dry) ||
+		!isCount(data.racing) ||
 		typeof data.reviving !== "boolean"
 	) {
 		return null;
@@ -42,27 +46,34 @@ export function decodeBody(data: unknown, stats: Stats): Body | null {
 	if (ids.size < injuries.length || injuries.length > MAX_INJURIES) {
 		return null;
 	}
-	const { dry, reviving } = data;
+	const { dry, racing, reviving } = data;
 	const values = mapStats((code) => data[code]);
 	return fitBody(
-		{ ...values, meals, injuries, reviving, dry, rhythm },
+		{ ...values, meals, injuries, reviving, dry, racing, rhythm },
 		stats,
 	);
 }
 
 function decodeMeal(data: Fields): Meal | null {
-	const { item, satiety, hydration, energy, duration, elapsed } = data;
+	const { item, duration, elapsed } = data;
+	const effects = decodeList(data.effects, decodeEffect);
 	const valid =
 		typeof item === "string" &&
-		isCount(satiety) &&
-		isCount(hydration) &&
-		isCount(energy) &&
+		effects !== null &&
 		isCount(duration) &&
 		isCount(elapsed) &&
 		elapsed < duration;
-	return valid
-		? { item, satiety, hydration, energy, duration, elapsed }
-		: null;
+	return valid ? { item, effects, duration, elapsed } : null;
+}
+
+function decodeEffect(data: Fields): Effect | null {
+	const { stat, mode, amount } = data;
+	const valid =
+		isOneOf(STAT_CODES, stat) &&
+		isOneOf(EFFECT_MODES, mode) &&
+		typeof amount === "number" &&
+		Math.abs(amount) <= MAX_AMOUNT;
+	return valid ? { stat, mode, amount } : null;
 }
 
 function decodeInjury(data: Fields): Injury | null {

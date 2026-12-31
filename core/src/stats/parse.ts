@@ -27,12 +27,14 @@ export const STAT_TABLES = {
 		"code",
 		"name",
 		"unit",
+		"decimals",
 		"enabled",
 		"min",
 		"max",
 		"start",
 		"respawn",
 		...ACTIVITIES,
+		"pull",
 	],
 	thresholds: ["stat", "code", "points"],
 } as const;
@@ -54,7 +56,12 @@ const MIN_RANGE = 10;
 const MAX_RATE = 500;
 const MAX_NAME = 16;
 // Fits the column of the live view.
-const MAX_UNIT = 2;
+const MAX_UNIT = 3;
+const MAX_DECIMALS = 1;
+// Percent a minute. Above this, one tick could jump past the start.
+const MAX_PULL = 600;
+// Trouble starts at the first threshold, going up.
+const RISING: readonly StatCode[] = ["heart_rate", "alcohol", "toxin"];
 const YES_NO = ["yes", "no"] as const;
 const LIMITED = STAT_CODES.filter((code) => STAT_THRESHOLDS[code].length > 0);
 
@@ -119,6 +126,10 @@ function parseCommon(row: Row): RowResult<Common> {
 	if (!isOneOf(YES_NO, enabled)) {
 		return bad("enabled", { kind: "one-of", values: YES_NO });
 	}
+	const decimals = integerCell(row, "decimals", 0, MAX_DECIMALS);
+	if (decimals.kind === "error") {
+		return decimals;
+	}
 	const range = parseRange(row);
 	if (range.kind === "error") {
 		return range;
@@ -127,10 +138,16 @@ function parseCommon(row: Row): RowResult<Common> {
 	if (rates.kind === "error") {
 		return rates;
 	}
+	const pull = integerCell(row, "pull", 0, MAX_PULL);
+	if (pull.kind === "error") {
+		return pull;
+	}
 	return good({
 		code,
 		name,
 		unit,
+		decimals: decimals.value,
+		pull: pull.value,
 		enabled: enabled === "yes",
 		...range.value,
 		rates: rates.value,
@@ -201,7 +218,7 @@ function checkThresholds(
 	const checked = mapStats((): Record<string, number> => ({}));
 	for (const common of commons) {
 		const stat = common.code;
-		let min = common.min;
+		let min = lowest(common);
 		for (const code of STAT_THRESHOLDS[stat]) {
 			const row = thresholds.findIndex(
 				(entry) =>
@@ -228,6 +245,11 @@ function checkThresholds(
 		}
 	}
 	return { kind: "ok", value: checked };
+}
+
+// A new body must be fine, and one out of the hospital too.
+function lowest({ code, min, start, respawn }: Common): number {
+	return RISING.includes(code) ? Math.max(start, respawn ?? 0) + 1 : min;
 }
 
 // A new body must be awake, and one out of the hospital too.

@@ -5,7 +5,7 @@ import {
 	type CharacterCommand,
 	createWorld,
 	DEFAULT_HEIGHT,
-	type Effects,
+	type Effect,
 	type Item,
 	PARTS_PER_POINT,
 	parseSettings,
@@ -15,20 +15,28 @@ import {
 	type World,
 	type WorldEvent,
 } from "../src/index.ts";
-import { STATS } from "./stats.ts";
+import { RATINGS, STATS } from "./stats.ts";
 
 const SIZE = { weight: 1, volume: 1, durabilityMax: null };
 
 export function food(
 	code: string,
 	name: string,
-	points: Partial<Effects>,
+	points: Partial<Record<StatCode, number>>,
+
 	minutes: number,
 ): Item {
+	const effects = Object.entries(points).map(
+		([stat, amount]): Effect => ({
+			stat: stat as StatCode,
+			mode: "add",
+			amount,
+		}),
+	);
 	const ability = {
 		kind: "consumable",
 		action: "eat",
-		effects: { satiety: 0, hydration: 0, energy: 0, ...points },
+		effects,
 		minutes,
 	} as const;
 	return { ...SIZE, code, name, kind: "food", abilities: [ability] };
@@ -58,7 +66,12 @@ export function settings(data: object = {}): Settings {
 }
 
 export const SLOW = settings();
-export const RULES: Rules = { items: ITEMS, stats: STATS, settings: SLOW };
+export const RULES: Rules = {
+	items: ITEMS,
+	stats: STATS,
+	ratings: RATINGS,
+	settings: SLOW,
+};
 
 export function create(
 	world: World,

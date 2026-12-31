@@ -4,7 +4,7 @@
 
 Cách sống làm cơ thể thay đổi: ăn dư thì béo, bỏ đói thì gầy, tập thì to cơ. Bị thương thì chảy máu, mất nhiều máu, nhịn đói hay nhịn khát quá lâu thì xỉu, không ai cứu thì chết rồi hồi sinh ở bệnh viện. Mỗi nhân vật có giờ ngủ riêng. Thử bằng lệnh `game`, chưa cần hình.
 
-Mở rộng bộ máy sức khỏe của [game-core.md](game-core.md). Luật nào không nhắc ở đây thì giữ như ở đó, chỗ đổi liệt kê ở cuối mục [In scope](#in-scope). Phút là phút thật ở tốc độ bình thường. Một ngày trong game dài 48 phút.
+Mở rộng bộ máy sức khỏe của [game-core.md](game-core.md). Nhịp tim, thân nhiệt, độ sạch, rượu, độc và chỉ số thẻ mở rộng tiếp ở [health.md](health.md). Luật nào không nhắc ở đây thì giữ như ở đó, chỗ đổi liệt kê ở cuối mục [In scope](#in-scope). Phút là phút thật ở tốc độ bình thường. Một ngày trong game dài 48 phút.
 
 ### In scope
 
@@ -39,7 +39,7 @@ Mở rộng bộ máy sức khỏe của [game-core.md](game-core.md). Luật n�
 
 - Chiều cao là số riêng của từng nhân vật, chọn lúc tạo: số nguyên từ 140 đến 200 cm. Không ghi thì là 165. Sau đó không đổi, lệnh làm lại cũng giữ nguyên.
 - Cân nặng tính ra, không lưu: 8 nhân bình phương chiều cao tính bằng mét, cộng mỡ, cộng cơ. Phần đầu là xương, da, nội tạng. Cao 165 cm, mỡ 12, cơ 28 thì nặng 61,8 kg.
-- Bản này chiều cao và cân nặng chỉ để xem, chưa ảnh hưởng tốc độ nào. Mỡ và cơ thì có.
+- Chiều cao có ảnh hưởng chỉ số thẻ, xem [health.md#in-scope](health.md#in-scope). Chiều cao và cân nặng không ảnh hưởng tốc độ tăng giảm nào. Mỡ và cơ thì có.
 
 **Tập**
 
@@ -83,7 +83,7 @@ Mở rộng bộ máy sức khỏe của [game-core.md](game-core.md). Luật n�
 - Mỗi nhân vật chỉ có hai trạng thái được lưu: sống và chết. Cuối mỗi tick, chỉ số xuống dưới mốc chết thì thành chết.
 - Xỉu không phải trạng thái. Đó là nhãn tính từ chỉ số, như choáng và yếu: chỉ số dưới mốc xỉu, hoặc đang được cứu, thì là đang xỉu. Chỉ số đổi thì nhãn đổi ngay.
 - Bắt đầu xỉu, tỉnh, chết, hồi sinh thì sinh một sự kiện, để ghi nhật ký và báo cho client. Sự kiện là kết quả, không phải nguyên nhân.
-- Ba nguyên nhân:
+- Ba nguyên nhân của cơ thể. Ngộ độc, rượu và tim ở [health.md#in-scope](health.md#in-scope):
 
 | Nguyên nhân | Xỉu khi | Chết khi |
 | --- | --- | --- |
@@ -92,12 +92,12 @@ Mở rộng bộ máy sức khỏe của [game-core.md](game-core.md). Luật n�
 | Đói | No bằng 0, mỡ bằng 0, cơ dưới 18 | No, mỡ bằng 0, cơ bằng 13 |
 
 - Mốc xỉu luôn cao hơn mốc chết, nên chỉ số giảm dần thì xỉu trước rồi mới chết. Đúng nhiều dòng thì lấy dòng trên.
-- Đói không cần đồng hồ riêng: cơ thể đốt mỡ trước, hết mỡ mới đốt cơ. Người béo nhịn đói được lâu hơn. Người mới tạo bỏ ăn thì xỉu vì đói sau khoảng 9 giờ thật: no 80 hết sau 320 phút, mỡ 12 sau 120 phút, cơ từ 28 xuống 17 sau 88 phút, tổng 528 phút. Khát thì tới trước nhiều.
+- Đói không cần đồng hồ riêng: cơ thể đốt mỡ trước, hết mỡ mới đốt cơ. Người béo nhịn đói được lâu hơn. Người mới tạo bỏ ăn thì xỉu vì đói sau khoảng 9 giờ thật: no 80 hết sau 320 phút, mỡ 12 sau 120 phút, cơ từ 28 xuống dưới 18 sau 81 phút, tổng 521 phút. Khát thì tới trước nhiều.
 - Đang xỉu: mọi chỉ số vẫn chạy như lúc đứng, đồ ăn vẫn ngấm. Đứng yên, không làm được gì, trừ người khác cứu và băng cho.
-- Cứu: lệnh `game char revive --char <id>`. Mọi vết đang hở được băng lại, rồi máu, no, khát mỗi thứ tăng đúng 10 điểm mỗi phút cho tới khi máu từ 65, no và khát từ 10 thì cứu xong. Trong lúc đó vết thương không làm mất máu. Cứu hai lần thì báo lỗi.
+- Cứu: lệnh `game char revive --char <id>`. Mọi vết đang hở được băng lại, rồi máu, no, khát mỗi thứ tăng đúng 10 điểm mỗi phút cho tới khi máu từ 65, no và khát từ 10 thì cứu xong. Say, đau bụng, tim nhanh thì phải hết đã, xem [health.md#in-scope](health.md#in-scope). Trong lúc đó vết thương không làm mất máu. Cứu hai lần thì báo lỗi.
 - Tỉnh khi không còn nguyên nhân nào ở trên, và không còn đang được cứu. Tỉnh thì đứng dậy. Không ai cứu mà máu tự hồi tới 60 thì cũng tỉnh. Được cứu thì tỉnh ở máu 65, để không xỉu lại ngay.
 - Chết: mọi thứ đứng yên 1 phút, rồi tự hồi sinh ở bệnh viện. Mọi lệnh cho nhân vật đều báo lỗi, trừ các lệnh để thử.
-- Hồi sinh: no, khát, sức 50, hơi 100, máu 100, hết vết thương, hết đồ đang ngấm, đang đứng. Mỡ, cơ, khung giờ ngủ giữ nguyên.
+- Hồi sinh: no, khát, sức 50, hơi 100, máu 100, độ sạch 100, nhịp tim 70, thân nhiệt 37, hết rượu, hết độc, hết vết thương, hết đồ đang ngấm, đang đứng. Mỡ, cơ, khung giờ ngủ giữ nguyên.
 - Bệnh viện mới là chữ trong sự kiện. Mất viện phí và đồ đang cầm thì làm khi có tiền, túi đồ và nơi chốn, ở feature thành phố.
 
 ```mermaid
@@ -121,7 +121,8 @@ stateDiagram-v2
 | Khát, mệt | Không đổi | +1,25% | Không đổi |
 
 - Sức dưới 20 thì hồi hơi thêm -50%, hồi sức không đổi.
-- Dưới 28 kg cơ, 12 kg mỡ thì ngược dấu. Tính theo số trên thanh, đã làm tròn lên. Cộng hết lại, rồi chặn trong khoảng 50% đến 150%.
+- Say thì khát thêm +50%. Tim nhanh hơn mức cần thì tụt hơi thêm, xem [health.md#in-scope](health.md#in-scope). Choáng vì tim cũng tính như cột máu dưới 85.
+- Dưới 28 kg cơ, 12 kg mỡ thì ngược dấu. Tính theo số kg nguyên, đã làm tròn lên. Cộng hết lại, rồi chặn trong khoảng 50% đến 150%.
 - Với sức, tốc độ là: tốc độ gốc, nhân phần trăm vừa chặn, nhân 1,5 nếu đang trong khung giờ ngủ.
 - Đây cũng là chỗ thói quen có tác dụng: tập đều thì hồi ngày càng nhanh, bỏ bê thì cơ tụt và hồi chậm lại. Không có thêm chỉ số ẩn nào.
 
@@ -136,9 +137,9 @@ stateDiagram-v2
 
 **Xem và thử**
 
-- `game body` và khi theo dõi có thêm thanh mỡ, cơ, máu, vóc dáng, chiều cao, cân nặng, khung giờ ngủ, và mọi nhãn đang đúng cùng lúc. Đang xỉu hay chết thì hiện thay cho hoạt động, kèm nguyên nhân.
+- `game body` và khi theo dõi có thêm thanh mỡ, cơ, máu, vóc dáng, chiều cao, cân nặng, BMI, phần trăm mỡ, khung giờ ngủ, và mọi nhãn đang đúng cùng lúc. Đang xỉu hay chết thì hiện thay cho hoạt động, kèm nguyên nhân.
 - `game char injuries` liệt kê vết thương.
-- Lệnh đặt chỉ số nhận thêm `fat`, `muscle`, `blood`. Lệnh làm lại đưa mọi thứ về như lúc đầu, kể cả người đang xỉu hay chết, và quên luôn lần dời khung giờ ngủ trước đó.
+- Lệnh đặt chỉ số nhận mọi mã chỉ số, chỉ nhận số nguyên. Lệnh làm lại đưa mọi thứ về như lúc đầu, kể cả người đang xỉu hay chết, và quên luôn lần dời khung giờ ngủ trước đó.
 - Sự kiện mới: bắt đầu tập, đổi vóc dáng, dời khung giờ ngủ, bị thương, băng, lành, yếu nên phải đi bộ, xỉu, được cứu, tỉnh, chết, hồi sinh.
 - Từ mới trên terminal:
 
@@ -160,7 +161,7 @@ stateDiagram-v2
 **Đổi so với Game Core**
 
 - Id nhân vật là số tự cấp 1, 2, 3, thay cho chữ sinh từ tên như `ba-tu`. Nhân vật cũ nhận số theo thứ tự tạo.
-- Có bảy chỉ số và năm hoạt động, thay vì bốn và bốn.
+- Có mười hai chỉ số và năm hoạt động, thay vì bốn và bốn.
 - Tốc độ không còn giống nhau cho mọi người, và các chỉ số ảnh hưởng tới nhau.
 - Phần no dư thành mỡ, không mất đi.
 - Nhân vật xỉu và chết được. Hồi sinh là ngoại lệ thứ tư được đặt thẳng chỉ số.
@@ -177,9 +178,9 @@ stateDiagram-v2
 - Tự ngủ gục khi hết sức.
 - Người cứu phải đứng gần: cần nơi chốn, làm ở feature thành phố. Bản này ai cũng cứu được.
 - Thoát game thì cơ thể đứng yên: cần có đăng nhập, làm ở feature thành phố và server.
-- Thân nhiệt, độ sạch, tâm trạng, cồn, caffeine, thuốc, và các chỉ số khác trong mục [foundation.md#later](foundation.md#later).
-- Giới tính, tuổi. Chiều cao và cân nặng làm nhanh hay chậm, như đi khó hơn khi nặng.
-- Cà phê làm khó ngủ, bia làm say: chờ các chỉ số trên.
+- Tâm trạng, thuốc, và các chỉ số khác trong mục [foundation.md#later](foundation.md#later).
+- Giới tính, tuổi.
+- Cà phê làm khó ngủ.
 
 ### Acceptance criteria
 
@@ -234,7 +235,7 @@ Mỗi tiêu chí dùng thế giới mới ở 06:00, chỉ có Na, 1 tick mỗi 
 - [x] Khi tắt thế giới rồi mở lại, thì mỡ, cơ, máu, vết thương, đang được cứu, chết, khung giờ ngủ như lần lưu cuối.
 - [x] Khi mở bằng DB có người đang xỉu của bản trước, thì người đó là sống, chỉ số và việc đang được cứu còn nguyên.
 - [x] Khi mở bằng DB của bản trước, thì no, khát, sức, hơi và đồ đang ngấm còn nguyên, id là số, cao 165 cm, mỡ 12, cơ 28, máu 100, khung ngủ từ 22:00. Người đang ngủ vẫn ngủ, không có giờ bắt đầu ngủ.
-- [x] Khi gõ `game body`, thì thấy bảy thanh, vóc dáng, chiều cao, cân nặng, khung giờ ngủ, mọi nhãn đang đúng và mọi vết thương.
+- [x] Khi gõ `game body`, thì thấy mười hai thanh, vóc dáng, chiều cao, cân nặng, khung giờ ngủ, mọi nhãn đang đúng và mọi vết thương.
 
 ## Solution
 
@@ -259,7 +260,8 @@ core/src/characters/save-body.ts  Kiểm cơ thể đọc từ file lưu.
 type Life =
 	| { kind: "alive" }
 	| { kind: "dead"; since: number; cause: Cause };
-type Cause = "blood-loss" | "thirst" | "hunger";
+// Đủ sáu nguyên nhân ở health.md.
+type Cause = "blood-loss" | "poisoning" | "alcohol" | "heart" | "thirst" | "hunger";
 
 // Không lưu. null là đang tỉnh.
 type Faint = { readonly cause: Cause | null; readonly reviving: boolean };
@@ -283,7 +285,7 @@ type Injury = {
 
 **Trong DB**
 
-Bước nâng cấp thứ hai. Bước thứ ba đổi `character_vitals` thành `character_stats`, chuyển `dry_units` sang `characters`, đổi tên `aided` thành `reviving`, xem [stats.md#approach](stats.md#approach). Bước thứ tư đổi mọi người đang `unconscious` thành `alive`. Bước thứ năm thêm `height`, người cũ cao 165 cm, và đổi mỡ, cơ ra kg:
+Bước nâng cấp thứ hai. Bước thứ ba đổi `character_vitals` thành `character_stats`, chuyển `dry_units` sang `characters`, đổi tên `aided` thành `reviving`, xem [stats.md#approach](stats.md#approach). Bước thứ tư đổi mọi người đang `unconscious` thành `alive`. Bước thứ năm thêm `height`, người cũ cao 165 cm, và đổi mỡ, cơ ra kg. Bước thứ sáu thêm `racing_units`, xem [health.md#approach](health.md#approach):
 
 ```mermaid
 erDiagram
@@ -301,6 +303,7 @@ erDiagram
     int asleep_at "trống khi thức"
     int sleep_shifted_at "trống khi chưa dời"
     int dry_units "đã khát bằng 0 bao lâu"
+    int racing_units "nhịp tim đã từ 180 bao lâu"
   }
   injuries {
     int character_id PK, FK
@@ -319,7 +322,7 @@ erDiagram
 **Trong CLI**
 
 - Thêm lệnh `train`, `injuries`, `bandage`, `revive`, `injure`. `injuries` hỏi server như `game body`, rồi chỉ in phần vết thương.
-- Khung theo dõi có thêm hai dòng dưới tên: vóc dáng và các nhãn, rồi chiều cao, cân nặng và khung giờ ngủ.
+- Khung theo dõi có thêm ba dòng dưới tên, xem [cli.md#approach](cli.md#approach).
 
 **Spec cũ bị đổi**
 
@@ -341,8 +344,8 @@ erDiagram
 - **Hồi sinh như GTA.** Why: An chốt. Người chơi không mất nhân vật. Rejected: chết hẳn, vì dễ làm người chơi bỏ game.
 - **Máu là phần trăm máu thật, vết thương là tốc độ chảy.** Why: An muốn theo người thật, và có khoảng thời gian để cứu. Rejected: thanh máu trừ thẳng khi trúng đòn, vì không có lúc nào để cứu.
 - **Cứu làm chỉ số tăng dần, không đặt thẳng.** Why: giữ luật chung là mọi chỉ số tăng giảm dần. Rejected: tỉnh ngay, vì chỉ số còn dưới mốc nên tick sau lại xỉu.
-- **Mọi ảnh hưởng gộp vào một phần trăm có chặn.** Why: thêm tâm trạng, thân nhiệt sau này chỉ là thêm một cột, không thành vòng xoáy. Rejected: nhân dồn từng hệ số.
+- **Mọi ảnh hưởng gộp vào một phần trăm có chặn.** Why: thêm rượu, nhịp tim, hay tâm trạng sau này chỉ là thêm một số cộng vào, không thành vòng xoáy. Rejected: nhân dồn từng hệ số.
 - **Đói dùng mỡ và cơ, khát dùng bộ đếm.** Why: mỡ và cơ đã là phần dự trữ của cơ thể, còn nước thì không có gì dự trữ. Rejected: bộ đếm cho cả hai, vì béo hay gầy sẽ nhịn đói như nhau.
 - **Giá trị chỉ số nằm ở bảng `character_stats`, mỗi giá trị một dòng.** Why: chỉ số là một bảng riêng để chỉnh được, nhân vật nối với nó nhiều nhiều. Rejected: mỗi chỉ số một cột, vì thêm chỉ số là đổi cấu trúc bảng, và không gắn được với định nghĩa của nó.
-- **Cân nặng tính ra, không lưu.** Why: chỉ có một nơi giữ mỡ và cơ, không bao giờ lệch. Rejected: cân nặng là chỉ số thứ tám, vì ăn một món phải sửa hai chỗ.
+- **Cân nặng tính ra, không lưu.** Why: chỉ có một nơi giữ mỡ và cơ, không bao giờ lệch. Rejected: cân nặng cũng là chỉ số, vì ăn một món phải sửa hai chỗ.
 - **Chiều cao là cột của nhân vật.** Why: không đổi theo từng tick, không có tốc độ, không có mốc. Rejected: là chỉ số, vì mọi cột của bảng chỉ số đều vô nghĩa với nó.

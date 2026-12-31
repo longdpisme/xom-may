@@ -12,6 +12,7 @@ Game online 2D, nhìn từ trên xuống, giả lập đời sống trong một 
 | Lưu món và thế giới vào DB | [database.md](.specs/database.md) | Xong |
 | Bảng chỉ số, luật sức | [stats.md](.specs/stats.md) | Xong, thử bằng lệnh `game` |
 | Cơ thể: vóc dáng, tập gym, giờ ngủ, máu, xỉu, chết | [body.md](.specs/body.md) | Xong, thử bằng lệnh `game` |
+| Sức khỏe: nhịp tim, thân nhiệt, rượu, độc, chỉ số thẻ | [health.md](.specs/health.md) | Xong, thử bằng lệnh `game` |
 | Thành phố: nơi chốn, túi đồ, xỉu, bệnh viện | Chưa có | Làm sau cơ thể |
 | Server cho nhiều người | Chưa có | Làm sau thành phố |
 | Client Godot: app điện thoại | Chưa có | Làm sau server |
@@ -44,7 +45,7 @@ game help
 
 ## Danh sách món
 
-Hai file CSV, mở bằng bảng tính được. Món nào cũng có một dòng ở mỗi file.
+Ba file CSV, mở bằng bảng tính được. Món nào cũng có một dòng ở hai file đầu, và ít nhất một dòng ở file thứ ba.
 
 [items.csv](data/items.csv), thứ tự dòng là thứ tự hiện ra:
 
@@ -57,16 +58,22 @@ Hai file CSV, mở bằng bảng tính được. Món nào cũng có một dòng
 | `volume` | Chiếm bao nhiêu lít, từ 0.01, tối đa 2 số lẻ |
 | `durability_max` | Dùng được mấy lần thì hỏng. Để trống là không hao mòn |
 
-[consumables.csv](data/consumables.csv), món ăn uống được thì cho gì:
+[consumables.csv](data/consumables.csv), món ăn uống được thì dùng ra sao:
 
 | Cột | Ý nghĩa |
 | --- | --- |
 | `item_code` | Mã của món trong `items.csv` |
 | `action` | `eat` hoặc `drink`, để giao diện vẽ động tác |
-| `satiety` | Điểm no, 0 đến 100. Để trống là 0 |
-| `hydration` | Điểm khát, 0 đến 100. Để trống là 0 |
-| `energy` | Điểm sức, 0 đến 100. Để trống là 0. Không để cả ba bằng 0 |
 | `digest_min` | Số phút ngấm hết, 1 đến 120 |
+
+[item_effects.csv](data/item_effects.csv), món tác động lên chỉ số nào, mỗi tác động một dòng:
+
+| Cột | Ý nghĩa |
+| --- | --- |
+| `item_code` | Mã của món trong `consumables.csv` |
+| `stat` | Mã chỉ số trong [stats.csv](data/stats.csv) |
+| `mode` | `add`: cộng dần từng ấy. `shift`: trong lúc ngấm, nhịp tim hay thân nhiệt cao hơn từng ấy. `boost`: trong lúc ngấm, tăng nhanh hơn từng ấy phần trăm |
+| `amount` | -100 đến 100, khác 0, tối đa 2 số lẻ. Số âm là làm giảm |
 
 Luật chung cho mọi file CSV:
 
@@ -75,20 +82,24 @@ Luật chung cho mọi file CSV:
 
 ## Bảng chỉ số
 
-[stats.csv](data/stats.csv), mỗi chỉ số một dòng, đủ bảy dòng, không thêm mã mới được:
+[stats.csv](data/stats.csv), mỗi chỉ số một dòng, đủ mười hai dòng, không thêm mã mới được:
 
 | Cột | Ý nghĩa |
 | --- | --- |
 | `code` | Mã, không đổi |
 | `name` | Tên hiện ra, tối đa 16 ký tự |
-| `unit` | Đơn vị hiện ra, 1 hoặc 2 ký tự: `%`, `kg` |
+| `unit` | Đơn vị hiện ra, 1 đến 3 ký tự: `%`, `kg`, `bpm` |
+| `decimals` | Hiện mấy số lẻ, 0 hoặc 1 |
 | `enabled` | `yes` là dùng, `no` là tắt |
 | `min`, `max` | Mức thấp nhất, cao nhất, 0 đến 999, cách nhau ít nhất 10 |
 | `start` | Mức của nhân vật mới |
 | `respawn` | Mức sau hồi sinh. Để trống là giữ nguyên |
 | `stand`, `walk`, `run`, `sleep`, `train` | Đổi mấy điểm mỗi phút khi đứng, đi, chạy, ngủ, tập. Tối đa 2 số lẻ |
+| `pull` | Mỗi phút tự về `start` bao nhiêu phần trăm quãng đường. 0 là không tự về |
 
 [thresholds.csv](data/thresholds.csv), các mốc, như dưới bao nhiêu máu thì xỉu: `stat` là mã chỉ số, `code` là tên mốc, `points` là số điểm. Ý nghĩa từng mốc ở [stats.md#in-scope](.specs/stats.md#in-scope). Xem số đang dùng: `game stat list`.
+
+[ratings.csv](data/ratings.csv), tốc độ, sức mạnh, sức bền tính từ cơ thể ra sao: gốc, mỗi kg cơ, mỗi % mỡ, mỗi cm cao, và mất bao nhiêu phần trăm khi đói, mệt, choáng, say, đau bụng. Ý nghĩa từng cột ở [health.md#in-scope](.specs/health.md#in-scope).
 
 ## Đọc gì trước
 

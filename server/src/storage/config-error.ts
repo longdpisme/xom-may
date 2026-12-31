@@ -29,13 +29,15 @@ export function ruleText(rule: ConfigRule): string {
 		case "duplicate-code":
 			return "code is already used by an earlier line";
 		case "no-effect":
-			return `at least one of ${rule.columns.join(", ")} must be greater than 0`;
+			return "item has no effect, add its code to item_effects.csv";
+		case "not-zero":
+			return "must not be 0";
 		case "no-items":
 			return "has no items";
 		case "no-ability":
 			return "item has no ability, add its code to consumables.csv";
 		case "unknown-item":
-			return "no item with this code in items.csv";
+			return `no item with this code in ${rule.table}.csv`;
 		case "table":
 			return "must be a table";
 		case "unknown-key":

@@ -4,12 +4,14 @@ import type {
 	Clock,
 	CommandError,
 	Condition,
+	EffectView,
 	Faint,
 	Gauge,
 	Injury,
 	Item,
 	Life,
 	Physique,
+	RatingView,
 	Stat,
 	WorldEvent,
 } from "@city/core";
@@ -67,11 +69,16 @@ export type BodyView = CharacterView & {
 	readonly height: number;
 	// Kilograms.
 	readonly weight: number;
+	readonly fatPercent: number;
+	readonly bmi: number;
+	readonly ratings: readonly RatingView[];
 	// Minute of the day.
 	readonly sleepStart: number;
 	readonly gauges: readonly Gauge[];
 	readonly injuries: readonly Injury[];
 };
+
+export type ItemView = Item & { readonly effects: readonly EffectView[] };
 
 export type EventView = {
 	readonly seq: number;
@@ -92,7 +99,7 @@ export type ServerError =
 export type Response =
 	| { kind: "error"; error: ServerError }
 	| { kind: "time"; clock: Clock; tickRate: number }
-	| { kind: "items"; items: readonly Item[] }
+	| { kind: "items"; items: readonly ItemView[] }
 	| { kind: "stats"; stats: readonly Stat[] }
 	| { kind: "characters"; characters: readonly CharacterView[] }
 	| {

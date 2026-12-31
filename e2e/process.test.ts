@@ -114,7 +114,7 @@ test("kill -9 while running: opens again as last saved", async () => {
 	const city = await openCity(folder);
 	expect(readTables(folder.save)).toEqual(before);
 	expect((await city.game("body")).out).toMatch(
-		/Na, running\n.*\n.*\nSatiety .*digesting/,
+		/Na, running\n(?:.*\n){4}Satiety .*digesting/,
 	);
 });
 

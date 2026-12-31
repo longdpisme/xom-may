@@ -1,8 +1,14 @@
 import type { DatabaseSync } from "node:sqlite";
-import { type Ability, type Item, parseItems, unreachable } from "@city/core";
+import {
+	type Ability,
+	type Effect,
+	type Item,
+	parseItems,
+	unreachable,
+} from "@city/core";
 import { textRows } from "./text-rows.ts";
 
-// Updates in place and never clears the table: rows that point to an
+// After syncStats: effects point to stats. Updates in place and never clears the table: rows that point to an
 // item must survive a restart.
 export function syncItems(db: DatabaseSync, items: readonly Item[]): void {
 	const upsert = db.prepare(`
@@ -23,7 +29,7 @@ export function syncItems(db: DatabaseSync, items: readonly Item[]): void {
 			durability_max = excluded.durability_max
 		RETURNING id
 	`);
-	db.exec("DELETE FROM consumables");
+	db.exec("DELETE FROM item_effects; DELETE FROM consumables");
 	for (const [position, item] of items.entries()) {
 		const { abilities, ...columns } = item;
 		const row = upsert.get({ ...columns, position });
@@ -46,18 +52,32 @@ function insertAbility(
 			const { action, effects, minutes } = ability;
 			db.prepare(`
 				INSERT INTO consumables (
-					item_id, action, satiety, hydration,
-					energy, digest_min
+					item_id, action, digest_min
 				)
-				VALUES (
-					:itemId, :action, :satiety, :hydration,
-					:energy, :minutes
-				)
-			`).run({ itemId, action, ...effects, minutes });
+				VALUES (?, ?, ?)
+			`).run(itemId, action, minutes);
+			insertEffects(db, itemId, effects);
 			return;
 		}
 		default:
 			unreachable(ability.kind);
+	}
+}
+
+function insertEffects(
+	db: DatabaseSync,
+	itemId: number,
+	effects: readonly Effect[],
+): void {
+	const insert = db.prepare(`
+		INSERT INTO item_effects (
+			item_id, stat_id, position, mode, amount
+		)
+		SELECT :itemId, id, :position, :mode, :amount
+		FROM stats WHERE code = :stat
+	`);
+	for (const [position, effect] of effects.entries()) {
+		insert.run({ itemId, position, ...effect });
 	}
 }
 
@@ -74,9 +94,19 @@ export function readItems(db: DatabaseSync): readonly Item[] {
 		consumables: textRows(
 			db,
 			`
-			SELECT code AS item_code, action, satiety, hydration,
-				energy, digest_min
+			SELECT code AS item_code, action, digest_min
 			FROM consumables JOIN items ON items.id = item_id
+			`,
+		),
+		item_effects: textRows(
+			db,
+			`
+			SELECT items.code AS item_code, stats.code AS stat,
+				mode, amount
+			FROM item_effects
+			JOIN items ON items.id = item_id
+			JOIN stats ON stats.id = stat_id
+			ORDER BY item_effects.position
 			`,
 		),
 	});

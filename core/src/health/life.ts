@@ -1,13 +1,21 @@
 import {
 	type Body,
 	isEmpty,
+	shownPoints,
 	toParts,
-	toWholePoints,
 	UNITS_PER_MINUTE,
 } from "./body.ts";
+import { has } from "./signs.ts";
 import type { Stats } from "./stats.ts";
 
-export const CAUSES = ["blood-loss", "thirst", "hunger"] as const;
+export const CAUSES = [
+	"blood-loss",
+	"poisoning",
+	"alcohol",
+	"heart",
+	"thirst",
+	"hunger",
+] as const;
 export type Cause = (typeof CAUSES)[number];
 
 // The only state that is stored: the dead must stay dead until the
@@ -30,6 +38,9 @@ export type Faint = {
 
 const FAINT_DRY = 48 * UNITS_PER_MINUTE;
 const DEADLY_DRY = 96 * UNITS_PER_MINUTE;
+const FAINT_RACING = 2 * UNITS_PER_MINUTE;
+// Only together with alcohol.
+const DEADLY_RACING = 5 * UNITS_PER_MINUTE;
 const RESPAWN_UNITS = UNITS_PER_MINUTE;
 // Satiety and hydration above empty when first aid is done.
 const REVIVED_POINTS = 10;
@@ -72,34 +83,66 @@ export function needsAid(body: Body, stats: Stats): boolean {
 	const isLow = (code: "satiety" | "hydration") =>
 		body[code] < toParts(stats[code].min + REVIVED_POINTS);
 	return (
-		toWholePoints(body.blood) < stats.blood.thresholds.wake ||
+		shownPoints(body, stats, "blood") <
+			stats.blood.thresholds.wake ||
+		shownPoints(body, stats, "heart_rate") >=
+			stats.heart_rate.thresholds.dizzy ||
+		has(body, stats, "drunk") ||
+		has(body, stats, "sick") ||
 		isLow("satiety") ||
 		isLow("hydration")
 	);
 }
 
 function faintCause(body: Body, stats: Stats): Cause | null {
-	if (toWholePoints(body.blood) < stats.blood.thresholds.faint) {
-		return "blood-loss";
+	const early = overLimit(body, stats, "faint");
+	if (early !== null) {
+		return early;
+	}
+	if (body.racing >= FAINT_RACING) {
+		return "heart";
 	}
 	if (body.dry >= FAINT_DRY) {
 		return "thirst";
 	}
 	const starving =
 		isStarving(body, stats) &&
-		toWholePoints(body.muscle) < stats.muscle.thresholds.faint;
+		shownPoints(body, stats, "muscle") <
+			stats.muscle.thresholds.faint;
 	return starving ? "hunger" : null;
 }
 
 function deathCause(body: Body, stats: Stats): Cause | null {
-	if (toWholePoints(body.blood) < stats.blood.thresholds.dead) {
-		return "blood-loss";
+	const early = overLimit(body, stats, "dead");
+	if (early !== null) {
+		return early;
+	}
+	if (body.racing >= DEADLY_RACING && has(body, stats, "drunk")) {
+		return "heart";
 	}
 	if (body.dry >= DEADLY_DRY) {
 		return "thirst";
 	}
 	return isStarving(body, stats) && isEmpty(body, stats, "muscle")
 		? "hunger"
+		: null;
+}
+
+// The stats that knock out, then kill, by their number alone.
+function overLimit(
+	body: Body,
+	stats: Stats,
+	limit: "faint" | "dead",
+): Cause | null {
+	const { blood, toxin, alcohol } = stats;
+	if (shownPoints(body, stats, "blood") < blood.thresholds[limit]) {
+		return "blood-loss";
+	}
+	if (shownPoints(body, stats, "toxin") >= toxin.thresholds[limit]) {
+		return "poisoning";
+	}
+	return shownPoints(body, stats, "alcohol") >= alcohol.thresholds[limit]
+		? "alcohol"
 		: null;
 }
 

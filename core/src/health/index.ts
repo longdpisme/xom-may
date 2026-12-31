@@ -1,5 +1,6 @@
 export * from "./body.ts";
-export { addMeal, type MealResult } from "./digestion.ts";
+export { addMeal, calmMeals, type MealResult } from "./digestion.ts";
+export { type EffectView, viewEffects } from "./effects.ts";
 export { type Gauge, gauges, type Trend } from "./gauges.ts";
 export {
 	addInjury,
@@ -24,6 +25,15 @@ export {
 } from "./life.ts";
 export type { Moment } from "./rates.ts";
 export {
+	RATING_CODES,
+	RATING_LOSSES,
+	type Rating,
+	type RatingCode,
+	type RatingLoss,
+	type RatingView,
+	ratingsOf,
+} from "./ratings.ts";
+export {
 	DAY,
 	fallAsleep,
 	forgetSleep,
@@ -31,12 +41,18 @@ export {
 	wakeUp,
 } from "./rhythm.ts";
 export {
+	AILMENTS,
+	type Ailment,
+	bmiOf,
 	type Condition,
 	conditions,
+	fatPercentOf,
+	has,
 	isExhausted,
 	isWeak,
 	type Physique,
 	physique,
+	STANDARD_HEIGHT,
 	weightOf,
 } from "./signs.ts";
 export * from "./stats.ts";

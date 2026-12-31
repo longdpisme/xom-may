@@ -251,4 +251,79 @@ export const MIGRATIONS: readonly string[] = [
 		digest_min INTEGER NOT NULL
 	) STRICT;
 	`,
+	`
+	ALTER TABLE stats ADD COLUMN decimals INTEGER NOT NULL DEFAULT 0;
+	ALTER TABLE stats ADD COLUMN pull INTEGER NOT NULL DEFAULT 0;
+	ALTER TABLE characters
+		ADD COLUMN racing_units INTEGER NOT NULL DEFAULT 0;
+
+	INSERT INTO stats (
+		code, position, name, enabled, min, max, start,
+		stand, walk, run, sleep, train
+	)
+	VALUES
+		('heart_rate', 7, 'x', 1, 0, 999, 70, 0, 0, 0, 0, 0),
+		('temperature', 8, 'x', 1, 0, 999, 37, 0, 0, 0, 0, 0),
+		('hygiene', 9, 'x', 1, 0, 999, 80, 0, 0, 0, 0, 0),
+		('alcohol', 10, 'x', 1, 0, 999, 0, 0, 0, 0, 0, 0),
+		('toxin', 11, 'x', 1, 0, 999, 0, 0, 0, 0, 0, 0);
+	INSERT INTO character_stats
+	SELECT characters.id, stats.id, start * 14400000
+	FROM characters CROSS JOIN stats WHERE stats.position > 6;
+
+	CREATE TABLE meal_effects (
+		character_id INTEGER NOT NULL,
+		meal INTEGER NOT NULL,
+		position INTEGER NOT NULL,
+		stat_id INTEGER NOT NULL REFERENCES stats (id),
+		mode TEXT NOT NULL,
+		amount REAL NOT NULL,
+		PRIMARY KEY (character_id, meal, position),
+		FOREIGN KEY (character_id, meal)
+			REFERENCES meals (character_id, position)
+	) STRICT;
+
+	INSERT INTO meal_effects
+	SELECT character_id, meals.position, stats.position, stats.id, 'add',
+		CASE code
+			WHEN 'satiety' THEN satiety_parts
+			WHEN 'hydration' THEN hydration_parts
+			ELSE energy_parts
+		END / 14400000.0 AS points
+	FROM meals CROSS JOIN stats
+	WHERE code IN ('satiety', 'hydration', 'energy') AND points > 0;
+
+	ALTER TABLE meals DROP COLUMN satiety_parts;
+	ALTER TABLE meals DROP COLUMN hydration_parts;
+	ALTER TABLE meals DROP COLUMN energy_parts;
+
+	ALTER TABLE consumables DROP COLUMN satiety;
+	ALTER TABLE consumables DROP COLUMN hydration;
+	ALTER TABLE consumables DROP COLUMN energy;
+
+	CREATE TABLE item_effects (
+		item_id INTEGER NOT NULL
+			REFERENCES consumables (item_id) ON DELETE CASCADE,
+		stat_id INTEGER NOT NULL REFERENCES stats (id),
+		mode TEXT NOT NULL,
+		position INTEGER NOT NULL,
+		amount REAL NOT NULL,
+		PRIMARY KEY (item_id, stat_id, mode)
+	) STRICT;
+
+	CREATE TABLE ratings (
+		code TEXT NOT NULL PRIMARY KEY,
+		position INTEGER NOT NULL,
+		name TEXT NOT NULL,
+		start INTEGER NOT NULL,
+		muscle REAL NOT NULL,
+		fat_percent REAL NOT NULL,
+		height REAL NOT NULL,
+		hungry INTEGER NOT NULL,
+		tired INTEGER NOT NULL,
+		dizzy INTEGER NOT NULL,
+		drunk INTEGER NOT NULL,
+		sick INTEGER NOT NULL
+	) STRICT;
+	`,
 ];

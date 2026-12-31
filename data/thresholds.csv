@@ -11,3 +11,14 @@ blood,faint,60
 blood,wake,65
 blood,weak,70
 blood,dizzy,85
+heart_rate,dizzy,180
+temperature,cold,35
+temperature,overheated,39
+hygiene,smelly,30
+alcohol,drunk,30
+alcohol,faint,70
+alcohol,dead,95
+toxin,sick,20
+toxin,severe,50
+toxin,faint,70
+toxin,dead,95

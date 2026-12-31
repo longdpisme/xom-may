@@ -1,7 +1,6 @@
 import {
 	type Activity,
-	EFFECT_CODES,
-	type Effects,
+	type EffectView,
 	type EventBody,
 	unreachable,
 } from "@city/core";
@@ -25,7 +24,7 @@ export function eventText(body: EventBody, subject: string | null): string {
 		case "created":
 			return "created";
 		case "used":
-			return usedText(subject ?? body.item, body.effects);
+			return `used ${subject ?? body.item}, digesting ${effectsText(body.effects)}`;
 		case "digested":
 			return `finished digesting ${subject ?? body.item}`;
 		case "activity":
@@ -56,6 +55,8 @@ export function eventText(body: EventBody, subject: string | null): string {
 			return "respawned at the hospital";
 		case "physique":
 			return `physique changed to ${body.to}`;
+		case "ailment":
+			return `${body.isOver ? "no longer" : "now"} ${body.ailment}`;
 		case "sleep-window":
 			return `sleep window moved to ${sleepWindowText(body.start)}`;
 		case "empty":
@@ -69,11 +70,23 @@ export function eventText(body: EventBody, subject: string | null): string {
 	}
 }
 
-function usedText(item: string, effects: Effects): string {
-	const parts = EFFECT_CODES.filter((code) => effects[code] > 0).map(
-		(code) => `${effects[code]} ${code}`,
-	);
-	return `used ${item}, digesting ${parts.join(", ")}`;
+export function effectsText(effects: readonly EffectView[]): string {
+	return effects.map(effectText).join(", ");
+}
+
+function effectText({ name, unit, mode, amount }: EffectView): string {
+	const value = `${amount > 0 ? "+" : ""}${amount}`;
+	const stat = name.toLowerCase();
+	switch (mode) {
+		case "add":
+			return `${value}${unit} ${stat}`;
+		case "shift":
+			return `${value}${unit} ${stat} meanwhile`;
+		case "boost":
+			return `${value}% ${stat} gain`;
+		default:
+			return unreachable(mode);
+	}
 }
 
 function activityText(from: Activity, to: Activity): string {

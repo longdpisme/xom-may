@@ -15,6 +15,7 @@ function fakeSend(
 		points: 100,
 		min: 0,
 		max: 100,
+		decimals: 0,
 		trend: "down",
 		perMinute: -199.75 * POINT,
 	} as const;
@@ -29,6 +30,13 @@ function fakeSend(
 		conditions: ["hungry", "thirsty", "tired", "dizzy"],
 		height: 165,
 		weight: 61.8,
+		fatPercent: 19.4,
+		bmi: 22.7,
+		ratings: [
+			{ code: "speed", name: "Speed", points: 99 },
+			{ code: "strength", name: "Strength", points: 99 },
+			{ code: "endurance", name: "Endurance", points: 99 },
+		],
 		sleepStart: 22 * 60,
 		injuries: [],
 		gauges: [
@@ -41,9 +49,24 @@ function fakeSend(
 			},
 			{ ...big, stat: "energy", name: "Energy" },
 			{ ...big, stat: "stamina", name: "Stamina" },
-			{ ...big, stat: "fat", name: "Fat" },
-			{ ...big, stat: "muscle", name: "Muscle" },
 			{ ...big, stat: "blood", name: "Blood" },
+			{
+				...big,
+				stat: "heart_rate",
+				name: "Heart rate",
+				unit: "bpm",
+			},
+			{
+				...big,
+				stat: "temperature",
+				name: "Temperature",
+				unit: "°C",
+			},
+			{ ...big, stat: "fat", name: "Fat", unit: "kg" },
+			{ ...big, stat: "muscle", name: "Muscle", unit: "kg" },
+			{ ...big, stat: "hygiene", name: "Hygiene" },
+			{ ...big, stat: "alcohol", name: "Alcohol" },
+			{ ...big, stat: "toxin", name: "Toxin" },
 		],
 		...state,
 	};
@@ -71,46 +94,71 @@ const watchFake = (send: Send, options: object) =>
 		...options,
 	});
 
-test("the chart shows from 100 columns, never a color code", async () => {
+test("the chart shows from 102 columns, never a color code", async () => {
 	const send = fakeSend(50 * POINT);
-	const narrow = await watchFake(send, { columns: 99 });
+	const narrow = await watchFake(send, { columns: 101 });
 	expect(narrow.out).not.toMatch(/[▁-▇]| 99\.00/);
-	const wide = await watchFake(send, { columns: 100 });
-	expect(lastFrame(wide.out)[3]).toMatch(/ 99\.00 .{10} 100\.00│$/);
+	const wide = await watchFake(send, { columns: 102 });
+	expect(lastFrame(wide.out)[4]).toMatch(/ 99\.00 .{10} 100\.00│$/);
 	expect(narrow.out + wide.out).not.toMatch(/\x1b\[[\d;]*m/);
 });
 
 test.each(["Na", "Nguyễn Văn An Bì", "李".repeat(16)])(
-	"75 columns: no line is wider, bars and numbers stay (%s)",
+	"77 columns: no line is wider, bars and numbers stay (%s)",
 	async (name) => {
 		const { out } = await watchFake(fakeSend(50 * POINT, name), {
-			columns: 75,
+			columns: 77,
 		});
 		const frame = lastFrame(out);
-		expect(frame).toHaveLength(11);
+		expect(frame).toHaveLength(17);
 		const widths = frame.map(
 			(line) =>
 				line.length + (line.match(/李/g)?.length ?? 0),
 		);
-		expect(new Set(widths)).toEqual(new Set([73]));
-		expect(frame[4]).toMatch(
-			/█{20} {2}50\.00 % {2}-199\.75\/min {2}digesting 100\.00/,
+		expect(new Set(widths)).toEqual(new Set([75]));
+		expect(frame[5]).toMatch(
+			/█{20} {2}50\.00% {3}-199\.75\/min {2}digesting 100\.00/,
 		);
 	},
 );
 
-test("the longest cause of fainting still leaves a frame 73 wide", async () => {
+test("the longest cause of fainting still leaves a frame 75 wide", async () => {
 	const send = fakeSend(POINT, "Nguyễn Văn An Bì", {
 		faint: { cause: "blood-loss", reviving: true },
 	});
-	const { out } = await watchFake(send, { columns: 75 });
+	const { out } = await watchFake(send, { columns: 77 });
 	const frame = lastFrame(out);
 	expect(new Set(frame.map((line) => line.length))).toEqual(
-		new Set([73]),
+		new Set([75]),
 	);
 	expect(frame[0]).toContain("unconscious from blood loss");
-	expect(frame.slice(1, 3)).toEqual([
-		`│ ${"muscular, hungry, thirsty, tired, dizzy".padEnd(69)} │`,
-		`│ 165 cm, 61.8 kg${"sleep window 22:00-06:00".padStart(54)} │`,
+	const size = "165cm, 61.8kg, BMI 22.7, 19.4% body fat";
+	const ratings = "speed 99, strength 99, endurance 99";
+	const window = "sleep window 22:00-06:00".padStart(71 - ratings.length);
+	expect(frame.slice(1, 4)).toEqual([
+		`│ ${"muscular, hungry, thirsty, tired, dizzy".padEnd(71)} │`,
+		`│ ${size.padEnd(71)} │`,
+		`│ ${ratings}${window} │`,
 	]);
+});
+
+test("every bad sign at once: the line is cut, the frame stays whole", async () => {
+	const send = fakeSend(POINT, "Na", {
+		conditions: [
+			"hungry",
+			"thirsty",
+			"exhausted",
+			"dizzy",
+			"drunk",
+			"sick",
+			"overheated",
+			"smelly",
+		],
+	});
+	const { out } = await watchFake(send, { columns: 77 });
+	const frame = lastFrame(out);
+	expect(frame[1]).toMatch(/ drunk, sick, overheated, … │$/);
+	expect(new Set(frame.map((line) => line.length))).toEqual(
+		new Set([75]),
+	);
 });

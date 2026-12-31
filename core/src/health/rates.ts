@@ -2,14 +2,16 @@ import {
 	type Body,
 	isEmpty,
 	PARTS_PER_POINT,
+	shownPoints,
 	toParts,
 	toWholePoints,
 	UNITS_PER_MINUTE,
 } from "./body.ts";
+import { activeEffect } from "./digestion.ts";
 import { bleedRate } from "./injuries.ts";
 import { isInWindow } from "./rhythm.ts";
-import { isDizzy, isTired } from "./signs.ts";
-import type { Activity, StatCode, Stats } from "./stats.ts";
+import { has, isDizzy, isTired } from "./signs.ts";
+import { type Activity, mapStats, type StatCode, type Stats } from "./stats.ts";
 
 // What the tick knows besides the body.
 export type Moment = {
@@ -23,9 +25,42 @@ const REVIVE_RATE = perMinute(10);
 // For each kg above or below the start.
 const PERCENT_PER_FAT = 1.25;
 const PERCENT_PER_MUSCLE = 1;
+// For each beat a minute above what the activity needs.
+const PERCENT_PER_BEAT = 1;
 
-// Parts per 1/20 second, digestion not included.
+// Points a minute.
+const VOMIT = { satiety: 1, hydration: 1.5 };
+const NO_VOMIT = { satiety: 0, hydration: 0 };
+const SEVERE_BLOOD_LOSS = 0.5;
+// Degrees above normal while sick.
+const FEVER = 2.5;
+// Beats a minute: for each point of blood lost, for each degree over
+// WARM above normal, and while drunk.
+const BEATS_PER_BLOOD = 1;
+const BEATS_PER_DEGREE = 10;
+const BEATS_WHEN_DRUNK = 10;
+const WARM = 1;
+const MAX_BOOST = 100;
+
+// Parts per 1/20 second. Of digestion only what speeds things up or
+// moves a target, not what it adds.
 export function rates(
+	body: Body,
+	moment: Moment,
+	stats: Stats,
+): Readonly<Record<StatCode, number>> {
+	const plain = plainRates(body, moment, stats);
+	return mapStats((code) => {
+		const rate = plain[code];
+		const boost = activeEffect(body.meals, code, "boost");
+		const percent = Math.max(-100, Math.min(MAX_BOOST, boost));
+		return rate > 0
+			? Math.round((rate * (100 + percent)) / 100)
+			: rate;
+	});
+}
+
+function plainRates(
 	body: Body,
 	moment: Moment,
 	stats: Stats,
@@ -33,18 +68,29 @@ export function rates(
 	const { activity, minute } = moment;
 	const base = (code: StatCode) => stats[code].rates[activity];
 	const { reviving } = body;
-	const percent = percents(body, stats);
+	const percent = percents(body, activity, stats);
 	const window = isInWindow(body.rhythm, minute) ? WINDOW_FACTOR : 1;
 	const energy = base("energy") > 0 ? percent.rest : percent.fatigue;
 	const stamina =
 		base("stamina") > 0 ? percent.recovery : percent.exertion;
+	const vomit = has(body, stats, "sick") ? VOMIT : NO_VOMIT;
+	const flush = (code: "alcohol" | "toxin") =>
+		reviving ? -REVIVE_RATE : perMinute(base(code));
 	return {
 		satiety: reviving
 			? REVIVE_RATE
-			: perMinute((base("satiety") * percent.hunger) / 100),
+			: perMinute(
+					(base("satiety") * percent.hunger) /
+						100 -
+						vomit.satiety,
+				),
 		hydration: reviving
 			? REVIVE_RATE
-			: perMinute((base("hydration") * percent.thirst) / 100),
+			: perMinute(
+					(base("hydration") * percent.thirst) /
+						100 -
+						vomit.hydration,
+				),
 		energy: perMinute((base("energy") * energy * window) / 100),
 		stamina: perMinute((base("stamina") * stamina) / 100),
 		fat: perMinute(fatChange(body, base("fat"), stats)),
@@ -52,6 +98,27 @@ export function rates(
 		blood: reviving
 			? REVIVE_RATE
 			: bloodRate(body, base("blood"), stats),
+		heart_rate: perMinute(
+			base("heart_rate") +
+				pullTo(
+					body,
+					stats,
+					"heart_rate",
+					extraBeats(body, stats),
+				),
+		),
+		temperature: perMinute(
+			base("temperature") +
+				pullTo(
+					body,
+					stats,
+					"temperature",
+					has(body, stats, "sick") ? FEVER : 0,
+				),
+		),
+		hygiene: perMinute(base("hygiene")),
+		alcohol: flush("alcohol"),
+		toxin: flush("toxin"),
 	};
 }
 
@@ -66,22 +133,59 @@ type Percents = {
 
 // Everything that speeds a rate up or slows it down is summed here and
 // clamped once, so effects cannot pile up into a spiral.
-function percents(body: Body, stats: Stats): Percents {
+function percents(body: Body, activity: Activity, stats: Stats): Percents {
 	const above = (code: "fat" | "muscle") =>
 		toWholePoints(body[code]) - stats[code].start;
 	const muscle = above("muscle") * PERCENT_PER_MUSCLE;
 	const fat = above("fat") * PERCENT_PER_FAT;
 	const dizzy = isDizzy(body, stats) ? 50 : 0;
 	const tired = isTired(body, stats) ? 50 : 0;
+	const drunk = has(body, stats, "drunk") ? 50 : 0;
+	const strain = strainOf(body, activity, stats) * PERCENT_PER_BEAT;
 	return {
-		exertion: clampPercent(100 - muscle + fat + dizzy),
+		exertion: clampPercent(100 - muscle + fat + dizzy + strain),
 		recovery: clampPercent(100 + muscle - fat - dizzy - tired),
 		// Not slowed by being tired: sleep must always help.
 		rest: clampPercent(100 + muscle - fat - dizzy),
 		hunger: clampPercent(100 + muscle),
-		thirst: clampPercent(100 + fat),
+		thirst: clampPercent(100 + fat + drunk),
 		fatigue: clampPercent(100 + fat),
 	};
+}
+
+// Points a minute back to the normal value, or to normal + shift.
+function pullTo(
+	body: Body,
+	stats: Stats,
+	code: StatCode,
+	shift: number,
+): number {
+	const { start, pull } = stats[code];
+	const target = start + shift + activeEffect(body.meals, code, "shift");
+	return ((target - body[code] / PARTS_PER_POINT) * pull) / 100;
+}
+
+// How much faster than normal the heart wants to beat, activity and
+// meals aside.
+function extraBeats(body: Body, stats: Stats): number {
+	const blood = stats.blood.start - shownPoints(body, stats, "blood");
+	const { start } = stats.temperature;
+	const degrees = body.temperature / PARTS_PER_POINT - start - WARM;
+	return (
+		Math.max(0, blood) * BEATS_PER_BLOOD +
+		Math.max(0, degrees) * BEATS_PER_DEGREE +
+		(has(body, stats, "drunk") ? BEATS_WHEN_DRUNK : 0)
+	);
+}
+
+// Beats a minute above what the activity alone settles at.
+function strainOf(body: Body, activity: Activity, stats: Stats): number {
+	const { start, pull, rates: base } = stats.heart_rate;
+	if (pull === 0) {
+		return 0;
+	}
+	const needed = start + (base[activity] * 100) / pull;
+	return Math.max(0, body.heart_rate / PARTS_PER_POINT - needed);
 }
 
 function clampPercent(value: number): number {
@@ -116,8 +220,12 @@ function muscleChange(body: Body, base: number, stats: Stats): number {
 }
 
 function bloodRate(body: Body, base: number, stats: Stats): number {
-	if (body.injuries.length > 0) {
-		return -bleedRate(body.injuries);
+	const isSevere =
+		shownPoints(body, stats, "toxin") >=
+		stats.toxin.thresholds.severe;
+	if (body.injuries.length > 0 || isSevere) {
+		const poison = isSevere ? perMinute(SEVERE_BLOOD_LOSS) : 0;
+		return -bleedRate(body.injuries) - poison;
 	}
 	const isDrained =
 		isEmpty(body, stats, "satiety") ||

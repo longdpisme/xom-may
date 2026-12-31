@@ -6,6 +6,7 @@ import {
 	type DataPaths,
 	eventFile,
 	loadItems,
+	loadRatings,
 	loadSettings,
 	loadStats,
 	openSave,
@@ -43,6 +44,10 @@ export async function start(options: StartOptions): Promise<StartResult> {
 	if (stats.kind === "error") {
 		return stats;
 	}
+	const ratings = loadRatings(paths.ratings);
+	if (ratings.kind === "error") {
+		return ratings;
+	}
 	// Port first, save second: a second world on the same port
 	// must not touch the save.
 	const listening = await listen(options.port);
@@ -53,6 +58,7 @@ export async function start(options: StartOptions): Promise<StartResult> {
 	const save = openSave(paths.save, {
 		items: items.value,
 		stats: stats.value,
+		ratings: ratings.value,
 	});
 	if (save.kind === "error") {
 		await close(server);
@@ -61,12 +67,14 @@ export async function start(options: StartOptions): Promise<StartResult> {
 	const {
 		items: savedItems,
 		stats: savedStats,
+		ratings: savedRatings,
 		world,
 		store,
 	} = save.value;
 	const rules = {
 		items: savedItems,
 		stats: savedStats,
+		ratings: savedRatings,
 		settings: settings.value,
 	};
 	print(`World running on port ${port}. Press Ctrl+C to stop.`);

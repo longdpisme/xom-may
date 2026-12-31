@@ -32,11 +32,13 @@ export function makeFolder(settings = SETTINGS) {
 		items: {
 			items: join(dir, "items.csv"),
 			consumables: join(dir, "consumables.csv"),
+			item_effects: join(dir, "item_effects.csv"),
 		},
 		stats: {
 			stats: join(dir, "stats.csv"),
 			thresholds: join(dir, "thresholds.csv"),
 		},
+		ratings: { ratings: join(dir, "ratings.csv") },
 		save: join(dir, "city.db"),
 		events: join(dir, "events.log"),
 		selection: join(dir, "game-cli.json"),
@@ -44,6 +46,8 @@ export function makeFolder(settings = SETTINGS) {
 	writeFileSync(folder.settings, settings);
 	copyFileSync(`${DATA}/items.csv`, folder.items.items);
 	copyFileSync(`${DATA}/consumables.csv`, folder.items.consumables);
+	copyFileSync(`${DATA}/item_effects.csv`, folder.items.item_effects);
+	copyFileSync(`${DATA}/ratings.csv`, folder.ratings.ratings);
 	copyFileSync(`${DATA}/stats.csv`, folder.stats.stats);
 	copyFileSync(`${DATA}/thresholds.csv`, folder.stats.thresholds);
 	return folder;
@@ -54,6 +58,9 @@ export type Tables = Readonly<Record<string, readonly unknown[]>>;
 const TABLES = [
 	"items",
 	"consumables",
+	"item_effects",
+	"ratings",
+	"meal_effects",
 	"stats",
 	"thresholds",
 	"world",

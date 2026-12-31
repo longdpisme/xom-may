@@ -11,7 +11,7 @@ Luật chơi nằm trong Game Core, tách hẳn khỏi giao diện.
 ### In scope
 
 - Game Core: cơ chế sinh học và đồ ăn của nhân vật, không có giao diện. Chạy thành một thế giới sống trên máy, điều khiển bằng CLI từ terminal khác. Làm trước, xem [game-core.md](game-core.md), [server.md](server.md), [cli.md](cli.md).
-- Cơ thể: làm ngay sau Game Core, mở rộng bộ máy sức khỏe đã có trong Game Core. Luật chi tiết ở [body.md](body.md). Có ba lớp, cùng đổi ở mỗi tick như mọi chỉ số, chỉ khác nhanh hay chậm. Lớp chậm quyết định lớp nhanh:
+- Cơ thể: làm ngay sau Game Core, mở rộng bộ máy sức khỏe đã có trong Game Core. Luật chi tiết ở [body.md](body.md) và [health.md](health.md). Có ba lớp, cùng đổi ở mỗi tick như mọi chỉ số, chỉ khác nhanh hay chậm. Lớp chậm quyết định lớp nhanh:
   - Hơi, đổi nhanh nhất: có từ Game Core. Chạy tốn nhiều, đi bộ tốn ít, đứng yên thì hồi. Hết hơi thì chỉ đi bộ được.
   - No, khát, sức, đổi chậm hơn: có từ Game Core. Chạy thì giảm nhanh hơn, tập gym cũng vậy. Ngủ thì hồi sức dần, ăn uống thì ngấm dần.
   - Vóc dáng, đổi rất chậm, nhiều ngày trong game mới thấy rõ, gồm mỡ và cơ: bỏ ăn thì ốm, ăn nhiều mà ít vận động thì béo, tập gym thì to cơ. Người khác nhìn thấy.
@@ -48,10 +48,10 @@ Mỗi phần là một feature, có spec và PR riêng.
 - Trang web theo dõi trên máy người làm game: biểu đồ, nhiều nhân vật cùng lúc, cập nhật trực tiếp. Làm cùng kênh WebSocket của server.
 - Bản nâng cấp cơ thể, thêm chỉ số sau khi An thử thấy các chỉ số hiện có chạy hiệu quả. Chọn từ:
   - Tinh thần: ăn ngon, ngủ đủ, trò chuyện thì tăng, đói mệt thì giảm.
-  - Vệ sinh: giảm dần, chạy thì giảm nhanh hơn, tắm thì hồi.
+  - Tắm: chỗ hoặc món làm sạch người. Độ sạch đã có, xem [health.md](health.md).
   - Bàng quang: uống vào thì đầy dần, làm nhẹ để không gây phiền.
-  - Bệnh: đói khát lâu hoặc ở bẩn thì dễ ốm.
-  - Nhiệt độ cơ thể: theo ngày đêm, quần áo, thời tiết.
+  - Bệnh: đói khát lâu hoặc ở bẩn thì dễ ốm. Đau bụng vì đồ ăn đã có.
+  - Thời tiết và quần áo: làm nóng, làm lạnh người. Thân nhiệt đã có.
   - Xã hội: lâu không gặp ai thì giảm.
 - Bản đồ mở rộng ra ngoài thành phố, đi sang được bản đồ khác.
 - Mỗi cung hoàng đạo là một thế giới, tổng cộng 12. Người chơi chọn cung khi đăng nhập.
