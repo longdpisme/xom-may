@@ -53,17 +53,20 @@ export function makeFolder(settings = SETTINGS) {
 		selection: join(dir, "game-cli.json"),
 	};
 	writeFileSync(folder.settings, settings);
-	copyFileSync(`${DATA}/items.csv`, folder.items.items);
-	copyFileSync(`${DATA}/consumables.csv`, folder.items.consumables);
-	copyFileSync(`${DATA}/item_effects.csv`, folder.items.item_effects);
-	copyFileSync(`${DATA}/containers.csv`, folder.items.containers);
-	copyFileSync(`${DATA}/ratings.csv`, folder.ratings.ratings);
+	copyFileSync(`${DATA}/items/items.csv`, folder.items.items);
+	copyFileSync(`${DATA}/items/consumables.csv`, folder.items.consumables);
 	copyFileSync(
-		`${DATA}/interactions.csv`,
+		`${DATA}/items/item_effects.csv`,
+		folder.items.item_effects,
+	);
+	copyFileSync(`${DATA}/items/containers.csv`, folder.items.containers);
+	copyFileSync(`${DATA}/stats/ratings.csv`, folder.ratings.ratings);
+	copyFileSync(
+		`${DATA}/interactions/interactions.csv`,
 		folder.interactions.interactions,
 	);
-	copyFileSync(`${DATA}/stats.csv`, folder.stats.stats);
-	copyFileSync(`${DATA}/thresholds.csv`, folder.stats.thresholds);
+	copyFileSync(`${DATA}/stats/stats.csv`, folder.stats.stats);
+	copyFileSync(`${DATA}/stats/thresholds.csv`, folder.stats.thresholds);
 	return folder;
 }
 

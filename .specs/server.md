@@ -62,7 +62,7 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 
 ```text
 data/settings.toml   Cài đặt thế giới, sửa bằng tay.
-data/*.csv           Danh sách món, sửa bằng bảng tính.
+data/*/*.csv         Món, chỉ số, tương tác, sửa bằng bảng tính.
 server/src/start.ts  Mở mọi thứ theo thứ tự rồi nối các phần dưới đây lại.
 server/src/game/     Thế giới đang chạy: nhịp tick, trả lời lệnh, sự kiện gần đây.
 server/src/http/     Nhận và kiểm yêu cầu.

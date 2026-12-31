@@ -6,7 +6,7 @@ import { type StartResult, start } from "./start.ts";
 
 const root = (path: string) =>
 	fileURLToPath(new URL(`../../${path}`, import.meta.url));
-// Short, so an error reads "data/items.csv line 3".
+// Short, so an error reads "data/items/items.csv line 3".
 const data = (name: string) => relative(process.cwd(), root(`data/${name}`));
 const { PORT, SAVE, EVENTS } = process.env;
 
@@ -20,18 +20,20 @@ async function open(): Promise<StartResult> {
 		paths: {
 			settings: data("settings.toml"),
 			items: {
-				items: data("items.csv"),
-				consumables: data("consumables.csv"),
-				item_effects: data("item_effects.csv"),
-				containers: data("containers.csv"),
+				items: data("items/items.csv"),
+				consumables: data("items/consumables.csv"),
+				item_effects: data("items/item_effects.csv"),
+				containers: data("items/containers.csv"),
 			},
 			stats: {
-				stats: data("stats.csv"),
-				thresholds: data("thresholds.csv"),
+				stats: data("stats/stats.csv"),
+				thresholds: data("stats/thresholds.csv"),
 			},
-			ratings: { ratings: data("ratings.csv") },
+			ratings: { ratings: data("stats/ratings.csv") },
 			interactions: {
-				interactions: data("interactions.csv"),
+				interactions: data(
+					"interactions/interactions.csv",
+				),
 			},
 			save: SAVE || root("city.db"),
 			events: EVENTS || root("data/events.log"),

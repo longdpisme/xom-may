@@ -14,7 +14,7 @@ Luật ngấm, xỉu, chết ở [game-core.md](game-core.md), [body.md](body.md
 - Giá trị là mức hiện tại của một chỉ số ở một nhân vật. Nhiều nhân vật, nhiều chỉ số, nối với nhau qua bảng giá trị.
 - Số chỉnh được trong bảng. Luật vẫn là code: tiêu hóa, mất máu, xỉu, giờ ngủ, ảnh hưởng của mỡ và cơ. Vì vậy thêm một chỉ số mới vẫn phải viết code.
 
-**Bảng [stats.csv](../data/stats.csv)**, mỗi chỉ số một dòng, thứ tự dòng là thứ tự hiện ra:
+**Bảng [stats.csv](../data/stats/stats.csv)**, mỗi chỉ số một dòng, thứ tự dòng là thứ tự hiện ra:
 
 | Cột | Ý nghĩa |
 | --- | --- |
@@ -34,7 +34,7 @@ Luật ngấm, xỉu, chết ở [game-core.md](game-core.md), [body.md](body.md
 - Mã không kèm đơn vị: `fat`, không phải `fat_kg`.
 - Chiều cao, cân nặng, BMI, phần trăm mỡ, và ba chỉ số thẻ không phải chỉ số. Xem [body.md#in-scope](body.md#in-scope) và [health.md#in-scope](health.md#in-scope).
 
-**Bảng [thresholds.csv](../data/thresholds.csv)**, mỗi mốc một dòng, cột `stat`, `code`, `points`:
+**Bảng [thresholds.csv](../data/stats/thresholds.csv)**, mỗi mốc một dòng, cột `stat`, `code`, `points`:
 
 | Chỉ số | Mốc, từ thấp lên cao |
 | --- | --- |
@@ -61,8 +61,8 @@ Luật ngấm, xỉu, chết ở [game-core.md](game-core.md), [body.md](body.md
 
 **Món tác động lên chỉ số nào**
 
-- Món tác động được lên mọi chỉ số, mỗi tác động một dòng trong [item_effects.csv](../data/item_effects.csv). Các kiểu tác động ở [health.md#in-scope](health.md#in-scope).
-- Khối lượng, thể tích, độ bền là số đo của món, không phải chỉ số của người. Chúng là cột trong [items.csv](../data/items.csv), xem [database.md#in-scope](database.md#in-scope).
+- Món tác động được lên mọi chỉ số, mỗi tác động một dòng trong [item_effects.csv](../data/items/item_effects.csv). Các kiểu tác động ở [health.md#in-scope](health.md#in-scope).
+- Khối lượng, thể tích, độ bền là số đo của món, không phải chỉ số của người. Chúng là cột trong [items.csv](../data/items/items.csv), xem [database.md#in-scope](database.md#in-scope).
 
 **`code` và id**
 

@@ -46,7 +46,7 @@ const ENTRIES: readonly Entry[] = [
 	[
 		"char",
 		"game char interact <code> [<item>] [<id>] [--part <part>]",
-		"Do one of data/interactions.csv to someone close by",
+		"Do one of data/interactions/interactions.csv to someone close by",
 	],
 	[
 		"char",

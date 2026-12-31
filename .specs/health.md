@@ -66,11 +66,11 @@ Mở rộng [body.md](body.md). Chỉ số là gì, chỉnh ở đâu: [stats.md
 
 **Món tác động lên chỉ số nào**
 
-- Mỗi tác động là một dòng trong [item_effects.csv](../data/item_effects.csv): món nào, chỉ số nào, kiểu gì, bao nhiêu. Một món tác động lên nhiều chỉ số, một chỉ số chịu nhiều món.
+- Mỗi tác động là một dòng trong [item_effects.csv](../data/items/item_effects.csv): món nào, chỉ số nào, kiểu gì, bao nhiêu. Một món tác động lên nhiều chỉ số, một chỉ số chịu nhiều món.
 
 | Cột | Ý nghĩa |
 | --- | --- |
-| `item_code` | Mã món, phải có trong [consumables.csv](../data/consumables.csv) |
+| `item_code` | Mã món, phải có trong [consumables.csv](../data/items/consumables.csv) |
 | `stat` | Mã chỉ số, chỉ số nào cũng được |
 | `mode` | `add`, `shift` hoặc `boost` |
 | `amount` | Từ -100 đến 100, khác 0, tối đa 2 số lẻ |
@@ -86,7 +86,7 @@ Mở rộng [body.md](body.md). Chỉ số là gì, chỉnh ở đâu: [stats.md
 - Một món không có hai dòng cùng chỉ số, cùng kiểu.
 - Món ăn uống được phải có ít nhất một tác động.
 - Món bị từ chối vì đã đủ: khi mọi chỉ số no, khát, sức, rượu mà món đó làm tăng đều đã đủ. Món không làm tăng chỉ số nào trong bốn chỉ số đó thì lúc nào cũng dùng được.
-- Danh sách 32 món nằm ở [items.csv](../data/items.csv). Món mới đáng chú ý:
+- Danh sách 32 món nằm ở [items.csv](../data/items/items.csv). Món mới đáng chú ý:
 
 | Món | Tác động |
 | --- | --- |
@@ -106,7 +106,7 @@ Mở rộng [body.md](body.md). Chỉ số là gì, chỉnh ở đâu: [stats.md
 
 - Ba số từ 0 đến 99: `speed`, `strength`, `endurance`. Tính ra lúc xem, không lưu, không đặt được.
 - Công thức: (gốc + phần theo vóc dáng) × (100% - phần mất), làm tròn. Phần theo vóc dáng so với người mới tạo cao 165 cm.
-- Số nằm trong [ratings.csv](../data/ratings.csv), mỗi chỉ số thẻ một dòng, đủ ba dòng:
+- Số nằm trong [ratings.csv](../data/stats/ratings.csv), mỗi chỉ số thẻ một dòng, đủ ba dòng:
 
 | Cột | Ý nghĩa | `speed` | `strength` | `endurance` |
 | --- | --- | --- | --- | --- |
