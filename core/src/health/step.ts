@@ -78,7 +78,11 @@ export function nextValues(
 			rate[code] * units +
 			gainWithin(body.meals, code, units),
 	);
-	const surplus = Math.max(0, moved.satiety - toParts(stats.satiety.max));
+	// Only food makes fat, not the satiety that first aid gives.
+	const surplus = Math.min(
+		gainWithin(body.meals, "satiety", units),
+		Math.max(0, moved.satiety - toParts(stats.satiety.max)),
+	);
 	const next: StatValues = {
 		...moved,
 		fat:

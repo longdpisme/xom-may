@@ -60,6 +60,7 @@ Mở rộng [body.md](body.md). Chỉ số là gì, chỉnh ở đâu: [stats.md
 - Cứu người:
   - Rượu và độc giảm 10 điểm mỗi phút.
   - Món đang ngấm thôi làm tim nhanh, để tỉnh rồi không xỉu lại ngay.
+  - No tăng nhờ được cứu thì không thành mỡ. Chỉ đồ ăn dư mới thành mỡ.
   - Xong khi đủ mọi điều kiện ở [body.md#in-scope](body.md#in-scope), hết say, hết đau bụng, và nhịp tim dưới 180.
 - Năm nhãn `drunk`, `sick`, `overheated`, `cold`, `smelly` có sự kiện lúc bắt đầu và lúc hết.
 
@@ -169,6 +170,7 @@ Mỗi tiêu chí dùng thế giới mới ở 06:00, chỉ có Na, trừ khi ghi
 - [x] Khi rượu 30, thì `drunk`, khát giảm 0,75 mỗi phút. Rượu 70 thì xỉu, 95 thì chết.
 - [x] Khi uống bốn ly rượu đế, 5 phút sau thêm hai ly, thì lần lượt say, xỉu, chết vì rượu.
 - [x] Khi rượu và độc 70 mà được cứu, thì sau 4,9 phút còn xỉu, sau 5,2 phút tỉnh, hết đau bụng.
+- [x] Khi no 80, rượu 75 mà được cứu 5 phút, thì no gần 100, mỡ vẫn 12.
 - [x] Khi ăn cơm thiu, thì sau 9 phút có `sick`, chỉ số thẻ là 48, 40, 39. Có đúng một sự kiện đau bụng, một sự kiện hết.
 
 **Tác động của món**

@@ -183,6 +183,13 @@ test("first aid clears alcohol and toxin until neither shows", () => {
 	expect(conditions(awake, STATS)).not.toContain("sick");
 });
 
+test("first aid fills the stomach but makes no fat", () => {
+	const out = { ...having({ alcohol: 75 }), reviving: true };
+	const after = live(out, "stand", 5);
+	expect(points(after, "satiety")).toBeGreaterThan(99);
+	expect(points(after, "fat")).toBe(12);
+});
+
 test("dirt grows with work, under 30 smells", () => {
 	expect(perMinute(fresh, "hygiene", "run")).toBeCloseTo(-2);
 	expect(perMinute(fresh, "hygiene", "stand")).toBeCloseTo(-0.5);
