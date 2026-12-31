@@ -1,4 +1,3 @@
-export type { CharacterCommand } from "./act.ts";
 export { advance, unitsPerTick } from "./advance.ts";
 export {
 	apply,
@@ -12,7 +11,6 @@ export { MAX_SPEED, parseSettings, type Settings } from "./settings.ts";
 export {
 	clock,
 	createWorld,
-	type EventBody,
 	type World,
 	type WorldEvent,
 } from "./world.ts";

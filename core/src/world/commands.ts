@@ -1,9 +1,14 @@
-import { type Character, parseName, sameName } from "../characters/index.ts";
-import { ALIVE, newBody } from "../health/index.ts";
+import {
+	type ActError,
+	act,
+	type CharacterCommand,
+	newCharacter,
+	parseName,
+	sameName,
+} from "../characters/index.ts";
 import type { Item } from "../items/index.ts";
 import { unreachable } from "../shared/index.ts";
 import { minuteAt } from "../time/index.ts";
-import { type ActError, act, type CharacterCommand } from "./act.ts";
 import type { Settings } from "./settings.ts";
 import { toEvents, type World, type WorldEvent } from "./world.ts";
 
@@ -66,13 +71,7 @@ function create(world: World, rawName: string): ApplyResult {
 		});
 	}
 	const ids = world.characters.map((other) => other.id);
-	const character: Character = {
-		id: Math.max(0, ...ids) + 1,
-		name,
-		activity: "stand",
-		life: ALIVE,
-		body: newBody(),
-	};
+	const character = newCharacter(Math.max(0, ...ids) + 1, name);
 	return {
 		kind: "ok",
 		world: {

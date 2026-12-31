@@ -105,7 +105,7 @@ server/src/storage/world-table.ts   Ghi và đọc thế giới trong DB.
 server/src/storage/csv.ts           Đọc một file CSV, kiểm dòng tiêu đề.
 server/src/storage/item-files.ts    Đọc hai file món, đổi lỗi ra tên file và số dòng.
 core/src/items/parse.ts             Kiểm món, ghép tính năng. Không biết CSV hay DB.
-core/src/world/save.ts              Kiểm dữ liệu đọc lên có thành thế giới hợp lệ không. Không còn JSON.
+core/src/world/save.ts              Kiểm dữ liệu đọc lên có thành thế giới hợp lệ không, từng nhân vật do `characters` kiểm. Không còn JSON.
 ```
 
 - DB dùng `node:sqlite` có sẵn trong Node 26, không thêm thư viện.

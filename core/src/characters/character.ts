@@ -1,4 +1,10 @@
-import type { Activity, Body, Life } from "../health/index.ts";
+import {
+	type Activity,
+	ALIVE,
+	type Body,
+	type Life,
+	newBody,
+} from "../health/index.ts";
 
 export type Character = {
 	// 1, 2, 3... in the order of creation. Never changes.
@@ -8,3 +14,7 @@ export type Character = {
 	readonly life: Life;
 	readonly body: Body;
 };
+
+export function newCharacter(id: number, name: string): Character {
+	return { id, name, activity: "stand", life: ALIVE, body: newBody() };
+}

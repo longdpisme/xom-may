@@ -230,16 +230,16 @@ Mỗi tiêu chí dùng thế giới mới ở 06:00, chỉ có Na, 1 tick mỗi 
 **Trong `core`**
 
 ```text
-core/src/health/body.ts      Các chỉ số, cơ thể mới, cơ thể sau hồi sinh.
-core/src/health/rates.ts     Bảng tốc độ gốc, và một phần trăm cho mỗi tốc độ.
-core/src/health/step.ts      Một tick: ngấm, cộng trừ, chặn, vết thương, đếm lúc khát.
-core/src/health/injuries.ts  Vết thương: thêm, băng, chảy, lành.
-core/src/health/life.ts      Sống, xỉu, chết, tính từ chỉ số.
-core/src/health/rhythm.ts    Khung giờ ngủ, và lúc nào thì dời.
-core/src/health/signs.ts     Vóc dáng và các nhãn, suy ra từ chỉ số.
-core/src/world/act.ts        Lệnh cho một nhân vật, chia theo trạng thái.
-core/src/world/tick.ts       Một tick của một nhân vật, và các sự kiện.
-core/src/world/save-body.ts  Kiểm cơ thể đọc từ file lưu.
+core/src/health/body.ts           Các chỉ số, cơ thể mới, cơ thể sau hồi sinh.
+core/src/health/rates.ts          Bảng tốc độ gốc, và một phần trăm cho mỗi tốc độ.
+core/src/health/step.ts           Một tick: ngấm, cộng trừ, chặn, vết thương, đếm lúc khát.
+core/src/health/injuries.ts       Vết thương: thêm, băng, chảy, lành.
+core/src/health/life.ts           Sống, xỉu, chết, tính từ chỉ số.
+core/src/health/rhythm.ts         Khung giờ ngủ, và lúc nào thì dời.
+core/src/health/signs.ts          Vóc dáng và các nhãn, suy ra từ chỉ số.
+core/src/characters/act.ts        Lệnh cho một nhân vật, chia theo trạng thái.
+core/src/characters/tick.ts       Một tick của một nhân vật, và các sự kiện.
+core/src/characters/save-body.ts  Kiểm cơ thể đọc từ file lưu.
 ```
 
 ```ts
