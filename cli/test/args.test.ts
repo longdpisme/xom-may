@@ -11,7 +11,7 @@ test("help lists every command", async () => {
 		"run walk stand train sleep wake reset",
 		"injuries bandage revive injure fat muscle blood",
 		"body set item event speed pause resume wait",
-		"--watch --log --compact --char",
+		"--watch --log --compact --char --height",
 	];
 	for (const word of words.join(" ").split(" ")) {
 		expect(out).toContain(word);
@@ -28,10 +28,14 @@ test.each([
 	["char run --watch", "--watch"],
 	["char fly", "game help"],
 	["char run --char 1,2", "only one character"],
-	["body set water", "Missing"],
-	["body set mood 5", "food"],
+	["body set hydration", "Missing"],
+	["body set mood 5", "satiety"],
 	["body --cha na", "--cha"],
 	["body --char", "--char"],
+	["char create Na --height", "a height in cm"],
+	["char create Na --height tall", "not an integer"],
+	["char create Na --height 165,170", "not an integer"],
+	["char run --height 170", "--height"],
 	["time now", "game help"],
 	["char bandage", "injury number"],
 	["char bandage x", "not an integer"],

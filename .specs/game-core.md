@@ -82,12 +82,12 @@ stateDiagram-v2
 | Sức | -0,9 | -0,9 | -1,8 | +3 |
 | Hơi | +30 | -3 | -60 | +30 |
 
-- Ngủ là hồi dần: sức nhích lên ở từng tick, dậy lúc nào thì giữ mức lúc đó. Không có chuyện ngủ dậy là đầy.
+- Ngủ là hồi dần: sức nhích lên ở từng tick, dậy lúc nào thì giữ mức lúc đó. Không có chuyện ngủ dậy là đầy. Vài món như cà phê cũng cho chút sức, cũng ngấm dần.
 - Hơi về 0 khi đang chạy thì tự chuyển sang đi bộ. Hơi 0 thì không chạy được, báo lỗi. Kể cả lúc đang chạy mà hơi vừa bị đặt về 0.
 - Ăn uống là ngấm dần, như tiêu hóa. Dùng một món thì điểm của món vào phần chờ ngấm, rồi mỗi tick ngấm một ít, đều nhau, hết trong số phút ghi ở món đó.
 - Dùng nhiều món thì các món ngấm cùng lúc, mỗi món theo tốc độ của nó.
 - Đang ngấm thì chỉ số vẫn giảm như thường, thanh đổi theo số chênh lệch. Đang ngủ vẫn ngấm.
-- Trong một tick, phần ngấm vào và phần giảm đi gộp thành một số, cộng vào chỉ số, rồi mới chặn ở 0 và 100 một lần. Đã 100 mà vẫn còn đồ đang ngấm thì phần no dư thành mỡ, phần nước dư mất đi.
+- Trong một tick, phần ngấm vào và phần giảm đi gộp thành một số, cộng vào chỉ số, rồi mới chặn ở 0 và 100 một lần. Đã 100 mà vẫn còn đồ đang ngấm thì phần no dư thành mỡ, phần nước và sức dư mất đi.
 - No, khát, sức bằng 0 thì hiện lần lượt `hungry`, `thirsty`, `exhausted`. No và khát bằng 0 không chặn việc gì, nhưng nhịn quá lâu thì xỉu rồi chết, xem [body.md](body.md). Sức thấp thì hồi hơi chậm, bằng 0 thì không chạy, không tập được, xem [stats.md#in-scope](stats.md#in-scope).
 
 **Sự kiện**
@@ -110,23 +110,35 @@ stateDiagram-v2
 - Mỗi món có:
   - Mã: chữ thường không dấu, số và gạch nối. Không trùng nhau.
   - Tên.
-  - Loại chính. Bản này chỉ có `food`.
+  - Loại chính: `food` hoặc `drink`, để xếp nhóm.
+  - Khối lượng tính bằng kg, thể tích tính bằng lít, độ bền tối đa. Bản này chỉ để xem, túi đồ sau này mới dùng.
   - Một hay nhiều tính năng. Bản này chỉ có ăn uống được, gồm:
-    - Điểm no và điểm khát, số nguyên từ 0 đến 100. Ít nhất một số lớn hơn 0.
+    - Cách dùng: `eat` hoặc `drink`. Giao diện sau này chọn động tác theo nó, luật thì như nhau.
+    - Điểm no, điểm khát, điểm sức, số nguyên từ 0 đến 100. Ít nhất một số lớn hơn 0.
     - Số phút ngấm hết, số nguyên từ 1 đến 120.
 - Bản này không có túi đồ, không có cách kiếm đồ: món nào trong danh sách cũng dùng được, không hết. Túi và chỗ kiếm đồ làm ở feature thành phố.
 - Một chỉ số coi là đã đủ khi số trên thanh cộng số còn chờ ngấm từ 100 trở lên. Cộng hai số đang hiện, đã làm tròn lên, để người chơi tự tính được.
 - Mọi chỉ số mà món đó cộng đều đã đủ thì không dùng được, báo lỗi. Còn ít nhất một chỉ số chưa đủ thì dùng được.
 - Món có sẵn lúc đầu:
 
-| Món | Mã | No | Khát | Ngấm hết trong |
-| --- | --- | --- | --- | --- |
-| Bánh mì | `banh-mi` | 30 | 0 | 15 phút |
-| Phở | `pho` | 40 | 0 | 20 phút |
-| Xôi | `xoi` | 25 | 0 | 12 phút |
-| Nước lọc | `nuoc-loc` | 0 | 30 | 5 phút |
-| Trà đá | `tra-da` | 0 | 25 | 5 phút |
-| Sữa đậu nành | `sua-dau-nanh` | 10 | 30 | 10 phút |
+| Món | Mã | No | Khát | Sức | Ngấm hết trong |
+| --- | --- | --- | --- | --- | --- |
+| Phở bò | `pho` | 40 | 10 | 0 | 20 phút |
+| Bún chả | `bun-cha` | 40 | 0 | 0 | 18 phút |
+| Cơm tấm | `com-tam` | 45 | 0 | 0 | 20 phút |
+| Bánh mì | `banh-mi` | 30 | 0 | 0 | 15 phút |
+| Xôi | `xoi` | 25 | 0 | 0 | 12 phút |
+| Mì gói | `mi-goi` | 25 | 10 | 0 | 10 phút |
+| Trứng vịt lộn | `trung-vit-lon` | 15 | 0 | 0 | 10 phút |
+| Chè đậu | `che-dau` | 15 | 10 | 3 | 10 phút |
+| Chuối | `chuoi` | 10 | 3 | 2 | 8 phút |
+| Nước lọc | `nuoc-loc` | 0 | 30 | 0 | 5 phút |
+| Trà đá | `tra-da` | 0 | 25 | 0 | 5 phút |
+| Sữa đậu nành | `sua-dau-nanh` | 10 | 30 | 0 | 10 phút |
+| Nước mía | `nuoc-mia` | 5 | 25 | 3 | 6 phút |
+| Sinh tố bơ | `sinh-to-bo` | 15 | 15 | 3 | 10 phút |
+| Cà phê sữa | `ca-phe-sua` | 0 | 15 | 10 | 10 phút |
+| Bia hơi | `bia-hoi` | 5 | 20 | 0 | 10 phút |
 
 **Trạng thái**
 
@@ -231,17 +243,18 @@ classDiagram
   class Character {
     id: số nguyên, tự cấp
     name: tên
+    height: cm, không đổi
     activity: stand, walk, run, sleep, train
     life: alive, dead
     body: Body
   }
   class Body {
-    food, water, energy, stamina, fat, muscle, blood: số phần, trong khoảng của từng chỉ số
+    satiety, hydration, energy, stamina, fat, muscle, blood: số phần, trong khoảng của từng chỉ số
     injuries, reviving, dry, rhythm: xem body.md
   }
   class Meal {
     item: mã món
-    food, water: tổng số phần của món
+    satiety, hydration, energy: tổng số phần của món
     duration, elapsed: thời gian ngấm và đã ngấm, đếm bằng 1/20 giây
   }
   World "1" --> "*" Character

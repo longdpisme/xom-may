@@ -10,7 +10,7 @@ Luật ngấm, xỉu, chết ở [game-core.md](game-core.md) và [body.md](body
 
 **Chỉ số và giá trị**
 
-- Chỉ số là định nghĩa chung cho mọi người, như món. Có đúng bảy: `food`, `water`, `energy`, `stamina`, `fat`, `muscle`, `blood`.
+- Chỉ số là định nghĩa chung cho mọi người, như món. Có đúng bảy: `satiety`, `hydration`, `energy`, `stamina`, `fat`, `muscle`, `blood`. Hai mã đầu là no và khát: mã gọi tên trạng thái của người, không gọi tên thứ ăn vào.
 - Giá trị là mức hiện tại của một chỉ số ở một nhân vật. Nhiều nhân vật, nhiều chỉ số, nối với nhau qua bảng giá trị.
 - Số chỉnh được trong bảng. Luật vẫn là code: tiêu hóa, mất máu, xỉu, giờ ngủ, ảnh hưởng của mỡ và cơ. Vì vậy thêm một chỉ số mới vẫn phải viết code.
 
@@ -19,21 +19,26 @@ Luật ngấm, xỉu, chết ở [game-core.md](game-core.md) và [body.md](body
 | Cột | Ý nghĩa |
 | --- | --- |
 | `code` | Mã, một trong bảy mã trên |
-| `name` | Tên hiện ra, 1 đến 16 ký tự. Khung theo dõi chỉ hiện 7 ký tự đầu |
+| `name` | Tên hiện ra, 1 đến 16 ký tự. Khung theo dõi chỉ hiện 9 ký tự đầu |
+| `unit` | Đơn vị, 1 hoặc 2 ký tự, như `%`, `kg`. Chỉ để hiện ra, luật không đọc |
 | `enabled` | `yes` hoặc `no` |
 | `min`, `max` | Mức thấp nhất, cao nhất. Số nguyên 0 đến 999, cách nhau ít nhất 10 |
 | `start` | Mức của nhân vật mới. Với mỡ và cơ, đây cũng là mức bình thường |
 | `respawn` | Mức sau hồi sinh. Để trống là giữ nguyên |
-| `stand`, `walk`, `run`, `sleep`, `train` | Tốc độ gốc ở từng hoạt động, điểm mỗi phút, -500 đến 500, tối đa 2 số lẻ |
+| `stand`, `walk`, `run`, `sleep`, `train` | Tốc độ gốc ở từng hoạt động, mỗi phút, theo đơn vị của chỉ số, -500 đến 500, tối đa 2 số lẻ |
+
+- Mỡ và cơ đo bằng kg, năm chỉ số còn lại bằng %. Một "điểm" ở mọi spec là một đơn vị của chỉ số đó: 1% hay 1 kg.
+- Mã không kèm đơn vị: `fat`, không phải `fat_kg`.
+- Chiều cao và cân nặng không phải chỉ số, xem [body.md#in-scope](body.md#in-scope).
 
 **Bảng [thresholds.csv](../data/thresholds.csv)**, mỗi mốc một dòng, cột `stat`, `code`, `points`:
 
 | Chỉ số | Mốc, từ thấp lên cao |
 | --- | --- |
-| `food` | `fed` 50: đủ no để mỡ, cơ hồi về mức bình thường |
+| `satiety` | `fed` 50: đủ no để mỡ, cơ hồi về mức bình thường |
 | `energy` | `tired` 20: dưới mốc là mệt |
-| `fat` | `thin` 15: dưới mốc là gầy. `heavy` 60: từ mốc là béo |
-| `muscle` | `faint` 10: hết no, hết mỡ mà dưới mốc thì xỉu. `thin` 15, `muscular` 60 |
+| `fat` | `thin` 6: dưới mốc là gầy. `heavy` 24: từ mốc là béo |
+| `muscle` | `faint` 18: hết no, hết mỡ mà dưới mốc thì xỉu. `thin` 21, `muscular` 43 |
 | `blood` | Dưới `dead` 50 thì chết, dưới `faint` 60 thì xỉu. Cứu tới `wake` 65 thì xong. Dưới `weak` 70 là yếu, dưới `dizzy` 85 là choáng |
 
 - Mọi mốc nằm trong `min` đến `max` của chỉ số. Trong một chỉ số, mốc sau phải cao hơn mốc trước. `wake` không được cao hơn mức lúc đầu và mức sau hồi sinh, để không ai vừa tạo đã xỉu.
@@ -44,6 +49,11 @@ Luật ngấm, xỉu, chết ở [game-core.md](game-core.md) và [body.md](body
   - Tắt no hay khát: không bao giờ đói hay khát, coi như đủ no. Món chỉ cộng chỉ số đã tắt thì báo đã đủ.
   - Tắt sức: không bao giờ mệt. Tắt hơi: chạy, tập không bao giờ hết hơi.
   - Tắt mỡ hay cơ: luôn ở mức bình thường, không làm nhanh hay chậm tốc độ nào, không xỉu vì đói.
+
+**Món tác động lên chỉ số nào**
+
+- Món cộng được ba chỉ số: `satiety`, `hydration`, `energy`. Mỗi chỉ số một cột trong [consumables.csv](../data/consumables.csv).
+- Khối lượng, thể tích, độ bền là số đo của món, không phải chỉ số của người. Chúng là cột trong [items.csv](../data/items.csv), xem [database.md#in-scope](database.md#in-scope).
 
 **`code` và id**
 
@@ -73,13 +83,13 @@ Luật ngấm, xỉu, chết ở [game-core.md](game-core.md) và [body.md](body
 
 **Lệnh**
 
-- `game stat list`: mọi chỉ số, khoảng, mức lúc đầu, tốc độ từng hoạt động, các mốc.
+- `game stat list`: mọi chỉ số, đơn vị, khoảng, mức lúc đầu, tốc độ từng hoạt động, các mốc.
 
 ### Out of scope
 
 - Trang quản trị. Khi có, trang sửa thẳng trong DB, lúc đó chốt lại bản gốc là CSV hay DB.
 - Tài khoản, tên và tag, một tài khoản nhiều nhân vật: làm cùng server và đăng nhập.
-- Thêm chỉ số mới như thân nhiệt, tâm trạng.
+- Thêm chỉ số mới như thân nhiệt, tâm trạng, độ sạch.
 - Chỉnh các hằng số của luật: hệ số giờ ngủ 1,5, thời gian khát, tốc độ cứu, phần trăm của mỡ và cơ.
 
 ### Acceptance criteria
@@ -97,7 +107,9 @@ Luật ngấm, xỉu, chết ở [game-core.md](game-core.md) và [body.md](body
 - [x] Khi sức 100 mà đứng từ 06:00, thì sau 90 phút còn trên 0, sau 96 phút là 0.
 - [x] Khi hơi 0 mà đứng 1 phút, thì sức 50 cho hơi 30, sức 19 cho hơi 15.
 - [x] Khi sức 0, thì chạy và tập báo lỗi, đi bộ được. Đang chạy hay tập thì thành đi bộ, có sự kiện. Ngủ từ 06:00 trong 5 phút, ngoài khung giờ ngủ, thì sức 15.
-- [x] Khi gõ `game stat list`, thì thấy đủ bảy chỉ số và các mốc.
+- [x] Khi gõ `game stat list`, thì thấy đủ bảy chỉ số, đơn vị và các mốc.
+- [x] Khi đơn vị để trống hay dài hơn 2 ký tự, thì báo đúng cột `unit`.
+- [x] Khi mở DB của bản dùng `food`, `water` và mỡ, cơ từ 0 đến 100, thì no, khát, id số còn nguyên, mỡ 30 thành 12 kg, cơ 30 thành 28 kg.
 
 ## Solution
 
@@ -115,6 +127,7 @@ core/src/shared/rows.ts    Kiểm từng dòng, từng ô. Món và chỉ số d
 type StatOf<S extends StatCode> = {
 	readonly code: S;
 	readonly name: string;
+	readonly unit: string;
 	readonly enabled: boolean;
 	readonly min: number;
 	readonly max: number;
@@ -130,7 +143,7 @@ type Stats = { readonly [S in StatCode]: StatOf<S> };
 - `Rules` gồm món, chỉ số, cài đặt. `apply` và `advance` cùng nhận `Rules`. Bộ máy sức khỏe nhận `Stats`, vẫn không import gì bên ngoài.
 - Tên hiện ra đi kèm từng thanh và từng sự kiện, CLI không giữ bảng tên chỉ số.
 
-**Trong DB**, bước nâng cấp thứ ba:
+**Trong DB**, bước nâng cấp thứ ba, thêm `unit` ở bước thứ năm:
 
 ```mermaid
 erDiagram
@@ -139,6 +152,7 @@ erDiagram
     text code UK
     int position
     text name
+    text unit
     int enabled
     int min
     int max
@@ -167,6 +181,7 @@ erDiagram
 
 - Giá trị chuyển từ `character_vitals` sang `character_stats`. `dry_units` chuyển về `characters`, vì nó là bộ đếm, không phải chỉ số.
 - `items` có thêm id số do DB sinh, `consumables` trỏ bằng `item_id`. `meals.item` vẫn giữ `code`, xem [database.md#approach](database.md#approach).
+- Bước thứ năm: đổi mã `food` thành `satiety`, `water` thành `hydration`, giữ id số. Mỡ cũ nhân 0,4 ra kg. Cơ cũ nhân 0,5 rồi cộng 13 ra kg.
 - Nạp CSV: thêm hoặc sửa `stats` theo `code`, xóa rồi ghi lại `thresholds`. Đọc lên lại đi qua đúng hàm kiểm của `core`.
 
 ### Decisions
@@ -176,3 +191,5 @@ erDiagram
 - **`code` ở ngoài, id số ở trong DB.** Why: người đọc hiểu, hai người cùng sửa CSV không giẫm số của nhau, và DB nối bảng nhanh. Rejected: id số trong CSV, vì phải tự canh không trùng.
 - **Mỗi hoạt động một cột, không phải bảng riêng.** Why: nhìn một dòng là thấy hết một chỉ số. Rejected: bảng `stat_rates`, vì 35 dòng khó đọc. Đổi lại, thêm hoạt động là thêm cột.
 - **Mệt không làm ngủ hồi chậm.** Why: không thành vòng xoáy càng mệt càng khó khỏe. Rejected: trừ cả hai như khi choáng.
+- **Mỡ và cơ đo bằng kg.** Why: An chọn. Nhìn là hiểu, cộng thẳng ra cân nặng được. Cái giá: phải đổi mọi số đã cân bằng và dữ liệu đã lưu. Rejected: 0 đến 100, vì không ai biết mỡ 30 là bao nhiêu.
+- **Đơn vị nằm ở cột `unit`, không nằm trong mã.** Why: đổi đơn vị thì mã không đổi, mọi mã cùng một kiểu. Rejected: `fat_kg`, vì mã đã đặt thì không đổi được nữa.

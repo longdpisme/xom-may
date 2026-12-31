@@ -1,6 +1,7 @@
 import type { Injury } from "./injuries.ts";
 import { newRhythm, type Rhythm } from "./rhythm.ts";
 import {
+	type Effects,
 	mapStats,
 	type StatCode,
 	type Stats,
@@ -12,10 +13,8 @@ export const PARTS_PER_POINT = 14_400_000;
 export const UNITS_PER_SECOND = 20;
 export const UNITS_PER_MINUTE = 60 * UNITS_PER_SECOND;
 
-export type Meal = {
+export type Meal = Effects & {
 	readonly item: string;
-	readonly food: number;
-	readonly water: number;
 	readonly duration: number;
 	readonly elapsed: number;
 };
@@ -26,15 +25,13 @@ export type Body = StatValues & {
 	readonly injuries: readonly Injury[];
 	// Someone is giving first aid.
 	readonly reviving: boolean;
-	// How long water has been empty without a break.
+	// How long hydration has been empty without a break.
 	readonly dry: number;
 	readonly rhythm: Rhythm;
 };
 
-export type Nutrition = {
+export type Nutrition = Effects & {
 	readonly code: string;
-	readonly food: number;
-	readonly water: number;
 	readonly minutes: number;
 };
 

@@ -1,4 +1,10 @@
-import { type Activity, type EventBody, unreachable } from "@city/core";
+import {
+	type Activity,
+	EFFECT_CODES,
+	type Effects,
+	type EventBody,
+	unreachable,
+} from "@city/core";
 import {
 	CAUSE_LABELS,
 	dayTimeText,
@@ -19,7 +25,7 @@ export function eventText(body: EventBody, subject: string | null): string {
 		case "created":
 			return "created";
 		case "used":
-			return usedText(subject ?? body.item, body);
+			return usedText(subject ?? body.item, body.effects);
 		case "digested":
 			return `finished digesting ${subject ?? body.item}`;
 		case "activity":
@@ -63,15 +69,11 @@ export function eventText(body: EventBody, subject: string | null): string {
 	}
 }
 
-type Effect = { readonly food: number; readonly water: number };
-
-function usedText(item: string, effect: Effect): string {
-	const parts = [
-		effect.food > 0 ? `${effect.food} food` : "",
-		effect.water > 0 ? `${effect.water} water` : "",
-	];
-	const effects = parts.filter((part) => part !== "").join(", ");
-	return `used ${item}, digesting ${effects}`;
+function usedText(item: string, effects: Effects): string {
+	const parts = EFFECT_CODES.filter((code) => effects[code] > 0).map(
+		(code) => `${effects[code]} ${code}`,
+	);
+	return `used ${item}, digesting ${parts.join(", ")}`;
 }
 
 function activityText(from: Activity, to: Activity): string {

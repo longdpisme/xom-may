@@ -15,6 +15,8 @@ export function serverErrorText(error: ServerError): string {
 	switch (error.kind) {
 		case "bad-name":
 			return "Name must be 2 to 16 characters: letters, digits and single spaces between words.";
+		case "bad-height":
+			return `Height must be an integer from ${error.min} to ${error.max} cm.`;
 		case "duplicate-name":
 			return `A character named ${error.name} already exists.`;
 		case "too-many-characters":
@@ -99,7 +101,7 @@ export function parseErrorText(error: ParseError): string {
 		case "option-not-allowed":
 			return `${error.option} is not supported by this command.`;
 		case "missing-option-value":
-			return `${error.option} requires a character ID.`;
+			return `${error.option} requires ${error.needs}.`;
 		case "option-without-watch":
 			return `${error.option} requires --watch.`;
 		case "log-with-compact":

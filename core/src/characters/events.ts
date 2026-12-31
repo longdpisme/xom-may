@@ -2,7 +2,8 @@ import type {
 	Activity,
 	BodyPart,
 	Cause,
-	NeedStat,
+	EffectCode,
+	Effects,
 	Physique,
 	StatCode,
 } from "../health/index.ts";
@@ -10,7 +11,7 @@ import type {
 // What happened to one character.
 export type EventBody =
 	| { kind: "created" }
-	| { kind: "used"; item: string; food: number; water: number }
+	| { kind: "used"; item: string; effects: Effects }
 	| { kind: "digested"; item: string }
 	| { kind: "activity"; from: Activity; to: Activity }
 	| { kind: "out-of-stamina"; to: "walk" | "stand" }
@@ -26,6 +27,6 @@ export type EventBody =
 	| { kind: "respawned" }
 	| { kind: "physique"; to: Physique }
 	| { kind: "sleep-window"; start: number }
-	| { kind: "empty"; stat: NeedStat }
+	| { kind: "empty"; stat: EffectCode }
 	| { kind: "stat-set"; stat: StatCode; points: number }
 	| { kind: "reset" };

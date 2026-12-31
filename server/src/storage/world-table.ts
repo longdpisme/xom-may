@@ -31,18 +31,19 @@ function writeCharacters(
 ): void {
 	const upsert = db.prepare(`
 		INSERT INTO characters (
-			id, position, name, activity,
+			id, position, name, height, activity,
 			life, life_since, life_cause, reviving,
 			sleep_start, asleep_at, sleep_shifted_at, dry_units
 		)
 		VALUES (
-			:id, :position, :name, :activity,
+			:id, :position, :name, :height, :activity,
 			:life, :since, :cause, :reviving,
 			:start, :asleepAt, :shiftedAt, :dry
 		)
 		ON CONFLICT (id) DO UPDATE SET
 			position = excluded.position,
 			name = excluded.name,
+			height = excluded.height,
 			activity = excluded.activity,
 			life = excluded.life,
 			life_since = excluded.life_since,
@@ -54,11 +55,12 @@ function writeCharacters(
 			dry_units = excluded.dry_units
 	`);
 	for (const [position, character] of characters.entries()) {
-		const { id, name, activity, life, body } = character;
+		const { id, name, height, activity, life, body } = character;
 		upsert.run({
 			id,
 			position,
 			name,
+			height,
 			activity,
 			...lifeColumns(life),
 			...body.rhythm,
@@ -118,12 +120,12 @@ function writeInjuries(
 function writeMeals(db: DatabaseSync, characters: readonly Character[]): void {
 	const insert = db.prepare(`
 		INSERT INTO meals (
-			character_id, position, item,
-			food_parts, water_parts, duration, elapsed
+			character_id, position, item, satiety_parts,
+			hydration_parts, energy_parts, duration, elapsed
 		)
 		VALUES (
-			:id, :position, :item,
-			:food, :water, :duration, :elapsed
+			:id, :position, :item, :satiety,
+			:hydration, :energy, :duration, :elapsed
 		)
 	`);
 	for (const { id, body } of characters) {
@@ -147,7 +149,7 @@ function readCharacters(db: DatabaseSync) {
 	const injuries = readInjuries(db);
 	return db
 		.prepare(`
-			SELECT id, name, activity, life, life_since AS since,
+			SELECT id, name, height, activity, life, life_since AS since,
 				life_cause AS cause, reviving,
 				sleep_start AS start, asleep_at AS asleepAt,
 				sleep_shifted_at AS shiftedAt,
@@ -159,6 +161,7 @@ function readCharacters(db: DatabaseSync) {
 		.map((row) => ({
 			id: row.id,
 			name: row.name,
+			height: row.height,
 			activity: row.activity,
 			life: {
 				kind: row.life,
@@ -197,8 +200,10 @@ function readStatValues(db: DatabaseSync) {
 function readMeals(db: DatabaseSync) {
 	return db
 		.prepare(`
-			SELECT character_id AS id, item, food_parts AS food,
-				water_parts AS water, duration, elapsed
+			SELECT character_id AS id, item,
+				satiety_parts AS satiety,
+				hydration_parts AS hydration,
+				energy_parts AS energy, duration, elapsed
 			FROM meals ORDER BY character_id, position
 		`)
 		.all();

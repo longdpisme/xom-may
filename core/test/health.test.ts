@@ -38,10 +38,10 @@ function points(body: Body, stat: StatCode): number {
 	return body[stat] / PARTS_PER_POINT;
 }
 
-function eat(body: Body, food: number, minutes: number): Body {
+function eat(body: Body, satiety: number, minutes: number): Body {
 	const result = addMeal(
 		body,
-		{ code: "test", food, water: 0, minutes },
+		{ code: "test", satiety, hydration: 0, energy: 0, minutes },
 		STATS,
 	);
 	if (result.kind === "full") {
@@ -53,8 +53,8 @@ function eat(body: Body, food: number, minutes: number): Body {
 test("standing 20 minutes from new: food 75, water 70, energy 62", () => {
 	const body = live(newBody(STATS), "stand", 1200);
 	expect([
-		points(body, "food"),
-		points(body, "water"),
+		points(body, "satiety"),
+		points(body, "hydration"),
 		points(body, "energy"),
 	]).toEqual([75, 70, 62]);
 });
@@ -73,8 +73,8 @@ test("sleeping 10 minutes from energy 50: energy 80, food -2.5, water -5", () =>
 	);
 	expect([
 		points(body, "energy"),
-		points(body, "food"),
-		points(body, "water"),
+		points(body, "satiety"),
+		points(body, "hydration"),
 	]).toEqual([80, 77.5, 75]);
 });
 
@@ -89,7 +89,7 @@ test("sleeping at energy 100 stays at 100", () => {
 
 test("running 60 seconds: stamina 40, water 79; then standing 60 seconds: stamina 70", () => {
 	const ran = live(newBody(STATS), "run", 60);
-	expect([points(ran, "stamina"), points(ran, "water")]).toEqual([
+	expect([points(ran, "stamina"), points(ran, "hydration")]).toEqual([
 		40, 79,
 	]);
 	expect(points(live(ran, "stand", 60), "stamina")).toBe(70);
@@ -102,8 +102,8 @@ test("walking 20 seconds: stamina 99", () => {
 test("a day from new: food, water, energy stop at 0, stamina 100", () => {
 	const body = live(newBody(STATS), "stand", 86400);
 	expect([
-		body.food,
-		body.water,
+		body.satiety,
+		body.hydration,
 		body.energy,
 		points(body, "stamina"),
 	]).toEqual([0, 0, 0, 100]);
@@ -114,10 +114,15 @@ test.each([
 	[10, 7],
 ])(
 	"%i point over %i minutes digests fully, exactly on time",
-	(food, minutes) => {
-		const start = setStat(newBody(STATS), "food", 50, STATS).body;
+	(satiety, minutes) => {
+		const start = setStat(
+			newBody(STATS),
+			"satiety",
+			50,
+			STATS,
+		).body;
 		const almost = live(
-			eat(start, food, minutes),
+			eat(start, satiety, minutes),
 			"stand",
 			minutes * 60 - 1,
 		);
@@ -125,8 +130,9 @@ test.each([
 		const done = live(almost, "stand", 1);
 		expect(done.meals).toHaveLength(0);
 		expect(
-			done.food - live(start, "stand", minutes * 60).food,
-		).toBe(food * PARTS_PER_POINT);
+			done.satiety -
+				live(start, "stand", minutes * 60).satiety,
+		).toBe(satiety * PARTS_PER_POINT);
 	},
 );
 
@@ -138,13 +144,13 @@ test("20 ticks a second end where 1 tick a second does", () => {
 });
 
 test("trend is still only when the next tick changes nothing", () => {
-	const empty = setStat(newBody(STATS), "water", 0, STATS).body;
+	const empty = setStat(newBody(STATS), "hydration", 0, STATS).body;
 	const trends = gauges(empty, at("stand"), UNITS, STATS).map(
 		({ stat, trend }) => [stat, trend],
 	);
 	expect(trends).toEqual([
-		["food", "down"],
-		["water", "still"],
+		["satiety", "down"],
+		["hydration", "still"],
 		["energy", "down"],
 		["stamina", "still"],
 		["fat", "still"],

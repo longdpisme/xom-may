@@ -67,17 +67,20 @@ test("clock: two real seconds are one game minute, 24 minutes reach night", () =
 test.each([
 	[
 		"running with food",
-		act(act(set(fresh, { food: 20 }), eat("pho")), move("run")),
+		act(act(set(fresh, { satiety: 20 }), eat("pho")), move("run")),
 		3600,
 	],
 	[
 		"stats near 0",
-		act(set(fresh, { food: 1, water: 1, energy: 1 }), move("run")),
+		act(
+			set(fresh, { satiety: 1, hydration: 1, energy: 1 }),
+			move("run"),
+		),
 		600,
 	],
 	[
 		"food near 100, still digesting",
-		act(set(fresh, { food: 69 }), eat("banh-mi")),
+		act(set(fresh, { satiety: 69 }), eat("banh-mi")),
 		600,
 	],
 ])("one long wait equals many short ones: %s", (_, start, seconds) => {
@@ -93,7 +96,7 @@ test.each([
 });
 
 test("20 ticks a second equal 1 tick a second while rates stay the same", () => {
-	const start = act(set(fresh, { food: 50 }), eat("pho"));
+	const start = act(set(fresh, { satiety: 50 }), eat("pho"));
 	expect(
 		advance(
 			start,
@@ -104,17 +107,17 @@ test("20 ticks a second equal 1 tick a second while rates stay the same", () => 
 });
 
 test("setting a stat changes only that stat, and rejects bad points", () => {
-	const world = set(fresh, { water: 5 });
-	expect(points(world, "water")).toBe(5);
-	expect({ ...character(world).body, water: 0 }).toEqual({
+	const world = set(fresh, { hydration: 5 });
+	expect(points(world, "hydration")).toBe(5);
+	expect({ ...character(world).body, hydration: 0 }).toEqual({
 		...character(fresh).body,
-		water: 0,
+		hydration: 0,
 	});
 	for (const bad of [101, -1, 2.5]) {
 		expect(
 			errorOf(fresh, {
 				kind: "set",
-				stat: "water",
+				stat: "hydration",
 				points: bad,
 			}),
 		).toBe("bad-points");
@@ -129,15 +132,19 @@ test("reset while asleep and meals: like new, clock unchanged", () => {
 });
 
 test("reaching 0 is one event, also when set to 0 by hand", () => {
-	const drained = advance(set(fresh, { water: 1 }), RULES, 2 * MINUTE);
+	const drained = advance(
+		set(fresh, { hydration: 1 }),
+		RULES,
+		2 * MINUTE,
+	);
 	expect(kinds(drained.events)).toEqual(["empty"]);
 	expect(advance(drained.world, RULES, 600).events).toEqual([]);
 	const command: CharacterCommand = {
 		kind: "set",
-		stat: "water",
+		stat: "hydration",
 		points: 0,
 	};
-	const result = apply(set(fresh, { water: 5 }), RULES, {
+	const result = apply(set(fresh, { hydration: 5 }), RULES, {
 		kind: "character",
 		id: 1,
 		command,
@@ -172,7 +179,10 @@ test("running 99 seconds: stamina 1; one more: 0, walking, run refused", () => {
 });
 
 test("ids: 1 to 5 in the order of creation; duplicate names refused, NFD too", () => {
-	const world = ["Mận", "Man", "Bà Tư", "Đạt"].reduce(create, fresh);
+	const world = ["Mận", "Man", "Bà Tư", "Đạt"].reduce(
+		(next, name) => create(next, name),
+		fresh,
+	);
 	expect(world.characters.map(({ id }) => id)).toEqual([1, 2, 3, 4, 5]);
 	expect(createError(world, "mận")).toBe("duplicate-name");
 	expect(createError(world, "mận".normalize("NFD"))).toBe(
@@ -193,15 +203,18 @@ test("names: 2 to 16 letters, digits, single spaces; at most 20 characters", () 
 		{ length: 19 },
 		(_, index) => `Người ${index}`,
 	);
-	expect(createError(names.reduce(create, fresh), "Thêm")).toBe(
-		"too-many-characters",
-	);
+	expect(
+		createError(
+			names.reduce((next, name) => create(next, name), fresh),
+			"Thêm",
+		),
+	).toBe("too-many-characters");
 });
 
 test("a later character starts its own countdown", () => {
 	const world = wait(create(wait(fresh, 60), "Mận"), 59);
 	const bar = (next: World, id: number) =>
-		Math.ceil(points(next, "water", id));
+		Math.ceil(points(next, "hydration", id));
 	expect([bar(world, 1), bar(world, 2)]).toEqual([80, 80]);
 	const later = wait(world, 1);
 	expect([bar(later, 1), bar(later, 2)]).toEqual([79, 80]);
@@ -217,7 +230,7 @@ const COMMANDS: Readonly<Record<string, CharacterCommand>> = {
 	run: move("run"),
 	sleep: { kind: "sleep" },
 	wake: { kind: "wake" },
-	set: { kind: "set", stat: "food", points: 50 },
+	set: { kind: "set", stat: "satiety", points: 50 },
 	reset: { kind: "reset" },
 };
 const AWAKE = {
@@ -290,39 +303,44 @@ test("sleep and wake at once: standing, no stat changes", () => {
 });
 
 test("bread at food 75: 84 after 5 minutes, 100 after 15, nothing pending", () => {
-	const ate = act(set(fresh, { food: 75 }), eat("banh-mi"));
-	expect(points(ate, "food")).toBe(75);
-	expect(Math.ceil(points(wait(ate, 5 * MINUTE), "food"))).toBe(84);
+	const ate = act(set(fresh, { satiety: 75 }), eat("banh-mi"));
+	expect(points(ate, "satiety")).toBe(75);
+	expect(Math.ceil(points(wait(ate, 5 * MINUTE), "satiety"))).toBe(84);
 	const done = wait(ate, 15 * MINUTE);
-	expect(points(done, "food")).toBe(100);
+	expect(points(done, "satiety")).toBe(100);
 	expect(character(done).body.meals).toEqual([]);
 });
 
 test("iced tea at water 20: 25 after 1 minute, 43 after 5", () => {
-	const drank = act(set(fresh, { water: 20 }), eat("tra-da"));
-	expect(Math.ceil(points(wait(drank, MINUTE), "water"))).toBe(25);
-	expect(Math.ceil(points(wait(drank, 5 * MINUTE), "water"))).toBe(43);
+	const drank = act(set(fresh, { hydration: 20 }), eat("tra-da"));
+	expect(Math.ceil(points(wait(drank, MINUTE), "hydration"))).toBe(25);
+	expect(Math.ceil(points(wait(drank, 5 * MINUTE), "hydration"))).toBe(
+		43,
+	);
 });
 
 test("soy milk at 50 and 50: food 58, water 75 after 10 minutes", () => {
 	const world = wait(
-		act(set(fresh, { food: 50, water: 50 }), eat("sua-dau-nanh")),
+		act(
+			set(fresh, { satiety: 50, hydration: 50 }),
+			eat("sua-dau-nanh"),
+		),
 		600,
 	);
 	expect([
-		Math.ceil(points(world, "food")),
-		points(world, "water"),
+		Math.ceil(points(world, "satiety")),
+		points(world, "hydration"),
 	]).toEqual([58, 75]);
 });
 
 test("bread and pho together digest side by side", () => {
 	const ate = act(
-		act(set(fresh, { food: 20 }), eat("banh-mi")),
+		act(set(fresh, { satiety: 20 }), eat("banh-mi")),
 		eat("pho"),
 	);
 	const result = advance(ate, RULES, 15 * MINUTE);
 	expect(kinds(result.events)).toEqual(["digested"]);
-	expect(Math.ceil(points(result.world, "food"))).toBe(77);
+	expect(Math.ceil(points(result.world, "satiety"))).toBe(77);
 	const [pho] = character(result.world).body.meals;
 	expect(pho).toMatchObject({
 		item: "pho",
@@ -332,12 +350,15 @@ test("bread and pho together digest side by side", () => {
 });
 
 test("full counts what is still pending; one hungry stat is enough", () => {
-	const ate = act(set(fresh, { food: 75, water: 70 }), eat("banh-mi"));
+	const ate = act(
+		set(fresh, { satiety: 75, hydration: 70 }),
+		eat("banh-mi"),
+	);
 	expect(errorOf(ate, eat("pho"))).toBe("full");
 	expect(errorOf(ate, eat("nuoc-loc"))).toBe("none");
 	expect(
 		errorOf(
-			set(fresh, { food: 100, water: 50 }),
+			set(fresh, { satiety: 100, hydration: 50 }),
 			eat("sua-dau-nanh"),
 		),
 	).toBe("none");
@@ -346,14 +367,14 @@ test("full counts what is still pending; one hungry stat is enough", () => {
 });
 
 test("food keeps digesting in sleep", () => {
-	const ate = act(act(set(fresh, { food: 50 }), eat("pho")), {
+	const ate = act(act(set(fresh, { satiety: 50 }), eat("pho")), {
 		kind: "sleep",
 	});
-	expect(points(wait(ate, 20 * MINUTE), "food")).toBe(85);
+	expect(points(wait(ate, 20 * MINUTE), "satiety")).toBe(85);
 });
 
 test("at 0 for food and water you can still eat, run and sleep", () => {
-	const world = set(fresh, { food: 0, water: 0 });
+	const world = set(fresh, { satiety: 0, hydration: 0 });
 	for (const command of [
 		eat("pho"),
 		move("run"),
@@ -381,7 +402,7 @@ test("a broken save is refused", () => {
 		{
 			...good,
 			characters: [
-				{ ...na, body: { ...na.body, food: 1.5 } },
+				{ ...na, body: { ...na.body, satiety: 1.5 } },
 			],
 		},
 		{
@@ -415,16 +436,16 @@ test.each([
 	});
 });
 
-const A = { code: "a", name: "A", kind: "food" };
-const EAT_A = { code: "a", food: "1", water: "", minutes: "1" };
+const A = { code: "a", name: "A", kind: "food", weight: "1", volume: "1" };
+const EAT_A = { item_code: "a", action: "eat", satiety: "1", digest_min: "1" };
 
 test("items take their abilities by code, empty points are 0", () => {
 	const items = [A, { ...A, code: "b" }];
-	const consumables = [{ ...EAT_A, code: "b" }, EAT_A];
+	const consumables = [{ ...EAT_A, item_code: "b" }, EAT_A];
 	expect(parseItems({ items, consumables })).toEqual({
 		kind: "ok",
 		value: ["a", "b"].map((code) => ({
-			...food(code, "A", { food: 1 }, 1),
+			...food(code, "A", { satiety: 1 }, 1),
 		})),
 	});
 });
@@ -436,13 +457,42 @@ test.each([
 	["items", [{ ...A, name: " " }], [], [0, "name"], "text"],
 	["items", [{ ...A, kind: "" }], [], [0, "kind"], "one-of"],
 	["items", [{ ...A, kind: "gun" }], [], [0, "kind"], "one-of"],
+	["items", [{ ...A, weight: "0" }], [], [0, "weight"], "decimal"],
+	["items", [{ ...A, volume: "" }], [], [0, "volume"], "decimal"],
+	[
+		"items",
+		[{ ...A, durability_max: "0" }],
+		[],
+		[0, "durability_max"],
+		"integer",
+	],
 	["items", [A], [], [0, "code"], "no-ability"],
-	["consumables", [A], [EAT_A, EAT_A], [1, "code"], "duplicate-code"],
 	[
 		"consumables",
 		[A],
-		[EAT_A, { ...EAT_A, code: "b" }],
-		[1, "code"],
+		[{ ...EAT_A, action: "wear" }],
+		[0, "action"],
+		"one-of",
+	],
+	[
+		"consumables",
+		[A],
+		[{ ...EAT_A, energy: "x" }],
+		[0, "energy"],
+		"integer",
+	],
+	[
+		"consumables",
+		[A],
+		[EAT_A, EAT_A],
+		[1, "item_code"],
+		"duplicate-code",
+	],
+	[
+		"consumables",
+		[A],
+		[EAT_A, { ...EAT_A, item_code: "b" }],
+		[1, "item_code"],
 		"unknown-item",
 	],
 	...["many", "-1", "1.5", "101", "1e1"].map(
@@ -450,30 +500,30 @@ test.each([
 			[
 				"consumables",
 				[A],
-				[{ ...EAT_A, food: bad }],
-				[0, "food"],
+				[{ ...EAT_A, satiety: bad }],
+				[0, "satiety"],
 				"integer",
 			] as const,
 	),
 	[
 		"consumables",
 		[A],
-		[{ ...EAT_A, food: "0" }],
-		[0, "food"],
+		[{ ...EAT_A, satiety: "0" }],
+		[0, "satiety"],
 		"no-effect",
 	],
 	[
 		"consumables",
 		[A],
-		[{ ...EAT_A, minutes: "" }],
-		[0, "minutes"],
+		[{ ...EAT_A, digest_min: "" }],
+		[0, "digest_min"],
 		"integer",
 	],
 	[
 		"consumables",
 		[A],
-		[{ ...EAT_A, minutes: "0" }],
-		[0, "minutes"],
+		[{ ...EAT_A, digest_min: "0" }],
+		[0, "digest_min"],
 		"integer",
 	],
 ] as const)(
@@ -491,7 +541,7 @@ test("an hour awake from 06:00 crosses one night: energy 39", () => {
 	const awake = wait(set(fresh, { energy: 100 }), 60 * MINUTE);
 	expect([
 		Math.ceil(points(awake, "energy")),
-		points(awake, "food"),
-		points(awake, "water"),
+		points(awake, "satiety"),
+		points(awake, "hydration"),
 	]).toEqual([39, 65, 50]);
 });

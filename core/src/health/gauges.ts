@@ -9,6 +9,7 @@ export type Trend = "up" | "down" | "still";
 export type Gauge = {
 	readonly stat: StatCode;
 	readonly name: string;
+	readonly unit: string;
 	readonly min: number;
 	readonly max: number;
 	readonly points: number;
@@ -25,11 +26,12 @@ export function gauges(
 	stats: Stats,
 ): readonly Gauge[] {
 	const next = nextValues(body, moment, units, stats);
-	return listStats(stats).map(({ code, name, min, max }) => {
+	return listStats(stats).map(({ code, name, unit, min, max }) => {
 		const change = next[code] - body[code];
 		return {
 			stat: code,
 			name,
+			unit,
 			min,
 			max,
 			points: toWholePoints(body[code]),

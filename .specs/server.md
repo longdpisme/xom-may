@@ -44,8 +44,8 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 - [x] Khi đổi một ngày thành 24 phút và ban đêm từ 19:00, rồi mở thế giới mới, thì chờ 13 phút là `Day 1, 19:00, nighttime`.
 - [x] Khi cài đặt sai, như một ngày 0 phút, giờ `25:00`, 3 tick mỗi giây hoặc tốc độ 0, thì `npm run dev` báo lỗi nêu đúng mục đó, không mở thế giới, file lưu không đổi.
 - [x] Khi file cài đặt còn tên mục cũ `tickRate`, thì `npm run dev` báo `invalid tickRate: unknown key` và không mở thế giới.
-- [x] Khi thêm món "Chuối", 15 no, ngấm 5 phút vào file cấu hình rồi chạy lại `npm run dev`, thì liệt kê thấy Chuối, dùng xong thì hiện còn ngấm 15.
-- [x] Khi file cấu hình có hai món trùng mã, món có cả hai điểm là 0, hoặc số phút là 0, thì `npm run dev` báo lỗi chỉ ra món đó và không mở thế giới.
+- [x] Khi thêm món "Cam", 15 no, ngấm 5 phút vào file cấu hình rồi chạy lại `npm run dev`, thì liệt kê thấy Cam, dùng xong thì hiện còn ngấm 15.
+- [x] Khi file cấu hình có hai món trùng mã, món có mọi điểm là 0, hoặc số phút là 0, thì `npm run dev` báo lỗi chỉ ra món đó và không mở thế giới.
 
 **Lưu, nhật ký**
 

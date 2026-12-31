@@ -2,6 +2,7 @@ import {
 	BODY_PARTS,
 	type BodyPart,
 	type CharacterCommand,
+	DEFAULT_HEIGHT,
 	STAT_CODES,
 	type StatCode,
 } from "@city/core";
@@ -20,7 +21,7 @@ export type Action =
 	| { kind: "help"; group: Group | null }
 	| { kind: "show"; topic: Topic }
 	| { kind: "watch"; topic: Topic; style: Style }
-	| { kind: "create"; name: string }
+	| { kind: "create"; name: string; height: number }
 	| { kind: "list-characters" }
 	| { kind: "switch"; id: number }
 	| { kind: "act"; char: number | null; command: CharacterCommand }
@@ -47,7 +48,7 @@ export type ParseError =
 	| { kind: "unknown-command"; words: string }
 	| { kind: "unknown-option"; option: string }
 	| { kind: "option-not-allowed"; option: string }
-	| { kind: "missing-option-value"; option: string }
+	| { kind: "missing-option-value"; option: string; needs: string }
 	| { kind: "option-without-watch"; option: string }
 	| { kind: "log-with-compact" }
 	| { kind: "one-character-only" }
@@ -79,8 +80,9 @@ type Options = {
 	readonly log: boolean;
 	readonly compact: boolean;
 	readonly chars: readonly number[];
+	readonly height: number | null;
 };
-type OptionName = "--watch" | "--log" | "--compact" | "--char";
+type OptionName = "--watch" | "--log" | "--compact" | "--char" | "--height";
 type Split =
 	| { kind: "ok"; words: readonly string[]; options: Options }
 	| { kind: "error"; error: ParseError };
@@ -153,38 +155,45 @@ function splitOptions(args: readonly string[]): Split {
 		log: false,
 		compact: false,
 		chars: [],
+		height: null,
 	};
-	for (let i = 0; i < args.length; i++) {
-		const arg = args[i] ?? "";
+	const parts = args.flatMap(splitValue);
+	for (let i = 0; i < parts.length; i++) {
+		const arg = parts[i] ?? "";
 		if (arg === "--watch") {
 			options = { ...options, watch: true };
 		} else if (arg === "--log") {
 			options = { ...options, log: true };
 		} else if (arg === "--compact") {
 			options = { ...options, compact: true };
-		} else if (arg === "--char" || arg.startsWith("--char=")) {
-			const value =
-				arg === "--char"
-					? args[++i]
-					: arg.slice("--char=".length);
-			const ids = (value ?? "")
-				.split(",")
-				.filter((id) => id !== "");
-			if (ids.length === 0 || value?.startsWith("--")) {
+		} else if (arg === "--char") {
+			const ids = integersOf(
+				arg,
+				parts[++i],
+				"a character ID",
+			);
+			if (ids.kind === "error") {
+				return ids;
+			}
+			const chars = [...options.chars, ...ids.values];
+			options = { ...options, chars: [...new Set(chars)] };
+		} else if (arg === "--height") {
+			const height = integersOf(
+				arg,
+				parts[++i],
+				"a height in cm",
+			);
+			if (height.kind === "error") {
+				return height;
+			}
+			const [first = null, ...others] = height.values;
+			if (others.length > 0) {
 				return fail({
-					kind: "missing-option-value",
-					option: "--char",
+					kind: "bad-number",
+					text: parts[i] ?? "",
 				});
 			}
-			const bad = ids.find((id) => !INTEGER_PATTERN.test(id));
-			if (bad !== undefined) {
-				return fail({ kind: "bad-number", text: bad });
-			}
-			const chars = [...options.chars, ...ids.map(Number)];
-			options = {
-				...options,
-				chars: [...new Set(chars)],
-			};
+			options = { ...options, height: first };
 		} else if (arg.startsWith("--")) {
 			return fail({ kind: "unknown-option", option: arg });
 		} else {
@@ -192,6 +201,29 @@ function splitOptions(args: readonly string[]): Split {
 		}
 	}
 	return { kind: "ok", words, options };
+}
+
+// "--char=1" is "--char 1".
+function splitValue(arg: string): readonly string[] {
+	const match = /^(--(?:char|height))=(.*)$/.exec(arg);
+	return match === null ? [arg] : [match[1] ?? "", match[2] ?? ""];
+}
+
+function integersOf(
+	option: OptionName,
+	value: string | undefined,
+	needs: string,
+):
+	| { kind: "ok"; values: readonly number[] }
+	| { kind: "error"; error: ParseError } {
+	const texts = (value ?? "").split(",").filter((text) => text !== "");
+	if (texts.length === 0 || value?.startsWith("--")) {
+		return fail({ kind: "missing-option-value", option, needs });
+	}
+	const bad = texts.find((text) => !INTEGER_PATTERN.test(text));
+	return bad === undefined
+		? { kind: "ok", values: texts.map(Number) }
+		: fail({ kind: "bad-number", text: bad });
 }
 
 function findMisusedOption(
@@ -214,6 +246,12 @@ function findMisusedOption(
 	}
 	if (options.compact && (!isView || group !== "body")) {
 		return "--compact";
+	}
+	if (
+		options.height !== null &&
+		!(group === "char" && verb === "create")
+	) {
+		return "--height";
 	}
 	return options.chars.length > 0 && !actsOnCharacter ? "--char" : null;
 }
@@ -255,7 +293,13 @@ function parseChar(
 		case "create":
 			return rest.length === 0
 				? fail({ kind: "missing", what: "name" })
-				: ok({ kind: "create", name: rest.join(" ") });
+				: ok({
+						kind: "create",
+						name: rest.join(" "),
+						height:
+							options.height ??
+							DEFAULT_HEIGHT,
+					});
 		case "list":
 			return exactly(rest, 0, () =>
 				ok({ kind: "list-characters" }),

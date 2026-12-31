@@ -32,7 +32,7 @@ export function parseRows<T extends string, V>(
 	for (const [index, row] of rows.entries()) {
 		const key = keys.map((column) => row[column]).join(" ");
 		const result = seen.has(key)
-			? bad("code", { kind: "duplicate-code" })
+			? bad(keys.at(-1) ?? "code", { kind: "duplicate-code" })
 			: parse(row);
 		if (result.kind === "error") {
 			const { column, rule } = result;
@@ -70,13 +70,14 @@ export function integerCell(
 export function decimalCell(
 	row: Row,
 	column: string,
-	limit: number,
+	min: number,
+	max: number,
 ): RowResult<number> {
 	const text = row[column] ?? "";
 	const value = DECIMAL_PATTERN.test(text) ? Number(text) : null;
-	return value !== null && Math.abs(value) <= limit
+	return value !== null && value >= min && value <= max
 		? good(value)
-		: bad(column, { kind: "decimal", min: -limit, max: limit });
+		: bad(column, { kind: "decimal", min, max });
 }
 
 export function good<V>(value: V): RowResult<V> {

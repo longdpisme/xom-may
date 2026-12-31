@@ -6,12 +6,17 @@ import {
 	toWholePoints,
 	UNITS_PER_MINUTE,
 } from "./body.ts";
-import type { StatCode, Stats } from "./stats.ts";
+import {
+	EFFECT_CODES,
+	type EffectCode,
+	type StatCode,
+	type Stats,
+} from "./stats.ts";
 
 export type MealResult = { kind: "ok"; body: Body } | { kind: "full" };
 
 export function addMeal(body: Body, item: Nutrition, stats: Stats): MealResult {
-	const fedStats = (["food", "water"] as const).filter(
+	const fedStats = EFFECT_CODES.filter(
 		(code) => stats[code].enabled && item[code] > 0,
 	);
 	if (fedStats.every((code) => isFull(body, stats, code))) {
@@ -19,8 +24,9 @@ export function addMeal(body: Body, item: Nutrition, stats: Stats): MealResult {
 	}
 	const meal: Meal = {
 		item: item.code,
-		food: toParts(item.food),
-		water: toParts(item.water),
+		satiety: toParts(item.satiety),
+		hydration: toParts(item.hydration),
+		energy: toParts(item.energy),
 		duration: item.minutes * UNITS_PER_MINUTE,
 		elapsed: 0,
 	};
@@ -66,7 +72,7 @@ export function digest(meals: readonly Meal[], units: number): readonly Meal[] {
 
 // Adds the two numbers on screen, both rounded up, so players can check
 // the rule themselves.
-function isFull(body: Body, stats: Stats, code: "food" | "water"): boolean {
+function isFull(body: Body, stats: Stats, code: EffectCode): boolean {
 	return (
 		toWholePoints(body[code]) +
 			toWholePoints(pendingParts(body, code)) >=
@@ -81,5 +87,6 @@ function absorbed(meal: Meal, stat: StatCode, elapsed: number): number {
 }
 
 function mealTotal(meal: Meal, stat: StatCode): number {
-	return stat === "food" || stat === "water" ? meal[stat] : 0;
+	const code = EFFECT_CODES.find((effect) => effect === stat);
+	return code === undefined ? 0 : meal[code];
 }

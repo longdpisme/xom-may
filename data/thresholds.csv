@@ -1,11 +1,11 @@
 stat,code,points
-food,fed,50
+satiety,fed,50
 energy,tired,20
-fat,thin,15
-fat,heavy,60
-muscle,faint,10
-muscle,thin,15
-muscle,muscular,60
+fat,thin,6
+fat,heavy,24
+muscle,faint,18
+muscle,thin,21
+muscle,muscular,43
 blood,dead,50
 blood,faint,60
 blood,wake,65

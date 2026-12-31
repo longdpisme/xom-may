@@ -66,7 +66,11 @@ async function perform(action: Action, context: Context): Promise<Outcome> {
 			return startWatch(action, context);
 		case "create":
 			return ask(
-				{ kind: "create", name: action.name },
+				{
+					kind: "create",
+					name: action.name,
+					height: action.height,
+				},
 				context,
 			);
 		case "list-characters":

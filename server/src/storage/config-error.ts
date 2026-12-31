@@ -29,7 +29,7 @@ export function ruleText(rule: ConfigRule): string {
 		case "duplicate-code":
 			return "code is already used by an earlier line";
 		case "no-effect":
-			return "food and water are both 0, at least one must be greater than 0";
+			return `at least one of ${rule.columns.join(", ")} must be greater than 0`;
 		case "no-items":
 			return "has no items";
 		case "no-ability":

@@ -2,13 +2,15 @@ import {
 	type ActError,
 	act,
 	type CharacterCommand,
+	MAX_HEIGHT,
+	MIN_HEIGHT,
 	newCharacter,
 	parseName,
 	sameName,
 } from "../characters/index.ts";
 import type { Stats } from "../health/index.ts";
 import type { Item } from "../items/index.ts";
-import { unreachable } from "../shared/index.ts";
+import { isIntegerBetween, unreachable } from "../shared/index.ts";
 import { minuteAt } from "../time/index.ts";
 import type { Settings } from "./settings.ts";
 import { toEvents, type World, type WorldEvent } from "./world.ts";
@@ -16,11 +18,12 @@ import { toEvents, type World, type WorldEvent } from "./world.ts";
 export const MAX_CHARACTERS = 20;
 
 export type Command =
-	| { kind: "create"; name: string }
+	| { kind: "create"; name: string; height: number }
 	| { kind: "character"; id: number; command: CharacterCommand };
 
 export type CommandError =
 	| { kind: "bad-name" }
+	| { kind: "bad-height"; min: number; max: number }
 	| { kind: "duplicate-name"; name: string }
 	| { kind: "too-many-characters"; max: number }
 	| { kind: "unknown-character"; id: number }
@@ -44,7 +47,7 @@ export function apply(
 ): ApplyResult {
 	switch (command.kind) {
 		case "create":
-			return create(world, command.name, rules.stats);
+			return create(world, command, rules.stats);
 		case "character":
 			return applyTo(
 				world,
@@ -57,10 +60,21 @@ export function apply(
 	}
 }
 
-function create(world: World, rawName: string, stats: Stats): ApplyResult {
+function create(
+	world: World,
+	{ name: rawName, height }: Extract<Command, { kind: "create" }>,
+	stats: Stats,
+): ApplyResult {
 	const parsed = parseName(rawName);
 	if (parsed.kind === "bad-name") {
 		return fail({ kind: "bad-name" });
+	}
+	if (!isIntegerBetween(height, MIN_HEIGHT, MAX_HEIGHT)) {
+		return fail({
+			kind: "bad-height",
+			min: MIN_HEIGHT,
+			max: MAX_HEIGHT,
+		});
 	}
 	const { name } = parsed;
 	if (world.characters.some((other) => sameName(other.name, name))) {
@@ -73,7 +87,8 @@ function create(world: World, rawName: string, stats: Stats): ApplyResult {
 		});
 	}
 	const ids = world.characters.map((other) => other.id);
-	const character = newCharacter(Math.max(0, ...ids) + 1, name, stats);
+	const id = Math.max(0, ...ids) + 1;
+	const character = newCharacter(id, name, height, stats);
 	return {
 		kind: "ok",
 		world: {

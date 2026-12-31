@@ -6,18 +6,27 @@ import { textRows } from "./text-rows.ts";
 // item must survive a restart.
 export function syncItems(db: DatabaseSync, items: readonly Item[]): void {
 	const upsert = db.prepare(`
-		INSERT INTO items (code, kind, name, position)
-		VALUES (:code, :kind, :name, :position)
+		INSERT INTO items (
+			code, kind, name, position,
+			weight, volume, durability_max
+		)
+		VALUES (
+			:code, :kind, :name, :position,
+			:weight, :volume, :durabilityMax
+		)
 		ON CONFLICT (code) DO UPDATE SET
 			kind = excluded.kind,
 			name = excluded.name,
-			position = excluded.position
+			position = excluded.position,
+			weight = excluded.weight,
+			volume = excluded.volume,
+			durability_max = excluded.durability_max
 		RETURNING id
 	`);
 	db.exec("DELETE FROM consumables");
 	for (const [position, item] of items.entries()) {
-		const { code, kind, name, abilities } = item;
-		const row = upsert.get({ code, kind, name, position });
+		const { abilities, ...columns } = item;
+		const row = upsert.get({ ...columns, position });
 		for (const ability of abilities) {
 			insertAbility(db, Number(row?.id), ability);
 		}
@@ -34,10 +43,17 @@ function insertAbility(
 ): void {
 	switch (ability.kind) {
 		case "consumable": {
-			const { food, water, minutes } = ability;
-			db.prepare(
-				"INSERT INTO consumables (item_id, food_points, water_points, minutes) VALUES (?, ?, ?, ?)",
-			).run(itemId, food, water, minutes);
+			const { action, effects, minutes } = ability;
+			db.prepare(`
+				INSERT INTO consumables (
+					item_id, action, satiety, hydration,
+					energy, digest_min
+				)
+				VALUES (
+					:itemId, :action, :satiety, :hydration,
+					:energy, :minutes
+				)
+			`).run({ itemId, action, ...effects, minutes });
 			return;
 		}
 		default:
@@ -49,11 +65,19 @@ export function readItems(db: DatabaseSync): readonly Item[] {
 	const result = parseItems({
 		items: textRows(
 			db,
-			"SELECT code, name, kind FROM items ORDER BY position",
+			`
+			SELECT code, name, kind, weight, volume,
+				coalesce(durability_max, '') AS durability_max
+			FROM items ORDER BY position
+			`,
 		),
 		consumables: textRows(
 			db,
-			"SELECT code, food_points AS food, water_points AS water, minutes FROM consumables JOIN items ON items.id = item_id",
+			`
+			SELECT code AS item_code, action, satiety, hydration,
+				energy, digest_min
+			FROM consumables JOIN items ON items.id = item_id
+			`,
 		),
 	});
 	if (result.kind === "error") {

@@ -45,7 +45,7 @@ export type Request =
 			after: number | null;
 			chars: readonly number[];
 	  }
-	| { kind: "create"; name: string }
+	| { kind: "create"; name: string; height: number }
 	| { kind: "act"; char: CharRef; command: CharacterCommand }
 	| { kind: "speed"; speed: number }
 	| { kind: "pause" }
@@ -63,6 +63,10 @@ export type CharacterView = {
 export type BodyView = CharacterView & {
 	readonly physique: Physique;
 	readonly conditions: readonly Condition[];
+	// Centimeters.
+	readonly height: number;
+	// Kilograms.
+	readonly weight: number;
 	// Minute of the day.
 	readonly sleepStart: number;
 	readonly gauges: readonly Gauge[];

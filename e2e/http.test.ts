@@ -104,7 +104,7 @@ test.each([
 	'{"kind":"wait","seconds":1.5}',
 	'{"kind":"bodies","chars":["1"]}',
 	'{"kind":"act","char":null,"command":{"kind":"move","to":"fly"}}',
-	'{"kind":"act","char":null,"command":{"kind":"set","stat":"food","points":"9"}}',
+	'{"kind":"act","char":null,"command":{"kind":"set","stat":"satiety","points":"9"}}',
 	'{"kind":"act","char":null,"command":{"kind":"bandage"}}',
 	'{"kind":"act","char":null,"command":{"kind":"injure","part":"tail","bleed":5}}',
 ])("a malformed command %s is an error, the world goes on", async (body) => {
