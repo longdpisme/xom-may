@@ -157,6 +157,17 @@ describe("tuned numbers", () => {
 		).toContain("hungry");
 	});
 
+	test("exhausted is energy at its min, not at 0", () => {
+		const rules = rulesFrom(edit("stats", "energy", { min: "10" }));
+		const world = set(fresh, { energy: 10 });
+		expect(conditions(character(world).body, rules.stats)).toEqual([
+			"exhausted",
+		]);
+		expect(run(world, rules, move("run"))).toMatchObject({
+			error: { kind: "too-tired" },
+		});
+	});
+
 	test("turned off: hidden, still, harmless; set is refused", () => {
 		const rules = rulesFrom(
 			edit("stats", "blood", { enabled: "no" }),
@@ -233,6 +244,12 @@ test.each([
 		"duplicate-code",
 	],
 	["stats", without("stats", "blood"), null, "missing-rows"],
+	[
+		"thresholds",
+		edit("stats", "energy", { min: "21" }),
+		"points",
+		"integer",
+	],
 	["thresholds", without("thresholds", "tired"), null, "missing-rows"],
 	[
 		"thresholds",

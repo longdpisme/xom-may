@@ -36,9 +36,10 @@ Luật ngấm, xỉu, chết ở [game-core.md](game-core.md) và [body.md](body
 | `muscle` | `faint` 10: hết no, hết mỡ mà dưới mốc thì xỉu. `thin` 15, `muscular` 60 |
 | `blood` | Dưới `dead` 50 thì chết, dưới `faint` 60 thì xỉu. Từ `wake` 65 thì tỉnh. Dưới `weak` 70 là yếu, dưới `dizzy` 85 là choáng |
 
-- Trong một chỉ số, mốc sau phải cao hơn mốc trước. `wake` không được cao hơn mức lúc đầu và mức sau hồi sinh, để không ai vừa tạo đã xỉu.
+- Mọi mốc nằm trong `min` đến `max` của chỉ số. Trong một chỉ số, mốc sau phải cao hơn mốc trước. `wake` không được cao hơn mức lúc đầu và mức sau hồi sinh, để không ai vừa tạo đã xỉu.
 - Thiếu dòng, thừa mã lạ, trùng, hay số ngoài khoảng: báo tên file, số dòng, tên cột, lý do, không mở thế giới, DB không đổi. Như file món.
 - Sửa file rồi chạy lại `npm run dev` là có tác dụng. Giá trị đã lưu nằm ngoài khoảng mới thì về mức gần nhất.
+- Mọi luật nói chỉ số "bằng 0", "về 0" hay "đầy 100", ở đây và ở các spec khác, là nói số mặc định: đổi `min`, `max` thì tính theo `min`, `max` mới.
 - `enabled` là `no`: chỉ số đứng ở `start`, không hiện, không luật nào đổi được nó. Lệnh đặt chỉ số báo lỗi.
 
 **`code` và id**
@@ -51,7 +52,7 @@ Luật ngấm, xỉu, chết ở [game-core.md](game-core.md) và [body.md](body
 
 - Thức thì sức giảm 0,9 điểm mỗi phút. Từ 100, thức khoảng 2 ngày trong game là cạn, trước đây hơn 6 ngày. Chạy giảm 1,8, tập giảm 3. Ngủ hồi 3 mỗi phút, một đêm 16 phút trong khung giờ ngủ hồi 72.
 - Sức dưới 20 là `tired`: hơi hồi chậm đi 50%, cộng chung vào phần trăm hồi hơi rồi mới chặn 50% đến 150%. Ngủ vẫn hồi sức như thường.
-- Sức bằng 0 là `exhausted`: không chạy, không tập được. Đang chạy hay tập thì tự chuyển sang đi bộ, có sự kiện. Vẫn đi, ăn, ngủ được. Không ngất vì mệt.
+- Sức bằng 0, tức chạm `min`, là `exhausted`: không chạy, không tập được. Đang chạy hay tập thì tự chuyển sang đi bộ, có sự kiện. Vẫn đi, ăn, ngủ được. Không ngất vì mệt.
 
 **Tên**
 
@@ -82,6 +83,7 @@ Luật ngấm, xỉu, chết ở [game-core.md](game-core.md) và [body.md](body
 
 - [x] Khi sửa mức lúc đầu, tốc độ, mốc trong CSV rồi mở lại, thì nhân vật và nhãn theo số mới, không sửa code.
 - [x] Khi đổi `min`, `max` của no thành 10 và 200, thì no 100 vẫn ăn phở được, no dừng ở 10 và hiện `hungry`, đặt 9 thì báo lỗi.
+- [x] Khi đổi `min` của sức thành 10, thì sức 10 là `exhausted` và chạy báo lỗi. Khi mốc `tired` thấp hơn `min`, thì báo lỗi.
 - [x] Khi tắt máu, thì không có thanh máu, bị thương không mất máu, người đang ít máu không xỉu, đặt máu báo lỗi.
 - [x] Khi giảm `max` dưới mức đã lưu, thì giá trị về đúng `max`.
 - [x] Khi file có tên trống, khoảng sai, tốc độ sai, mã lạ, mã trùng, thiếu chỉ số, thiếu mốc, mốc không tăng dần, thì báo đúng bảng, dòng, cột.
