@@ -20,8 +20,6 @@ export type Character = {
 	// Centimeters. Never changes.
 	readonly height: number;
 	readonly position: Point;
-	// Where the walk or run goes. null: nowhere.
-	readonly goal: Point | null;
 	readonly activity: Activity;
 	readonly life: Life;
 	readonly body: Body;
@@ -38,7 +36,6 @@ export function newCharacter(
 		name,
 		height,
 		position: ORIGIN,
-		goal: null,
 		activity: "stand",
 		life: ALIVE,
 		body: newBody(stats),

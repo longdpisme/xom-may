@@ -12,7 +12,7 @@ import {
 	sameName,
 } from "../characters/index.ts";
 import type { Rating, Stats } from "../health/index.ts";
-import type { Interaction, InteractionRules } from "../interactions/index.ts";
+import type { Interaction, InteractionRule } from "../interactions/index.ts";
 import type { Item } from "../items/index.ts";
 import { isIntegerBetween, unreachable } from "../shared/index.ts";
 import { minuteAt } from "../time/index.ts";
@@ -44,7 +44,7 @@ export type Rules = {
 	readonly items: readonly Item[];
 	readonly stats: Stats;
 	readonly ratings: readonly Rating[];
-	readonly interactions: InteractionRules;
+	readonly interactions: readonly InteractionRule[];
 	readonly settings: Settings;
 };
 

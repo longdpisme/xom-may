@@ -378,12 +378,12 @@ export const MIGRATIONS: readonly string[] = [
 		position INTEGER NOT NULL,
 		name TEXT NOT NULL,
 		range_m REAL NOT NULL,
-		stamina_cost INTEGER NOT NULL
+		stamina_cost INTEGER NOT NULL,
+		effect TEXT NOT NULL,
+		amount REAL
 	) STRICT;
 
 	ALTER TABLE characters ADD COLUMN x INTEGER NOT NULL DEFAULT 0;
 	ALTER TABLE characters ADD COLUMN y INTEGER NOT NULL DEFAULT 0;
-	ALTER TABLE characters ADD COLUMN goal_x INTEGER;
-	ALTER TABLE characters ADD COLUMN goal_y INTEGER;
 	`,
 ];

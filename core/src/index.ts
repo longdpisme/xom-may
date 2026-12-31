@@ -6,7 +6,6 @@ export {
 	MAX_HEIGHT,
 	MAX_NAME_LENGTH,
 	MIN_HEIGHT,
-	speedOf,
 } from "./characters/index.ts";
 export {
 	ACTIVITIES,

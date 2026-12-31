@@ -42,7 +42,8 @@ const PARSERS: Readonly<Record<Request["kind"], Parser>> = {
 			? { kind: "interact", char, interaction: parsed }
 			: null;
 	},
-	where: ({ char }) => (isCharRef(char) ? { kind: "where", char } : null),
+	position: ({ char }) =>
+		isCharRef(char) ? { kind: "position", char } : null,
 	speed: ({ speed }) =>
 		isNumber(speed) ? { kind: "speed", speed } : null,
 	pause: () => ({ kind: "pause" }),
@@ -69,8 +70,8 @@ const COMMAND_PARSERS: Readonly<
 	bandage: ({ injury }) =>
 		isNumber(injury) ? { kind: "bandage", injury } : null,
 	revive: () => ({ kind: "revive" }),
-	go: ({ x, y }) =>
-		isNumber(x) && isNumber(y) ? { kind: "go", x, y } : null,
+	place: ({ x, y }) =>
+		isNumber(x) && isNumber(y) ? { kind: "place", x, y } : null,
 	injure: ({ part, bleed }) =>
 		isBodyPart(part) && isNumber(bleed)
 			? { kind: "injure", part, bleed }
@@ -80,25 +81,6 @@ const COMMAND_PARSERS: Readonly<
 			? { kind: "set", stat, points }
 			: null,
 	reset: () => ({ kind: "reset" }),
-};
-
-const INTERACTION_PARSERS: Readonly<
-	Record<Interaction["kind"], (fields: Fields) => Interaction | null>
-> = {
-	use: ({ item, target }) =>
-		isString(item) && (target === null || isNumber(target))
-			? { kind: "use", item, target }
-			: null,
-	touch: ({ target }) =>
-		isNumber(target) ? { kind: "touch", target } : null,
-	push: ({ target }) =>
-		isNumber(target) ? { kind: "push", target } : null,
-	hit: ({ target, part }) =>
-		isNumber(target) && isBodyPart(part)
-			? { kind: "hit", target, part }
-			: null,
-	revive: ({ target }) =>
-		isNumber(target) ? { kind: "revive", target } : null,
 };
 
 export function parseRequest(text: string): Request | null {
@@ -115,8 +97,15 @@ function parseCharacterCommand(data: unknown): CharacterCommand | null {
 }
 
 function parseInteraction(data: unknown): Interaction | null {
-	return isFields(data) && isKeyOf(INTERACTION_PARSERS, data.kind)
-		? INTERACTION_PARSERS[data.kind](data)
+	if (!isFields(data)) {
+		return null;
+	}
+	const { code, target, item, part } = data;
+	return isString(code) &&
+		(target === null || isNumber(target)) &&
+		(item === null || isString(item)) &&
+		(part === null || isBodyPart(part))
+		? { code, target, item, part }
 		: null;
 }
 

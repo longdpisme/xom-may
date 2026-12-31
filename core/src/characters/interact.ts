@@ -5,17 +5,14 @@ import {
 	exert,
 	faintOf,
 	isWeak,
+	MAX_BLEED,
 	MAX_INJURIES,
 	pointsOf,
 	type Rating,
 	type Stats,
 	viewEffects,
 } from "../health/index.ts";
-import type {
-	Interaction,
-	InteractionRule,
-	InteractionRules,
-} from "../interactions/index.ts";
+import type { Interaction, InteractionRule } from "../interactions/index.ts";
 import {
 	type Ability,
 	type Consumable,
@@ -23,12 +20,20 @@ import {
 	type Item,
 } from "../items/index.ts";
 import { unreachable } from "../shared/index.ts";
-import { distance, MM_PER_METER, stepAway } from "../space/index.ts";
+import { distance, stepAway } from "../space/index.ts";
 import { type ActError, getUp, reviveBody } from "./act.ts";
 import type { Character } from "./character.ts";
 import type { Done } from "./events.ts";
 
 export type InteractError =
+	| {
+			kind: "unknown-interaction";
+			code: string;
+			known: readonly string[];
+	  }
+	// Missing where the effect needs it, or given where it does not.
+	| { kind: "needs-item"; interaction: string }
+	| { kind: "takes-no"; what: "item" | "part"; interaction: string }
 	| { kind: "unknown-item"; code: string }
 	| { kind: "not-usable"; item: string }
 	| { kind: "full"; item: string }
@@ -43,7 +48,7 @@ export type InteractContext = {
 	readonly items: readonly Item[];
 	readonly stats: Stats;
 	readonly ratings: readonly Rating[];
-	readonly interactions: InteractionRules;
+	readonly interactions: readonly InteractionRule[];
 	// Game minutes since the start of the world.
 	readonly minute: number;
 };
@@ -54,20 +59,24 @@ type Outcome<T> =
 // changed: the actor first, then the target if it is somebody else.
 export type InteractResult = Outcome<{ readonly changed: readonly Done[] }>;
 
-// Strength 50 makes a hit that bleeds 2 points a minute, 99 makes 4.
+// Strength 50 makes a plain punch that bleeds 2 points a minute, 99 makes 4.
 const STRENGTH_PER_BLEED = 25;
-const PUSH_DISTANCE = MM_PER_METER;
 
-// The checks and the price are the same for every kind. Only what
-// happens to the target differs.
+// The checks and the price are the same for all. Only the effect differs.
 export function interact(
 	actor: Character,
 	target: Character,
 	interaction: Interaction,
 	context: InteractContext,
 ): InteractResult {
-	const rule = context.interactions[interaction.kind];
+	const { code } = interaction;
+	const rule = context.interactions.find((entry) => entry.code === code);
+	if (rule === undefined) {
+		const known = context.interactions.map((entry) => entry.code);
+		return fail({ kind: "unknown-interaction", code, known });
+	}
 	const error =
+		requestProblem(interaction, rule) ??
 		actorProblem(actor, context.stats) ??
 		targetProblem(actor, target, rule);
 	if (error !== null) {
@@ -81,7 +90,7 @@ export function interact(
 	const result = perform(
 		paid.character,
 		isSelf ? paid.character : target,
-		interaction,
+		{ ...interaction, effect: rule.effect },
 		context,
 	);
 	if (result.kind === "error") {
@@ -96,25 +105,46 @@ export function interact(
 function perform(
 	actor: Character,
 	target: Character,
-	interaction: Interaction,
+	{ effect, item, part }: Interaction & Pick<InteractionRule, "effect">,
 	context: InteractContext,
 ): Outcome<Done> {
-	switch (interaction.kind) {
-		case "use":
-			return useItem(target, interaction.item, context);
-		case "touch":
+	switch (effect.kind) {
+		case "none":
 			return done(target);
+		case "use_item":
+			return useItem(target, item ?? "", context);
 		case "push":
-			return push(actor, target, context);
-		case "hit":
-			return hit(actor, target, interaction.part, context);
+			return push(actor, target, effect.distance, context);
+		case "injure":
+			return injure(
+				actor,
+				target,
+				part ?? "torso",
+				effect.force,
+				context,
+			);
 		case "revive":
 			return faintOf(target.body, context.stats) === null
 				? fail({ kind: "not-unconscious" })
 				: reviveBody(target);
 		default:
-			return unreachable(interaction);
+			return unreachable(effect);
 	}
+}
+
+function requestProblem(
+	{ item, part }: Interaction,
+	{ code, effect }: InteractionRule,
+): InteractError | null {
+	if (effect.kind === "use_item" && item === null) {
+		return { kind: "needs-item", interaction: code };
+	}
+	if (effect.kind !== "use_item" && item !== null) {
+		return { kind: "takes-no", what: "item", interaction: code };
+	}
+	return effect.kind !== "injure" && part !== null
+		? { kind: "takes-no", what: "part", interaction: code }
+		: null;
 }
 
 function actorProblem(actor: Character, stats: Stats): InteractError | null {
@@ -130,10 +160,10 @@ function actorProblem(actor: Character, stats: Stats): InteractError | null {
 function targetProblem(
 	actor: Character,
 	target: Character,
-	{ code, range }: InteractionRule,
+	{ effect, range }: InteractionRule,
 ): InteractError | null {
 	if (actor.id === target.id) {
-		return code === "use" ? null : { kind: "on-self" };
+		return effect.kind === "use_item" ? null : { kind: "on-self" };
 	}
 	const { name } = target;
 	const away = distance(actor.position, target.position);
@@ -240,24 +270,22 @@ function consume(
 function push(
 	actor: Character,
 	target: Character,
+	distance: number,
 	{ stats, minute }: InteractContext,
 ): Outcome<Done> {
 	if (isWeak(actor.body, stats)) {
 		return fail({ kind: "too-weak" });
 	}
 	const { character, events } = startle(target, minute);
-	const position = stepAway(
-		target.position,
-		actor.position,
-		PUSH_DISTANCE,
-	);
+	const position = stepAway(target.position, actor.position, distance);
 	return done({ ...character, position }, events);
 }
 
-function hit(
+function injure(
 	actor: Character,
 	target: Character,
 	part: BodyPart,
+	force: number,
 	context: InteractContext,
 ): Outcome<Done> {
 	if (isWeak(actor.body, context.stats)) {
@@ -268,7 +296,7 @@ function hit(
 	}
 	const { character, events } = startle(target, context.minute);
 	const { body } = character;
-	const bleed = bleedOfHit(actor, context);
+	const bleed = bleedOf(actor, force, context);
 	const injuries = addInjury(body.injuries, part, bleed);
 	return done({ ...character, body: { ...body, injuries } }, [
 		{ kind: "injured", part, bleed },
@@ -283,12 +311,14 @@ function startle(target: Character, minute: number): Done {
 		: { character: target, events: [] };
 }
 
-function bleedOfHit(
+function bleedOf(
 	{ body, height }: Character,
+	force: number,
 	{ stats, ratings }: InteractContext,
 ): number {
 	const strength = pointsOf("strength", body, height, stats, ratings);
-	return Math.max(1, Math.round(strength / STRENGTH_PER_BLEED));
+	const bleed = Math.round((strength / STRENGTH_PER_BLEED) * force);
+	return Math.min(MAX_BLEED, Math.max(1, bleed));
 }
 
 function done(

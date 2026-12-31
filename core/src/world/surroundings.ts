@@ -1,6 +1,6 @@
-import { type Character, speedOf } from "../characters/index.ts";
-import { distance, type Gait, type Point, paceOf } from "../space/index.ts";
-import type { Rules } from "./commands.ts";
+import type { Character } from "../characters/index.ts";
+import type { InteractionRule } from "../interactions/index.ts";
+import { distance, type Point } from "../space/index.ts";
 import type { World } from "./world.ts";
 
 export type NearPerson = {
@@ -9,51 +9,28 @@ export type NearPerson = {
 	readonly position: Point;
 	// Millimeters.
 	readonly distance: number;
-	// Names of the interactions that reach this far.
+	// Codes of the interactions that reach this far.
 	readonly inReach: readonly string[];
 };
 
-export type Surroundings = {
-	readonly position: Point;
-	readonly goal: Point | null;
-	// Meters a second, with the body as it is now.
-	readonly paces: Readonly<Record<Gait, number>>;
-	readonly people: readonly NearPerson[];
-};
-
-export function surroundings(
+// Everybody else, seen from one character.
+export function peopleAround(
 	world: World,
-	character: Character,
-	rules: Rules,
-): Surroundings {
-	const { id, position, goal } = character;
-	const speed = speedOf(character, rules);
-	return {
-		position,
-		goal,
-		paces: {
-			walk: paceOf("walk", speed),
-			run: paceOf("run", speed),
-		},
-		people: world.characters
-			.filter((other) => other.id !== id)
-			.map((other) => nearPerson(position, other, rules)),
-	};
-}
-
-function nearPerson(
-	from: Point,
-	{ id, name, position }: Character,
-	{ interactions }: Rules,
-): NearPerson {
-	const away = distance(from, position);
-	return {
-		id,
-		name,
-		position,
-		distance: away,
-		inReach: Object.values(interactions)
-			.filter(({ range }) => away <= range)
-			.map((rule) => rule.name),
-	};
+	{ id, position: from }: Character,
+	interactions: readonly InteractionRule[],
+): readonly NearPerson[] {
+	return world.characters
+		.filter((other) => other.id !== id)
+		.map(({ id, name, position }) => {
+			const away = distance(from, position);
+			return {
+				id,
+				name,
+				position,
+				distance: away,
+				inReach: interactions
+					.filter(({ range }) => away <= range)
+					.map(({ code }) => code),
+			};
+		});
 }

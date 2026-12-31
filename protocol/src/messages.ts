@@ -11,10 +11,11 @@ import type {
 	Interaction,
 	Item,
 	Life,
+	NearPerson,
 	Physique,
+	Point,
 	RatingView,
 	Stat,
-	Surroundings,
 	WorldEvent,
 } from "@city/core";
 
@@ -56,7 +57,7 @@ export type Request =
 			char: CharRef;
 			interaction: Interaction;
 	  }
-	| { kind: "where"; char: CharRef }
+	| { kind: "position"; char: CharRef }
 	| { kind: "speed"; speed: number }
 	| { kind: "pause" }
 	| { kind: "resume" }
@@ -124,9 +125,10 @@ export type Response =
 	  }
 	| { kind: "created"; character: CharacterView }
 	| {
-			kind: "where";
+			kind: "position";
 			character: CharacterView;
-			around: Surroundings;
+			position: Point;
+			people: readonly NearPerson[];
 	  }
 	| {
 			kind: "acted";

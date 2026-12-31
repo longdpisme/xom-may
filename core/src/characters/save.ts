@@ -6,12 +6,7 @@ import {
 	type Life,
 	type Stats,
 } from "../health/index.ts";
-import {
-	type Fields,
-	isIntegerBetween,
-	isOneOf,
-	isRecord,
-} from "../shared/index.ts";
+import { isIntegerBetween, isOneOf, isRecord } from "../shared/index.ts";
 import { isOnPlane, type Point } from "../space/index.ts";
 import { type Character, MAX_HEIGHT, MIN_HEIGHT } from "./character.ts";
 import { parseName } from "./names.ts";
@@ -33,15 +28,15 @@ export function decodeCharacter(
 	const parsedName = typeof name === "string" ? parseName(name) : null;
 	const life = decodeLife(data.life, time);
 	const body = decodeBody(data.body, stats);
-	const spot = decodeSpot(data);
+	const position = decodePoint(data.position);
 	if (
 		parsedName?.kind !== "ok" ||
 		!isIntegerBetween(height, MIN_HEIGHT, MAX_HEIGHT) ||
 		!isOneOf(ACTIVITIES, activity) ||
 		life === null ||
 		body === null ||
-		spot === null ||
-		!agree(activity, life, body.rhythm.asleepAt, spot.goal)
+		position === null ||
+		!agree(activity, life, body.rhythm.asleepAt)
 	) {
 		return null;
 	}
@@ -49,7 +44,7 @@ export function decodeCharacter(
 		id,
 		name: parsedName.name,
 		height,
-		...spot,
+		position,
 		activity,
 		life,
 		body,
@@ -61,23 +56,11 @@ function agree(
 	activity: Activity,
 	life: Life,
 	asleepAt: number | null,
-	goal: Point | null,
 ): boolean {
 	return (
 		(life.kind === "alive" || activity === "stand") &&
-		(asleepAt === null || activity === "sleep") &&
-		(goal === null || activity === "walk" || activity === "run")
+		(asleepAt === null || activity === "sleep")
 	);
-}
-
-type Spot = Pick<Character, "position" | "goal">;
-
-function decodeSpot(data: Fields): Spot | null {
-	const goal = data.goal === null ? null : decodePoint(data.goal);
-	const position = decodePoint(data.position);
-	return position === null || (goal === null && data.goal !== null)
-		? null
-		: { position, goal };
 }
 
 function decodePoint(data: unknown): Point | null {

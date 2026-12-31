@@ -3,76 +3,60 @@ import {
 	decimalCell,
 	good,
 	integerCell,
+	isCode,
 	isOneOf,
 	parseRows,
 	type Row,
 	type RowResult,
 	type Rows,
 	type TableResult,
-	tableError,
+	unreachable,
 } from "../shared/index.ts";
 import { MM_PER_METER } from "../space/index.ts";
 import {
-	INTERACTION_CODES,
+	EFFECT_KINDS,
+	type InteractionEffect,
 	type InteractionRule,
-	type InteractionRules,
 } from "./interactions.ts";
 
 export const INTERACTION_TABLES = {
-	interactions: ["code", "name", "range_m", "stamina_cost"],
+	interactions: [
+		"code",
+		"name",
+		"range_m",
+		"stamina_cost",
+		"effect",
+		"amount",
+	],
 } as const;
 
 export type InteractionTable = keyof typeof INTERACTION_TABLES;
 
 const MAX_NAME = 16;
 // Meters.
-const MIN_RANGE = 0.1;
-const MAX_RANGE = 100;
+const MIN_LENGTH = 0.1;
+const MAX_LENGTH = 100;
 const MAX_COST = 100;
+const MIN_FORCE = 0.1;
+const MAX_FORCE = 10;
 
-// Exactly one line for each code.
 export function parseInteractions(
 	rows: Rows<InteractionTable>,
-): TableResult<InteractionTable, InteractionRules> {
-	const rules = parseRows(
-		"interactions",
-		rows.interactions,
-		["code"],
-		parseRule,
-	);
-	if (rules.kind === "error") {
-		return rules;
-	}
-	const missing = INTERACTION_CODES.filter(
-		(code) => !rules.value.some((rule) => rule.code === code),
-	);
-	if (missing.length > 0) {
-		return tableError("interactions", null, {
-			kind: "missing-rows",
-			rows: missing,
-		});
-	}
-	return {
-		kind: "ok",
-		value: Object.fromEntries(
-			rules.value.map((rule) => [rule.code, rule]),
-		) as InteractionRules,
-	};
+): TableResult<InteractionTable, readonly InteractionRule[]> {
+	const { interactions } = rows;
+	return parseRows("interactions", interactions, ["code"], parseRule);
 }
 
 function parseRule(row: Row): RowResult<InteractionRule> {
-	const { code } = row;
-	if (!isOneOf(INTERACTION_CODES, code)) {
-		return bad("code", {
-			kind: "one-of",
-			values: INTERACTION_CODES,
-		});
+	const { code = "" } = row;
+	if (!isCode(code)) {
+		return bad("code", { kind: "code" });
 	}
 	const name = (row.name ?? "").trim();
 	if (name === "" || name.length > MAX_NAME) {
 		return bad("name", { kind: "short-text", max: MAX_NAME });
 	}
-	const range = decimalCell(row, "range_m", MIN_RANGE, MAX_RANGE);
+	const range = lengthCell(row, "range_m");
 	if (range.kind === "error") {
 		return range;
 	}
@@ -80,10 +64,57 @@ function parseRule(row: Row): RowResult<InteractionRule> {
 	if (cost.kind === "error") {
 		return cost;
 	}
+	const effect = parseEffect(row);
+	if (effect.kind === "error") {
+		return effect;
+	}
 	return good({
 		code,
 		name,
-		range: Math.round(range.value * MM_PER_METER),
+		range: range.value,
 		staminaCost: cost.value,
+		effect: effect.value,
 	});
+}
+
+function parseEffect(row: Row): RowResult<InteractionEffect> {
+	const { effect: kind, amount } = row;
+	if (!isOneOf(EFFECT_KINDS, kind)) {
+		return bad("effect", { kind: "one-of", values: EFFECT_KINDS });
+	}
+	switch (kind) {
+		case "none":
+		case "use_item":
+		case "revive":
+			return amount === ""
+				? good({ kind })
+				: bad("amount", { kind: "empty" });
+		case "push": {
+			const length = lengthCell(row, "amount");
+			return length.kind === "error"
+				? length
+				: good({ kind, distance: length.value });
+		}
+		case "injure": {
+			const force = decimalCell(
+				row,
+				"amount",
+				MIN_FORCE,
+				MAX_FORCE,
+			);
+			return force.kind === "error"
+				? force
+				: good({ kind, force: force.value });
+		}
+		default:
+			return unreachable(kind);
+	}
+}
+
+// Meters in the file, millimeters in the game.
+function lengthCell(row: Row, column: string): RowResult<number> {
+	const meters = decimalCell(row, column, MIN_LENGTH, MAX_LENGTH);
+	return meters.kind === "error"
+		? meters
+		: good(Math.round(meters.value * MM_PER_METER));
 }

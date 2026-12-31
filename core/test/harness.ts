@@ -82,13 +82,13 @@ export function create(
 	return result.world;
 }
 
-export type Doing = CharacterCommand | Extract<Interaction, { kind: "use" }>;
+export type Doing = CharacterCommand | Interaction;
 
 export function run(world: World, doing: Doing, id = 1, rules = RULES) {
 	const command: Command =
-		doing.kind === "use"
-			? { kind: "interact", id, interaction: doing }
-			: { kind: "character", id, command: doing };
+		"kind" in doing
+			? { kind: "character", id, command: doing }
+			: { kind: "interact", id, interaction: doing };
 	return apply(world, rules, command);
 }
 
@@ -147,8 +147,12 @@ export function set(
 
 export const kinds = (events: readonly WorldEvent[]) =>
 	events.map((event) => event.body.kind);
-export const eat = (item: string) =>
-	({ kind: "use", item, target: null }) as const;
+export const eat = (item: string): Interaction => ({
+	code: "use",
+	target: null,
+	item,
+	part: null,
+});
 export const move = (
 	to: "stand" | "walk" | "run" | "train",
 ): CharacterCommand => ({

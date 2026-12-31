@@ -13,4 +13,4 @@ export {
 } from "./interact.ts";
 export { MAX_NAME_LENGTH, parseName, sameName } from "./names.ts";
 export { decodeCharacter } from "./save.ts";
-export { speedOf, tick } from "./tick.ts";
+export { tick } from "./tick.ts";

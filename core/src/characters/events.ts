@@ -8,7 +8,6 @@ import type {
 	Physique,
 	StatCode,
 } from "../health/index.ts";
-import type { InteractionCode } from "../interactions/index.ts";
 import type { Point } from "../space/index.ts";
 import type { Character } from "./character.ts";
 
@@ -24,10 +23,9 @@ export type EventBody =
 	| { kind: "used"; item: string; effects: readonly EffectView[] }
 	| { kind: "digested"; item: string }
 	| { kind: "activity"; from: Activity; to: Activity }
-	| { kind: "heading"; to: Point }
-	| { kind: "arrived"; at: Point }
-	| { kind: "did"; interaction: InteractionCode; to: number }
-	| { kind: "got"; interaction: InteractionCode; from: number }
+	| { kind: "placed"; at: Point }
+	| { kind: "did"; interaction: string; to: number }
+	| { kind: "got"; interaction: string; from: number }
 	| { kind: "out-of-stamina"; to: "walk" | "stand" }
 	| { kind: "too-weak" }
 	| { kind: "too-tired" }

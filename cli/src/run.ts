@@ -15,8 +15,8 @@ import {
 	characterLines,
 	injuryListLines,
 	itemLines,
+	positionLines,
 	statLines,
-	whereLines,
 } from "./text/views.ts";
 import type { Screen } from "./watch/screen.ts";
 import { type Target, watch } from "./watch/watch.ts";
@@ -97,10 +97,10 @@ async function perform(action: Action, context: Context): Promise<Outcome> {
 				context,
 				action.char === null,
 			);
-		case "where":
+		case "position":
 			return ask(
 				{
-					kind: "where",
+					kind: "position",
 					char: action.char ?? selected(context),
 				},
 				context,
@@ -258,8 +258,8 @@ function responseLines(response: Success, context: Context): readonly string[] {
 				clockText(response.clock),
 				...response.bodies.flatMap(bodyLines),
 			];
-		case "where":
-			return whereLines(response.character, response.around);
+		case "position":
+			return positionLines(response);
 		case "events":
 			return response.events.length > 0
 				? response.events.map(eventLine)

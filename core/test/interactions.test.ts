@@ -1,12 +1,10 @@
 import { describe, expect, test } from "vitest";
 import {
-	advance,
 	apply,
 	decode,
-	INTERACTION_CODES,
 	type Interaction,
 	parseInteractions,
-	surroundings,
+	peopleAround,
 	type World,
 } from "../src/index.ts";
 import {
@@ -23,31 +21,25 @@ import {
 	set,
 	wait,
 } from "./harness.ts";
-import { INTERACTION_ROWS, STATS } from "./stats.ts";
+import { INTERACTION_ROWS, INTERACTIONS, STATS } from "./stats.ts";
 
 const pair = create(fresh, "Mận");
-const others: Readonly<Record<Interaction["kind"], Interaction>> = {
-	use: { kind: "use", item: "pho", target: 2 },
-	touch: { kind: "touch", target: 2 },
-	push: { kind: "push", target: 2 },
-	hit: { kind: "hit", target: 2, part: "torso" },
-	revive: { kind: "revive", target: 2 },
-};
+const plain = { target: 2, item: null, part: null };
+const others = {
+	use: { ...plain, code: "use", item: "pho" },
+	touch: { ...plain, code: "touch" },
+	push: { ...plain, code: "push" },
+	hit: { ...plain, code: "hit" },
+	revive: { ...plain, code: "revive" },
+} satisfies Record<string, Interaction>;
 
-const go = (x: number, y: number) => ({ kind: "go", x, y }) as const;
+const place = (x: number, y: number) => ({ kind: "place", x, y }) as const;
 const at = (world: World, id = 1) => {
 	const { x, y } = character(world, id).position;
 	return [x / 1000, y / 1000];
 };
-// Teleports: only tests can.
-const put = (world: World, x: number, y: number, id = 2): World => ({
-	...world,
-	characters: world.characters.map((entry) =>
-		entry.id === id
-			? { ...entry, position: { x: x * 1000, y: y * 1000 } }
-			: entry,
-	),
-});
+const put = (world: World, x: number, y: number, id = 2) =>
+	act(world, place(x, y), id);
 const setOther = (world: World, blood: number) =>
 	act(world, { kind: "set", stat: "blood", points: blood }, 2);
 
@@ -65,95 +57,26 @@ const interact = (world: World, interaction: Interaction) => {
 	return result;
 };
 
-describe("moving", () => {
+describe("position", () => {
 	test("everybody starts at 0, 0, and comes back there", () => {
 		expect(at(fresh)).toEqual([0, 0]);
-		const away = put(fresh, 5, 5, 1);
+		const away = act(fresh, place(5, -5.25));
+		expect(at(away)).toEqual([5, -5.25]);
 		expect(at(act(away, { kind: "reset" }))).toEqual([0, 0]);
 		expect(at(wait(set(away, { blood: 40 }), 61))).toEqual([0, 0]);
 	});
 
-	test("walks 1.4m a second, stops at the goal", () => {
-		const walking = act(fresh, go(-10, 0));
-		expect(character(walking).activity).toBe("walk");
-		expect(at(wait(walking, 5))[0]).toBeCloseTo(-7, 1);
-		const { world, events } = advance(walking, RULES, 20);
-		expect(at(world)).toEqual([-10, 0]);
-		expect(character(world)).toMatchObject({
-			activity: "stand",
-			goal: null,
-		});
-		expect(kinds(events)).toEqual(["arrived"]);
-	});
-
-	test("running first goes 5m a second, and may start on the way", () => {
-		const running = act(act(fresh, move("run")), go(60, 0));
-		expect(at(wait(running, 5))[0]).toBeCloseTo(24.9, 1);
-		expect(act(act(fresh, go(60, 0)), move("run"))).toEqual(
-			running,
-		);
-	});
-
-	test("a slow body walks slower: 28 kg of fat", () => {
-		const heavy = act(set(fresh, { fat: 28 }), go(60, 0));
-		const x = Number(at(wait(heavy, 10))[0]);
-		expect(x).toBeGreaterThan(9);
-		expect(x).toBeLessThan(12);
-	});
-
-	test("out of stamina: walks the rest of the way", () => {
-		const tired = act(set(fresh, { stamina: 2 }), move("run"));
-		expect(
-			character(wait(act(tired, go(60, 0)), 10)),
-		).toMatchObject({
-			activity: "walk",
-			goal: { x: 60_000, y: 0 },
-		});
-	});
-
-	test("one long wait or many short ones, the same position", () => {
-		const start = act(fresh, go(33.33, -11.5));
-		let world = start;
-		for (let i = 0; i < 9; i++) {
-			world = wait(world, 1);
-		}
-		expect(world).toEqual(wait(start, 9));
-	});
-
-	test.each([
-		["stand", move("stand")],
-		["train", move("train")],
-		["sleep", { kind: "sleep" } as const],
-		["reset", { kind: "reset" } as const],
-	])("%s on the way: stays there, no goal", (_, command) => {
-		const world = act(wait(act(fresh, go(10, 6)), 2), command);
-		expect(character(world).goal).toBe(null);
-		expect(at(wait(world, 5))).toEqual(at(world));
-	});
-
-	test("going to where it is now: stops there", () => {
-		const walking = wait(act(fresh, go(10, 0)), 5);
-		const here = act(walking, go(Number(at(walking)[0]), 0));
-		expect(character(here)).toMatchObject({
-			activity: "stand",
-			goal: null,
-		});
-		expect(at(wait(here, 5))).toEqual(at(walking));
-		const training = act(fresh, move("train"));
-		expect(act(training, go(0, 0))).toEqual(training);
-	});
-
-	test("fainting on the way stops it", () => {
-		const start = act(fresh, go(60, 6));
-		const down = wait(set(start, { blood: 55 }), 1);
-		expect(character(down).goal).toBe(null);
-		expect(errorOf(down, go(1, 1))).toBe("unconscious");
+	test("walking and running leave it where it is", () => {
+		const running = wait(act(fresh, move("run")), 5);
+		expect(at(running)).toEqual([0, 0]);
+		const placed = act(running, place(3, 0));
+		expect(character(placed).activity).toBe("run");
 	});
 
 	test("10km each way, no further, and only numbers", () => {
-		expect(errorOf(fresh, go(10_000, -10_000))).toBe("none");
-		expect(errorOf(fresh, go(10_000.01, 0))).toBe("too-far-out");
-		expect(errorOf(fresh, go(0, Number.NaN))).toBe("too-far-out");
+		expect(errorOf(fresh, place(10_000, -10_000))).toBe("none");
+		expect(errorOf(fresh, place(10_000.01, 0))).toBe("off-plane");
+		expect(errorOf(fresh, place(0, Number.NaN))).toBe("off-plane");
 	});
 });
 
@@ -186,11 +109,12 @@ describe("the same checks for every interaction", () => {
 		}
 	});
 
-	test.each(INTERACTION_CODES)("%s: who cannot, and to whom", (code) => {
+	const CODES = ["use", "touch", "push", "hit", "revive"] as const;
+	test.each(CODES)("%s: who cannot, and to whom", (code) => {
 		const interaction = others[code];
 		const dead = wait(setOther(pair, 40), 1);
-		const missing = { ...interaction, target: 9 } as Interaction;
-		const back = { ...interaction, target: 1 } as Interaction;
+		const missing = { ...interaction, target: 9 };
+		const back = { ...interaction, target: 1 };
 		expect([
 			error(act(pair, { kind: "sleep" }), interaction),
 			error(set(pair, { blood: 55 }), interaction),
@@ -208,6 +132,16 @@ describe("the same checks for every interaction", () => {
 		]);
 	});
 
+	test("asked wrong: no such code, an item or a part out of place", () => {
+		const asked = (cells: Partial<Interaction>) =>
+			error(pair, { ...others.touch, ...cells });
+		expect(asked({ code: "kick" })).toBe("unknown-interaction");
+		expect(asked({ code: "use" })).toBe("needs-item");
+		expect(asked({ item: "pho" })).toBe("takes-no");
+		expect(asked({ part: "head" })).toBe("takes-no");
+		expect(asked({ target: null })).toBe("on-self");
+	});
+
 	test("both are told, the actor first", () => {
 		const { events } = interact(pair, others.touch);
 		expect(events).toMatchObject([
@@ -223,7 +157,7 @@ describe("the same checks for every interaction", () => {
 	});
 });
 
-describe("what each one does", () => {
+describe("what each effect does", () => {
 	test("use: on itself no range, on the other the other eats", () => {
 		const alone = interact(put(pair, 500, 0), eat("pho"));
 		expect(kinds(alone.events)).toEqual(["used"]);
@@ -265,7 +199,7 @@ describe("what each one does", () => {
 	});
 
 	test("hit wounds the chosen part, harder with more muscle", () => {
-		const head = { kind: "hit", target: 2, part: "head" } as const;
+		const head = { ...others.hit, part: "head" } as const;
 		const { world } = interact(pair, head);
 		expect(character(world, 2).body.injuries).toMatchObject([
 			{ part: "head", bleed: 2 },
@@ -308,24 +242,23 @@ describe("what each one does", () => {
 
 test("around: how far everybody is, and what reaches them", () => {
 	const world = put(pair, 1.2, 0);
-	expect(surroundings(world, character(world), RULES)).toMatchObject({
-		people: [{ name: "Mận", distance: 1200, inReach: ["Đánh"] }],
-	});
+	expect(
+		peopleAround(world, character(world), INTERACTIONS),
+	).toMatchObject([{ name: "Mận", distance: 1200, inReach: ["hit"] }]);
 });
 
 describe("loading", () => {
-	test("half way there and back the same", () => {
-		const world = wait(act(fresh, go(-10, 6)), 3);
+	test("the same position comes back", () => {
+		const world = act(fresh, place(-10.01, 6));
 		expect(decode(structuredClone(world), STATS)).toEqual({
 			kind: "ok",
 			world,
 		});
 	});
 
-	test("a goal while standing, a point off the plane: refused", () => {
+	test("a point off the plane: refused", () => {
 		const na = character(fresh);
 		for (const broken of [
-			{ ...na, goal: { x: 1, y: 1 } },
 			{ ...na, position: { x: 0.5, y: 0 } },
 			{ ...na, position: { x: 10_000_001, y: 0 } },
 			{ ...na, position: null },
@@ -336,19 +269,45 @@ describe("loading", () => {
 	});
 });
 
+const withRow = (cells: Record<string, string>) =>
+	parseInteractions({
+		interactions: [
+			...INTERACTION_ROWS,
+			{ ...INTERACTION_ROWS[1], code: "kick", ...cells },
+		],
+	});
+
+test("a new line in the table is a new interaction", () => {
+	const parsed = withRow({ effect: "injure", amount: "2.5" });
+	if (parsed.kind === "error") {
+		throw new Error(JSON.stringify(parsed.error));
+	}
+	const rules = { ...RULES, interactions: parsed.value };
+	const interaction = { ...others.hit, code: "kick" };
+	expect(
+		apply(pair, rules, { kind: "interact", id: 1, interaction }),
+	).toMatchObject({
+		world: {
+			characters: [
+				{},
+				{ body: { injuries: [{ bleed: 5 }] } },
+			],
+		},
+	});
+});
+
 test.each([
-	[{ code: "kick" }, "code", "one-of"],
+	[{ code: "Đá" }, "code", "code"],
 	[{ code: "touch" }, "code", "duplicate-code"],
 	[{ name: "" }, "name", "short-text"],
 	[{ range_m: "0" }, "range_m", "decimal"],
 	[{ stamina_cost: "x" }, "stamina_cost", "integer"],
-	[null, null, "missing-rows"],
+	[{ effect: "fly" }, "effect", "one-of"],
+	[{ effect: "push", amount: "" }, "amount", "decimal"],
+	[{ effect: "injure", amount: "11" }, "amount", "decimal"],
+	[{ effect: "none", amount: "1" }, "amount", "empty"],
 ] as const)("interactions.csv refused: %o", (cells, column, rule) => {
-	const [first, ...rest] = INTERACTION_ROWS;
-	const interactions =
-		cells === null ? rest : [...rest, { ...first, ...cells }];
-	const result = parseInteractions({ interactions });
-	expect(result).toMatchObject({ error: { rule: { kind: rule } } });
-	const cell = result.kind === "error" ? result.error.cell : null;
-	expect(cell?.column ?? null).toBe(column);
+	expect(withRow(cells)).toMatchObject({
+		error: { cell: { row: 5, column }, rule: { kind: rule } },
+	});
 });

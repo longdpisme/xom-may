@@ -1,33 +1,42 @@
 import type { BodyPart } from "../health/index.ts";
 
-// Everything a character can do to another one, or with an item.
-// target: a character id. null: the character itself.
-export type Interaction =
-	| { kind: "use"; item: string; target: number | null }
-	| { kind: "touch"; target: number }
-	| { kind: "push"; target: number }
-	| { kind: "hit"; target: number; part: BodyPart }
-	| { kind: "revive"; target: number };
+// The basic things that can happen to a body. The table builds every
+// interaction from them: a new one is a new line, not new code.
+export type InteractionEffect =
+	| { kind: "none" }
+	| { kind: "use_item" }
+	// Millimeters.
+	| { kind: "push"; distance: number }
+	// 1 is a plain punch.
+	| { kind: "injure"; force: number }
+	| { kind: "revive" };
 
-export type InteractionCode = Interaction["kind"];
-export const INTERACTION_CODES = [
-	"use",
-	"touch",
+export const EFFECT_KINDS = [
+	"none",
+	"use_item",
 	"push",
-	"hit",
+	"injure",
 	"revive",
-] as const satisfies readonly InteractionCode[];
+] as const satisfies readonly InteractionEffect["kind"][];
 
-// What is the same for all of them. What each one does is code.
+// One line of the table.
 export type InteractionRule = {
-	readonly code: InteractionCode;
+	readonly code: string;
 	readonly name: string;
 	// Millimeters.
 	readonly range: number;
 	// Points used up at once.
 	readonly staminaCost: number;
+	readonly effect: InteractionEffect;
 };
 
-export type InteractionRules = Readonly<
-	Record<InteractionCode, InteractionRule>
->;
+// One character doing one of them.
+export type Interaction = {
+	readonly code: string;
+	// A character id. null: the character itself.
+	readonly target: number | null;
+	// Only for use_item.
+	readonly item: string | null;
+	// Only for injure. null: the torso.
+	readonly part: BodyPart | null;
+};

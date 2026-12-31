@@ -111,9 +111,10 @@ function worldOf(...names: readonly string[]): World {
 			kind: "interact",
 			id,
 			interaction: {
-				kind: "use",
-				item: "pho",
+				code: "use",
 				target: null,
+				item: "pho",
+				part: null,
 			},
 		});
 		return ate.kind === "ok" ? ate.world : made.world;
@@ -233,7 +234,6 @@ test("a file of version 1 opens: old stats and meals kept, the rest like new", (
 				name: "Na",
 				height: 165,
 				position: { x: 0, y: 0 },
-				goal: null,
 				activity: "sleep",
 				life: { kind: "alive" },
 				body: {

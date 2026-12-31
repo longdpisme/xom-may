@@ -42,7 +42,7 @@ export function serverErrorText(error: ServerError): string {
 		case "too-tired":
 			return "Too tired to run or train. Sleep to recover energy.";
 		case "unconscious":
-			return 'Character is unconscious. Another character can help with "game char revive <id>".';
+			return 'Character is unconscious. Another character can help with "game char interact revive <id>".';
 		case "dead":
 			return "Character is dead and will respawn at the hospital soon.";
 		case "not-unconscious":
@@ -61,8 +61,14 @@ export function serverErrorText(error: ServerError): string {
 			return `Stat value must be an integer from ${error.min} to ${error.max}.`;
 		case "stat-disabled":
 			return `${error.name} is turned off in data/stats.csv.`;
-		case "too-far-out":
-			return `Too far out. Use x and y from -${error.max} to ${error.max} meters.`;
+		case "unknown-interaction":
+			return `Interaction not found: ${error.code}. Use one of: ${error.known.join(", ")}.`;
+		case "needs-item":
+			return `Interaction ${error.interaction} needs --item <code>.`;
+		case "takes-no":
+			return `Interaction ${error.interaction} does not take --${error.what}.`;
+		case "off-plane":
+			return `Outside the world. Use x and y from -${error.max} to ${error.max} meters.`;
 		case "too-far":
 			return `Too far from ${error.target}: ${farText(error.distance)} away, must be within ${lengthText(error.range)}.`;
 		case "on-self":
@@ -157,6 +163,6 @@ const MISSING_LABELS: Readonly<
 	bleed: "bleeding, from 1 to 20",
 	speed: "speed, from 1 to 3600",
 	duration: "duration, like 30s, 20m, 1h",
-	x: "x and y in meters",
+	interaction: "interaction code, like hit",
 	y: "y in meters",
 };

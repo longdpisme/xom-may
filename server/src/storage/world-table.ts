@@ -35,13 +35,13 @@ function writeCharacters(
 			id, position, name, height, activity,
 			life, life_since, life_cause, reviving,
 			sleep_start, asleep_at, sleep_shifted_at, dry_units,
-			racing_units, x, y, goal_x, goal_y
+			racing_units, x, y
 		)
 		VALUES (
 			:id, :position, :name, :height, :activity,
 			:life, :since, :cause, :reviving,
 			:start, :asleepAt, :shiftedAt, :dry,
-			:racing, :x, :y, :goalX, :goalY
+			:racing, :x, :y
 		)
 		ON CONFLICT (id) DO UPDATE SET
 			position = excluded.position,
@@ -58,9 +58,7 @@ function writeCharacters(
 			dry_units = excluded.dry_units,
 			racing_units = excluded.racing_units,
 			x = excluded.x,
-			y = excluded.y,
-			goal_x = excluded.goal_x,
-			goal_y = excluded.goal_y
+			y = excluded.y
 	`);
 	for (const [position, character] of characters.entries()) {
 		upsert.run({ position, ...characterColumns(character) });
@@ -72,15 +70,13 @@ function writeCharacters(
 
 function characterColumns(character: Character) {
 	const { id, name, height, activity, life, body } = character;
-	const { position, goal } = character;
+	const { position } = character;
 	return {
 		id,
 		name,
 		height,
 		activity,
 		...position,
-		goalX: goal?.x ?? null,
-		goalY: goal?.y ?? null,
 		...lifeColumns(life),
 		...body.rhythm,
 		dry: body.dry,
@@ -184,7 +180,7 @@ function readCharacters(db: DatabaseSync) {
 				sleep_start AS start, asleep_at AS asleepAt,
 				sleep_shifted_at AS shiftedAt,
 				dry_units AS dry, racing_units AS racing,
-				x, y, goal_x, goal_y
+				x, y
 			FROM characters
 			ORDER BY position
 		`)
@@ -194,10 +190,6 @@ function readCharacters(db: DatabaseSync) {
 			name: row.name,
 			height: row.height,
 			position: row,
-			goal:
-				row.goal_x === null && row.goal_y === null
-					? null
-					: { x: row.goal_x, y: row.goal_y },
 			activity: row.activity,
 			life: {
 				kind: row.life,

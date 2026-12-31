@@ -17,10 +17,10 @@ import {
 	wakeUp,
 } from "../health/index.ts";
 import { isIntegerBetween, unreachable } from "../shared/index.ts";
+import { isOnPlane, MAX_COORDINATE, MM_PER_METER } from "../space/index.ts";
 import { type Character, newCharacter } from "./character.ts";
 import type { Done, EventBody } from "./events.ts";
 import { faintEvents, lieDown, signEvents } from "./tick.ts";
-import { type GoCommand, type GoError, go } from "./travel.ts";
 
 type Move = "stand" | "walk" | "run" | "train";
 
@@ -30,10 +30,11 @@ export type CharacterCommand =
 	| { kind: "wake" }
 	| { kind: "bandage"; injury: number }
 	| { kind: "revive" }
-	| GoCommand
 	| DevCommand;
 
 type DevCommand =
+	// Meters. At once, however far.
+	| { kind: "place"; x: number; y: number }
 	| { kind: "set"; stat: StatCode; points: number }
 	| { kind: "injure"; part: BodyPart; bleed: number }
 	| { kind: "reset" };
@@ -54,7 +55,7 @@ export type ActError =
 	| { kind: "bad-bleed"; max: number }
 	| { kind: "bad-points"; min: number; max: number }
 	| { kind: "stat-disabled"; name: string }
-	| GoError;
+	| { kind: "off-plane"; max: number };
 
 type ActDone = Done & { readonly kind: "ok" };
 export type ActResult = ActDone | { kind: "error"; error: ActError };
@@ -101,12 +102,12 @@ function actDead(
 ): ActResult {
 	switch (command.kind) {
 		case "move":
-		case "go":
 		case "sleep":
 		case "wake":
 		case "bandage":
 		case "revive":
 			return fail({ kind: "dead" });
+		case "place":
 		case "set":
 		case "injure":
 		case "reset":
@@ -123,7 +124,6 @@ function actUnconscious(
 ): ActResult {
 	switch (command.kind) {
 		case "move":
-		case "go":
 		case "sleep":
 		case "wake":
 			return fail({ kind: "unconscious" });
@@ -131,6 +131,7 @@ function actUnconscious(
 			return bandageOne(character, command.injury);
 		case "revive":
 			return reviveBody(character);
+		case "place":
 		case "set":
 		case "injure":
 		case "reset":
@@ -149,12 +150,12 @@ function actAsleep(
 		case "wake":
 			return getUp(character, context.minute);
 		case "move":
-		case "go":
 		case "sleep":
 		case "bandage":
 			return fail({ kind: "asleep" });
 		case "revive":
 			return fail({ kind: "not-unconscious" });
+		case "place":
 		case "set":
 		case "injure":
 		case "reset":
@@ -172,8 +173,6 @@ function actAwake(
 	switch (command.kind) {
 		case "move":
 			return move(character, command.to, context.stats);
-		case "go":
-			return go(character, command);
 		case "sleep":
 			return goToSleep(character, context.minute);
 		case "wake":
@@ -182,6 +181,7 @@ function actAwake(
 			return bandageOne(character, command.injury);
 		case "revive":
 			return fail({ kind: "not-unconscious" });
+		case "place":
 		case "set":
 		case "injure":
 		case "reset":
@@ -197,6 +197,8 @@ function actDev(
 	context: ActContext,
 ): ActResult {
 	switch (command.kind) {
+		case "place":
+			return place(character, command);
 		case "set":
 			return setPoints(
 				character,
@@ -225,11 +227,9 @@ function move(character: Character, to: Move, stats: Stats): ActResult {
 	if (isHard && isEmpty(body, stats, "stamina")) {
 		return fail({ kind: "no-stamina" });
 	}
-	// Walking or running, it keeps its goal: only the pace changes.
-	const goal = to === "walk" || to === "run" ? character.goal : null;
 	return activity === to
 		? done(character, [])
-		: done({ ...character, activity: to, goal }, [
+		: done({ ...character, activity: to }, [
 				{ kind: "activity", from: activity, to },
 			]);
 }
@@ -241,7 +241,6 @@ function goToSleep(character: Character, minute: number): ActResult {
 		{
 			...character,
 			activity: "sleep",
-			goal: null,
 			body: { ...body, rhythm },
 		},
 		[{ kind: "activity", from: activity, to: "sleep" }],
@@ -293,6 +292,21 @@ export function reviveBody(character: Character): ActResult {
 		reviving: true,
 	};
 	return done({ ...character, body: next }, [{ kind: "reviving" }]);
+}
+
+function place(
+	character: Character,
+	{ x, y }: Extract<DevCommand, { kind: "place" }>,
+): ActResult {
+	const position = {
+		x: Math.round(x * MM_PER_METER),
+		y: Math.round(y * MM_PER_METER),
+	};
+	return isOnPlane(position)
+		? done({ ...character, position }, [
+				{ kind: "placed", at: position },
+			])
+		: fail({ kind: "off-plane", max: MAX_COORDINATE });
 }
 
 function setPoints(

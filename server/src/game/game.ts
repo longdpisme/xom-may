@@ -13,10 +13,10 @@ import {
 	fatPercentOf,
 	isIntegerBetween,
 	MAX_SPEED,
+	peopleAround,
 	physique,
 	type Rules,
 	ratingsOf,
-	surroundings,
 	unreachable,
 	viewEffects,
 	type World,
@@ -154,11 +154,8 @@ export function handle(game: Game, request: Request): Handled {
 				id,
 				interaction: request.interaction,
 			}));
-		case "where":
-			return reply(
-				game,
-				viewSurroundings(game, request.char),
-			);
+		case "position":
+			return reply(game, viewPosition(game, request.char));
 		case "speed":
 			return setSpeed(game, request.speed);
 		case "pause":
@@ -189,17 +186,21 @@ function viewBodies(game: Game, chars: readonly CharRef[]): Response {
 	};
 }
 
-function viewSurroundings(game: Game, char: CharRef): Response {
+function viewPosition(game: Game, char: CharRef): Response {
 	const found = findCharacter(game, char);
 	if (found.kind === "error") {
 		return found;
 	}
 	const { character } = found;
-	const around = surroundings(game.world, character, game.rules);
 	return {
-		kind: "where",
+		kind: "position",
 		character: toCharacterView(character, game.rules),
-		around,
+		position: character.position,
+		people: peopleAround(
+			game.world,
+			character,
+			game.rules.interactions,
+		),
 	};
 }
 

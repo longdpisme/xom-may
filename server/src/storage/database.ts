@@ -1,6 +1,6 @@
 import { existsSync, realpathSync, statSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import type { InteractionRules, Item, Rating, Stats, World } from "@city/core";
+import type { InteractionRule, Item, Rating, Stats, World } from "@city/core";
 import type { Outcome, WorldStore } from "../game/index.ts";
 import { attempt } from "./attempt.ts";
 import { readInteractions, syncInteractions } from "./interaction-table.ts";
@@ -15,7 +15,7 @@ export type MasterData = {
 	readonly items: readonly Item[];
 	readonly stats: Stats;
 	readonly ratings: readonly Rating[];
-	readonly interactions: InteractionRules;
+	readonly interactions: readonly InteractionRule[];
 };
 
 export type SaveFile = MasterData & {

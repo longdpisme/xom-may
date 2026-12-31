@@ -22,8 +22,8 @@ const ENTRIES: readonly Entry[] = [
 	],
 	[
 		"char",
-		"game char use <item> [--on <id>]",
-		"Use an item, on yourself or someone close by. Aliases: eat, drink",
+		"game char use <item>",
+		"Use an item: eat or drink it. Aliases: eat, drink",
 	],
 	[
 		"char",
@@ -35,21 +35,19 @@ const ENTRIES: readonly Entry[] = [
 	["char", "game char bandage <n>", "Bandage injury n"],
 	[
 		"char",
-		"game char where",
+		"game char position",
 		"Show the position, how far everybody is and what is in reach",
 	],
 	[
 		"char",
-		"game char move <x> <y>",
-		"Go to a point, in meters. Walks, or runs if running",
+		"game char position <x> <y>",
+		"Dev: put the character there at once, in meters",
 	],
-	["char", "game char touch | push <id>", "Touch, push someone close by"],
 	[
 		"char",
-		"game char hit <id> [<part>]",
-		"Hit someone close by, on the torso by default",
+		"game char interact <code> <id> [--item <item>] [--part <part>]",
+		"Do one of data/interactions.csv to someone close by",
 	],
-	["char", "game char revive <id>", "Revive someone close by"],
 	["char", "game char revive", "Dev: revive with nobody near"],
 	[
 		"char",

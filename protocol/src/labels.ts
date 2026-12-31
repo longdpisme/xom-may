@@ -63,7 +63,7 @@ export function lengthText(length: number): string {
 	return `${metersOf(length)}m`;
 }
 
-// "4, 1.5", as "game char move" takes it.
+// "4, 1.5", as "game char position" takes it.
 export function pointText({ x, y }: Point): string {
 	return `${metersOf(x)}, ${metersOf(y)}`;
 }

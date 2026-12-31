@@ -1,6 +1,6 @@
 import {
 	INTERACTION_TABLES,
-	type InteractionRules,
+	type InteractionRule,
 	ITEM_TABLES,
 	type Item,
 	parseInteractions,
@@ -44,7 +44,7 @@ export function loadRatings(
 
 export function loadInteractions(
 	paths: DataPaths["interactions"],
-): Outcome<InteractionRules> {
+): Outcome<readonly InteractionRule[]> {
 	return loadTables(paths, INTERACTION_TABLES, parseInteractions);
 }
 

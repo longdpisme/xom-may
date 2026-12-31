@@ -16,7 +16,7 @@ export function unitsPerTick(settings: Pick<Settings, "tickRate">): number {
 
 export function advance(
 	world: World,
-	{ stats, ratings, settings }: Omit<Rules, "items" | "interactions">,
+	{ stats, settings }: Pick<Rules, "stats" | "settings">,
 	ticks: number,
 ): AdvanceResult {
 	const units = unitsPerTick(settings);
@@ -27,13 +27,13 @@ export function advance(
 		const now = time;
 		const minute = minuteAt(time, settings.clock);
 		characters = characters.map((character) => {
-			const result = tick(character, {
+			const result = tick(
+				character,
 				units,
-				time: now,
+				now,
 				minute,
 				stats,
-				ratings,
-			});
+			);
 			if (result.events.length > 0) {
 				events.push(
 					...toEvents(

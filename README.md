@@ -104,7 +104,7 @@ Luật chung cho mọi file CSV:
 
 ## Tương tác
 
-[interactions.csv](data/interactions.csv): dùng món, chạm, đẩy, đánh, cứu trong tầm bao nhiêu mét, tốn bao nhiêu hơi. Khoảng cho phép của từng cột ở [interactions.md#in-scope](.specs/interactions.md#in-scope).
+[interactions.csv](data/interactions.csv): mỗi dòng là một việc làm với người khác, trong tầm bao nhiêu mét, tốn bao nhiêu hơi, tác dụng gì. Muốn có "đá" hay "ôm" thì thêm một dòng, không sửa code. Các tác dụng có sẵn ở [interactions.md#in-scope](.specs/interactions.md#in-scope).
 
 ## Đọc gì trước
 

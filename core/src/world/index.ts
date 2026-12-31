@@ -10,8 +10,7 @@ export { type DecodeResult, decode } from "./save.ts";
 export { MAX_SPEED, parseSettings, type Settings } from "./settings.ts";
 export {
 	type NearPerson,
-	type Surroundings,
-	surroundings,
+	peopleAround,
 } from "./surroundings.ts";
 export {
 	clock,

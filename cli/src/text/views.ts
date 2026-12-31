@@ -7,7 +7,6 @@ import {
 	type Gauge,
 	type Injury,
 	type Stat,
-	type Surroundings,
 	type Trend,
 	UNITS_PER_MINUTE,
 	unreachable,
@@ -22,6 +21,7 @@ import {
 	PART_LABELS,
 	padName,
 	pointText,
+	type Response,
 	sleepWindowText,
 } from "@city/protocol";
 import { barText } from "./bar.ts";
@@ -155,11 +155,11 @@ export function characterLines(
 	return alignColumns(rows, "   ");
 }
 
-export function whereLines(
-	character: CharacterView,
-	{ position, goal, paces, people }: Surroundings,
-): readonly string[] {
-	const heading = goal === null ? "" : `, heading to ${pointText(goal)}`;
+export function positionLines({
+	character,
+	position,
+	people,
+}: Extract<Response, { kind: "position" }>): readonly string[] {
 	const rows = people.map((person) => [
 		`${person.id}`,
 		person.name,
@@ -169,8 +169,7 @@ export function whereLines(
 	]);
 	const header = ["ID", "NAME", "POSITION", "DISTANCE", "IN REACH"];
 	return [
-		`${character.name}, ${stateText(character)}, at ${pointText(position)}${heading}`,
-		`walk ${paces.walk.toFixed(1)}m/s, run ${paces.run.toFixed(1)}m/s`,
+		`${character.name}, ${stateText(character)}, at ${pointText(position)}`,
 		...alignColumns([header, ...rows], "  "),
 	];
 }

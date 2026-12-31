@@ -1,36 +1,62 @@
 import type { DatabaseSync } from "node:sqlite";
 import {
-	type InteractionRules,
+	type InteractionEffect,
+	type InteractionRule,
 	MM_PER_METER,
 	parseInteractions,
+	unreachable,
 } from "@city/core";
 import { textRows } from "./text-rows.ts";
 
 // Nothing points here, so all is written again. Meters, like the file.
 export function syncInteractions(
 	db: DatabaseSync,
-	rules: InteractionRules,
+	rules: readonly InteractionRule[],
 ): void {
 	db.exec("DELETE FROM interactions");
 	const insert = db.prepare(`
 		INSERT INTO interactions (
-			code, position, name, range_m, stamina_cost
+			code, position, name, range_m, stamina_cost,
+			effect, amount
 		)
-		VALUES (?, ?, ?, ?, ?)
+		VALUES (?, ?, ?, ?, ?, ?, ?)
 	`);
-	for (const [position, rule] of Object.values(rules).entries()) {
-		const { code, name, range, staminaCost } = rule;
-		const meters = range / MM_PER_METER;
-		insert.run(code, position, name, meters, staminaCost);
+	for (const [position, rule] of rules.entries()) {
+		const { code, name, range, staminaCost, effect } = rule;
+		insert.run(
+			code,
+			position,
+			name,
+			range / MM_PER_METER,
+			staminaCost,
+			effect.kind,
+			amountOf(effect),
+		);
 	}
 }
 
-export function readInteractions(db: DatabaseSync): InteractionRules {
+function amountOf(effect: InteractionEffect): number | null {
+	switch (effect.kind) {
+		case "push":
+			return effect.distance / MM_PER_METER;
+		case "injure":
+			return effect.force;
+		case "none":
+		case "use_item":
+		case "revive":
+			return null;
+		default:
+			return unreachable(effect);
+	}
+}
+
+export function readInteractions(db: DatabaseSync): readonly InteractionRule[] {
 	const result = parseInteractions({
 		interactions: textRows(
 			db,
 			`
-			SELECT code, name, range_m, stamina_cost
+			SELECT code, name, range_m, stamina_cost, effect,
+				coalesce(amount, '') AS amount
 			FROM interactions ORDER BY position
 			`,
 		),
