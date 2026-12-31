@@ -46,8 +46,7 @@ const COMMAND_PARSERS: Readonly<
 		(fields: Fields) => CharacterCommand | null
 	>
 > = {
-	consume: ({ item }) =>
-		isString(item) ? { kind: "consume", item } : null,
+	use: ({ item }) => (isString(item) ? { kind: "use", item } : null),
 	move: ({ to }) =>
 		to === "stand" ||
 		to === "walk" ||

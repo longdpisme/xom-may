@@ -272,7 +272,7 @@ Mẫu viết, áp dụng cho mọi union:
 
 ```ts
 type CharacterCommand =
-	| { kind: "consume"; item: string }
+	| { kind: "use"; item: string }
 	| { kind: "move"; to: "stand" | "walk" | "run" | "train" }
 	| { kind: "sleep" }
 	| { kind: "wake" }
@@ -281,8 +281,8 @@ type CharacterCommand =
 
 function actAwake(character: Character, items: Items, command: CharacterCommand): Result {
 	switch (command.kind) {
-		case "consume":
-			return consume(character, items, command.item);
+		case "use":
+			return useItem(character, items, command.item);
 		case "move":
 			return move(character, command.to);
 		case "sleep":
@@ -304,7 +304,7 @@ function actAwake(character: Character, items: Items, command: CharacterCommand)
 | --- | --- |
 | `newBody()` | Cơ thể lúc đầu, không có gì chờ ngấm |
 | `setStat(body, stat, points)` | Đặt thẳng một chỉ số, cho lệnh để thử |
-| `consume(body, item)` | Thêm món vào phần chờ ngấm, hoặc báo đã đủ |
+| `addMeal(body, item)` | Thêm món vào phần chờ ngấm, hoặc báo đã đủ |
 | `step(body, moment, units)` | Chạy một tick dài `units` phần 1/20 giây: ngấm, cộng trừ, rồi chặn ở 0 và 100. `moment` là hoạt động, phút trong game, có đang được cứu không |
 | `gauges(body, moment, units)` | Cho từng chỉ số: số trên thanh, chiều, số chính xác, tốc độ, số còn chờ ngấm |
 

@@ -111,7 +111,7 @@ export function set(world: World, stats: Partial<Record<Stat, number>>): World {
 export const kinds = (events: readonly WorldEvent[]) =>
 	events.map((event) => event.body.kind);
 export const eat = (item: string): CharacterCommand => ({
-	kind: "consume",
+	kind: "use",
 	item,
 });
 export const move = (

@@ -207,7 +207,7 @@ const COMMANDS: Readonly<Record<string, CharacterCommand>> = {
 	train: move("train"),
 	bandage: { kind: "bandage", injury: 1 },
 	revive: { kind: "revive" },
-	consume: eat("nuoc-loc"),
+	use: eat("nuoc-loc"),
 	stand: move("stand"),
 	walk: move("walk"),
 	run: move("run"),
@@ -231,7 +231,7 @@ const ASLEEP = {
 	train: "asleep",
 	bandage: "asleep",
 	revive: "not-unconscious",
-	consume: "asleep",
+	use: "asleep",
 	stand: "asleep",
 	walk: "asleep",
 	run: "asleep",
@@ -241,10 +241,10 @@ const ASLEEP = {
 	reset: "stand",
 };
 test.each([
-	["stand", { consume: "stand", set: "stand", ...AWAKE }],
-	["walk", { consume: "walk", set: "walk", ...AWAKE }],
-	["run", { consume: "run", set: "run", ...AWAKE }],
-	["train", { consume: "train", set: "train", ...AWAKE }],
+	["stand", { use: "stand", set: "stand", ...AWAKE }],
+	["walk", { use: "walk", set: "walk", ...AWAKE }],
+	["run", { use: "run", set: "run", ...AWAKE }],
+	["train", { use: "train", set: "train", ...AWAKE }],
 	["sleep", ASLEEP],
 ])("every command while %s", (from, expected) => {
 	const start = act(fresh, COMMANDS[from] ?? move("stand"));
@@ -338,7 +338,7 @@ test("full counts what is still pending; one hungry stat is enough", () => {
 		),
 	).toBe("none");
 	expect(errorOf(fresh, eat("bong"))).toBe("unknown-item");
-	expect(errorOf(fresh, eat("ghe"))).toBe("not-consumable");
+	expect(errorOf(fresh, eat("ghe"))).toBe("not-usable");
 });
 
 test("food keeps digesting in sleep", () => {

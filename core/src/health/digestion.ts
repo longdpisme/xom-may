@@ -9,9 +9,9 @@ import {
 	UNITS_PER_MINUTE,
 } from "./body.ts";
 
-export type ConsumeResult = { kind: "ok"; body: Body } | { kind: "full" };
+export type MealResult = { kind: "ok"; body: Body } | { kind: "full" };
 
-export function consume(body: Body, item: Nutrition): ConsumeResult {
+export function addMeal(body: Body, item: Nutrition): MealResult {
 	const fedStats = (["food", "water"] as const).filter(
 		(stat) => item[stat] > 0,
 	);

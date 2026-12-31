@@ -115,13 +115,13 @@ test("git-like selection: remembered per world, --char does not change it", asyn
 		"Created Mận, ID 2.\n",
 	);
 	await city.game("char", "run");
-	expect((await city.game("char", "use", "2")).code).toBe(0);
-	await other.game("char", "use", "1");
+	expect((await city.game("char", "switch", "2")).code).toBe(0);
+	await other.game("char", "switch", "1");
 	expect(lines(await city.game("char", "list"))).toEqual([
 		"  1   Na    running",
 		"* 2   Mận   standing",
 	]);
-	await city.game("char", "consume", "banh-mi");
+	await city.game("char", "use", "banh-mi");
 	await city.game("char", "walk", "--char", "1");
 	const both = await city.game("body", "--char", "1,2");
 	expect(both.out).toMatch(
@@ -129,8 +129,8 @@ test("git-like selection: remembered per world, --char does not change it", asyn
 	);
 	expect((await other.game("time")).code).toBe(0);
 	for (const bad of [
-		["char", "use", "bong"],
-		["char", "use", "3"],
+		["char", "switch", "bong"],
+		["char", "switch", "3"],
 		["char", "run", "--char", "bong"],
 		["char", "run", "--char", "3"],
 	]) {
@@ -142,7 +142,7 @@ test("git-like selection: remembered per world, --char does not change it", asyn
 test("a selected character missing from a fresh world asks to choose again", async () => {
 	const city = await openCity();
 	await city.game("char", "create", "Mận");
-	await city.game("char", "use", "2");
+	await city.game("char", "switch", "2");
 	const fresh = await openCity({
 		...makeFolder(),
 		selection: city.folder.selection,
@@ -175,13 +175,13 @@ test("item list shows every item; an added item works after a restart", async ()
 	]);
 	expect(rows).toContainEqual(["chuoi", "Chuối", "15", "0", "5 min"]);
 	expect(rows).toHaveLength(8);
-	await city.game("char", "consume", "chuoi");
+	await city.game("char", "use", "chuoi");
 	expect((await city.game("body")).out).toContain("digesting 15");
 });
 
-test("eat and drink equal consume; an unknown item is an error", async () => {
+test("eat and drink equal use; an unknown item is an error", async () => {
 	const results = [];
-	for (const verb of ["consume", "eat", "drink"]) {
+	for (const verb of ["use", "eat", "drink"]) {
 		const city = await openCity();
 		const { out } = await city.game("char", verb, "pho");
 		results.push(out + (await city.game("body")).out);

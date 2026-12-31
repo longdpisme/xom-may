@@ -70,7 +70,7 @@ async function perform(action: Action, context: Context): Promise<Outcome> {
 			);
 		case "list-characters":
 			return ask({ kind: "characters" }, context);
-		case "use":
+		case "switch":
 			return select(action.id, context);
 		case "act":
 			return ask(
@@ -203,7 +203,7 @@ async function ask(
 }
 
 const GONE_TEXT =
-	'The selected character no longer exists. Select another with "game char use <id>".';
+	'The selected character no longer exists. Select another with "game char switch <id>".';
 
 type Success = Exclude<Response, { kind: "error" }>;
 type ToLines = (response: Success, context: Context) => readonly string[];

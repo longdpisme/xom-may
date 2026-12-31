@@ -1,5 +1,5 @@
 export * from "./body.ts";
-export { type ConsumeResult, consume } from "./digestion.ts";
+export { addMeal, type MealResult } from "./digestion.ts";
 export { type Gauge, gauges, type Trend } from "./gauges.ts";
 export {
 	addInjury,

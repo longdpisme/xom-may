@@ -23,10 +23,10 @@ export function serverErrorText(error: ServerError): string {
 			return `Character not found: ${error.id}. Run "game char list" to see all characters.`;
 		case "unknown-item":
 			return `Item not found: ${error.code}. Run "game item list" to see all items.`;
-		case "not-consumable":
-			return `This item is not food or drink: ${error.item}.`;
+		case "not-usable":
+			return `This item cannot be used: ${error.item}.`;
 		case "full":
-			return "Already full, cannot consume this item now.";
+			return "Already full, cannot use this item now.";
 		case "asleep":
 			return 'Character is asleep. Run "game char wake" first.';
 		case "already-awake":
