@@ -268,6 +268,18 @@ describe("what each one does", () => {
 		).toBe("stand");
 	});
 
+	test("hit: at most 10 injuries, a refused one costs nothing", () => {
+		const wounds = Array.from({ length: 10 });
+		const full = wounds.reduce<World>(
+			(world) => interact(world, others.hit).world,
+			pair,
+		);
+		expect(attempt(full, others.hit)).toEqual({
+			kind: "error",
+			error: { kind: "too-many-injuries", max: 10 },
+		});
+	});
+
 	test("too weak from blood loss to push or hit", () => {
 		const weak = set(pair, { blood: 65 });
 		expect(error(weak, others.push)).toBe("too-weak");

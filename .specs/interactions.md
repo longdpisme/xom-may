@@ -31,7 +31,7 @@ Là phần đầu của feature thành phố ở [foundation.md#in-scope](founda
 | --- | --- | --- | --- |
 | `use` | 1 m | 0 | Dùng một món cho mình hoặc cho người kia. Tính năng của món quyết định tác dụng, bản này là ăn uống |
 | `touch` | 1 m | 0 | Chỉ báo cho cả hai biết |
-| `push` | 1 m | 3 | Người kia lùi 1 m, thẳng ra xa. Đứng trùng chỗ thì lùi sang phải |
+| `push` | 1 m | 3 | Người kia lùi 1 m, thẳng ra xa. Đứng trùng chỗ thì lùi sang phải. Không ra khỏi mép 10000 m: chỉ lùi tới mép |
 | `hit` | 1,5 m | 5 | Người kia có một vết thương ở chỗ chọn, không chọn thì ở thân |
 | `revive` | 1 m | 2 | Cứu người đang xỉu, theo luật ở [body.md](body.md) |
 
@@ -39,6 +39,7 @@ Là phần đầu của feature thành phố ở [foundation.md#in-scope](founda
 - Người làm phải sống, thức, tỉnh, đủ hơi. Người kia phải còn sống. Báo lỗi thì không mất hơi.
 - Yếu vì mất máu thì không đẩy, không đánh được.
 - Vết đánh chảy bằng `strength` chia 25, làm tròn, ít nhất 1 điểm mỗi phút: người mới là 2, cơ 60 kg là 4.
+- Người kia đã có đủ 10 vết thương thì đánh báo lỗi, không mất hơi.
 - Bị đẩy, bị đánh lúc đang ngủ thì tỉnh dậy. Đang đi mà bị đẩy thì vẫn đi tiếp tới đích.
 - Không cho người đang ngủ hay đang xỉu ăn uống được.
 - Lệnh `revive` không kèm id còn lại để thử, không cần ai ở gần.
@@ -95,8 +96,8 @@ Mỗi tiêu chí dùng thế giới mới, có Na và khi cần thì có Mận, 
 - [x] Với từng tương tác: người làm ngủ, xỉu, chết, người kia đã chết, không có người đó, hay làm với chính mình, thì báo lỗi riêng. Riêng `use` với chính mình thì được.
 - [x] Khi Na dùng phở cho Mận, thì phở ngấm ở Mận, không ngấm ở Na. Mận đang ngủ hay xỉu thì báo lỗi.
 - [x] Khi chạm, thì cả hai có sự kiện, không chỉ số nào đổi.
-- [x] Khi đẩy, thì Mận lùi đúng 1 m, đang ngủ thì tỉnh.
-- [x] Khi đánh, thì có vết thương đúng chỗ, đang ngủ thì tỉnh. Cơ 60 kg thì vết chảy 4.
+- [x] Khi đẩy, thì Mận lùi đúng 1 m, đang ngủ thì tỉnh. Mận ở sát mép thì chỉ lùi tới mép.
+- [x] Khi đánh, thì có vết thương đúng chỗ, đang ngủ thì tỉnh. Cơ 60 kg thì vết chảy 4. Mận đã có 10 vết thì báo lỗi, không ai thay đổi.
 - [x] Khi máu dưới 70, thì không đẩy, không đánh được.
 - [x] Khi cứu, thì người đang xỉu được cứu. Không xỉu, hoặc đang được cứu rồi, thì báo lỗi.
 - [x] Khi gõ `game char where`, thì thấy vị trí, đích, tốc độ, mọi người cách bao xa, và tương tác nào tới được.
