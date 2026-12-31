@@ -4,6 +4,7 @@ import {
 	type Cause,
 	type Clock,
 	consumableOf,
+	containerOf,
 	type Gauge,
 	type Injury,
 	type Stat,
@@ -75,6 +76,17 @@ export function windowText(body: BodyView): string {
 	return `sleep window ${sleepWindowText(body.sleepStart)}`;
 }
 
+export function carryingText({
+	carried,
+	carryLimit,
+}: Pick<BodyView, "carried" | "carryLimit">): string {
+	return `carrying ${kgText(carried)} of at most ${kgText(carryLimit)}`;
+}
+
+export function kgText(weight: number): string {
+	return `${Number(weight.toFixed(2))}kg`;
+}
+
 export function bodyLines(body: BodyView): readonly string[] {
 	const width = Math.max(...body.gauges.map(({ name }) => name.length));
 	return [
@@ -83,6 +95,7 @@ export function bodyLines(body: BodyView): readonly string[] {
 		sizeText(body),
 		ratingsText(body),
 		windowText(body),
+		...(body.carried > 0 ? [carryingText(body)] : []),
 		...body.gauges.map((gauge) => gaugeLine(gauge, width)),
 		...body.injuries.map(injuryLine),
 	];
@@ -183,8 +196,10 @@ export function itemLines(items: readonly ItemView[]): readonly string[] {
 			item.kind,
 			`${item.weight}kg`,
 			`${item.volume}l`,
+			item.shape,
+			holdsText(item),
 			usage?.action ?? "-",
-			usage === undefined ? "-" : `${usage.minutes}min`,
+			usage === undefined ? "-" : `${usage.digestTime}min`,
 			effectsText(item.effects),
 		];
 	});
@@ -196,6 +211,8 @@ export function itemLines(items: readonly ItemView[]): readonly string[] {
 				"KIND",
 				"WEIGHT",
 				"VOLUME",
+				"SHAPE",
+				"HOLDS",
 				"ACTION",
 				"DIGESTS IN",
 				"EFFECTS",
@@ -204,6 +221,13 @@ export function itemLines(items: readonly ItemView[]): readonly string[] {
 		],
 		"  ",
 	);
+}
+
+function holdsText(item: ItemView): string {
+	const box = containerOf(item);
+	return box === undefined
+		? "-"
+		: `${box.width}x${box.height}, ${box.maxLoad}kg`;
 }
 
 export function statLines(stats: readonly Stat[]): readonly string[] {

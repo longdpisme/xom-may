@@ -23,6 +23,7 @@ async function open(): Promise<StartResult> {
 				items: data("items.csv"),
 				consumables: data("consumables.csv"),
 				item_effects: data("item_effects.csv"),
+				containers: data("containers.csv"),
 			},
 			stats: {
 				stats: data("stats.csv"),

@@ -193,7 +193,7 @@ erDiagram
   characters ||--o{ character_stats : ""
 ```
 
-- Giá trị chuyển từ `character_vitals` sang `character_stats`. `dry_units` chuyển về `characters`, vì nó là bộ đếm, không phải chỉ số.
+- Giá trị chuyển từ `character_vitals` sang `character_stats`. `dry` chuyển về `characters`, vì nó là bộ đếm, không phải chỉ số.
 - `items` có thêm id số do DB sinh, `consumables` trỏ bằng `item_id`. `meals.item` vẫn giữ `code`, xem [database.md#approach](database.md#approach).
 - Bước thứ sáu: thêm năm chỉ số mới, mọi nhân vật cũ nhận mức lúc đầu, xem [health.md#approach](health.md#approach).
 - Bước thứ năm: đổi mã `food` thành `satiety`, `water` thành `hydration`, giữ id số. Mỡ cũ nhân 0,4 ra kg. Cơ cũ nhân 0,5 rồi cộng 13 ra kg.

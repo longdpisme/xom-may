@@ -1,12 +1,16 @@
 import {
 	BODY_PARTS,
 	type BodyPart,
+	type Cell,
 	type CharacterCommand,
 	DEFAULT_HEIGHT,
 	type Interaction,
 	STAT_CODES,
 	type StatCode,
+	type ThingRef,
+	type Turn,
 } from "@city/core";
+import { parseCell, parseRef, parseTurn } from "./refs.ts";
 
 // chars: ids typed with --char.
 // Empty means the selected character, or everyone for events.
@@ -32,6 +36,8 @@ export type Action =
 			interaction: Interaction;
 	  }
 	| { kind: "position"; char: number | null }
+	| { kind: "things"; char: number | null }
+	| { kind: "create-item"; char: number | null; item: string }
 	| { kind: "list-injuries"; char: number | null }
 	| { kind: "list-items" }
 	| { kind: "list-stats" }
@@ -79,6 +85,9 @@ export type ParseError =
 	| { kind: "bad-stat"; text: string }
 	| { kind: "bad-part"; text: string }
 	| { kind: "bad-number"; text: string }
+	| { kind: "bad-item"; text: string }
+	| { kind: "bad-cell"; text: string }
+	| { kind: "bad-turn"; text: string }
 	| { kind: "bad-length"; text: string }
 	| { kind: "bad-duration"; text: string };
 
@@ -91,8 +100,10 @@ type Options = {
 	readonly compact: boolean;
 	readonly chars: readonly number[];
 	readonly height: number | null;
-	readonly item: string | null;
 	readonly part: BodyPart | null;
+	readonly into: ThingRef | null;
+	readonly at: Cell | null;
+	readonly turn: Turn | null;
 };
 type OptionName =
 	| "--watch"
@@ -100,8 +111,10 @@ type OptionName =
 	| "--compact"
 	| "--char"
 	| "--height"
-	| "--item"
-	| "--part";
+	| "--part"
+	| "--into"
+	| "--at"
+	| "--rot";
 type Split =
 	| { kind: "ok"; words: readonly string[]; options: Options }
 	| { kind: "error"; error: ParseError };
@@ -158,7 +171,20 @@ export function parseArgs(args: readonly string[]): ParseResult {
 		case "char":
 			return parseChar(verb, rest, options);
 		case "item":
-			return parseCatalog("item", "list-items", verb, rest);
+			return verb === "create"
+				? withWord(rest, "item", (item) =>
+						forOne(options, (char) => ({
+							kind: "create-item",
+							char,
+							item,
+						})),
+					)
+				: parseCatalog(
+						"item",
+						"list-items",
+						verb,
+						rest,
+					);
 		case "stat":
 			return parseCatalog("stat", "list-stats", verb, rest);
 		case "world":
@@ -176,8 +202,10 @@ function splitOptions(args: readonly string[]): Split {
 		compact: false,
 		chars: [],
 		height: null,
-		item: null,
 		part: null,
+		into: null,
+		at: null,
+		turn: null,
 	};
 	const parts = args.flatMap(splitValue);
 	for (let i = 0; i < parts.length; i++) {
@@ -234,38 +262,59 @@ function withValue(
 						},
 					};
 		}
-		case "--item":
-			return value === undefined || value.startsWith("--")
-				? fail({
-						kind: "missing-option-value",
-						option,
-						needs: "an item code",
-					})
-				: {
-						kind: "ok",
-						options: {
-							...options,
-							item: value,
-						},
-					};
 		case "--part":
-			return value !== undefined && isBodyPart(value)
-				? {
-						kind: "ok",
-						options: {
-							...options,
-							part: value,
-						},
-					}
-				: fail({ kind: "bad-part", text: value ?? "" });
+			return parsed(
+				options,
+				"part",
+				"bad-part",
+				(text) => (isBodyPart(text) ? text : null),
+				value,
+			);
+		case "--into":
+			return parsed(
+				options,
+				"into",
+				"bad-item",
+				parseRef,
+				value,
+			);
+		case "--at":
+			return parsed(
+				options,
+				"at",
+				"bad-cell",
+				parseCell,
+				value,
+			);
+		case "--rot":
+			return parsed(
+				options,
+				"turn",
+				"bad-turn",
+				parseTurn,
+				value,
+			);
 		default:
 			return fail({ kind: "unknown-option", option });
 	}
 }
 
+function parsed<K extends "part" | "into" | "at" | "turn">(
+	options: Options,
+	key: K,
+	problem: "bad-item" | "bad-part" | "bad-cell" | "bad-turn",
+	parse: (text: string) => Options[K],
+	text = "",
+): { kind: "ok"; options: Options } | { kind: "error"; error: ParseError } {
+	const value = parse(text);
+	return value === null
+		? fail({ kind: problem, text })
+		: { kind: "ok", options: { ...options, [key]: value } };
+}
+
 // "--char=1" is "--char 1".
 function splitValue(arg: string): readonly string[] {
-	const match = /^(--(?:char|height|item|part))=(.*)$/.exec(arg);
+	const match = /^(--(?:char|height|part|into|at|rot))=(.*)$/.exec(arg);
 	return match === null ? [arg] : [match[1] ?? "", match[2] ?? ""];
 }
 
@@ -311,6 +360,7 @@ function findMisusedOption(
 	const actsOnCharacter =
 		(group === "char" &&
 			!["create", "list", "switch"].includes(verb ?? "")) ||
+		(group === "item" && verb === "create") ||
 		group === "body" ||
 		group === "event";
 	if (options.watch && !isView) {
@@ -329,11 +379,15 @@ function findMisusedOption(
 		return "--height";
 	}
 	const interacts = group === "char" && verb === "interact";
-	if (options.item !== null && !interacts) {
-		return "--item";
-	}
-	if (options.part !== null && !interacts) {
-		return "--part";
+	const extras: readonly (readonly [OptionName, unknown])[] = [
+		["--part", options.part],
+		["--into", options.into],
+		["--at", options.at],
+		["--rot", options.turn],
+	];
+	const extra = extras.find(([, value]) => value !== null);
+	if (extra !== undefined && !interacts) {
+		return extra[0];
 	}
 	return options.chars.length > 0 && !actsOnCharacter ? "--char" : null;
 }
@@ -395,13 +449,10 @@ function parseChar(
 		case "use":
 		case "eat":
 		case "drink":
-			return withWord(rest, "item", (item) =>
-				interact(options, {
-					code: "use",
-					target: null,
-					item,
-					part: null,
-				}),
+			return withWord(rest, "item", (text) =>
+				withRef(text, (item) =>
+					interact(options, "use", null, item),
+				),
 			);
 		case "stand":
 		case "walk":
@@ -409,6 +460,13 @@ function parseChar(
 		case "train":
 			return exactly(rest, 0, () =>
 				act(options, { kind: "move", to: verb }),
+			);
+		case "items":
+			return exactly(rest, 0, () =>
+				forOne(options, (char) => ({
+					kind: "things",
+					char,
+				})),
 			);
 		case "position":
 			return parsePosition(rest, options);
@@ -444,7 +502,7 @@ function parseChar(
 	}
 }
 
-// A group whose only command is "list".
+// A group with nothing left but "list".
 function parseCatalog(
 	group: "item" | "stat",
 	list: "list-items" | "list-stats",
@@ -549,25 +607,49 @@ function parsePosition(rest: readonly string[], options: Options): ParseResult {
 			);
 }
 
+// A number is a person, a word is an item, in any order.
 function parseInteract(rest: readonly string[], options: Options): ParseResult {
 	const [code, ...words] = rest;
 	if (code === undefined) {
 		return fail({ kind: "missing", what: "interaction" });
 	}
-	const { item, part } = options;
-	return withWord(words, "id", (text) =>
-		withInteger(text, (target) =>
-			interact(options, { code, target, item, part }),
-		),
-	);
+	const people = words.filter((word) => INTEGER_PATTERN.test(word));
+	const names = words.filter((word) => !INTEGER_PATTERN.test(word));
+	const [person] = people;
+	const [name] = names;
+	const extra = people[1] ?? names[1];
+	if (extra !== undefined) {
+		return fail({ kind: "too-many-words", word: extra });
+	}
+	const target = person === undefined ? null : Number(person);
+	return name === undefined
+		? interact(options, code, target, null)
+		: withRef(name, (item) =>
+				interact(options, code, target, item),
+			);
 }
 
-function interact(options: Options, interaction: Interaction): ParseResult {
+function interact(
+	options: Options,
+	code: string,
+	target: number | null,
+	item: ThingRef | null,
+): ParseResult {
+	const { part, into, at, turn } = options;
+	const interaction = { code, target, item, part, into, at, turn };
 	return forOne(options, (char) => ({
 		kind: "interact",
 		char,
 		interaction,
 	}));
+}
+
+function withRef(
+	text: string,
+	next: (item: ThingRef) => ParseResult,
+): ParseResult {
+	const item = parseRef(text);
+	return item === null ? fail({ kind: "bad-item", text }) : next(item);
 }
 
 function act(options: Options, command: CharacterCommand): ParseResult {

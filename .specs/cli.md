@@ -135,20 +135,24 @@ scripts/             Script build.
 | `game char bandage <n>` | Băng vết số `<n>` |
 | `game char position` | Vị trí, mọi người cách bao xa, tương tác nào tới được |
 | `game char position <x> <y>` | Để thử: đặt nhân vật ở đó ngay, tính bằng mét |
-| `game char interact <code> <id>` | Làm một tương tác trong [interactions.csv](../data/interactions.csv) với người ở gần. `--item <item>` chọn món, `--part <part>` chọn chỗ trên người |
+| `game char interact <code> [<item>] [<id>]` | Làm một tương tác trong [interactions.csv](../data/interactions.csv), như `interact give hammer 2`. `--part <part>` chọn chỗ trên người |
+| `game char interact put <item> --into <item>` | Xếp vào túi. `--at <x,y>` chọn ô, đếm từ 0. `--rot <n>` xoay 0, 90, 180, 270 |
+| `game char items` | Đồ trên tay, lưới của từng túi, đồ dưới đất trong 10 m |
 | `game char revive` | Để thử: cứu mà không cần ai ở gần |
 | `game char injure <part> <bleed>` | Để thử: gây một vết, chảy 1 đến 20 điểm mỗi phút |
 | `game char reset` | Để thử: làm lại nhân vật |
 | `game body` | Cơ thể: giờ, tên, hoạt động, vóc dáng, chiều cao, cân nặng, chỉ số thẻ, mười hai thanh, vết thương |
 | `game body set <stat> <value>` | Để thử: đặt một chỉ số theo mã ở [stats.csv](../data/stats.csv) |
 | `game stat list` | Mọi chỉ số: mã, tên, khoảng, mức lúc đầu, tốc độ từng hoạt động, `pull`, các mốc |
-| `game item list` | Mọi món: mã, tên, loại, khối lượng, thể tích, cách dùng, số phút ngấm, các tác động |
+| `game item create <code>` | Để thử: tạo một cái vào tay, không cầm được thì dưới chân |
+| `game item list` | Mọi món: mã, tên, loại, khối lượng, thể tích, hình, đựng được bao nhiêu, cách dùng, số phút ngấm, các tác động |
 | `game event` | 20 sự kiện gần nhất |
 | `game world speed <n>` | Để thử: chạy nhanh gấp `<n>` lần |
 | `game world pause`, `resume` | Để thử: dừng, chạy tiếp |
 | `game world wait <n>s`, `<n>m`, `<n>h` | Để thử: chờ giây, phút, giờ |
 
-- `--char <id>` dùng được với mọi lệnh `char` và `body` tác động lên một nhân vật, như `game char run --char 2`. `game body` và `game event` nhận nhiều id: `--char 1,2`. `game event` không ghi id thì là mọi người.
+- `<item>` là mã món như `pho`, hoặc `pho:12` cho đúng một cái. Riêng `item create` chỉ nhận mã.
+- `--char <id>` dùng được với `item create`, mọi lệnh `char` và `body` tác động lên một nhân vật, như `game char run --char 2`. `game body` và `game event` nhận nhiều id: `--char 1,2`. `game event` không ghi id thì là mọi người.
 - Người đang chọn lưu ở `~/.game-cli.json`, đổi bằng biến môi trường `GAME_CONFIG`. Mỗi `PORT` một id nhân vật, không có gì của thế giới. Server không biết ai đang được chọn.
 
 - `--watch` dùng với `game time`, `game body`, `game event`: theo dõi liên tục.
@@ -193,14 +197,33 @@ Day 1, 06:06 | Na               | running | average | 165cm, 61.7kg, BMI 22.7, 1
 Day 1, 06:06 | Na               | running | average | 165cm, 61.7kg, BMI 22.7, 19.4% body fat | tốc độ 60, sức mạnh 50, sức bền 55 | độ no 80.29% (+1.50/min, digesting 39.60) | nước 79.88% (-0.50/min, digesting 9.90) | năng lượng 79.61% (-1.80/min) | thể lực 88.00% (-60.00/min) | máu 100.00% (0.00/min) | nhịp tim 96.44bpm (+107.10/min) | thân nhiệt 37.04°C (+0.24/min) | mỡ 11.96kg (-0.18/min) | cơ 28.00kg (0.00/min) | độ sạch 79.58% (-2.00/min) | rượu 0.00% (0.00/min) | độc 0.00% (0.00/min)
 ```
 
+Mẫu của `game char items`. Mỗi chữ cái là một cái trong túi:
+
+```text
+Na, standing, carrying 2.5kg of at most 50kg
+In hand:
+  backpack:1 Balo 2.5kg, 1.6kg inside of at most 20kg
+      0 1 2 3 4
+    0 A A A . .
+    1 . A B . .
+    2 . A B . .
+    3 . . B B .
+    4 . . . . .
+    5 . . . . .
+    A hammer:2 Búa 1.2kg
+    B umbrella:3 Ô 0.4kg
+```
+
 Mẫu của `game item list`, rút bớt dòng:
 
 ```text
-CODE                  NAME            KIND   WEIGHT  VOLUME  ACTION  DIGESTS IN  EFFECTS
-pho                   Phở bò          food   0.8kg   1l      eat     20min       +40% độ no, +10% nước
-spoiled_rice          Cơm thiu        food   0.4kg   0.5l    eat     10min       +15% độ no, +40% độc
-energy_drink          Nước tăng lực   drink  0.27kg  0.27l   drink   12min       +10% nước, +25% năng lượng, +0.1kg mỡ, +30bpm nhịp tim meanwhile
-whey_shake            Sữa whey        drink  0.35kg  0.4l    drink   12min       +10% độ no, +15% nước, +80% cơ gain
+CODE                  NAME            KIND   WEIGHT  VOLUME  SHAPE            HOLDS      ACTION  DIGESTS IN  EFFECTS
+pho                   Phở bò          food   0.8kg   1l      ##/##            -          eat     20min       +40% độ no, +10% nước
+spoiled_rice          Cơm thiu        food   0.4kg   0.5l    ##/##            -          eat     10min       +15% độ no, +40% độc
+energy_drink          Nước tăng lực   drink  0.27kg  0.27l   #/#              -          drink   12min       +10% nước, +25% năng lượng, +0.1kg mỡ, +30bpm nhịp tim meanwhile
+whey_shake            Sữa whey        drink  0.35kg  0.4l    #/#              -          drink   12min       +10% độ no, +15% nước, +80% cơ gain
+backpack              Balo            bag    0.9kg   25l     ##/##/##         5x6, 20kg  -       -
+hammer                Búa             tool   1.2kg   0.6l    ###/.#./.#.      -          -       -
 ```
 
 Mẫu của `game event`:

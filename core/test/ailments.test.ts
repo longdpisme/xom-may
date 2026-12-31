@@ -22,7 +22,11 @@ import { RATINGS, STATS } from "./stats.ts";
 
 const NOON = 12 * 60;
 const MINUTE = 1200;
-const at = (activity: Activity): Moment => ({ activity, minute: NOON });
+const at = (activity: Activity): Moment => ({
+	activity,
+	minute: NOON,
+	load: 0,
+});
 const fresh = newBody(STATS);
 
 function live(body: Body, activity: Activity, minutes: number): Body {
@@ -44,7 +48,7 @@ function having(values: Partial<Record<StatCode, number>>): Body {
 }
 
 function use(body: Body, minutes: number, ...effects: Effect[]): Body {
-	const item = { code: "test", effects, minutes };
+	const item = { code: "test", effects, digestTime: minutes };
 	const result = addMeal(body, item, STATS);
 	if (result.kind === "full") {
 		throw new Error("full");
@@ -63,7 +67,7 @@ const lifeOf = (body: Body) => nextLife({ kind: "alive" }, body, 0, STATS);
 
 const rating = (body: Body, height = 165) =>
 	Object.fromEntries(
-		ratingsOf(body, height, STATS, RATINGS).map((view) => [
+		ratingsOf(body, height, 0, STATS, RATINGS).map((view) => [
 			view.code,
 			view.points,
 		]),
@@ -236,7 +240,7 @@ test("full only when nothing it fills has room", () => {
 	const item = (...effects: Effect[]) => ({
 		code: "test",
 		effects,
-		minutes: 5,
+		digestTime: 5,
 	});
 	const kind = (...effects: Effect[]) =>
 		addMeal(full, item(...effects), STATS).kind;

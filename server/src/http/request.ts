@@ -1,10 +1,13 @@
 import {
 	BODY_PARTS,
 	type BodyPart,
+	type Cell,
 	type CharacterCommand,
 	type Interaction,
+	isTurn,
 	STAT_CODES,
 	type StatCode,
+	type ThingRef,
 } from "@city/core";
 import type { CharRef, Request } from "@city/protocol";
 
@@ -42,6 +45,12 @@ const PARSERS: Readonly<Record<Request["kind"], Parser>> = {
 			? { kind: "interact", char, interaction: parsed }
 			: null;
 	},
+	things: ({ char }) =>
+		isCharRef(char) ? { kind: "things", char } : null,
+	"create-item": ({ char, item }) =>
+		isCharRef(char) && isString(item)
+			? { kind: "create-item", char, item }
+			: null,
 	position: ({ char }) =>
 		isCharRef(char) ? { kind: "position", char } : null,
 	speed: ({ speed }) =>
@@ -100,12 +109,15 @@ function parseInteraction(data: unknown): Interaction | null {
 	if (!isFields(data)) {
 		return null;
 	}
-	const { code, target, item, part } = data;
+	const { code, target, item, part, into, at, turn } = data;
 	return isString(code) &&
 		(target === null || isNumber(target)) &&
-		(item === null || isString(item)) &&
-		(part === null || isBodyPart(part))
-		? { code, target, item, part }
+		(item === null || isThingRef(item)) &&
+		(part === null || isBodyPart(part)) &&
+		(into === null || isThingRef(into)) &&
+		(at === null || isCell(at)) &&
+		(turn === null || isTurn(turn))
+		? { code, target, item, part, into, at, turn }
 		: null;
 }
 
@@ -150,6 +162,22 @@ function isNumber(value: unknown): value is number {
 
 function isCharRef(value: unknown): value is CharRef {
 	return value === null || isNumber(value);
+}
+
+function isThingRef(value: unknown): value is ThingRef {
+	return (
+		isFields(value) &&
+		isString(value.code) &&
+		(value.id === null || isNumber(value.id))
+	);
+}
+
+function isCell(value: unknown): value is Cell {
+	return (
+		isFields(value) &&
+		Number.isSafeInteger(value.x) &&
+		Number.isSafeInteger(value.y)
+	);
 }
 
 function isBodyPart(value: unknown): value is BodyPart {

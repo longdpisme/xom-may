@@ -16,10 +16,10 @@ export function syncInteractions(
 	db.exec("DELETE FROM interactions");
 	const insert = db.prepare(`
 		INSERT INTO interactions (
-			code, position, name, range_m, stamina_cost,
-			effect, amount
+			code, position, name, range, stamina_cost,
+			effect, amount, destination
 		)
-		VALUES (?, ?, ?, ?, ?, ?, ?)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 	`);
 	for (const [position, rule] of rules.entries()) {
 		const { code, name, range, staminaCost, effect } = rule;
@@ -31,6 +31,7 @@ export function syncInteractions(
 			staminaCost,
 			effect.kind,
 			amountOf(effect),
+			effect.kind === "move_item" ? effect.destination : null,
 		);
 	}
 }
@@ -44,6 +45,7 @@ function amountOf(effect: InteractionEffect): number | null {
 		case "none":
 		case "use_item":
 		case "revive":
+		case "move_item":
 			return null;
 		default:
 			return unreachable(effect);
@@ -55,8 +57,9 @@ export function readInteractions(db: DatabaseSync): readonly InteractionRule[] {
 		interactions: textRows(
 			db,
 			`
-			SELECT code, name, range_m, stamina_cost, effect,
-				coalesce(amount, '') AS amount
+			SELECT code, name, range, stamina_cost, effect,
+				coalesce(amount, '') AS amount,
+				coalesce(destination, '') AS destination
 			FROM interactions ORDER BY position
 			`,
 		),

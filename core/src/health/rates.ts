@@ -18,6 +18,8 @@ export type Moment = {
 	readonly activity: Activity;
 	// Game minutes since the start of the world.
 	readonly minute: number;
+	// Percent of the most the body can carry, 0 to 100.
+	readonly load: number;
 };
 
 const WINDOW_FACTOR = 1.5;
@@ -48,6 +50,9 @@ const BEATS_PER_DEGREE = 10;
 const BEATS_WHEN_DRUNK = 10;
 const WARM = 1;
 const MAX_BOOST = 100;
+// For each percent of the most the body can carry.
+const PERCENT_PER_LOAD = 1;
+const BEATS_PER_LOAD = 0.5;
 
 // Parts per 1/20 second. Of digestion only what speeds things up or
 // moves a target, not what it adds.
@@ -73,9 +78,9 @@ function plainRates(
 	moment: Moment,
 	stats: Stats,
 ): Readonly<Record<StatCode, number>> {
-	const { activity, minute } = moment;
+	const { minute, activity, load } = moment;
 	const base = (code: StatCode) => stats[code].rates[activity];
-	const percent = percents(body, activity, stats);
+	const percent = percents(body, moment, stats);
 	const window = isInWindow(body.rhythm, minute) ? WINDOW_FACTOR : 1;
 	const energy = base("energy") > 0 ? percent.rest : percent.fatigue;
 	const stamina =
@@ -88,7 +93,7 @@ function plainRates(
 		body,
 		stats,
 		"heart_rate",
-		extraBeats(body, stats),
+		extraBeats(body, stats) + load * BEATS_PER_LOAD,
 	);
 	const degrees = pullTo(body, stats, "temperature", isSick ? FEVER : 0);
 	return {
@@ -119,7 +124,7 @@ type Percents = {
 
 // Everything that speeds a rate up or slows it down is summed here and
 // clamped once, so effects cannot pile up into a spiral.
-function percents(body: Body, activity: Activity, stats: Stats): Percents {
+function percents(body: Body, moment: Moment, stats: Stats): Percents {
 	const above = (code: "fat" | "muscle") =>
 		toWholePoints(body[code]) - stats[code].start;
 	const muscle = above("muscle") * PERCENT_PER_MUSCLE;
@@ -127,15 +132,20 @@ function percents(body: Body, activity: Activity, stats: Stats): Percents {
 	const dizzy = isDizzy(body, stats) ? 50 : 0;
 	const tired = isTired(body, stats) ? 50 : 0;
 	const drunk = has(body, stats, "drunk") ? 50 : 0;
-	const strain = strainOf(body, activity, stats) * PERCENT_PER_BEAT;
+	const strain = strainOf(body, moment, stats) * PERCENT_PER_BEAT;
+	const burden = moment.load * PERCENT_PER_LOAD;
 	return {
-		exertion: clampPercent(100 - muscle + fat + dizzy + strain),
-		recovery: clampPercent(100 + muscle - fat - dizzy - tired),
+		exertion: clampPercent(
+			100 - muscle + fat + dizzy + strain + burden,
+		),
+		recovery: clampPercent(
+			100 + muscle - fat - dizzy - tired - burden,
+		),
 		// Not slowed by being tired: sleep must always help.
 		rest: clampPercent(100 + muscle - fat - dizzy),
 		hunger: clampPercent(100 + muscle),
 		thirst: clampPercent(100 + fat + drunk),
-		fatigue: clampPercent(100 + fat),
+		fatigue: clampPercent(100 + fat + burden),
 	};
 }
 
@@ -164,13 +174,18 @@ function extraBeats(body: Body, stats: Stats): number {
 	);
 }
 
-// Beats a minute above what the activity alone settles at.
-function strainOf(body: Body, activity: Activity, stats: Stats): number {
+// Beats a minute above what the activity and the load settle at.
+function strainOf(
+	body: Body,
+	{ activity, load }: Moment,
+	stats: Stats,
+): number {
 	const { start, pull, rates: base } = stats.heart_rate;
 	if (pull === 0) {
 		return 0;
 	}
-	const needed = start + (base[activity] * 100) / pull;
+	const needed =
+		start + (base[activity] * 100) / pull + load * BEATS_PER_LOAD;
 	return Math.max(0, body.heart_rate / PARTS_PER_POINT - needed);
 }
 

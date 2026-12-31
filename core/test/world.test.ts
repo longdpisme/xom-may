@@ -57,7 +57,7 @@ test("clock: two real seconds are one game minute, 24 minutes reach night", () =
 		minute: 0,
 		period: "day",
 	});
-	const short = { clock: { day_minutes: 24, night_start: "19:00" } };
+	const short = { clock: { day_length: 24, night_start: "19:00" } };
 	expect(at(13 * MINUTE, short)).toEqual({
 		day: 1,
 		hour: 19,
@@ -419,7 +419,7 @@ test("a broken save is refused", () => {
 });
 
 test.each([
-	[{ clock: { day_minutes: 0 } }, "clock.day_minutes"],
+	[{ clock: { day_length: 0 } }, "clock.day_length"],
 	[{ clock: { start_time: "25:00" } }, "clock.start_time"],
 	[{ clock: { day_start: "19:00" } }, "clock.day_start"],
 	[{ tick_rate: 3 }, "tick_rate"],
@@ -434,10 +434,23 @@ test.each([
 	});
 });
 
-const A = { code: "a", name: "A", kind: "food", weight: "1", volume: "1" };
-const EAT_A = { item_code: "a", action: "eat", digest_min: "1" };
+const A = {
+	code: "a",
+	name: "A",
+	kind: "food",
+	weight: "1",
+	volume: "1",
+	shape: "#",
+};
+const EAT_A = { item_code: "a", action: "eat", digest_time: "1" };
 const FILL_A = { item_code: "a", stat: "satiety", mode: "add", amount: "1" };
-const GOOD_ITEMS = { items: [A], consumables: [EAT_A], item_effects: [FILL_A] };
+const BOX_A = { item_code: "a", width: "3", height: "2", max_load: "5" };
+const GOOD_ITEMS = {
+	containers: [],
+	items: [A],
+	consumables: [EAT_A],
+	item_effects: [FILL_A],
+};
 
 test("items take their abilities and effects by code", () => {
 	const items = [A, { ...A, code: "b" }];
@@ -447,13 +460,20 @@ test("items take their abilities and effects by code", () => {
 		{ ...FILL_A, item_code: "b", stat: "toxin", amount: "-0.5" },
 		{ ...FILL_A, item_code: "b", stat: "muscle", mode: "boost" },
 	];
-	const [a, b] = parsedItems({ items, consumables, item_effects });
-	expect(a).toEqual(food("a", "A", { satiety: 1 }, 1));
+	const [a, b] = parsedItems({
+		items,
+		consumables,
+		item_effects,
+		containers: [BOX_A],
+	});
+	const plain = food("a", "A", { satiety: 1 }, 1);
+	const box = { kind: "container", width: 3, height: 2, maxLoad: 5 };
+	expect(a).toEqual({ ...plain, abilities: [...plain.abilities, box] });
 	expect(b?.abilities).toEqual([
 		{
 			kind: "consumable",
 			action: "eat",
-			minutes: 1,
+			digestTime: 1,
 			effects: [
 				{ stat: "toxin", mode: "add", amount: -0.5 },
 				{ stat: "muscle", mode: "boost", amount: 1 },
@@ -475,8 +495,8 @@ test.each([
 	["items", [{ ...A, code: "A!" }], [0, "code"], "code"],
 	["items", [A, A], [1, "code"], "duplicate-code"],
 	["items", [{ ...A, name: " " }], [0, "name"], "text"],
-	["items", [{ ...A, kind: "" }], [0, "kind"], "one-of"],
-	["items", [{ ...A, kind: "gun" }], [0, "kind"], "one-of"],
+	["items", [{ ...A, kind: "" }], [0, "kind"], "code"],
+	["items", [{ ...A, kind: "Đồ" }], [0, "kind"], "code"],
 	["items", [{ ...A, weight: "0" }], [0, "weight"], "decimal"],
 	["items", [{ ...A, volume: "" }], [0, "volume"], "decimal"],
 	[
@@ -485,7 +505,30 @@ test.each([
 		[0, "durability_max"],
 		"integer",
 	],
-	["items", [A, { ...A, code: "b" }], [1, "code"], "no-ability"],
+	...["", "...", "##/#", "#x", "#/", "#".repeat(11)].map(
+		(bad) =>
+			[
+				"items",
+				[{ ...A, shape: bad }],
+				[0, "shape"],
+				"shape",
+			] as const,
+	),
+	["containers", [{ ...BOX_A, width: "0" }], [0, "width"], "integer"],
+	["containers", [{ ...BOX_A, height: "11" }], [0, "height"], "integer"],
+	[
+		"containers",
+		[{ ...BOX_A, max_load: "" }],
+		[0, "max_load"],
+		"decimal",
+	],
+	["containers", [BOX_A, BOX_A], [1, "item_code"], "duplicate-code"],
+	[
+		"containers",
+		[{ ...BOX_A, item_code: "b" }],
+		[0, "item_code"],
+		"unknown-item",
+	],
 	[
 		"consumables",
 		[{ ...EAT_A, action: "wear" }],
@@ -503,8 +546,8 @@ test.each([
 		(bad) =>
 			[
 				"consumables",
-				[{ ...EAT_A, digest_min: bad }],
-				[0, "digest_min"],
+				[{ ...EAT_A, digest_time: bad }],
+				[0, "digest_time"],
 				"integer",
 			] as const,
 	),
@@ -538,6 +581,14 @@ test.each([
 		kind: "error",
 		error: { table, cell, rule: { kind } },
 	});
+});
+
+test("an item can do nothing but be carried", () => {
+	const [, b] = parsedItems({
+		...GOOD_ITEMS,
+		items: [A, { ...A, code: "b", kind: "stone" }],
+	});
+	expect(b).toMatchObject({ kind: "stone", abilities: [] });
 });
 
 test("a consumable with no effect at all is refused", () => {

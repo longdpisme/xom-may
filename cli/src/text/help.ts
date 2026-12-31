@@ -45,8 +45,28 @@ const ENTRIES: readonly Entry[] = [
 	],
 	[
 		"char",
-		"game char interact <code> <id> [--item <item>] [--part <part>]",
+		"game char interact <code> [<item>] [<id>] [--part <part>]",
 		"Do one of data/interactions.csv to someone close by",
+	],
+	[
+		"char",
+		"game char interact take | pick_up | drop <item>",
+		"Take out or up, put down. With <id>: from someone close by",
+	],
+	[
+		"char",
+		"game char interact put <item> --into <item> [--at <x,y>] [--rot <n>]",
+		"Pack it into a bag. Without --at: where it first fits",
+	],
+	[
+		"char",
+		"game char interact give <item> <id>",
+		"Give it to someone close by",
+	],
+	[
+		"char",
+		"game char items",
+		"Show what is in hand, in the bags and on the ground",
 	],
 	["char", "game char revive", "Dev: revive with nobody near"],
 	[
@@ -69,7 +89,12 @@ const ENTRIES: readonly Entry[] = [
 	[
 		"item",
 		"game item list",
-		"List all items: size, effects, time to digest",
+		"List all items: size, shape, effects, time to digest",
+	],
+	[
+		"item",
+		"game item create <code>",
+		"Dev: make one, in hand or else on the ground",
 	],
 	["event", "game event", "Show the 20 latest events"],
 	[
@@ -89,9 +114,12 @@ const OPTIONS: readonly string[] = [
 	"--watch      time, body, event: keep watching. Press Ctrl+C to quit",
 	"--log        with --watch, time or body: print a new line each second",
 	"--compact    with --watch, body: bars and numbers only, no charts",
-	"--char <id>  char, body, event: use this character for this command",
+	"--char <id>  char, body, event, item create: use this character for this command",
 	"             body and event accept several: 1,2",
 	`--height <cm>  char create: ${MIN_HEIGHT} to ${MAX_HEIGHT}, ${DEFAULT_HEIGHT} by default`,
+	"--at <x,y>   interact put: column and row of the top left corner, from 0",
+	"--rot <n>    interact put: turn it clockwise by 0, 90, 180 or 270",
+	"<item>       a code like pho, or pho:12 for one certain thing",
 ];
 
 export function helpLines(group: Group | null): readonly string[] {

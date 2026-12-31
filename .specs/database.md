@@ -27,23 +27,24 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 
 - Không file nào có id số. Dòng nào cũng gọi bằng `code`, đã đặt thì không đổi. Id số do DB tự sinh, chỉ dùng trong DB. Lý do ở [stats.md#decisions](stats.md#decisions).
 - Bản gốc là file CSV trong [data/](../data/), để sửa bằng bảng tính được, và mọi thay đổi xem lại được trong PR. Sửa món ở đây, không sửa trong DB:
-  - [items.csv](../data/items.csv): phần chung, mỗi món một dòng. Cột `code`, `name`, `kind`, `weight`, `volume`, `durability_max`.
-  - [consumables.csv](../data/consumables.csv): tính năng ăn uống được. Cột `item_code`, `action`, `digest_min`.
+  - [items.csv](../data/items.csv): phần chung, mỗi món một dòng. Cột `code`, `name`, `kind`, `weight`, `volume`, `durability_max`, `shape`. Hình ở [items.md#in-scope](items.md#in-scope).
+  - [consumables.csv](../data/consumables.csv): tính năng ăn uống được. Cột `item_code`, `action`, `digest_time`.
   - [item_effects.csv](../data/item_effects.csv): món tác động lên chỉ số nào. Cột `item_code`, `stat`, `mode`, `amount`. Ý nghĩa ở [health.md#in-scope](health.md#in-scope).
+  - [containers.csv](../data/containers.csv): tính năng đựng được. Cột `item_code`, `width`, `height`, `max_load`. Ý nghĩa ở [items.md#in-scope](items.md#in-scope).
   - Số đo của món, đơn vị ghi ở đây, không nằm trong tên cột:
     - `weight`: kg, từ 0,01 đến 10000, tối đa 2 số lẻ. Tính cả vỏ chai, ly.
-    - `volume`: lít, là chỗ món chiếm trong túi, từ 0,01 đến 10000, tối đa 2 số lẻ.
-    - `durability_max`: số lần dùng của một cái mới, số nguyên 1 đến 10000. Để trống là không hao mòn, như đồ ăn. Độ bền còn lại của từng cái nằm ở `item_instances` sau này.
+    - `volume`: lít, chỉ để xem, từ 0,01 đến 10000, tối đa 2 số lẻ.
+    - `durability_max`: số lần dùng của một cái mới, số nguyên 1 đến 10000. Để trống là không hao mòn, như đồ ăn. Độ bền còn lại của từng cái là việc sau này.
   - `item_code` trỏ tới `code` trong `items.csv`. `action` là `eat` hoặc `drink`, để giao diện chọn động tác.
-- Ba file này thay `items.toml`.
-- Các luật kiểm món đang có giữ nguyên. Thêm: `kind` phải là một loại game biết, bản này có `food` và `drink`, để trống hay khác là lỗi; `code` và `item_code` không được trùng trong `items.csv` và `consumables.csv`; tính năng phải trỏ tới món có trong `items.csv`, và món nào cũng phải có ít nhất một tính năng.
-- Thiếu một trong ba file, file rỗng, hoặc danh sách không có món nào thì báo lỗi, không coi là xóa hết món.
-- Món có phần chung là mã, tên, loại chính, cộng các tính năng. Bản này có loại `food`, `drink` và tính năng ăn uống được.
-- Mỗi lần chạy `npm run dev`, DB được làm cho giống file: món mới thì thêm, món đổi thì sửa, món bị xóa khỏi file thì xóa. Sửa tay trong DB sẽ bị ghi đè.
+- Các file này thay `items.toml`.
+- Các luật kiểm món đang có giữ nguyên. Thêm: `kind` là một mã, để trống hay viết sai kiểu mã là lỗi; `code` và `item_code` không được trùng trong `items.csv` và `consumables.csv`; tính năng phải trỏ tới món có trong `items.csv`. Món không có tính năng nào thì chỉ mang theo được.
+- Thiếu một file, file rỗng, hoặc danh sách không có món nào thì báo lỗi, không coi là xóa hết món.
+- Món có phần chung là mã, tên, loại chính, cộng các tính năng. Có hai tính năng: ăn uống được, đựng được.
+- Mỗi lần chạy `npm run dev`, DB được làm cho giống file: món mới thì thêm, món đổi thì sửa, món bị xóa khỏi file thì xóa, trừ khi thế giới còn cái đó: khi ấy báo lỗi, xem [items.md#in-scope](items.md#in-scope). Sửa tay trong DB sẽ bị ghi đè.
 - Nạp món cũng trọn vẹn: tắt ngang giữa chừng thì DB còn nguyên danh sách cũ, không nửa cũ nửa mới.
 - Sau khi nạp, server chỉ dùng danh sách trong DB.
 - Món đang ngấm giữ các tác động lúc ăn. Sửa hay xóa món không đổi phần đang ngấm.
-- File sai thì báo tên file, số dòng, tên cột và lý do, không mở thế giới, DB không đổi. Ví dụ: `data/consumables.csv line 3, digest_min: must be an integer from 1 to 120`.
+- File sai thì báo tên file, số dòng, tên cột và lý do, không mở thế giới, DB không đổi. Ví dụ: `data/consumables.csv line 3, digest_time: must be an integer from 1 to 120`.
 
 **Lưu**
 
@@ -68,7 +69,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 - Sự kiện vào DB: PR sau. [server.md](server.md) giữ nguyên phần file nhật ký.
 - Đọc `city.save.json` của bản cũ. Bản này mở thế giới mới và không đụng file cũ, vì mới là bản thử.
 - Trang quản trị, sửa món lúc đang chạy.
-- Túi đồ, loại món khác như đồ đạc, tính năng khác như ném được: feature thành phố và sau đó. Bảng ở đây chừa sẵn chỗ, chưa tạo bảng nào cho chúng.
+- Tính năng khác của món như ném được, mặc được.
 - Nhiều thế giới cùng lúc: chưa thuộc feature nào, mới là ý sau này trong [foundation.md](foundation.md).
 - Nhiều người chơi, Postgres, sao lưu tự động.
 
@@ -80,7 +81,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 - [x] Khi thêm món "Cam", đổi điểm của phở và xóa xôi trong file cấu hình rồi chạy lại, thì `game item list` và DB đều đúng như file.
 - [x] Khi Na đang ngấm phở mà đổi điểm hoặc xóa phở trong file cấu hình rồi chạy lại, thì phần đang ngấm không đổi.
 - [x] Khi sửa tay một món trong DB rồi chạy lại, thì món đó trở về như file cấu hình.
-- [x] Khi file cấu hình món sai, như điểm là chữ, trùng mã trong `items.csv` hay `consumables.csv`, `kind` để trống hay lạ, tính năng trỏ tới món không có, hoặc món không có tính năng nào, thì `npm run dev` báo tên file, số dòng, tên cột và lý do, không mở thế giới, DB không đổi.
+- [x] Khi file cấu hình món sai, như điểm là chữ, trùng mã trong `items.csv` hay `consumables.csv`, `kind` để trống hay sai kiểu mã, hoặc tính năng trỏ tới món không có, thì `npm run dev` báo tên file, số dòng, tên cột và lý do, không mở thế giới, DB không đổi.
 - [x] Khi file món có BOM, xuống dòng kiểu Windows, đổi thứ tự cột, có dòng trống, hoặc tên món có dấu phẩy, thì vẫn đọc đúng.
 - [x] Khi thiếu `items.csv`, `consumables.csv` hoặc `item_effects.csv`, file rỗng, hoặc chỉ có dòng tiêu đề, thì báo lỗi, không mở thế giới, và món trong DB còn nguyên.
 - [x] Khi file món phân cách bằng dấu chấm phẩy, thiếu cột, thừa cột, trùng cột, hoặc không phải UTF-8, thì báo lỗi nói rõ lý do và không mở thế giới.
@@ -110,6 +111,7 @@ server/src/storage/database.ts      Khóa, mở, nâng cấp, giao dịch, đón
 server/src/storage/migrations.ts    Các bước tạo và nâng cấp bảng, theo thứ tự.
 server/src/storage/item-table.ts    Nạp và đọc món trong DB.
 server/src/storage/world-table.ts   Ghi và đọc thế giới trong DB.
+server/src/storage/thing-table.ts   Ghi và đọc từng cái trong DB.
 server/src/storage/csv.ts           Đọc một file CSV, kiểm dòng tiêu đề.
 server/src/storage/stat-table.ts    Nạp và đọc chỉ số trong DB.
 server/src/storage/rating-table.ts  Nạp và đọc chỉ số thẻ trong DB.
@@ -130,17 +132,18 @@ erDiagram
   items {
     int id PK "DB tự sinh"
     text code UK
-    text kind "loại chính: food, drink"
+    text kind "loại chính, như food"
     text name
     int position "thứ tự trong items.csv"
     real weight "kg"
     real volume "lít"
     int durability_max "trống: không hao mòn"
+    text shape
   }
   consumables {
     int item_id PK, FK
     text action "eat, drink"
-    int digest_min
+    int digest_time
   }
   world {
     int id PK "luôn là 1"
@@ -164,6 +167,7 @@ erDiagram
   characters ||--o{ meals : "đang ngấm"
 ```
 
+- Bảng `containers`, `things`: [items.md#approach](items.md#approach).
 - Bảng `interactions`, và vị trí của nhân vật: [interactions.md#approach](interactions.md#approach).
 - Tác động của món, của món đang ngấm, và chỉ số thẻ: bảng `item_effects`, `meal_effects`, `ratings` ở [health.md#approach](health.md#approach).
 - Chỉ số, trạng thái sống, giờ ngủ và vết thương của nhân vật: các cột và bảng ở [body.md#approach](body.md#approach) và [stats.md#approach](stats.md#approach).
@@ -176,8 +180,8 @@ erDiagram
 Game hướng tới đồ vật đa dạng. Một món thường làm được nhiều việc: chai bia vừa uống được vừa ném được. Nên chia ba lớp:
 
 - `items`: phần món nào cũng có. `kind` là loại chính, để xếp nhóm và hiển thị, không quyết định món làm được gì.
-- Tính năng: mỗi tính năng một bảng, khóa là id của món. Món có dòng ở bảng nào thì có tính năng đó, mỗi tính năng nhiều nhất một lần. Bản này chỉ có `consumables`.
-- Trạng thái của từng cái cụ thể, như súng còn mấy viên: sau này, xem dưới.
+- Tính năng: mỗi tính năng một bảng, khóa là id của món. Món có dòng ở bảng nào thì có tính năng đó, mỗi tính năng nhiều nhất một lần. Có `consumables` và `containers`.
+- Từng cái cụ thể: bảng `things`. Trạng thái riêng như còn mấy viên đạn: sau này, mỗi loại một bảng trỏ tới `things`.
 
 Trong `core`, mỗi tính năng là một nhánh của union:
 
@@ -187,50 +191,33 @@ type Effect = {
 	mode: "add" | "shift" | "boost";
 	amount: number;
 };
-type Ability = {
-	kind: "consumable";
-	action: "eat" | "drink";
-	effects: readonly Effect[];
-	minutes: number;
-};
+type Ability =
+	| {
+			kind: "consumable";
+			action: "eat" | "drink";
+			effects: readonly Effect[];
+			digestTime: number;
+	  }
+	| { kind: "container"; width: number; height: number; maxLoad: number };
 // later: | { kind: "throwable"; damage: number } | { kind: "wearable"; slot: Slot } | ...
 
 type Item = {
 	readonly code: string;
 	readonly name: string;
-	readonly kind: "food" | "drink"; // later: | "weapon" | "furniture" | ...
+	readonly kind: string;
 	readonly weight: number;
 	readonly volume: number;
 	readonly durabilityMax: number | null;
+	readonly shape: string;
 	readonly abilities: readonly Ability[];
 };
 ```
 
 - Thêm một tính năng: một bước nâng cấp tạo bảng, một nhánh trong `Ability`. Type check chỉ ra mọi `switch` chưa xử lý. Không sửa bảng `items` và các bảng cũ.
-- Lệnh `use` tìm tính năng dùng được của món, bản này là `consumable`. Món không có thì báo lỗi `not-usable`. Bản này chưa có món nào như vậy.
+- Lệnh `use` tìm tính năng dùng được của món, bản này là `consumable`. Món không có thì báo lỗi `not-usable`.
 - Bộ máy sức khỏe vẫn chỉ nhận mã, các tác động, số phút. Nó không biết có loại hay tính năng.
 
-Hướng cho túi đồ sau này. Không làm ở bản này, chi tiết chốt lúc làm:
-
-```mermaid
-erDiagram
-  items ||--o| consumables : "ăn uống được"
-  items ||--o| throwables : "ném được"
-  items ||--o| firearms : "bắn được"
-  characters ||--|| containers : "túi"
-  containers ||--o{ item_stacks : "chứa"
-  containers ||--o{ item_instances : "chứa"
-  items ||--o{ item_stacks : "món nào"
-  items ||--o{ item_instances : "món nào"
-  item_instances ||--o| firearm_states : "còn mấy viên"
-```
-
-- `containers`: thứ gì đựng được đồ, như túi, cốp xe, tủ nhà. Chuyển đồ là đổi `container_id`.
-- `item_stacks`: món cái nào cũng như cái nào, gộp theo số lượng, như đồ ăn.
-- `item_instances`: món mỗi cái một khác, mỗi cái một dòng có mã riêng, như súng, xe, chìa khóa. Trạng thái riêng nằm ở bảng theo tính năng, như `firearm_states`.
-- Túi chỉ trỏ tới `items`, nên không phải sửa khi thêm loại hay tính năng. Đã thử các bảng này trên SQLite thật: bia có hai tính năng cùng lúc, hai khẩu súng cùng loại có số đạn khác nhau, và DB chặn việc xóa món đang có người giữ. Khi đó bỏ món khỏi CSV thì không mở thế giới và báo tên món, để đồ của người chơi không tự mất. Bản này chưa có túi nên chưa gặp, spec của túi đồ sẽ chốt lại.
-
-- Hình của món không nằm trong `core`, server hay DB. Mỗi giao diện tự giữ hình và tra theo `code`, chưa có hình thì hiện hình mặc định. Nhờ vậy mỗi giao diện vẽ một kiểu được.
+- Ảnh của món không nằm trong `core`, server hay DB. Mỗi giao diện tự giữ hình và tra theo `code`, chưa có hình thì hiện hình mặc định. Nhờ vậy mỗi giao diện vẽ một kiểu được.
 
 **Đọc CSV**
 
@@ -269,7 +256,7 @@ flowchart TD
 
 **Lưu**
 
-- Một giao dịch: ghi `world.time`, xóa hết `meal_effects`, `meals`, `injuries`, `character_stats`, thêm hoặc sửa từng dòng `characters` theo `id`, xóa nhân vật không còn, rồi ghi lại các bảng kia. Xóa các bảng đó trước, vì chúng trỏ tới nhân vật. Không xóa rồi tạo lại nhân vật, để sau này túi đồ trỏ tới nhân vật mà không bị mất theo. Thử cách xóa hết rồi ghi lại, nặng hơn cách này, trên máy này với 20 nhân vật, mỗi người 20 món đang ngấm: thường dưới 1 ms, chậm nhất 5 ms.
+- Một giao dịch: ghi `world.time`, xóa hết `things`, `meal_effects`, `meals`, `injuries`, `character_stats`, thêm hoặc sửa từng dòng `characters` theo `id`, xóa nhân vật không còn, rồi ghi lại các bảng kia. Xóa các bảng đó trước, vì chúng trỏ tới nhân vật. Không xóa rồi tạo lại nhân vật, để sau này túi đồ trỏ tới nhân vật mà không bị mất theo. Thử cách xóa hết rồi ghi lại, nặng hơn cách này, trên máy này với 20 nhân vật, mỗi người 20 món đang ngấm: thường dưới 1 ms, chậm nhất 5 ms.
 - Chế độ `WAL`, để công cụ khác đọc lâu cũng không chặn việc lưu. `synchronous = FULL`, để mất điện không mất lần đã lưu.
 - Công cụ khác đang giữ quyền ghi thì chờ tối đa 200 ms, rồi in cảnh báo và để lần sau. Lâu hơn thì nhịp game bị khựng.
 - Tắt bằng Ctrl+C thì lưu, đóng DB, gộp hết vào `city.db`. Sao lưu lúc này là chép một file. Đang chạy, hoặc vừa bị tắt ngang, thì đừng chép riêng `city.db`, vì dữ liệu mới có thể còn ở file phụ. Mở lại rồi tắt bằng Ctrl+C, sau đó mới chép. Ghi điều này vào [README.md](../README.md).

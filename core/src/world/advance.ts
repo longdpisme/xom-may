@@ -1,5 +1,7 @@
-import { tick } from "../characters/index.ts";
+import { type Character, loadOf, tick } from "../characters/index.ts";
 import { UNITS_PER_SECOND } from "../health/index.ts";
+import type { Item } from "../items/index.ts";
+import { dropAll, heldBy, type Things, totalWeight } from "../things/index.ts";
 import { minuteAt } from "../time/index.ts";
 import type { Rules } from "./commands.ts";
 import type { Settings } from "./settings.ts";
@@ -16,28 +18,43 @@ export function unitsPerTick(settings: Pick<Settings, "tickRate">): number {
 
 export function advance(
 	world: World,
-	{ stats, settings }: Pick<Rules, "stats" | "settings">,
+	{ items, stats, ratings, settings }: Omit<Rules, "interactions">,
 	ticks: number,
 ): AdvanceResult {
 	const units = unitsPerTick(settings);
 	const events: WorldEvent[] = [];
-	let { time, characters } = world;
+	let { time, characters, things } = world;
+	let carried = weightsOf(characters, things, items);
 	for (let i = 0; i < ticks; i++) {
 		time += units;
 		const now = time;
 		const minute = minuteAt(time, settings.clock);
+		let fallen = things;
 		characters = characters.map((character) => {
-			const result = tick(
-				character,
-				units,
-				now,
-				minute,
+			const { id, position } = character;
+			const grams = carried.get(id) ?? 0;
+			const load = loadOf(character, grams, {
 				stats,
+				ratings,
+			});
+			const result = tick(character, {
+				units,
+				time: now,
+				minute,
+				load,
+				stats,
+			});
+			const isBack = result.events.some(
+				({ kind }) => kind === "respawned",
 			);
+			// The body leaves, its things stay where it lay.
+			if (isBack) {
+				fallen = dropAll(fallen, id, position);
+			}
 			if (result.events.length > 0) {
 				events.push(
 					...toEvents(
-						time,
+						now,
 						character,
 						result.events,
 					),
@@ -45,6 +62,24 @@ export function advance(
 			}
 			return result.character;
 		});
+		if (fallen !== things) {
+			things = fallen;
+			carried = weightsOf(characters, things, items);
+		}
 	}
-	return { world: { time, characters }, events };
+	return { world: { time, characters, things }, events };
+}
+
+// Grams, by character id. Only changes when things move.
+function weightsOf(
+	characters: readonly Character[],
+	things: Things,
+	items: readonly Item[],
+): ReadonlyMap<number, number> {
+	return new Map(
+		characters.map(({ id }) => [
+			id,
+			totalWeight(things, items, heldBy(things, id)),
+		]),
+	);
 }

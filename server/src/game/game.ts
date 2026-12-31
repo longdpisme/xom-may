@@ -4,19 +4,24 @@ import {
 	bmiOf,
 	type Character,
 	type Command,
+	carriedWeight,
+	carryLimit,
 	clock,
 	conditions,
 	consumableOf,
 	currentGauges,
+	currentLoad,
 	DEFAULT_HEIGHT,
 	faintOf,
 	fatPercentOf,
 	isIntegerBetween,
+	kilograms,
 	MAX_SPEED,
 	peopleAround,
 	physique,
 	type Rules,
 	ratingsOf,
+	thingsAround,
 	unreachable,
 	viewEffects,
 	type World,
@@ -154,6 +159,14 @@ export function handle(game: Game, request: Request): Handled {
 				id,
 				interaction: request.interaction,
 			}));
+		case "create-item":
+			return act(game, request.char, (id) => ({
+				kind: "create-item",
+				id,
+				item: request.item,
+			}));
+		case "things":
+			return reply(game, viewThings(game, request.char));
 		case "position":
 			return reply(game, viewPosition(game, request.char));
 		case "speed":
@@ -201,6 +214,28 @@ function viewPosition(game: Game, char: CharRef): Response {
 			character,
 			game.rules.interactions,
 		),
+	};
+}
+
+function viewThings(game: Game, char: CharRef): Response {
+	const found = findCharacter(game, char);
+	if (found.kind === "error") {
+		return found;
+	}
+	const { character } = found;
+	const { world, rules } = game;
+	return {
+		kind: "things",
+		character: toCharacterView(character, rules),
+		...carrying(character, game),
+		...thingsAround(world, character, rules.items),
+	};
+}
+
+function carrying(character: Character, { world, rules }: Game) {
+	return {
+		carried: kilograms(carriedWeight(world, rules, character)),
+		carryLimit: carryLimit(character, rules),
 	};
 }
 
@@ -411,14 +446,16 @@ function toBodyView(character: Character, game: Game): BodyView {
 		weight: weightOf(body, character.height),
 		fatPercent: fatPercentOf(body, character.height),
 		bmi: bmiOf(body, character.height),
+		...carrying(character, game),
 		ratings: ratingsOf(
 			body,
 			character.height,
+			currentLoad(world, rules, character),
 			rules.stats,
 			rules.ratings,
 		),
 		sleepStart: body.rhythm.start,
-		gauges: currentGauges(character, world.time, rules),
+		gauges: currentGauges(world, rules, character),
 		injuries: body.injuries,
 	};
 }

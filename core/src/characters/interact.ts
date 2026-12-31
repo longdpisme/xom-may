@@ -1,6 +1,5 @@
 import {
 	addInjury,
-	addMeal,
 	type BodyPart,
 	exert,
 	faintOf,
@@ -8,56 +7,37 @@ import {
 	MAX_BLEED,
 	MAX_INJURIES,
 	pointsOf,
-	type Rating,
 	type Stats,
-	viewEffects,
 } from "../health/index.ts";
-import type { Interaction, InteractionRule } from "../interactions/index.ts";
-import {
-	type Ability,
-	type Consumable,
-	consumableOf,
-	type Item,
-} from "../items/index.ts";
+import type {
+	Interaction,
+	InteractionEffect,
+	InteractionRule,
+} from "../interactions/index.ts";
 import { unreachable } from "../shared/index.ts";
 import { distance, stepAway } from "../space/index.ts";
-import { type ActError, getUp, reviveBody } from "./act.ts";
+import { heldBy, type Things, totalWeight } from "../things/index.ts";
+import { getUp, reviveBody } from "./act.ts";
 import type { Character } from "./character.ts";
 import type { Done } from "./events.ts";
+import { loadOf } from "./load.ts";
+import { moveItem } from "./move-item.ts";
+import {
+	done,
+	type Effected,
+	type Extra,
+	fail,
+	type InteractContext,
+	type InteractError,
+	type Outcome,
+} from "./outcome.ts";
+import { useItem } from "./use-item.ts";
 
-export type InteractError =
-	| {
-			kind: "unknown-interaction";
-			code: string;
-			known: readonly string[];
-	  }
-	// Missing where the effect needs it, or given where it does not.
-	| { kind: "needs-item"; interaction: string }
-	| { kind: "takes-no"; what: "item" | "part"; interaction: string }
-	| { kind: "unknown-item"; code: string }
-	| { kind: "not-usable"; item: string }
-	| { kind: "full"; item: string }
-	| { kind: "on-self" }
-	// Millimeters.
-	| { kind: "too-far"; target: string; distance: number; range: number }
-	| { kind: "target-dead"; target: string }
-	| { kind: "target-not-awake"; target: string }
-	| ActError;
-
-export type InteractContext = {
-	readonly items: readonly Item[];
-	readonly stats: Stats;
-	readonly ratings: readonly Rating[];
-	readonly interactions: readonly InteractionRule[];
-	// Game minutes since the start of the world.
-	readonly minute: number;
-};
-
-type Outcome<T> =
-	| ({ readonly kind: "ok" } & T)
-	| { readonly kind: "error"; readonly error: InteractError };
 // changed: the actor first, then the target if it is somebody else.
-export type InteractResult = Outcome<{ readonly changed: readonly Done[] }>;
+export type InteractResult = Outcome<{
+	readonly changed: readonly Done[];
+	readonly things: Things;
+}>;
 
 // Strength 50 makes a plain punch that bleeds 2 points a minute, 99 makes 4.
 const STRENGTH_PER_BLEED = 25;
@@ -78,7 +58,7 @@ export function interact(
 	const error =
 		requestProblem(interaction, rule) ??
 		actorProblem(actor, context.stats) ??
-		targetProblem(actor, target, rule);
+		targetProblem(actor, target, rule, interaction);
 	if (error !== null) {
 		return fail(error);
 	}
@@ -90,61 +70,129 @@ export function interact(
 	const result = perform(
 		paid.character,
 		isSelf ? paid.character : target,
-		{ ...interaction, effect: rule.effect },
+		{ ...interaction, effect: rule.effect, range: rule.range },
 		context,
 	);
 	if (result.kind === "error") {
 		return result;
 	}
-	const { character, events } = result;
-	return isSelf
-		? ok([{ character, events: [...paid.events, ...events] }])
-		: ok(tellBoth(rule, paid, result));
+	return ok(
+		isSelf
+			? [tellOne(rule, paid, result)]
+			: tellBoth(rule, paid, result),
+		result.things,
+	);
 }
+
+type Performing = Interaction & Pick<InteractionRule, "effect" | "range">;
 
 function perform(
 	actor: Character,
 	target: Character,
-	{ effect, item, part }: Interaction & Pick<InteractionRule, "effect">,
+	doing: Performing,
+	context: InteractContext,
+): Outcome<Effected> {
+	const { code, effect, range, item } = doing;
+	switch (effect.kind) {
+		case "use_item":
+			return item === null
+				? fail({
+						kind: "needs-item",
+						interaction: code,
+					})
+				: useItem(actor, target, item, range, context);
+		case "move_item": {
+			const { destination } = effect;
+			return item === null
+				? fail({
+						kind: "needs-item",
+						interaction: code,
+					})
+				: moveItem(
+						actor,
+						target,
+						{ ...doing, item, destination },
+						context,
+					);
+		}
+		case "none":
+		case "push":
+		case "injure":
+		case "revive": {
+			const part = doing.part ?? "torso";
+			const { things } = context;
+			const result = touch(
+				actor,
+				target,
+				effect,
+				part,
+				context,
+			);
+			return result.kind === "error"
+				? result
+				: { ...result, things, item: null, into: null };
+		}
+		default:
+			return unreachable(effect);
+	}
+}
+
+// What needs no item.
+function touch(
+	actor: Character,
+	target: Character,
+	effect: Exclude<
+		InteractionEffect,
+		{ kind: "use_item" } | { kind: "move_item" }
+	>,
+	part: BodyPart,
 	context: InteractContext,
 ): Outcome<Done> {
 	switch (effect.kind) {
 		case "none":
 			return done(target);
-		case "use_item":
-			return useItem(target, item ?? "", context);
 		case "push":
 			return push(actor, target, effect.distance, context);
 		case "injure":
 			return injure(
 				actor,
 				target,
-				part ?? "torso",
+				part,
 				effect.force,
 				context,
 			);
-		case "revive":
-			return faintOf(target.body, context.stats) === null
-				? fail({ kind: "not-unconscious" })
-				: reviveBody(target);
+		case "revive": {
+			if (faintOf(target.body, context.stats) === null) {
+				return fail({ kind: "not-unconscious" });
+			}
+			return reviveBody(target);
+		}
 		default:
 			return unreachable(effect);
 	}
 }
 
 function requestProblem(
-	{ item, part }: Interaction,
+	{ item, part, into, at, turn }: Interaction,
 	{ code, effect }: InteractionRule,
 ): InteractError | null {
-	if (effect.kind === "use_item" && item === null) {
-		return { kind: "needs-item", interaction: code };
-	}
-	if (effect.kind !== "use_item" && item !== null) {
-		return { kind: "takes-no", what: "item", interaction: code };
-	}
-	return effect.kind !== "injure" && part !== null
-		? { kind: "takes-no", what: "part", interaction: code }
-		: null;
+	const takesItem =
+		effect.kind === "use_item" || effect.kind === "move_item";
+	const packs =
+		effect.kind === "move_item" && effect.destination === "inside";
+	const extras: readonly (readonly [Extra, unknown, boolean])[] = [
+		["item", item, takesItem],
+		["part", part, effect.kind === "injure"],
+		["into", into, packs],
+		["at", at, packs],
+		["rot", turn, packs],
+	];
+	const extra = extras.find(
+		([, value, isTaken]) => value !== null && !isTaken,
+	);
+	return extra === undefined
+		? null
+		: { kind: "takes-no", what: extra[0], interaction: code };
 }
 
 function actorProblem(actor: Character, stats: Stats): InteractError | null {
@@ -160,17 +208,26 @@ function actorProblem(actor: Character, stats: Stats): InteractError | null {
 function targetProblem(
 	actor: Character,
 	target: Character,
-	{ effect, range }: InteractionRule,
+	{ code, effect, range }: InteractionRule,
+	{ target: named }: Interaction,
 ): InteractError | null {
+	const isGift =
+		effect.kind === "move_item" && effect.destination === "target";
+	const takesFromOther = effect.kind === "move_item" && !isGift;
 	if (actor.id === target.id) {
-		return effect.kind === "use_item" ? null : { kind: "on-self" };
+		if (takesFromOther || effect.kind === "use_item") {
+			return null;
+		}
+		return named === null
+			? { kind: "needs-target", interaction: code }
+			: { kind: "on-self" };
 	}
 	const { name } = target;
 	const away = distance(actor.position, target.position);
 	if (away > range) {
 		return { kind: "too-far", target: name, distance: away, range };
 	}
-	return target.life.kind === "dead"
+	return target.life.kind === "dead" && !takesFromOther
 		? { kind: "target-dead", target: name }
 		: null;
 }
@@ -193,10 +250,31 @@ function pay(
 			};
 }
 
+// Alone, only moving something needs a line of its own.
+function tellOne(
+	{ code, effect }: InteractionRule,
+	paid: Done,
+	{ character, events, item, into }: Effected,
+): Done {
+	const did =
+		effect.kind === "move_item"
+			? [
+					{
+						kind: "did" as const,
+						interaction: code,
+						to: null,
+						item,
+						into,
+					},
+				]
+			: [];
+	return { character, events: [...did, ...paid.events, ...events] };
+}
+
 function tellBoth(
 	{ code }: InteractionRule,
 	actor: Done,
-	target: Done,
+	{ character, events, item, into }: Effected,
 ): readonly Done[] {
 	return [
 		{
@@ -205,66 +283,26 @@ function tellBoth(
 				{
 					kind: "did",
 					interaction: code,
-					to: target.character.id,
+					to: character.id,
+					item,
+					into,
 				},
 				...actor.events,
 			],
 		},
 		{
-			...target,
+			character,
 			events: [
 				{
 					kind: "got",
 					interaction: code,
 					from: actor.character.id,
+					item,
 				},
-				...target.events,
+				...events,
 			],
 		},
 	];
-}
-
-function useItem(
-	target: Character,
-	code: string,
-	context: InteractContext,
-): Outcome<Done> {
-	const item = context.items.find((entry) => entry.code === code);
-	if (item === undefined) {
-		return fail({ kind: "unknown-item", code });
-	}
-	const ability: Ability | undefined = consumableOf(item);
-	if (ability === undefined) {
-		return fail({ kind: "not-usable", item: code });
-	}
-	switch (ability.kind) {
-		case "consumable":
-			return consume(target, code, ability, context);
-		default:
-			return unreachable(ability.kind);
-	}
-}
-
-function consume(
-	target: Character,
-	code: string,
-	{ effects, minutes }: Consumable,
-	{ stats }: InteractContext,
-): Outcome<Done> {
-	const { name, activity } = target;
-	if (activity === "sleep" || faintOf(target.body, stats) !== null) {
-		return fail({ kind: "target-not-awake", target: name });
-	}
-	const result = addMeal(target.body, { code, minutes, effects }, stats);
-	return result.kind === "full"
-		? fail({ kind: "full", item: code })
-		: done({ ...target, body: result.body }, [
-				{
-					kind: "used",
-					item: code,
-					effects: viewEffects(effects, stats),
-				},
-			]);
 }
 
 function push(
@@ -312,26 +350,25 @@ function startle(target: Character, minute: number): Done {
 }
 
 function bleedOf(
-	{ body, height }: Character,
+	actor: Character,
 	force: number,
-	{ stats, ratings }: InteractContext,
+	{ stats, ratings, items, things }: InteractContext,
 ): number {
-	const strength = pointsOf("strength", body, height, stats, ratings);
+	const { id, body, height } = actor;
+	const grams = totalWeight(things, items, heldBy(things, id));
+	const load = loadOf(actor, grams, { stats, ratings });
+	const strength = pointsOf(
+		"strength",
+		body,
+		height,
+		load,
+		stats,
+		ratings,
+	);
 	const bleed = Math.round((strength / STRENGTH_PER_BLEED) * force);
 	return Math.min(MAX_BLEED, Math.max(1, bleed));
 }
 
-function done(
-	character: Character,
-	events: Done["events"] = [],
-): Outcome<Done> {
-	return { kind: "ok", character, events };
-}
-
-function ok(changed: readonly Done[]): InteractResult {
-	return { kind: "ok", changed };
-}
-
-function fail(error: InteractError): { kind: "error"; error: InteractError } {
-	return { kind: "error", error };
+function ok(changed: readonly Done[], things: Things): InteractResult {
+	return { kind: "ok", changed, things };
 }

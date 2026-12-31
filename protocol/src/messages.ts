@@ -16,6 +16,7 @@ import type {
 	Point,
 	RatingView,
 	Stat,
+	ThingView,
 	WorldEvent,
 } from "@city/core";
 
@@ -57,6 +58,9 @@ export type Request =
 			char: CharRef;
 			interaction: Interaction;
 	  }
+	| { kind: "things"; char: CharRef }
+	// item: its code.
+	| { kind: "create-item"; char: CharRef; item: string }
 	| { kind: "position"; char: CharRef }
 	| { kind: "speed"; speed: number }
 	| { kind: "pause" }
@@ -80,6 +84,9 @@ export type BodyView = CharacterView & {
 	readonly weight: number;
 	readonly fatPercent: number;
 	readonly bmi: number;
+	// Kilograms: now, and the most.
+	readonly carried: number;
+	readonly carryLimit: number;
 	readonly ratings: readonly RatingView[];
 	// Minute of the day.
 	readonly sleepStart: number;
@@ -95,6 +102,9 @@ export type EventView = {
 	readonly event: WorldEvent;
 	// Name of the item, stat or person it is about.
 	readonly subject: string | null;
+	// Names of what was moved or used on somebody, and where into.
+	readonly item: string | null;
+	readonly into: string | null;
 };
 
 export type ServerError =
@@ -129,6 +139,15 @@ export type Response =
 			character: CharacterView;
 			position: Point;
 			people: readonly NearPerson[];
+	  }
+	| {
+			kind: "things";
+			character: CharacterView;
+			// Kilograms.
+			carried: number;
+			carryLimit: number;
+			held: readonly ThingView[];
+			ground: readonly (ThingView & { distance: number })[];
 	  }
 	| {
 			kind: "acted";

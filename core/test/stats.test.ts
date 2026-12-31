@@ -194,11 +194,7 @@ describe("tuned numbers", () => {
 		const { world } = advance(loaded.world, rules, 10 * MINUTE);
 		expect(points(world, "blood")).toBe(100);
 		expect(character(world).life.kind).toBe("alive");
-		const shown = currentGauges(
-			character(world),
-			world.time,
-			rules,
-		);
+		const shown = currentGauges(world, rules, character(world));
 		expect(shown.map(({ stat }) => stat)).not.toContain("blood");
 		expect(
 			runWith(world, rules, {
@@ -230,9 +226,9 @@ describe("tuned numbers", () => {
 			);
 			expect(conditions(body, rules.stats)).toEqual([]);
 			const shown = currentGauges(
-				character(world),
-				world.time,
+				world,
 				rules,
+				character(world),
 			);
 			expect(shown.map(({ stat }) => stat)).not.toContain(
 				code,
@@ -402,7 +398,7 @@ test.each([
 	["name", "", "short-text"],
 	["start", "100", "integer"],
 	["muscle", "11", "decimal"],
-	["fat_percent", "x", "decimal"],
+	["body_fat", "x", "decimal"],
 	["height", "", "decimal"],
 	["tired", "101", "integer"],
 	["sick", "-1", "integer"],

@@ -20,10 +20,11 @@ Là phần đầu của feature thành phố ở [foundation.md#in-scope](founda
 | `effect` | `amount` | Kết quả |
 | --- | --- | --- |
 | `none` | Trống | Chỉ báo cho cả hai biết |
-| `use_item` | Trống | Dùng một món cho người kia. Tính năng của món quyết định tác dụng, bản này là ăn uống |
+| `use_item` | Trống | Dùng một món cho người kia, xong là hết món đó. Tính năng của món quyết định tác dụng, bản này là ăn uống |
 | `push` | 0,1 đến 100 mét | Người kia lùi thẳng ra xa chừng đó. Đứng trùng chỗ thì lùi sang phải. Không ra khỏi mép 10000 m: chỉ lùi tới mép |
 | `injure` | Độ mạnh, 0,1 đến 10 | Người kia có một vết thương ở chỗ chọn, không chọn thì ở thân |
 | `revive` | Trống | Cứu người đang xỉu, theo luật ở [body.md](body.md) |
+| `move_item` | Trống | Dời một món tới nơi ghi ở `destination`, xem [items.md#in-scope](items.md#in-scope) |
 
 - Vết thương chảy bằng `strength` chia 25, nhân độ mạnh, làm tròn, từ 1 đến 20 điểm mỗi phút. Độ mạnh 1: người mới là 2, cơ 60 kg là 4.
 - Yếu vì mất máu thì không `push`, không `injure` được. Người kia đã có đủ 10 vết thì `injure` báo lỗi.
@@ -38,11 +39,12 @@ Là phần đầu của feature thành phố ở [foundation.md#in-scope](founda
 | --- | --- |
 | `code` | Mã, dùng trong lệnh, không trùng |
 | `name` | 1 đến 16 ký tự |
-| `range_m` | Tầm, 0,1 đến 100 m |
+| `range` | Tầm, 0 đến 100 m |
 | `stamina_cost` | Hơi mất ngay, số nguyên 0 đến 100 |
 | `effect`, `amount` | Bảng trên |
+| `destination` | `hand`, `ground`, `inside` hoặc `target` với `move_item`. Còn lại để trống |
 
-Số lẻ tối đa 2 chữ số. Bản này có năm dòng:
+Số lẻ tối đa 2 chữ số. Năm dòng làm với người ở đây, năm dòng dời đồ ở [items.md#in-scope](items.md#in-scope):
 
 | `code` | Tầm | Hơi | `effect` | `amount` |
 | --- | --- | --- | --- | --- |
@@ -52,10 +54,10 @@ Số lẻ tối đa 2 chữ số. Bản này có năm dòng:
 | `hit` | 1,5 | 5 | `injure` | 1 |
 | `revive` | 1 | 2 | `revive` | |
 
-- Một lệnh cho mọi tương tác: `game char interact <code> <id>`. `--item` bắt buộc với `use_item`, `--part` chỉ dùng được với `injure`. Ghi thừa thì báo lỗi.
-- Cách nhau đúng bằng tầm thì được. Không làm với chính mình, trừ `use_item`.
-- `game char use <item>` là tương tác `use` với chính mình, không xét tầm.
-- Người làm phải sống, thức, tỉnh, đủ hơi. Người kia phải còn sống. Báo lỗi thì không mất hơi, không ai thay đổi.
+- Một lệnh cho mọi tương tác: `game char interact <code> [<item>] [<id>]`. Số là id người, chữ là món, trước sau đều được. Món bắt buộc với `use_item`, `move_item`. `--part` chỉ dùng được với `injure`. Ghi thừa thì báo lỗi.
+- Cách nhau đúng bằng tầm thì được. Không làm với chính mình, trừ `use_item` và `move_item`. Thiếu id ở tương tác cần người kia thì báo lỗi.
+- `game char use <item>` là tương tác `use` với chính mình. Tầm của `use` đo tới món dưới đất.
+- Người làm phải sống, thức, tỉnh, đủ hơi. Người kia phải còn sống, trừ khi lấy đồ của họ. Báo lỗi thì không mất hơi, không ai thay đổi.
 - Lệnh `revive` không kèm id còn lại để thử, không cần ai ở gần.
 
 **Từ trên terminal**
@@ -71,7 +73,6 @@ Số lẻ tối đa 2 chữ số. Bản này có năm dòng:
 - Đi từ từ, tốc độ, chống dịch chuyển gian lận: làm cùng client và server nhiều người. Lúc đó người chơi không được dùng lệnh đặt vị trí này.
 - Nơi chốn, cửa, vật cản.
 - Lực, khối lượng, va chạm: không mô phỏng vật lý.
-- Túi đồ. Món nào có trong danh sách cũng dùng được, như cũ.
 - Một tương tác có nhiều tác dụng cùng lúc.
 - Vũ khí. Băng cho người khác.
 
@@ -102,7 +103,7 @@ Mỗi tiêu chí dùng thế giới mới, có Na và khi cần thì có Mận, 
 
 - [x] Khi thêm dòng `kick,Đá,3,8,injure,2.5` rồi chạy lại, thì `interact kick` dùng được, vết chảy 5.
 - [x] Khi tắt server rồi mở lại, thì vị trí còn nguyên. DB bản trước mở được, mọi người đứng ở 0, 0.
-- [x] Khi file có mã sai, trùng, tên trống, tác dụng lạ, số ngoài khoảng, `amount` thừa hoặc thiếu, thì báo tên file và chỗ sai, không mở thế giới.
+- [x] Khi file có mã sai, trùng, tên trống, tác dụng lạ, số ngoài khoảng, `amount` hay `destination` thừa hoặc thiếu, thì báo tên file và chỗ sai, không mở thế giới.
 
 ## Solution
 
@@ -123,12 +124,16 @@ type InteractionEffect =
 	| { kind: "use_item" }
 	| { kind: "push"; distance: number }
 	| { kind: "injure"; force: number }
-	| { kind: "revive" };
+	| { kind: "revive" }
+	| { kind: "move_item"; destination: Destination };
 type Interaction = {
 	code: string;
 	target: number | null;
-	item: string | null;
+	item: ThingRef | null;
 	part: BodyPart | null;
+	into: ThingRef | null;
+	at: Cell | null;
+	turn: Turn | null;
 };
 ```
 
@@ -136,7 +141,7 @@ type Interaction = {
 flowchart LR
   any["interact hit 2"] --> row["dòng hit trong bảng"]
   row --> actor{"người làm thức, tỉnh?"}
-  actor --> near{"khoảng cách <= range_m?"}
+  actor --> near{"khoảng cách <= range?"}
   near --> pay{"đủ stamina_cost?"}
   pay --> effect["effect: injure"]
 ```

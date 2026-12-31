@@ -111,16 +111,16 @@ stateDiagram-v2
 - Mỗi món có:
   - Mã: tiếng Anh, chữ thường, số và gạch dưới, như `draft_beer`. Tên: tiếng Việt. Không trùng nhau.
   - Tên.
-  - Loại chính: `food` hoặc `drink`, để xếp nhóm.
-  - Khối lượng tính bằng kg, thể tích tính bằng lít, độ bền tối đa. Bản này chỉ để xem, túi đồ sau này mới dùng.
-  - Một hay nhiều tính năng. Bản này chỉ có ăn uống được, gồm:
+  - Loại chính: một mã bất kỳ, như `food`, `drink`, `bag`, `tool`, để xếp nhóm.
+  - Khối lượng tính bằng kg, thể tích tính bằng lít, độ bền tối đa. Hình và khối lượng dùng ở [items.md](items.md), thể tích và độ bền chỉ để xem.
+  - Không, một hay nhiều tính năng. Đựng được: xem [items.md](items.md). Ăn uống được, gồm:
     - Cách dùng: `eat` hoặc `drink`. Giao diện sau này chọn động tác theo nó, luật thì như nhau.
     - Các tác động lên chỉ số, ít nhất một. Tăng hay giảm đều được, có lợi hay có hại đều được. Các kiểu ở [health.md#in-scope](health.md#in-scope).
     - Số phút ngấm hết, số nguyên từ 1 đến 120.
-- Bản này không có túi đồ, không có cách kiếm đồ: món nào trong danh sách cũng dùng được, không hết. Đồ vật làm ở feature thành phố, nguồn đồ là feature riêng sau đó.
+- Phải có món trong tay, trong túi hay dưới đất gần đó mới dùng được, dùng xong là hết: xem [items.md](items.md). Nguồn đồ là feature riêng sau này.
 - Một chỉ số coi là đã đủ khi số trên thanh cộng số còn chờ ngấm từ 100 trở lên. Cộng hai số đang hiện, đã làm tròn lên, để người chơi tự tính được.
 - No, khát, sức, rượu: mọi chỉ số trong bốn cái này mà món làm tăng đều đã đủ thì không dùng được, báo lỗi. Còn ít nhất một cái chưa đủ thì dùng được.
-- Có sẵn 32 món. Món mặn ngọt thường ngày ở dưới, tác động đầy đủ của mọi món ở [item_effects.csv](../data/item_effects.csv), món có hại có lợi ở [health.md#in-scope](health.md#in-scope):
+- Có sẵn 32 món ăn uống. Món mặn ngọt thường ngày ở dưới, tác động đầy đủ của mọi món ở [item_effects.csv](../data/item_effects.csv), món có hại có lợi ở [health.md#in-scope](health.md#in-scope):
 
 | Món | Mã | No | Khát | Sức | Ngấm hết trong |
 | --- | --- | --- | --- | --- | --- |
@@ -265,7 +265,7 @@ classDiagram
 
 - Một điểm là 14400000 phần. Chỉ cộng trừ số phần nguyên.
 - Thời gian đếm bằng phần 1/20 giây. Một tick dài 20 chia `tick_rate` phần đó. Đổi `tick_rate` thì file lưu cũ vẫn đúng.
-- Đồng hồ game tính từ `time` và cài đặt: phút trong game = giờ bắt đầu + `time` x 24 chia (20 x `day_minutes`), bỏ phần lẻ. Không lưu riêng. Đổi bất kỳ mục nào trong `[clock]` với file lưu cũ thì ngày, giờ, ngày đêm tính lại hết theo cài đặt mới.
+- Đồng hồ game tính từ `time` và cài đặt: phút trong game = giờ bắt đầu + `time` x 24 chia (20 x `day_length`), bỏ phần lẻ. Không lưu riêng. Đổi bất kỳ mục nào trong `[clock]` với file lưu cũ thì ngày, giờ, ngày đêm tính lại hết theo cài đặt mới.
 - Phần đã ngấm = tổng số phần × `elapsed` / `duration`, chia nguyên, bỏ lẻ. Một tick ngấm phần đã ngấm sau tick trừ phần đã ngấm trước tick. Không lưu tốc độ làm tròn, nên món nào cũng ngấm hết đúng số phút, chia tick kiểu nào cũng ra một kết quả. Các tác động và `duration` lưu kèm món đang ngấm, nên sửa file cấu hình không đổi món đã ăn.
 
 **Hàm của `core`**

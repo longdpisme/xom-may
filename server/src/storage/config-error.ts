@@ -36,8 +36,8 @@ export function ruleText(rule: ConfigRule): string {
 			return "must not be 0";
 		case "no-items":
 			return "has no items";
-		case "no-ability":
-			return "item has no ability, add its code to consumables.csv";
+		case "shape":
+			return `must be rows of # and . split by /, all as long, like "##/#.", at most ${rule.max} each way`;
 		case "unknown-item":
 			return `no item with this code in ${rule.table}.csv`;
 		case "table":

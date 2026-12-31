@@ -84,7 +84,7 @@ test("a restart keeps injuries, first aid and the sleep window", async () => {
 
 test("spoiled rice: sick, then well again, both in the event log", async () => {
 	const city = await openCity();
-	expect((await city.game("char", "eat", "spoiled_rice")).out).toContain(
+	expect((await city.eat("spoiled_rice")).out).toContain(
 		"used Cơm thiu, digesting +15% độ no, +40% độc",
 	);
 	await city.game("world", "wait", "9m");
@@ -103,7 +103,7 @@ test("four energy drinks at once: dizzy, then unconscious", async () => {
 	const city = await openCity();
 	await city.game("body", "set", "energy", "10");
 	for (let can = 0; can < 4; can++) {
-		await city.game("char", "drink", "energy_drink");
+		await city.eat("energy_drink");
 	}
 	await city.game("world", "wait", "3m");
 	expect((await city.game("body")).out).toContain("dizzy");
@@ -121,12 +121,12 @@ test("four energy drinks at once: dizzy, then unconscious", async () => {
 test("too much rice wine: drunk, unconscious, dead from alcohol", async () => {
 	const city = await openCity();
 	for (let glass = 0; glass < 4; glass++) {
-		await city.game("char", "drink", "rice_wine");
+		await city.eat("rice_wine");
 	}
 	await city.game("world", "wait", "5m");
 	expect((await city.game("body")).out).toContain("drunk");
-	await city.game("char", "drink", "rice_wine");
-	await city.game("char", "drink", "rice_wine");
+	await city.eat("rice_wine");
+	await city.eat("rice_wine");
 	await city.game("world", "wait", "3m");
 	expect((await city.game("body")).out).toContain(
 		"unconscious from alcohol",

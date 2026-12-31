@@ -65,7 +65,7 @@ Mở rộng bộ máy sức khỏe của [game-core.md](game-core.md). Nhịp ti
 - Thêm chỉ số `blood`, từ 0 đến 100, là phần trăm máu còn trong người. Nhân vật mới có 100. Khác với hơi: hơi là sức chạy trước mắt, máu là thương tích.
 - Vết thương là một mục riêng: số thứ tự, chỗ bị thương, chảy bao nhiêu điểm máu mỗi phút, đã băng chưa. Chỗ bị thương: đầu, thân, tay trái, tay phải, chân trái, chân phải. Bản này chỗ nào cũng như nhau, chỉ để hiện.
 - Máu giảm theo tổng tốc độ chảy của mọi vết.
-- Băng: lệnh `game char bandage <n>`. Vết đã băng chỉ còn chảy một phần tư, sau 10 phút thì lành và biến mất. Không băng thì chảy mãi. Bản này băng không tốn đồ, vì chưa có túi. Đang ngủ thì không băng được.
+- Băng: lệnh `game char bandage <n>`. Vết đã băng chỉ còn chảy một phần tư, sau 10 phút thì lành và biến mất. Không băng thì chảy mãi. Bản này băng không tốn đồ, vì băng chưa là món. Đang ngủ thì không băng được.
 - Không còn vết nào, no và khát đều trên 0, thì máu tự hồi 0,1 điểm mỗi phút.
 - Mốc, tính theo số trên thanh:
 
@@ -98,7 +98,7 @@ Mở rộng bộ máy sức khỏe của [game-core.md](game-core.md). Nhịp ti
 - Tỉnh khi không còn nguyên nhân nào ở trên, và không còn đang được cứu. Tỉnh thì đứng dậy. Không ai cứu mà máu tự hồi tới 60 thì cũng tỉnh. Được cứu thì tỉnh ở máu 65, để không xỉu lại ngay.
 - Chết: mọi thứ đứng yên 1 phút, rồi tự hồi sinh ở bệnh viện. Mọi lệnh cho nhân vật đều báo lỗi, trừ các lệnh để thử.
 - Hồi sinh: no, khát, sức 50, hơi 100, máu 100, độ sạch 100, nhịp tim 70, thân nhiệt 37, hết rượu, hết độc, hết vết thương, hết đồ đang ngấm, đang đứng. Mỡ, cơ, khung giờ ngủ giữ nguyên.
-- Bệnh viện mới là chữ trong sự kiện. Không có viện phí. Đồ đang cầm đi đâu khi chết: chốt ở feature đồ vật.
+- Bệnh viện mới là chữ trong sự kiện. Không có viện phí. Đồ đang cầm rơi lại chỗ chết: xem [items.md](items.md).
 
 ```mermaid
 stateDiagram-v2
@@ -175,7 +175,6 @@ stateDiagram-v2
 
 - Thứ gây thương tích, như té ngã, xe. Tác dụng riêng của từng chỗ bị thương.
 - Viện phí, tiền tập: game không có luật cho tiền, xem [foundation.md#guiding-principle](foundation.md#guiding-principle).
-- Mất đồ khi chết: feature đồ vật.
 - Tự ngủ gục khi hết sức.
 - Thoát game thì cơ thể đứng yên: cần có đăng nhập, làm ở feature thành phố và server.
 - Tâm trạng, thuốc, và các chỉ số khác trong mục [foundation.md#later](foundation.md#later).
@@ -285,7 +284,7 @@ type Injury = {
 
 **Trong DB**
 
-Bước nâng cấp thứ hai. Bước thứ ba đổi `character_vitals` thành `character_stats`, chuyển `dry_units` sang `characters`, đổi tên `aided` thành `reviving`, xem [stats.md#approach](stats.md#approach). Bước thứ tư đổi mọi người đang `unconscious` thành `alive`. Bước thứ năm thêm `height`, người cũ cao 165 cm, và đổi mỡ, cơ ra kg. Bước thứ sáu thêm `racing_units`, xem [health.md#approach](health.md#approach):
+Bước nâng cấp thứ hai. Bước thứ ba đổi `character_vitals` thành `character_stats`, chuyển `dry` sang `characters`, đổi tên `aided` thành `reviving`, xem [stats.md#approach](stats.md#approach). Bước thứ tư đổi mọi người đang `unconscious` thành `alive`. Bước thứ năm thêm `height`, người cũ cao 165 cm, và đổi mỡ, cơ ra kg. Bước thứ sáu thêm `racing`, xem [health.md#approach](health.md#approach):
 
 ```mermaid
 erDiagram
@@ -302,8 +301,8 @@ erDiagram
     int sleep_start "phút trong ngày"
     int asleep_at "trống khi thức"
     int sleep_shifted_at "trống khi chưa dời"
-    int dry_units "đã khát bằng 0 bao lâu"
-    int racing_units "nhịp tim đã từ 180 bao lâu"
+    int dry "đã khát bằng 0 bao lâu"
+    int racing "nhịp tim đã từ 180 bao lâu"
   }
   injuries {
     int character_id PK, FK

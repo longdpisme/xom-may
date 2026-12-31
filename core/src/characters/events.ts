@@ -24,8 +24,21 @@ export type EventBody =
 	| { kind: "digested"; item: string }
 	| { kind: "activity"; from: Activity; to: Activity }
 	| { kind: "placed"; at: Point }
-	| { kind: "did"; interaction: string; to: number }
-	| { kind: "got"; interaction: string; from: number }
+	// item, into: item codes. to: null when done alone.
+	| {
+			kind: "did";
+			interaction: string;
+			to: number | null;
+			item: string | null;
+			into: string | null;
+	  }
+	| {
+			kind: "got";
+			interaction: string;
+			from: number;
+			item: string | null;
+	  }
+	| { kind: "item-created"; item: string }
 	| { kind: "out-of-stamina"; to: "walk" | "stand" }
 	| { kind: "too-weak" }
 	| { kind: "too-tired" }

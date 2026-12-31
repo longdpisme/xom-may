@@ -8,7 +8,7 @@ import {
 } from "../shared/index.ts";
 
 export type ClockSettings = {
-	readonly dayMinutes: number;
+	readonly dayLength: number;
 	readonly startTime: number;
 	readonly dayStart: number;
 	readonly nightStart: number;
@@ -16,7 +16,7 @@ export type ClockSettings = {
 
 export function parseClock(data: unknown): ConfigResult<ClockSettings> {
 	const root = table(data, "clock", [
-		"day_minutes",
+		"day_length",
 		"start_time",
 		"day_start",
 		"night_start",
@@ -24,14 +24,14 @@ export function parseClock(data: unknown): ConfigResult<ClockSettings> {
 	if (root.kind === "error") {
 		return root;
 	}
-	const dayMinutes = integer(
-		root.value.day_minutes ?? 48,
-		"clock.day_minutes",
+	const dayLength = integer(
+		root.value.day_length ?? 48,
+		"clock.day_length",
 		1,
 		1440,
 	);
-	if (dayMinutes.kind === "error") {
-		return dayMinutes;
+	if (dayLength.kind === "error") {
+		return dayLength;
 	}
 	const startTime = timeOfDay(
 		root.value.start_time ?? "06:00",
@@ -58,7 +58,7 @@ export function parseClock(data: unknown): ConfigResult<ClockSettings> {
 		return fail("clock.day_start", { kind: "day-before-night" });
 	}
 	return ok({
-		dayMinutes: dayMinutes.value,
+		dayLength: dayLength.value,
 		startTime: startTime.value,
 		dayStart: dayStart.value,
 		nightStart: nightStart.value,

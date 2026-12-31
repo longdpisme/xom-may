@@ -77,7 +77,7 @@ Mở rộng [body.md](body.md). Chỉ số là gì, chỉnh ở đâu: [stats.md
 
 | Kiểu | Nghĩa | Ví dụ |
 | --- | --- | --- |
-| `add` | Ngấm dần từng ấy điểm, hết trong `digest_min`. Âm là mất dần | Phở +40 no. Mực khô -15 khát |
+| `add` | Ngấm dần từng ấy điểm, hết trong `digest_time`. Âm là mất dần | Phở +40 no. Mực khô -15 khát |
 | `shift` | Trong lúc ngấm, dời đích của chỉ số | Nước tăng lực: nhịp tim +30 |
 | `boost` | Trong lúc ngấm, chỉ số tăng nhanh hơn từng ấy phần trăm | Sữa whey: lên cơ nhanh thêm 80% |
 
@@ -114,13 +114,14 @@ Mở rộng [body.md](body.md). Chỉ số là gì, chỉnh ở đâu: [stats.md
 | `name` | Tên hiện ra, 1 đến 16 ký tự | Tốc độ | Sức mạnh | Sức bền |
 | `start` | Gốc, 0 đến 99 | 60 | 50 | 55 |
 | `muscle` | Mỗi kg cơ hơn | +0,6 | +1,4 | +0,5 |
-| `fat_percent` | Mỗi % mỡ cơ thể hơn | -1,5 | 0 | -1,2 |
+| `body_fat` | Mỗi % mỡ cơ thể hơn | -1,5 | 0 | -1,2 |
 | `height` | Mỗi cm cao hơn | +0,2 | +0,1 | 0 |
 | `hungry` | Mất khi đói, % | 20 | 20 | 20 |
 | `tired` | Mất khi sức dưới 20, % | 20 | 10 | 30 |
 | `dizzy` | Mất khi choáng, % | 20 | 20 | 30 |
 | `drunk` | Mất khi say, % | 20 | 10 | 20 |
 | `sick` | Mất khi đau bụng, % | 20 | 20 | 30 |
+| `loaded` | Mất khi mang hết mức, %, xem [items.md](items.md) | 50 | 0 | 30 |
 
 - Các phần mất cộng lại, tối đa 80%.
 - Hệ số vóc dáng từ -10 đến 10. Phần mất từ 0 đến 100.
@@ -246,7 +247,7 @@ erDiagram
   consumables {
     int item_id PK, FK
     text action
-    int digest_min
+    int digest_time
   }
   item_effects {
     int item_id PK, FK
@@ -276,13 +277,14 @@ erDiagram
     text name
     int start
     real muscle
-    real fat_percent
+    real body_fat
     real height
     int hungry
     int tired
     int dizzy
     int drunk
     int sick
+    int loaded
   }
   consumables ||--o{ item_effects : ""
   stats ||--o{ item_effects : ""
@@ -292,7 +294,7 @@ erDiagram
 
 Bước thứ bảy đổi mã món sang tiếng Anh, trong `items` và trong món đang ngấm.
 
-- `stats` thêm `decimals`, `pull`, và năm dòng mới. `characters` thêm `racing_units`.
+- `stats` thêm `decimals`, `pull`, và năm dòng mới. `characters` thêm `racing`.
 - Món đang ngấm của bản trước: mỗi số lớn hơn 0 thành một dòng `add`.
 - `ratings` xóa rồi ghi lại theo CSV mỗi lần mở.
 

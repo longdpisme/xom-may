@@ -16,11 +16,14 @@ import { padName } from "./width.ts";
 
 export function eventLine(view: EventView): string {
 	const { body, name } = view.event;
-	const text = eventText(body, view.subject);
+	const text = eventText(body, view);
 	return `${dayTimeText(view.clock)} | ${padName(name)} | ${text}`;
 }
 
-export function eventText(body: EventBody, subject: string | null): string {
+export function eventText(
+	body: EventBody,
+	{ subject, item, into }: Pick<EventView, "subject" | "item" | "into">,
+): string {
 	switch (body.kind) {
 		case "created":
 			return "created";
@@ -33,9 +36,24 @@ export function eventText(body: EventBody, subject: string | null): string {
 		case "placed":
 			return `placed at ${pointText(body.at)}`;
 		case "did":
-			return `did ${body.interaction} on ${subject ?? body.to}`;
+			return [
+				`did ${body.interaction}`,
+				...(item === null ? [] : [item]),
+				...(into === null ? [] : [`into ${into}`]),
+				...(body.to === null
+					? []
+					: [
+							`${item === null ? "on" : "with"} ${subject ?? body.to}`,
+						]),
+			].join(" ");
 		case "got":
-			return `got ${body.interaction} from ${subject ?? body.from}`;
+			return [
+				`got ${body.interaction}`,
+				...(item === null ? [] : [item]),
+				`from ${subject ?? body.from}`,
+			].join(" ");
+		case "item-created":
+			return `created ${subject ?? body.item}`;
 		case "out-of-stamina":
 			return body.to === "walk"
 				? "out of stamina, slowed to a walk"

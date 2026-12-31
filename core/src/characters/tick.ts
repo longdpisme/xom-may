@@ -25,19 +25,22 @@ export type TickResult = {
 	readonly events: readonly EventBody[];
 };
 
-// time, minute: at the end of this tick.
-export function tick(
-	character: Character,
-	units: number,
-	time: number,
-	minute: number,
-	stats: Stats,
-): TickResult {
+export type TickContext = {
+	readonly units: number;
+	// At the end of this tick.
+	readonly time: number;
+	readonly minute: number;
+	// Percent of the most the body can carry.
+	readonly load: number;
+	readonly stats: Stats;
+};
+
+export function tick(character: Character, context: TickContext): TickResult {
 	switch (character.life.kind) {
 		case "dead":
-			return waitForRespawn(character, time, stats);
+			return waitForRespawn(character, context);
 		case "alive":
-			return live(character, units, time, minute, stats);
+			return live(character, context);
 		default:
 			return unreachable(character.life);
 	}
@@ -45,8 +48,7 @@ export function tick(
 
 function waitForRespawn(
 	character: Character,
-	time: number,
-	stats: Stats,
+	{ time, stats }: TickContext,
 ): TickResult {
 	const life = nextLife(character.life, character.body, time, stats);
 	return life.kind === "dead"
@@ -68,13 +70,10 @@ function waitForRespawn(
 
 function live(
 	character: Character,
-	units: number,
-	time: number,
-	minute: number,
-	stats: Stats,
+	{ units, time, minute, load, stats }: TickContext,
 ): TickResult {
 	const { life } = character;
-	const moment = { activity: character.activity, minute };
+	const moment = { activity: character.activity, minute, load };
 	const result = step(character.body, moment, units, stats);
 	const { digested, healed, emptied } = result;
 	const after = nextLife(life, result.body, time, stats);

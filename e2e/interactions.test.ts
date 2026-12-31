@@ -35,18 +35,19 @@ test("an item for someone else, reviving, a code that is not there", async () =>
 	await city.game("char", "create", "Mận");
 	const interact = (...words: string[]) =>
 		city.game("char", "interact", ...words);
-	expect((await interact("use", "2", "--item=pho")).out).toMatch(
-		/Na +\| did use on Mận\n.*Mận +\| got use from Na\n.*Mận +\| used Phở bò/,
+	await city.game("item", "create", "pho");
+	expect((await interact("use", "2", "pho")).out).toMatch(
+		/Na +\| did use Phở bò with Mận\n.*Mận +\| got use Phở bò from Na\n.*Mận +\| used Phở bò/,
 	);
 	await city.game("body", "set", "blood", "55", "--char", "2");
 	expect((await interact("revive", "2")).out).toMatch(
 		/Na +\| did revive on Mận\n.*Mận +\| got revive from Na\n.*Mận +\| being revived\n$/,
 	);
 	expect((await interact("kick", "2")).err).toBe(
-		"Interaction not found: kick. Use one of: use, touch, push, hit, revive.\n",
+		"Interaction not found: kick. Use one of: use, touch, push, hit, revive, put, take, pick_up, drop, give.\n",
 	);
 	expect((await interact("use", "2")).err).toBe(
-		"Interaction use needs --item <code>.\n",
+		"Interaction use needs an item: game char interact use <item>.\n",
 	);
 	expect((await interact("touch", "2", "--part", "head")).err).toBe(
 		"Interaction touch does not take --part.\n",

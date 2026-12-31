@@ -36,7 +36,7 @@ export type Body = StatValues & {
 export type Nutrition = {
 	readonly effects: readonly Effect[];
 	readonly code: string;
-	readonly minutes: number;
+	readonly digestTime: number;
 };
 
 export function newBody(stats: Stats): Body {
