@@ -76,7 +76,7 @@ Mở rộng bộ máy sức khỏe của [game-core.md](game-core.md). Nhịp ti
 | Dưới 60 | Xỉu | |
 | Dưới 50 | Chết | |
 
-- Trong game, vết thương do đánh nhau, xem [interactions.md](interactions.md). Lệnh `injure` là để thử. Có lệnh để thử: `game char injure <part> <bleed>`, số nguyên từ 1 đến 20 điểm mỗi phút, mỗi người tối đa 10 vết.
+- Trong game, vết thương do đánh nhau, xem [interactions.md](interactions.md). Có lệnh để thử: `game char injure <part> <bleed>`, số nguyên từ 1 đến 20 điểm mỗi phút, mỗi người tối đa 10 vết.
 
 **Xỉu và chết**
 
@@ -173,7 +173,7 @@ stateDiagram-v2
 
 ### Out of scope
 
-- Thứ gây thương tích, như té ngã, xe, đánh nhau. Tác dụng riêng của từng chỗ bị thương.
+- Thứ gây thương tích, như té ngã, xe. Tác dụng riêng của từng chỗ bị thương.
 - Bệnh viện, viện phí, mất đồ, phòng gym, tiền tập: feature thành phố.
 - Tự ngủ gục khi hết sức.
 - Người cứu phải đứng gần: cần nơi chốn, làm ở feature thành phố. Bản này ai cũng cứu được.
