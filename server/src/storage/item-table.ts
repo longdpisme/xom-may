@@ -8,8 +8,8 @@ import {
 } from "@city/core";
 import { textRows } from "./text-rows.ts";
 
-// After syncStats: effects point to stats. Updates in place and never clears the table: rows that point to an
-// item must survive a restart.
+// Run after syncStats: effects point to stats. Updates in place: rows
+// that point to an item must survive a restart.
 export function syncItems(db: DatabaseSync, items: readonly Item[]): void {
 	const upsert = db.prepare(`
 		INSERT INTO items (
