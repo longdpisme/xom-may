@@ -53,6 +53,19 @@ export type Rules = {
 	readonly settings: Settings;
 };
 
+// With the range check off, everything reaches everywhere.
+export function reachingInteractions({
+	interactions,
+	settings,
+}: Rules): readonly InteractionRule[] {
+	return settings.checks.range
+		? interactions
+		: interactions.map((rule) => ({
+				...rule,
+				range: Number.POSITIVE_INFINITY,
+			}));
+}
+
 export function apply(
 	world: World,
 	rules: Rules,
@@ -160,6 +173,7 @@ function applyBetween(
 	const minute = minuteAt(world.time, rules.settings.clock);
 	const result = interact(actor, target, interaction, {
 		...rules,
+		interactions: reachingInteractions(rules),
 		things: world.things,
 		minute,
 	});

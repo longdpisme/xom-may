@@ -1,5 +1,4 @@
 import type { Character } from "../characters/index.ts";
-import type { InteractionRule } from "../interactions/index.ts";
 import {
 	type Cell,
 	type Container,
@@ -18,6 +17,7 @@ import {
 	totalWeight,
 	weightOf,
 } from "../things/index.ts";
+import { type Rules, reachingInteractions } from "./commands.ts";
 import type { World } from "./world.ts";
 
 export type NearPerson = {
@@ -34,8 +34,9 @@ export type NearPerson = {
 export function peopleAround(
 	world: World,
 	{ id, position: from }: Character,
-	interactions: readonly InteractionRule[],
+	rules: Rules,
 ): readonly NearPerson[] {
+	const interactions = reachingInteractions(rules);
 	return world.characters
 		.filter((other) => other.id !== id)
 		.map(({ id, name, position }) => {

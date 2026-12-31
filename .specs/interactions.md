@@ -58,6 +58,7 @@ Số lẻ tối đa 2 chữ số. Năm dòng làm với người ở đây, năm
 - Cách nhau đúng bằng tầm thì được. Không làm với chính mình, trừ `use_item` và `move_item`. Thiếu id ở tương tác cần người kia thì báo lỗi.
 - `game char use <item>` là tương tác `use` với chính mình. Tầm của `use` đo tới món dưới đất.
 - Người làm phải sống, thức, tỉnh, đủ hơi. Người kia phải còn sống, trừ khi lấy đồ của họ. Báo lỗi thì không mất hơi, không ai thay đổi.
+- Tắt kiểm tầm bằng `range = false` ở mục `[checks]` của [settings.toml](../data/settings.toml): xa mấy cũng làm được, với người lẫn đồ dưới đất. Mọi kiểm tra khác giữ nguyên. Không ghi id của món thì vẫn lấy cái gần nhất.
 - Lệnh `revive` không kèm id còn lại để thử, không cần ai ở gần.
 
 **Từ trên terminal**
@@ -98,6 +99,12 @@ Mỗi tiêu chí dùng thế giới mới, có Na và khi cần thì có Mận, 
 - [x] Khi đánh, thì có vết thương đúng chỗ, đang ngủ thì tỉnh. Cơ 60 kg thì vết chảy 4. Mận đã có 10 vết thì báo lỗi, không ai thay đổi.
 - [x] Khi máu dưới 70, thì không đẩy, không đánh được.
 - [x] Khi cứu, thì người đang xỉu được cứu. Không xỉu, hoặc đang được cứu rồi, thì báo lỗi.
+
+**Tắt kiểm tầm**
+
+- [x] Khi `checks.range` là `false`, thì cách 9 km vẫn chạm, đẩy, đánh, cứu, nhặt được, thiếu hơi vẫn báo lỗi, và `game char position` ghi mọi tương tác đều tới được.
+- [x] Khi `checks.range` là `false`, thì server in cảnh báo lúc mở. Không ghi mục đó, hay ghi `true`, thì kiểm tầm như thường, không cảnh báo.
+- [x] Khi `checks.range` không phải `true` hay `false`, thì báo lỗi nêu đúng mục đó, không mở thế giới.
 
 **Lưu và cấu hình**
 
@@ -149,11 +156,13 @@ flowchart LR
 - Vị trí lưu bằng milimét, số nguyên, nên đọc lên y như lúc ghi. Lệnh và CSV dùng mét.
 - `interact` là lệnh riêng của thế giới, vì nó đổi hai nhân vật cùng lúc. Trên HTTP cũng vậy. Đọc vị trí là yêu cầu `position`.
 - Sự kiện: người làm có `did`, người kia có `got`, kèm mã tương tác. Tác dụng thì là các sự kiện có sẵn.
+- Tắt kiểm tầm thì lệnh thấy mọi `range` là vô cực. Phần kiểm không có nhánh riêng, nên bật lại là chạy đúng như cũ.
 - DB, bước nâng cấp thứ tám: bảng `interactions`, xóa rồi ghi lại theo CSV mỗi lần mở. `characters` thêm `x`, `y`.
 
 ### Decisions
 
 - **Tác dụng gốc ở code, tương tác ở bảng.** Why: kim chỉ nam của An, game như một ngôn ngữ lập trình: cho những thứ cơ bản nhất, người khác ghép thêm. Rejected: mỗi tương tác một nhánh trong code, vì thêm "đá" hay "ôm" là phải sửa code.
 - **Một lệnh `interact`.** Why: An muốn vậy. Tương tác mới trong bảng dùng được ngay, không cần lệnh mới. `use` cho chính mình giữ riêng, vì không có ai để đo.
+- **Kiểm tầm tắt được, mặc định bật.** Why: An muốn lúc làm GUI thì tạm tin GUI, đỡ vướng. Ở `settings.toml`, vì đó là cách chạy server, không phải dữ liệu game. Giá phải trả: tắt lúc có người chơi thật thì ai sửa app cũng với được từ xa, nên có cảnh báo. Rejected: bỏ hẳn phần kiểm, vì sau này phải viết lại.
 - **Vị trí chỉ đọc và đặt.** Why: bản này chỉ cần vị trí để kiểm tầm. Rejected: server đưa đi từ từ theo tốc độ, vì chưa có client để thấy.
 - **Vết thương, không trừ máu ngay.** Why: mọi chỉ số tăng giảm dần, và dùng lại luật máu, băng, cứu đã có.

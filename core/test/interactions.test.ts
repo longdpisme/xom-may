@@ -15,12 +15,14 @@ import {
 	errorOf,
 	fresh,
 	kinds,
+	make,
 	move,
 	NOTHING_ELSE,
 	points,
 	RULES,
 	ref,
 	set,
+	settings,
 	stock,
 	wait,
 } from "./harness.ts";
@@ -247,11 +249,73 @@ describe("what each effect does", () => {
 	});
 });
 
+describe("with the range check off", () => {
+	const TRUSTING = {
+		...RULES,
+		settings: settings({ checks: { range: false } }),
+	};
+	const far = put(setOther(pair, 55), 9000, 0);
+	const attemptFar = (interaction: Interaction, world = far) =>
+		apply(stock(world, interaction), TRUSTING, {
+			kind: "interact",
+			id: 1,
+			interaction,
+		});
+
+	test.each(["touch", "push", "hit", "revive"] as const)(
+		"%s works from 9km away",
+		(code) => {
+			expect(error(far, others[code])).toBe("too-far");
+			expect(attemptFar(others[code]).kind).toBe("ok");
+		},
+	);
+
+	test("things on the ground too, the nearest first", () => {
+		const dropped = (world: World, x: number) =>
+			interact(put(make(world, "dot"), x, 0, 1), {
+				...NOTHING_ELSE,
+				code: "drop",
+				item: ref("dot"),
+			}).world;
+		const world = put(dropped(dropped(fresh, 9), 50), 0, 0, 1);
+		const pickUp = {
+			...NOTHING_ELSE,
+			code: "pick_up",
+			item: ref("dot"),
+		};
+		expect(error(world, pickUp)).toBe("out-of-reach");
+		const result = attemptFar(pickUp, world);
+		expect(result).toMatchObject({
+			world: {
+				things: [
+					{ id: 1, place: { kind: "held" } },
+					{ id: 2, place: { kind: "ground" } },
+				],
+			},
+		});
+	});
+
+	test("the other checks stay", () => {
+		const tired = set(far, { stamina: 1 });
+		expect(attemptFar(others.hit, tired)).toMatchObject({
+			error: { kind: "no-stamina" },
+		});
+	});
+
+	test("around: everything reaches", () => {
+		const [other] = peopleAround(far, character(far), TRUSTING);
+		expect(other?.distance).toBe(9_000_000);
+		expect(other?.inReach).toEqual(
+			INTERACTIONS.map(({ code }) => code),
+		);
+	});
+});
+
 test("around: how far everybody is, and what reaches them", () => {
 	const world = put(pair, 1.2, 0);
-	expect(
-		peopleAround(world, character(world), INTERACTIONS),
-	).toMatchObject([{ name: "Mận", distance: 1200, inReach: ["hit"] }]);
+	expect(peopleAround(world, character(world), RULES)).toMatchObject([
+		{ name: "Mận", distance: 1200, inReach: ["hit"] },
+	]);
 });
 
 describe("loading", () => {
