@@ -24,6 +24,9 @@ export type StartOptions = Omit<RunOptions, "store" | "log"> & {
 	readonly paths: Paths;
 };
 
+const NO_RANGE_CHECK =
+	"Warning: checks.range is false, anyone can reach anything from anywhere.";
+
 export type Running = {
 	readonly port: number;
 	readonly stop: () => Promise<void>;
@@ -74,6 +77,9 @@ export async function start(options: StartOptions): Promise<StartResult> {
 	const rules = { ...save.value, settings: settings.value };
 	print(`World running on port ${port}. Press Ctrl+C to stop.`);
 	print(clockText(clock(world, settings.value.clock)));
+	if (!settings.value.checks.range) {
+		print(NO_RANGE_CHECK);
+	}
 	const game = run(openGame(rules, world), {
 		store,
 		log: eventFile(paths.events),

@@ -1,6 +1,12 @@
 import { expect, test } from "vitest";
 import { lines } from "../cli/test/harness.ts";
-import { editFile, openCity, readTables } from "./harness.ts";
+import {
+	editFile,
+	makeFolder,
+	openCity,
+	readTables,
+	SETTINGS,
+} from "./harness.ts";
 
 test("hit from too far, come closer, hit: as the terminal tells it", async () => {
 	const city = await openCity();
@@ -80,5 +86,25 @@ test("a restart keeps the position and takes a new line of the file", async () =
 	);
 	expect((await again.game("char", "interact", "kick", "2")).out).toMatch(
 		/Mận +\| torso injured, bleeding 5\/min\n$/,
+	);
+});
+
+test("range check off: a warning at the start, then a hit from afar", async () => {
+	const warning = /^Warning: checks.range is false/;
+	const strict = await openCity();
+	expect(strict.terminal).not.toContainEqual(
+		expect.stringMatching(warning),
+	);
+	const city = await openCity(
+		makeFolder(`${SETTINGS}[checks]\nrange = false\n`),
+	);
+	expect(city.terminal).toContainEqual(expect.stringMatching(warning));
+	await city.game("char", "create", "Mận");
+	await city.game("char", "position", "500", "0");
+	expect((await city.game("char", "interact", "hit", "2")).out).toMatch(
+		/Na +\| did hit on Mận\n/,
+	);
+	expect((await city.game("char", "position")).out).toMatch(
+		/500m +use, touch, push, hit/,
 	);
 });

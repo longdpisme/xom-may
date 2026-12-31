@@ -6,6 +6,7 @@ import {
 	ok,
 	oneOf,
 	table,
+	yesNo,
 } from "../shared/index.ts";
 import { type ClockSettings, parseClock } from "../time/index.ts";
 
@@ -14,6 +15,11 @@ export type Settings = {
 	readonly tickRate: number;
 	readonly speed: number;
 	readonly clock: ClockSettings;
+	readonly checks: CheckSettings;
+};
+export type CheckSettings = {
+	// false: whoever asks is trusted to be near enough.
+	readonly range: boolean;
 };
 
 export const TICK_RATES: readonly number[] = [1, 2, 4, 5, 10, 20];
@@ -25,6 +31,7 @@ export function parseSettings(data: unknown): ConfigResult<Settings> {
 		"tick_rate",
 		"speed",
 		"clock",
+		"checks",
 	]);
 	if (root.kind === "error") {
 		return root;
@@ -52,12 +59,26 @@ export function parseSettings(data: unknown): ConfigResult<Settings> {
 	if (clock.kind === "error") {
 		return clock;
 	}
+	const checks = parseChecks(root.value.checks ?? {});
+	if (checks.kind === "error") {
+		return checks;
+	}
 	return ok({
 		mainCharacter: mainCharacter.value,
 		tickRate: tickRate.value,
 		speed: speed.value,
 		clock: clock.value,
+		checks: checks.value,
 	});
+}
+
+function parseChecks(data: unknown): ConfigResult<CheckSettings> {
+	const root = table(data, "checks", ["range"]);
+	if (root.kind === "error") {
+		return root;
+	}
+	const range = yesNo(root.value.range ?? true, "checks.range");
+	return range.kind === "error" ? range : ok({ range: range.value });
 }
 
 function characterName(value: unknown, where: string): ConfigResult<string> {

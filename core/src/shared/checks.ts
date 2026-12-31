@@ -1,6 +1,7 @@
 export type ConfigRule =
 	| { kind: "integer"; min: number; max: number }
 	| { kind: "one-of"; values: readonly (number | string)[] }
+	| { kind: "yes-no" }
 	| { kind: "time-of-day" }
 	| { kind: "day-before-night" }
 	| { kind: "character-name" }
@@ -62,6 +63,12 @@ export function oneOf(
 ): ConfigResult<number> {
 	const valid = typeof value === "number" && values.includes(value);
 	return valid ? ok(value) : fail(where, { kind: "one-of", values });
+}
+
+export function yesNo(value: unknown, where: string): ConfigResult<boolean> {
+	return typeof value === "boolean"
+		? ok(value)
+		: fail(where, { kind: "yes-no" });
 }
 
 export function timeOfDay(value: unknown, where: string): ConfigResult<number> {

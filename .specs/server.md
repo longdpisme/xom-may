@@ -16,6 +16,7 @@
   - Một ngày trong game dài bao nhiêu phút, số nguyên từ 1 đến 1440.
   - Giờ bắt đầu của thế giới mới.
   - Giờ bắt đầu ban ngày, giờ bắt đầu ban đêm. Ban ngày phải trước ban đêm.
+  - Có kiểm tầm hay không, mặc định có. Tắt thì server in cảnh báo mỗi lần mở, xem [interactions.md#in-scope](interactions.md#in-scope).
 - File cấu hình sai thì `npm run dev` báo lỗi kèm chỗ sai, không mở thế giới, không đụng file lưu.
 
 **Lưu**

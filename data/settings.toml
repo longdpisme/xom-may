@@ -10,3 +10,7 @@ day_length = 48
 start_time = "06:00"
 day_start = "06:00"
 night_start = "18:00"
+
+[checks]
+# false: no range check, the game trusts that whoever asks is near enough.
+range = true

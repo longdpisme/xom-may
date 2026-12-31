@@ -209,11 +209,7 @@ function viewPosition(game: Game, char: CharRef): Response {
 		kind: "position",
 		character: toCharacterView(character, game.rules),
 		position: character.position,
-		people: peopleAround(
-			game.world,
-			character,
-			game.rules.interactions,
-		),
+		people: peopleAround(game.world, character, game.rules),
 	};
 }
 

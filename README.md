@@ -116,7 +116,7 @@ Luật chung cho mọi file CSV:
 
 ## Tương tác
 
-[interactions.csv](data/interactions.csv): mỗi dòng là một việc làm với người khác hay với đồ vật. `range` là tầm, tính bằng mét. `stamina_cost` là số hơi tốn. `effect`, `amount`, `destination` là tác dụng gì, mạnh bao nhiêu, đồ đi đâu. Muốn có "đá" hay "ôm" thì thêm một dòng, không sửa code. Các tác dụng có sẵn ở [interactions.md#in-scope](.specs/interactions.md#in-scope).
+[interactions.csv](data/interactions.csv): mỗi dòng là một việc làm với người khác hay với đồ vật. `range` là tầm, tính bằng mét. Muốn tạm bỏ kiểm tầm, như lúc làm GUI, thì đặt `range = false` ở mục `[checks]` của [settings.toml](data/settings.toml). `stamina_cost` là số hơi tốn. `effect`, `amount`, `destination` là tác dụng gì, mạnh bao nhiêu, đồ đi đâu. Muốn có "đá" hay "ôm" thì thêm một dòng, không sửa code. Các tác dụng có sẵn ở [interactions.md#in-scope](.specs/interactions.md#in-scope).
 
 Thử xếp balo:
 

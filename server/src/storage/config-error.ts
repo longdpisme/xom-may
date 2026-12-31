@@ -14,6 +14,8 @@ export function ruleText(rule: ConfigRule): string {
 			return `must be one of ${rule.values.join(", ")}`;
 		case "time-of-day":
 			return 'must be a time like "06:00", from 00:00 to 23:59';
+		case "yes-no":
+			return "must be true or false";
 		case "day-before-night":
 			return "day must start before night";
 		case "character-name":

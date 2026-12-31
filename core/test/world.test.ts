@@ -422,6 +422,8 @@ test.each([
 	[{ clock: { day_length: 0 } }, "clock.day_length"],
 	[{ clock: { start_time: "25:00" } }, "clock.start_time"],
 	[{ clock: { day_start: "19:00" } }, "clock.day_start"],
+	[{ checks: { range: "no" } }, "checks.range"],
+	[{ checks: { rage: false } }, "checks.rage"],
 	[{ tick_rate: 3 }, "tick_rate"],
 	[{ speed: 0 }, "speed"],
 	[{ speed: 3601 }, "speed"],
