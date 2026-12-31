@@ -51,7 +51,7 @@ Ba file CSV, mở bằng bảng tính được. Món nào cũng có một dòng 
 
 | Cột | Ý nghĩa |
 | --- | --- |
-| `code` | Mã, không trùng: chữ thường không dấu, số, gạch nối |
+| `code` | Mã, không trùng: tiếng Anh, chữ thường, số, gạch dưới |
 | `name` | Tên. Có dấu phẩy thì đặt trong ngoặc kép |
 | `kind` | Loại chính. `food` hoặc `drink` |
 | `weight` | Nặng bao nhiêu kg, từ 0.01, tối đa 2 số lẻ |

@@ -43,17 +43,12 @@ export function food(
 }
 
 const ITEMS: readonly Item[] = [
-	food("banh-mi", "Bánh mì", { satiety: 30 }, 15),
+	food("banh_mi", "Bánh mì", { satiety: 30 }, 15),
 	food("pho", "Phở", { satiety: 40 }, 20),
-	food("nuoc-loc", "Nước lọc", { hydration: 30 }, 5),
-	food("tra-da", "Trà đá", { hydration: 25 }, 5),
-	food(
-		"sua-dau-nanh",
-		"Sữa đậu nành",
-		{ satiety: 10, hydration: 30 },
-		10,
-	),
-	food("ca-phe-sua", "Cà phê sữa", { hydration: 15, energy: 10 }, 10),
+	food("water", "Nước lọc", { hydration: 30 }, 5),
+	food("iced_tea", "Trà đá", { hydration: 25 }, 5),
+	food("soy_milk", "Sữa đậu nành", { satiety: 10, hydration: 30 }, 10),
+	food("milk_coffee", "Cà phê sữa", { hydration: 15, energy: 10 }, 10),
 	{ ...SIZE, code: "ghe", name: "Ghế", kind: "food", abilities: [] },
 ];
 

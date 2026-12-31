@@ -19,7 +19,7 @@ CLI là một file chạy được, tên `game`. Lệnh thường: gõ một l�
 
 **Xem và theo dõi**
 
-- Mọi chữ in ra terminal là tiếng Anh: kết quả, lỗi, trợ giúp, sự kiện, nhật ký. Chỉ giữ nguyên tên nhân vật và tên món. Số lẻ dùng dấu chấm. Mỗi khái niệm một từ, dùng y hệt trong lệnh, chữ in ra và code:
+- Mọi chữ in ra terminal là tiếng Anh: kết quả, lỗi, trợ giúp, sự kiện, nhật ký. Giữ nguyên tên nhân vật và mọi `name` trong CSV: món, chỉ số, chỉ số thẻ. Các tên này là tiếng Việt. Số lẻ dùng dấu chấm. Mỗi khái niệm một từ, dùng y hệt trong lệnh, chữ in ra và code:
 
 | Khái niệm | Từ |
 | --- | --- |
@@ -38,7 +38,7 @@ Từ của cơ thể, như `fat`, `injury`, `unconscious`, ở [body.md#in-scope
 - Ba thứ xem được: giờ, cơ thể, sự kiện. Mỗi thứ một lệnh: gõ không thì xem một lần, thêm `--watch` thì theo dõi liên tục tới khi bấm Ctrl+C.
 - Xem cơ thể một lần thì hiện đồng hồ game, tên, hoạt động, vóc dáng, các nhãn, chiều cao, cân nặng, BMI, phần trăm mỡ, ba chỉ số thẻ, khung giờ ngủ, mười hai thanh và mọi vết thương.
 - Thanh vẽ bằng khối, 20 ô chia đều khoảng của chỉ số, với chỉ số từ 0 đến 100 là 5 điểm mỗi ô, ô lẻ làm tròn lên: `█` là phần đang có, `░` là phần còn trống. Kèm số điểm làm tròn lên theo `decimals` của chỉ số, đơn vị, và chiều đang tăng, giảm hay đứng yên. Đứng yên là khi tick tới không làm chỉ số đổi, vì đã chạm mức thấp nhất hoặc cao nhất.
-- Còn đồ đang ngấm thì hiện thêm số điểm còn chờ, làm tròn ra xa số 0, món làm giảm thì là số âm. Ví dụ: `Hydration   ██████████████░░░░░░ 70% falling`, `Satiety     ███████████████░░░░░ 75% rising, digesting 30%`.
+- Còn đồ đang ngấm thì hiện thêm số điểm còn chờ, làm tròn ra xa số 0, món làm giảm thì là số âm. Ví dụ: `Nước       ██████████████░░░░░░ 70% falling`, `Độ no      ███████████████░░░░░ 75% rising, digesting 30%`.
 - Theo dõi có ba kiểu hiện:
   - Vẽ đè tại chỗ, trông như `htop`: mặc định. Có khung cho từng nhân vật, đầu khung ghi tên, hoạt động và đồng hồ game, ba dòng dưới ghi vóc dáng và các nhãn, chiều cao và cân nặng, rồi chỉ số thẻ và khung giờ ngủ. Nhiều nhãn quá một dòng thì cắt, thay bằng `…`. Cập nhật theo số tick mỗi giây, tối đa 10 lần mỗi giây.
   - Vẽ đè, bỏ biểu đồ: thêm `--compact`, chỉ cho cơ thể. Khung chỉ còn thanh và số, dù màn hình rộng bao nhiêu. Màn hình quá hẹp, thiếu dòng, hay ghi vào file thì tự chuyển sang từng dòng như kiểu mặc định. Không dùng cùng `--log`.
@@ -88,7 +88,7 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 **Xem và theo dõi**
 
 - [x] Khi liệt kê món, thì thấy đủ mã, tên, loại, khối lượng, thể tích, cách dùng, số phút ngấm và mọi tác động của mọi món trong file.
-- [x] Khi xem lúc khát 70 và đang đứng, thì hiện `Hydration   ██████████████░░░░░░ 70% falling`. Khi khát là 0, thì hiện `steady`. Khi hơi 100 mà đứng, thì thanh hơi hiện `steady`.
+- [x] Khi xem lúc khát 70 và đang đứng, thì hiện `Nước       ██████████████░░░░░░ 70% falling`. Khi khát là 0, thì hiện `steady`. Khi hơi 100 mà đứng, thì thanh hơi hiện `steady`.
 - [x] Khi theo dõi cơ thể lúc khát là 69,5 và đang đứng, thì có `69.50` và `-0.50/min` ở chỉ số khát.
 - [x] Khi theo dõi sự kiện rồi dùng phở và chạy tới hết hơi, thì in lần lượt dùng phở, đổi sang chạy, hết hơi, mỗi dòng có đồng hồ game và tên. Ghi id người khác thì không in các dòng đó. Sự kiện có trước lúc gõ lệnh thì không in. Xem sự kiện một lần sau đó thì thấy sự kiện tạo Na, rồi đúng ba sự kiện ấy. Terminal 1 in đủ mọi sự kiện.
 - [x] Khi theo dõi giờ hoặc cơ thể trên màn hình, thì số đổi ngay tại chỗ, không thêm dòng mới. Bấm Ctrl+C thì thoát, con trỏ hiện lại, số cuối còn trên màn hình.
@@ -166,38 +166,38 @@ Mẫu của `game body --watch`, đang chạy và vừa ăn phở. Số ở hai 
 ┌ Na, running ───────────────────────────────────────────────────────────────────────── Day 1, 06:14, daytime ─┐
 │ average                                                                                                      │
 │ 165cm, 61.7kg, BMI 22.7, 19.4% body fat                                                                      │
-│ speed 60, strength 50, endurance 55                                                 sleep window 22:00-06:00 │
-│ Satiety     █████████████████░░░  80.31%     +1.50/min  digesting 39.57    80.00         ▁▁▁▁▁▂▂▂▂▂▃▃▃  81.00│
-│ Hydration   ████████████████░░░░  79.89%     -0.50/min  digesting 9.89     79.00         █████████████  80.00│
-│ Energy      ████████████████░░░░  79.61%     -1.80/min                     79.00         ████▇▇▇▇▆▆▆▆▅  80.00│
-│ Stamina     ██████████████████░░  87.20%    -60.00/min                     87.20         ██▇▇▆▅▅▄▃▃▂▁▁  99.20│
-│ Blood       ████████████████████ 100.00%      0.00/min                     99.00         █████████████ 100.00│
-│ Heart rate  ████████░░░░░░░░░░░░  97.86bpm +104.27/min                     72.11         ▁▁▂▃▄▄▅▆▆▇▇██  97.86│
-│ Temperature ███████████░░░░░░░░░  37.05°C    +0.23/min                     37.00         ▁▁▁▁▁▁▁▁▁▁▁▁▁  38.00│
-│ Fat         ██████░░░░░░░░░░░░░░  11.96kg    -0.18/min                     11.00         █████████████  12.00│
-│ Muscle      ██████░░░░░░░░░░░░░░  28.00kg     0.00/min                     27.00         █████████████  28.00│
-│ Hygiene     ████████████████░░░░  79.57%     -2.00/min                     79.00         ███▇▇▇▇▆▆▆▆▅▅  80.00│
-│ Alcohol     ░░░░░░░░░░░░░░░░░░░░   0.00%      0.00/min                      0.00         ▁▁▁▁▁▁▁▁▁▁▁▁▁   1.00│
-│ Toxin       ░░░░░░░░░░░░░░░░░░░░   0.00%      0.00/min                      0.00         ▁▁▁▁▁▁▁▁▁▁▁▁▁   1.00│
+│ tốc độ 60, sức mạnh 50, sức bền 55                                                 sleep window 22:00-06:00 │
+│ Độ no       █████████████████░░░  80.31%     +1.50/min  digesting 39.57    80.00         ▁▁▁▁▁▂▂▂▂▂▃▃▃  81.00│
+│ Nước        ████████████████░░░░  79.89%     -0.50/min  digesting 9.89     79.00         █████████████  80.00│
+│ Năng lượng  ████████████████░░░░  79.61%     -1.80/min                     79.00         ████▇▇▇▇▆▆▆▆▅  80.00│
+│ Thể lực     ██████████████████░░  87.20%    -60.00/min                     87.20         ██▇▇▆▅▅▄▃▃▂▁▁  99.20│
+│ Máu         ████████████████████ 100.00%      0.00/min                     99.00         █████████████ 100.00│
+│ Nhịp tim    ████████░░░░░░░░░░░░  97.86bpm +104.27/min                     72.11         ▁▁▂▃▄▄▅▆▆▇▇██  97.86│
+│ Thân nhiệt  ███████████░░░░░░░░░  37.05°C    +0.23/min                     37.00         ▁▁▁▁▁▁▁▁▁▁▁▁▁  38.00│
+│ Mỡ          ██████░░░░░░░░░░░░░░  11.96kg    -0.18/min                     11.00         █████████████  12.00│
+│ Cơ          ██████░░░░░░░░░░░░░░  28.00kg     0.00/min                     27.00         █████████████  28.00│
+│ Độ sạch     ████████████████░░░░  79.57%     -2.00/min                     79.00         ███▇▇▇▇▆▆▆▆▅▅  80.00│
+│ Rượu        ░░░░░░░░░░░░░░░░░░░░   0.00%      0.00/min                      0.00         ▁▁▁▁▁▁▁▁▁▁▁▁▁   1.00│
+│ Độc         ░░░░░░░░░░░░░░░░░░░░   0.00%      0.00/min                      0.00         ▁▁▁▁▁▁▁▁▁▁▁▁▁   1.00│
 └──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 Mẫu của `game body --watch --log`. Mỗi giây thật một dòng, `digesting` chỉ hiện khi còn:
 
 ```text
-Day 1, 06:05 | Na               | running | average | 165cm, 61.7kg, BMI 22.7, 19.4% body fat | speed 60, strength 50, endurance 55 | satiety 80.24% (+1.50/min, digesting 39.66) | hydration 79.90% (-0.50/min, digesting 9.91) | energy 79.67% (-1.80/min) | stamina 90.00% (-60.00/min) | blood 100.00% (0.00/min) | heart rate 92.74bpm (+114.51/min) | temperature 37.04°C (+0.24/min) | fat 11.96kg (-0.18/min) | muscle 28.00kg (0.00/min) | hygiene 79.65% (-2.00/min) | alcohol 0.00% (0.00/min) | toxin 0.00% (0.00/min)
-Day 1, 06:06 | Na               | running | average | 165cm, 61.7kg, BMI 22.7, 19.4% body fat | speed 60, strength 50, endurance 55 | satiety 80.26% (+1.50/min, digesting 39.63) | hydration 79.89% (-0.50/min, digesting 9.90) | energy 79.64% (-1.80/min) | stamina 89.00% (-60.00/min) | blood 100.00% (0.00/min) | heart rate 94.62bpm (+110.75/min) | temperature 37.04°C (+0.24/min) | fat 11.96kg (-0.18/min) | muscle 28.00kg (0.00/min) | hygiene 79.62% (-2.00/min) | alcohol 0.00% (0.00/min) | toxin 0.00% (0.00/min)
-Day 1, 06:06 | Na               | running | average | 165cm, 61.7kg, BMI 22.7, 19.4% body fat | speed 60, strength 50, endurance 55 | satiety 80.29% (+1.50/min, digesting 39.60) | hydration 79.88% (-0.50/min, digesting 9.90) | energy 79.61% (-1.80/min) | stamina 88.00% (-60.00/min) | blood 100.00% (0.00/min) | heart rate 96.44bpm (+107.10/min) | temperature 37.04°C (+0.24/min) | fat 11.96kg (-0.18/min) | muscle 28.00kg (0.00/min) | hygiene 79.58% (-2.00/min) | alcohol 0.00% (0.00/min) | toxin 0.00% (0.00/min)
+Day 1, 06:05 | Na               | running | average | 165cm, 61.7kg, BMI 22.7, 19.4% body fat | tốc độ 60, sức mạnh 50, sức bền 55 | độ no 80.24% (+1.50/min, digesting 39.66) | nước 79.90% (-0.50/min, digesting 9.91) | năng lượng 79.67% (-1.80/min) | thể lực 90.00% (-60.00/min) | máu 100.00% (0.00/min) | nhịp tim 92.74bpm (+114.51/min) | thân nhiệt 37.04°C (+0.24/min) | mỡ 11.96kg (-0.18/min) | cơ 28.00kg (0.00/min) | độ sạch 79.65% (-2.00/min) | rượu 0.00% (0.00/min) | độc 0.00% (0.00/min)
+Day 1, 06:06 | Na               | running | average | 165cm, 61.7kg, BMI 22.7, 19.4% body fat | tốc độ 60, sức mạnh 50, sức bền 55 | độ no 80.26% (+1.50/min, digesting 39.63) | nước 79.89% (-0.50/min, digesting 9.90) | năng lượng 79.64% (-1.80/min) | thể lực 89.00% (-60.00/min) | máu 100.00% (0.00/min) | nhịp tim 94.62bpm (+110.75/min) | thân nhiệt 37.04°C (+0.24/min) | mỡ 11.96kg (-0.18/min) | cơ 28.00kg (0.00/min) | độ sạch 79.62% (-2.00/min) | rượu 0.00% (0.00/min) | độc 0.00% (0.00/min)
+Day 1, 06:06 | Na               | running | average | 165cm, 61.7kg, BMI 22.7, 19.4% body fat | tốc độ 60, sức mạnh 50, sức bền 55 | độ no 80.29% (+1.50/min, digesting 39.60) | nước 79.88% (-0.50/min, digesting 9.90) | năng lượng 79.61% (-1.80/min) | thể lực 88.00% (-60.00/min) | máu 100.00% (0.00/min) | nhịp tim 96.44bpm (+107.10/min) | thân nhiệt 37.04°C (+0.24/min) | mỡ 11.96kg (-0.18/min) | cơ 28.00kg (0.00/min) | độ sạch 79.58% (-2.00/min) | rượu 0.00% (0.00/min) | độc 0.00% (0.00/min)
 ```
 
 Mẫu của `game item list`, rút bớt dòng:
 
 ```text
-CODE            NAME            KIND   WEIGHT  VOLUME  ACTION  DIGESTS IN  EFFECTS
-pho             Phở bò          food   0.8kg   1l      eat     20min       +40% satiety, +10% hydration
-com-thiu        Cơm thiu        food   0.4kg   0.5l    eat     10min       +15% satiety, +40% toxin
-nuoc-tang-luc   Nước tăng lực   drink  0.27kg  0.27l   drink   12min       +10% hydration, +25% energy, +0.1kg fat, +30bpm heart rate meanwhile
-sua-whey        Sữa whey        drink  0.35kg  0.4l    drink   12min       +10% satiety, +15% hydration, +80% muscle gain
+CODE                  NAME            KIND   WEIGHT  VOLUME  ACTION  DIGESTS IN  EFFECTS
+pho                   Phở bò          food   0.8kg   1l      eat     20min       +40% độ no, +10% nước
+spoiled_rice          Cơm thiu        food   0.4kg   0.5l    eat     10min       +15% độ no, +40% độc
+energy_drink          Nước tăng lực   drink  0.27kg  0.27l   drink   12min       +10% nước, +25% năng lượng, +0.1kg mỡ, +30bpm nhịp tim meanwhile
+whey_shake            Sữa whey        drink  0.35kg  0.4l    drink   12min       +10% độ no, +15% nước, +80% cơ gain
 ```
 
 Mẫu của `game event`:
@@ -205,7 +205,7 @@ Mẫu của `game event`:
 ```text
 Day 1, 06:00 | Na               | created
 Day 1, 06:00 | Mận              | created
-Day 1, 06:00 | Na               | used Phở bò, digesting +40% satiety, +10% hydration
+Day 1, 06:00 | Na               | used Phở bò, digesting +40% độ no, +10% nước
 Day 1, 06:02 | Na               | started running
 Day 1, 06:52 | Na               | out of stamina, slowed to a walk
 ```

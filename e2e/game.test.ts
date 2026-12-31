@@ -32,20 +32,20 @@ test("new world: Na standing, clock at day 1, 06:00", async () => {
 		"Na, standing",
 		"average",
 		"165cm, 61.8kg, BMI 22.7, 19.4% body fat",
-		"speed 60, strength 50, endurance 55",
+		"tốc độ 60, sức mạnh 50, sức bền 55",
 		"sleep window 22:00-06:00",
-		"Satiety     ████████████████░░░░ 80% falling",
-		"Hydration   ████████████████░░░░ 80% falling",
-		"Energy      ████████████████░░░░ 80% falling",
-		"Stamina     ████████████████████ 100% steady",
-		"Blood       ████████████████████ 100% steady",
-		"Heart rate  █████░░░░░░░░░░░░░░░ 70bpm steady",
-		"Temperature ███████████░░░░░░░░░ 37.0°C steady",
-		"Fat         ██████░░░░░░░░░░░░░░ 12.0kg steady",
-		"Muscle      ██████░░░░░░░░░░░░░░ 28.0kg steady",
-		"Hygiene     ████████████████░░░░ 80% falling",
-		"Alcohol     ░░░░░░░░░░░░░░░░░░░░ 0% steady",
-		"Toxin       ░░░░░░░░░░░░░░░░░░░░ 0% steady",
+		"Độ no      ████████████████░░░░ 80% falling",
+		"Nước       ████████████████░░░░ 80% falling",
+		"Năng lượng ████████████████░░░░ 80% falling",
+		"Thể lực    ████████████████████ 100% steady",
+		"Máu        ████████████████████ 100% steady",
+		"Nhịp tim   █████░░░░░░░░░░░░░░░ 70bpm steady",
+		"Thân nhiệt ███████████░░░░░░░░░ 37.0°C steady",
+		"Mỡ         ██████░░░░░░░░░░░░░░ 12.0kg steady",
+		"Cơ         ██████░░░░░░░░░░░░░░ 28.0kg steady",
+		"Độ sạch    ████████████████░░░░ 80% falling",
+		"Rượu       ░░░░░░░░░░░░░░░░░░░░ 0% steady",
+		"Độc        ░░░░░░░░░░░░░░░░░░░░ 0% steady",
 	]);
 });
 
@@ -53,11 +53,11 @@ test("hydration 70 standing shows a falling bar, 0 shows still and thirsty", asy
 	const city = await openCity();
 	await city.game("body", "set", "hydration", "70");
 	expect((await city.game("body")).out).toContain(
-		"Hydration   ██████████████░░░░░░ 70% falling\n",
+		"Nước       ██████████████░░░░░░ 70% falling\n",
 	);
 	await city.game("body", "set", "hydration", "0");
 	const { out } = await city.game("body");
-	expect(out).toContain("Hydration   ░░░░░░░░░░░░░░░░░░░░ 0% steady\n");
+	expect(out).toContain("Nước       ░░░░░░░░░░░░░░░░░░░░ 0% steady\n");
 	expect(out).toContain("Na, standing\naverage, thirsty\n");
 });
 
@@ -95,7 +95,7 @@ test("pause stops time but not wait, pause twice and resume twice are errors", a
 		"Day 1, 16:00, daytime\n",
 	);
 	expect((await city.game("body")).out).toContain(
-		"Hydration   ██████████████░░░░░░ 70% falling",
+		"Nước       ██████████████░░░░░░ 70% falling",
 	);
 	await city.game("world", "resume");
 	city.seconds(2);
@@ -129,11 +129,11 @@ test("git-like selection: remembered per world, --char does not change it", asyn
 		"  1   Na    running",
 		"* 2   Mận   standing",
 	]);
-	await city.game("char", "use", "banh-mi");
+	await city.game("char", "use", "banh_mi");
 	await city.game("char", "walk", "--char", "1");
 	const both = await city.game("body", "--char", "1,2");
 	expect(both.out).toMatch(
-		/Na, walking\n(?:.*\n){4}(?:(?!digesting).)*\nHydration[\s\S]*Mận, standing\n(?:.*\n){4}.*digesting 30%/,
+		/Na, walking\n(?:.*\n){4}(?:(?!digesting).)*\nNước[\s\S]*Mận, standing\n(?:.*\n){4}.*digesting 30%/,
 	);
 	expect((await other.game("time")).code).toBe(0);
 	for (const bad of [
@@ -176,14 +176,14 @@ test("item list shows every item; an added item works after a restart", async ()
 		row.split(/ {2,}/),
 	);
 	expect(rows).toContainEqual([
-		"sua-dau-nanh",
+		"soy_milk",
 		"Sữa đậu nành",
 		"drink",
 		"0.3kg",
 		"0.3l",
 		"drink",
 		"10min",
-		"+10% satiety, +30% hydration, +20% muscle gain",
+		"+10% độ no, +30% nước, +20% cơ gain",
 	]);
 	expect(rows).toContainEqual([
 		"cam",
@@ -193,7 +193,7 @@ test("item list shows every item; an added item works after a restart", async ()
 		"0.2l",
 		"eat",
 		"5min",
-		"+15% satiety",
+		"+15% độ no",
 	]);
 	expect(rows).toHaveLength(34);
 	await city.game("char", "use", "cam");
@@ -221,7 +221,7 @@ test("restart keeps everything, fractions and meals included", async () => {
 	const again = await openCity(city.folder);
 	expect(readTables(again.folder.save)).toEqual(before);
 	expect((await again.game("body")).out).toMatch(
-		/Na, running\n(?:.*\n){4}Satiety .*digesting 40/,
+		/Na, running\n(?:.*\n){4}Độ no .*digesting 40/,
 	);
 });
 

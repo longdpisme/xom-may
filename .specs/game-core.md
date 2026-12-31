@@ -109,7 +109,7 @@ stateDiagram-v2
 
 - Ăn và uống là một việc: dùng món. Món cộng gì, ngấm nhanh hay chậm là do file cấu hình món.
 - Mỗi món có:
-  - Mã: chữ thường không dấu, số và gạch nối. Không trùng nhau.
+  - Mã: tiếng Anh, chữ thường, số và gạch dưới, như `draft_beer`. Tên: tiếng Việt. Không trùng nhau.
   - Tên.
   - Loại chính: `food` hoặc `drink`, để xếp nhóm.
   - Khối lượng tính bằng kg, thể tích tính bằng lít, độ bền tối đa. Bản này chỉ để xem, túi đồ sau này mới dùng.
@@ -125,20 +125,20 @@ stateDiagram-v2
 | Món | Mã | No | Khát | Sức | Ngấm hết trong |
 | --- | --- | --- | --- | --- | --- |
 | Phở bò | `pho` | 40 | 10 | 0 | 20 phút |
-| Bún chả | `bun-cha` | 40 | 0 | 0 | 18 phút |
-| Cơm tấm | `com-tam` | 45 | 0 | 0 | 20 phút |
-| Bánh mì | `banh-mi` | 30 | 0 | 0 | 15 phút |
-| Xôi | `xoi` | 25 | 0 | 0 | 12 phút |
-| Mì gói | `mi-goi` | 25 | 10 | 0 | 10 phút |
-| Trứng vịt lộn | `trung-vit-lon` | 15 | 0 | 0 | 10 phút |
-| Chè đậu | `che-dau` | 15 | 10 | 3 | 10 phút |
-| Chuối | `chuoi` | 10 | 3 | 2 | 8 phút |
-| Nước lọc | `nuoc-loc` | 0 | 30 | 0 | 5 phút |
-| Trà đá | `tra-da` | 0 | 25 | 0 | 5 phút |
-| Sữa đậu nành | `sua-dau-nanh` | 10 | 30 | 0 | 10 phút |
-| Nước mía | `nuoc-mia` | 5 | 25 | 3 | 6 phút |
-| Sinh tố bơ | `sinh-to-bo` | 15 | 15 | 3 | 10 phút |
-| Cà phê sữa | `ca-phe-sua` | 0 | 15 | 10 | 10 phút |
+| Bún chả | `grilled_pork_noodles` | 40 | 0 | 0 | 18 phút |
+| Cơm tấm | `broken_rice` | 45 | 0 | 0 | 20 phút |
+| Bánh mì | `banh_mi` | 30 | 0 | 0 | 15 phút |
+| Xôi | `sticky_rice` | 25 | 0 | 0 | 12 phút |
+| Mì gói | `instant_noodles` | 25 | 10 | 0 | 10 phút |
+| Trứng vịt lộn | `balut` | 15 | 0 | 0 | 10 phút |
+| Chè đậu | `sweet_bean_soup` | 15 | 10 | 3 | 10 phút |
+| Chuối | `banana` | 10 | 3 | 2 | 8 phút |
+| Nước lọc | `water` | 0 | 30 | 0 | 5 phút |
+| Trà đá | `iced_tea` | 0 | 25 | 0 | 5 phút |
+| Sữa đậu nành | `soy_milk` | 10 | 30 | 0 | 10 phút |
+| Nước mía | `sugarcane_juice` | 5 | 25 | 3 | 6 phút |
+| Sinh tố bơ | `avocado_smoothie` | 15 | 15 | 3 | 10 phút |
+| Cà phê sữa | `milk_coffee` | 0 | 15 | 10 | 10 phút |
 
 **Trạng thái**
 

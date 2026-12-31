@@ -21,7 +21,7 @@ export function ruleText(rule: ConfigRule): string {
 		case "text":
 			return "must be non-empty text";
 		case "code":
-			return "must be a code of lowercase ASCII letters, digits and hyphens";
+			return "must be a code of lowercase ASCII letters, digits and underscores";
 		case "short-text":
 			return `must be text of 1 to ${rule.max} characters`;
 		case "missing-rows":

@@ -326,4 +326,49 @@ export const MIGRATIONS: readonly string[] = [
 		sick INTEGER NOT NULL
 	) STRICT;
 	`,
+	// Item codes are English. Meals keep the code of their item.
+	`
+	CREATE TEMP TABLE new_codes (
+		old TEXT NOT NULL PRIMARY KEY,
+		new TEXT NOT NULL
+	) STRICT;
+
+	INSERT INTO new_codes (old, new) VALUES
+		('bun-cha', 'grilled_pork_noodles'),
+		('com-tam', 'broken_rice'),
+		('banh-mi', 'banh_mi'),
+		('xoi', 'sticky_rice'),
+		('mi-goi', 'instant_noodles'),
+		('trung-vit-lon', 'balut'),
+		('che-dau', 'sweet_bean_soup'),
+		('chuoi', 'banana'),
+		('nuoc-loc', 'water'),
+		('tra-da', 'iced_tea'),
+		('sua-dau-nanh', 'soy_milk'),
+		('nuoc-mia', 'sugarcane_juice'),
+		('sinh-to-bo', 'avocado_smoothie'),
+		('ca-phe-sua', 'milk_coffee'),
+		('bia-hoi', 'draft_beer'),
+		('ga-ran', 'fried_chicken'),
+		('uc-ga', 'chicken_breast'),
+		('chao-trang', 'rice_porridge'),
+		('sua-chua', 'yogurt'),
+		('muc-kho', 'dried_squid'),
+		('bim-bim', 'chips'),
+		('com-thiu', 'spoiled_rice'),
+		('hai-san-uon', 'spoiled_seafood'),
+		('ca-phe-den', 'black_coffee'),
+		('tra-sua', 'milk_tea'),
+		('nuoc-ngot', 'soda'),
+		('nuoc-tang-luc', 'energy_drink'),
+		('nuoc-dien-giai', 'electrolyte_drink'),
+		('sua-whey', 'whey_shake'),
+		('nuoc-chanh', 'lemonade'),
+		('ruou-de', 'rice_wine');
+
+	UPDATE items SET code = new FROM new_codes WHERE code = old;
+	UPDATE meals SET item = new FROM new_codes WHERE item = old;
+
+	DROP TABLE new_codes;
+	`,
 ];

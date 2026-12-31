@@ -180,6 +180,7 @@ Mỗi tiêu chí dùng thế giới mới ở 06:00, chỉ có Na, trừ khi ghi
 - [x] Khi no 100, thì món chỉ cộng no và mỡ báo đã đủ. Món có thêm khát, thêm rượu, hoặc chỉ giảm độc thì dùng được.
 - [x] Khi file tác động có mã lạ, kiểu lạ, số 0, chữ, ngoài khoảng, trùng dòng, hoặc món không có tác động nào, thì báo tên file, số dòng, tên cột, không mở thế giới, DB không đổi.
 - [x] Khi mở DB của bản trước, thì món đang ngấm, mọi chỉ số, id số còn nguyên. Năm chỉ số mới ở mức lúc đầu.
+- [x] Khi mở DB có món mã cũ `bia-hoi`, thì mã thành `draft_beer`, id số giữ nguyên, món đang ngấm vẫn đúng món.
 
 **Chỉ số thẻ**
 
@@ -286,6 +287,8 @@ erDiagram
   meals ||--o{ meal_effects : ""
   stats ||--o{ meal_effects : ""
 ```
+
+Bước thứ bảy đổi mã món sang tiếng Anh, trong `items` và trong món đang ngấm.
 
 - `stats` thêm `decimals`, `pull`, và năm dòng mới. `characters` thêm `racing_units`.
 - Món đang ngấm của bản trước: mỗi số lớn hơn 0 thành một dòng `add`.

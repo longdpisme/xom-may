@@ -80,7 +80,7 @@ test.each([
 	],
 	[
 		"food near 100, still digesting",
-		act(set(fresh, { satiety: 69 }), eat("banh-mi")),
+		act(set(fresh, { satiety: 69 }), eat("banh_mi")),
 		600,
 	],
 ])("one long wait equals many short ones: %s", (_, start, seconds) => {
@@ -224,7 +224,7 @@ const COMMANDS: Readonly<Record<string, CharacterCommand>> = {
 	train: move("train"),
 	bandage: { kind: "bandage", injury: 1 },
 	revive: { kind: "revive" },
-	use: eat("nuoc-loc"),
+	use: eat("water"),
 	stand: move("stand"),
 	walk: move("walk"),
 	run: move("run"),
@@ -303,7 +303,7 @@ test("sleep and wake at once: standing, no stat changes", () => {
 });
 
 test("bread at food 75: 84 after 5 minutes, 100 after 15, nothing pending", () => {
-	const ate = act(set(fresh, { satiety: 75 }), eat("banh-mi"));
+	const ate = act(set(fresh, { satiety: 75 }), eat("banh_mi"));
 	expect(points(ate, "satiety")).toBe(75);
 	expect(Math.ceil(points(wait(ate, 5 * MINUTE), "satiety"))).toBe(84);
 	const done = wait(ate, 15 * MINUTE);
@@ -312,7 +312,7 @@ test("bread at food 75: 84 after 5 minutes, 100 after 15, nothing pending", () =
 });
 
 test("iced tea at water 20: 25 after 1 minute, 43 after 5", () => {
-	const drank = act(set(fresh, { hydration: 20 }), eat("tra-da"));
+	const drank = act(set(fresh, { hydration: 20 }), eat("iced_tea"));
 	expect(Math.ceil(points(wait(drank, MINUTE), "hydration"))).toBe(25);
 	expect(Math.ceil(points(wait(drank, 5 * MINUTE), "hydration"))).toBe(
 		43,
@@ -323,7 +323,7 @@ test("soy milk at 50 and 50: food 58, water 75 after 10 minutes", () => {
 	const world = wait(
 		act(
 			set(fresh, { satiety: 50, hydration: 50 }),
-			eat("sua-dau-nanh"),
+			eat("soy_milk"),
 		),
 		600,
 	);
@@ -335,7 +335,7 @@ test("soy milk at 50 and 50: food 58, water 75 after 10 minutes", () => {
 
 test("bread and pho together digest side by side", () => {
 	const ate = act(
-		act(set(fresh, { satiety: 20 }), eat("banh-mi")),
+		act(set(fresh, { satiety: 20 }), eat("banh_mi")),
 		eat("pho"),
 	);
 	const result = advance(ate, RULES, 15 * MINUTE);
@@ -352,14 +352,14 @@ test("bread and pho together digest side by side", () => {
 test("full counts what is still pending; one hungry stat is enough", () => {
 	const ate = act(
 		set(fresh, { satiety: 75, hydration: 70 }),
-		eat("banh-mi"),
+		eat("banh_mi"),
 	);
 	expect(errorOf(ate, eat("pho"))).toBe("full");
-	expect(errorOf(ate, eat("nuoc-loc"))).toBe("none");
+	expect(errorOf(ate, eat("water"))).toBe("none");
 	expect(
 		errorOf(
 			set(fresh, { satiety: 100, hydration: 50 }),
-			eat("sua-dau-nanh"),
+			eat("soy_milk"),
 		),
 	).toBe("none");
 	expect(errorOf(fresh, eat("bong"))).toBe("unknown-item");

@@ -104,7 +104,7 @@ test("loading items that fail halfway keeps the whole old list", () => {
 	open(path).close();
 	const before = readFileSync(path);
 	// The second item gives satiety twice, which its table refuses.
-	const twice = food("xoi", 5);
+	const twice = food("sticky_rice", 5);
 	const half = [
 		food("pho", 50),
 		{
@@ -351,7 +351,7 @@ test("an item comes back with its size, wear and effects", () => {
 	const path = makePath();
 	const items: readonly Item[] = [
 		{
-			code: "ca-phe",
+			code: "coffee",
 			name: "Cà phê",
 			kind: "drink",
 			weight: 0.25,
@@ -497,6 +497,44 @@ test("a file of version 5 opens: meals keep every number, ids stay", () => {
 	const after = new DatabaseSync(path);
 	expect(after.prepare("SELECT id FROM items").all()).toEqual([
 		{ id: 7 },
+	]);
+	after.close();
+});
+
+test("a file of version 6 opens: item codes and meals become English", () => {
+	const path = makePath();
+	const db = new DatabaseSync(path);
+	for (const migration of MIGRATIONS.slice(0, 6)) {
+		db.exec(migration);
+	}
+	db.exec(`
+		PRAGMA application_id = ${0x63697479};
+		PRAGMA user_version = 6;
+		INSERT INTO items VALUES
+			(7, 'pho', 'food', 'Pho', 0, 0.8, 1, NULL),
+			(8, 'bia-hoi', 'drink', 'Beer', 1, 0.3, 0.4, NULL);
+		INSERT INTO characters
+			(id, position, name, activity, life, reviving,
+			sleep_start, dry_units, height)
+		VALUES (3, 0, 'Na', 'stand', 'alive', 0, 1320, 0, 165);
+		INSERT INTO character_stats
+		SELECT 3, id, ${30 * 14_400_000} FROM stats;
+		INSERT INTO meals
+			(character_id, position, item, duration, elapsed)
+		VALUES (3, 0, 'bia-hoi', 24000, 7), (3, 1, 'pho', 24000, 7);
+	`);
+	db.close();
+	open(path, [...PHO, food("draft_beer", 5)]).close();
+	const after = new DatabaseSync(path);
+	expect(
+		after.prepare("SELECT id, code FROM items ORDER BY id").all(),
+	).toEqual([
+		{ id: 7, code: "pho" },
+		{ id: 8, code: "draft_beer" },
+	]);
+	expect(after.prepare("SELECT item FROM meals").all()).toEqual([
+		{ item: "draft_beer" },
+		{ item: "pho" },
 	]);
 	after.close();
 });

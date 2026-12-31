@@ -109,30 +109,26 @@ test("stats edited in the CSV files reach the DB and the running world", async (
 	const first = await openCity(folder);
 	await first.stop();
 	const before = readTables(folder.save);
+	editFile(folder.stats.stats, "hydration,Nước,%", "hydration,Thirst,%");
 	editFile(
 		folder.stats.stats,
-		"hydration,Hydration,%",
-		"hydration,Thirst,%",
-	);
-	editFile(
-		folder.stats.stats,
-		"energy,Energy,%,0,yes",
-		"energy,Energy,%,0,no",
+		"energy,Năng lượng,%,0,yes",
+		"energy,Năng lượng,%,0,no",
 	);
 	editFile(folder.stats.thresholds, "blood,dizzy,85", "blood,dizzy,80");
 	const city = await openCity(folder);
 	const { out } = await city.game("stat", "list");
 	expect(out).toMatch(/hydration +Thirst +0-100% +80%/);
-	expect(out).toMatch(/energy +Energy +off/);
+	expect(out).toMatch(/energy +Năng lượng +off/);
 	expect(out).toMatch(/weak 70%, dizzy 80%/);
 	const body = (await city.game("body")).out;
 	expect(body).toContain("Thirst");
-	expect(body).not.toContain("Energy");
+	expect(body).not.toContain("Năng lượng");
 	expect(
 		(await city.game("body", "set", "hydration", "0")).out,
 	).toContain("thirst depleted");
 	expect((await city.game("body", "set", "energy", "5")).err).toContain(
-		"Energy is turned off",
+		"Năng lượng is turned off",
 	);
 	const ids = (tables: typeof before) =>
 		tables.stats?.map((row) => Object(row).id);
@@ -155,9 +151,9 @@ test("item list lines up, with units", async () => {
 	const city = await openCity();
 	const list = lines(await city.game("item", "list"));
 	expect([list[0], list[1], list[15]]).toEqual([
-		"CODE            NAME            KIND   WEIGHT  VOLUME  ACTION  DIGESTS IN  EFFECTS",
-		"pho             Phở bò          food   0.8kg   1l      eat     20min       +40% satiety, +10% hydration",
-		"ca-phe-sua      Cà phê sữa      drink  0.2kg   0.25l   drink   10min       +15% hydration, +10% energy, +10bpm heart rate meanwhile",
+		"CODE                  NAME            KIND   WEIGHT  VOLUME  ACTION  DIGESTS IN  EFFECTS",
+		"pho                   Phở bò          food   0.8kg   1l      eat     20min       +40% độ no, +10% nước",
+		"milk_coffee           Cà phê sữa      drink  0.2kg   0.25l   drink   10min       +15% nước, +10% năng lượng, +10bpm nhịp tim meanwhile",
 	]);
 });
 
@@ -176,17 +172,17 @@ test("added, changed and removed items reach the list and the database; meals st
 	const { items, save } = city.folder;
 	await city.game("body", "set", "satiety", "10");
 	await city.game("char", "eat", "pho");
-	await city.game("char", "eat", "xoi");
+	await city.game("char", "eat", "sticky_rice");
 	await city.stop();
 	const { meals } = readTables(save);
 	expect(meals).toHaveLength(2);
 
-	editFile(items.items, "xoi,Xôi,food", "cam,Cam,food");
-	editFile(items.consumables, "xoi,eat,12", "cam,eat,5");
+	editFile(items.items, "sticky_rice,Xôi,food", "cam,Cam,food");
+	editFile(items.consumables, "sticky_rice,eat,12", "cam,eat,5");
 	editFile(items.consumables, "pho,eat,20", "pho,eat,25");
 	editFile(
 		items.item_effects,
-		"xoi,satiety,add,25",
+		"sticky_rice,satiety,add,25",
 		"cam,satiety,add,15",
 	);
 	editFile(
@@ -196,11 +192,9 @@ test("added, changed and removed items reach the list and the database; meals st
 	);
 	const again = await openCity(city.folder);
 	const list = (await again.game("item", "list")).out;
-	expect(list).toMatch(/cam +Cam .* 5min +\+15% satiety$/m);
-	expect(list).toMatch(
-		/pho +Phở bò .* 25min +\+45% satiety, \+10% hydration$/m,
-	);
-	expect(list).not.toContain("xoi");
+	expect(list).toMatch(/cam +Cam .* 5min +\+15% độ no$/m);
+	expect(list).toMatch(/pho +Phở bò .* 25min +\+45% độ no, \+10% nước$/m);
+	expect(list).not.toContain("sticky_rice");
 	const after = readTables(save);
 	expect(after.items).toHaveLength(32);
 	expect(after.meals).toEqual(meals);
@@ -222,20 +216,20 @@ test("spreadsheet files are read: BOM, CRLF, other column order, blank rows, quo
 	const folder = makeFolder();
 	writeFileSync(
 		folder.items.items,
-		'\uFEFFname,kind,code,volume,weight,durability_max,\r\n"Phở, đặc biệt",food,pho,1,0.8,,\r\n,,,,,,\r\n\r\nXôi,food,xoi,0.3,0.25,,\r\n',
+		'\uFEFFname,kind,code,volume,weight,durability_max,\r\n"Phở, đặc biệt",food,pho,1,0.8,,\r\n,,,,,,\r\n\r\nXôi,food,sticky_rice,0.3,0.25,,\r\n',
 	);
 	writeFileSync(
 		folder.items.consumables,
-		"digest_min,action,item_code\r\n12,eat,xoi\r\n20,eat,pho\r\n",
+		"digest_min,action,item_code\r\n12,eat,sticky_rice\r\n20,eat,pho\r\n",
 	);
 	writeFileSync(
 		folder.items.item_effects,
-		"amount,stat,item_code,mode\r\n25,satiety,xoi,add\r\n40,satiety,pho,add\r\n",
+		"amount,stat,item_code,mode\r\n25,satiety,sticky_rice,add\r\n40,satiety,pho,add\r\n",
 	);
 	const city = await openCity(folder);
 	const list = (await city.game("item", "list")).out;
 	expect(list).toMatch(
-		/pho +Phở, đặc biệt .* 20min +\+40% satiety\n *xoi/,
+		/pho +Phở, đặc biệt .* 20min +\+40% độ no\n *sticky_rice/,
 	);
 });
 
@@ -274,7 +268,7 @@ test.each([
 
 test("a rating with a bad number stops the start and says where", async () => {
 	const folder = makeFolder();
-	editFile(folder.ratings.ratings, "speed,Speed,60", "speed,Speed,100");
+	editFile(folder.ratings.ratings, "speed,Tốc độ,60", "speed,Tốc độ,100");
 	expect(await startError(folder)).toBe(
 		`${folder.ratings.ratings} line 2, start: must be an integer from 0 to 99`,
 	);
@@ -308,7 +302,7 @@ test("many characters, asleep, running and digesting, come back exactly", async 
 	await city.game("char", "eat", "pho");
 	await city.game("char", "run");
 	await city.game("char", "sleep", "--char", "2");
-	await city.game("char", "drink", "tra-da", "--char", "3");
+	await city.game("char", "drink", "iced_tea", "--char", "3");
 	city.seconds(7);
 	await city.stop();
 	const body = ["body", "--char", "1,2,3"];

@@ -49,7 +49,7 @@ function liveSecond(world: World, { eatsUnder, trains }: Habit): World {
 		points(next, "hydration") < 50 &&
 		pointsSoon(next, "hydration") < 70
 	) {
-		next = act(next, eat("nuoc-loc"));
+		next = act(next, eat("water"));
 	}
 	return wait(trains ? train(next, hour) : next, 1);
 }
@@ -96,7 +96,7 @@ test("a new one who drinks but never eats: unconscious after 521 minutes", () =>
 	let minute = 0;
 	while (faint(world) === null && minute < 600) {
 		const isDry = points(world, "hydration") < 50;
-		world = wait(isDry ? act(world, eat("nuoc-loc")) : world, 60);
+		world = wait(isDry ? act(world, eat("water")) : world, 60);
 		minute += 1;
 	}
 	expect(minute).toBe(521);

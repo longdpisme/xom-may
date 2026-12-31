@@ -1,13 +1,13 @@
 code,name,unit,decimals,enabled,min,max,start,respawn,stand,walk,run,sleep,train,pull
-satiety,Satiety,%,0,yes,0,100,80,50,-0.25,-0.25,-0.5,-0.25,-0.75,0
-hydration,Hydration,%,0,yes,0,100,80,50,-0.5,-0.5,-1,-0.5,-1.5,0
-energy,Energy,%,0,yes,0,100,80,50,-0.9,-0.9,-1.8,3,-3,0
-stamina,Stamina,%,0,yes,0,100,100,100,30,-3,-60,30,-30,0
-blood,Blood,%,0,yes,0,100,100,100,0.1,0.1,0.1,0.1,0.1,0
-heart_rate,Heart rate,bpm,0,yes,30,220,70,70,0,40,160,-20,140,200
-temperature,Temperature,°C,1,yes,30,43,37,37,0,0.05,0.25,-0.05,0.2,20
-fat,Fat,kg,1,yes,0,40,12,,0,-0.04,-0.2,0,-0.08,0
-muscle,Muscle,kg,1,yes,13,63,28,,0,0,0,0,0.25,0
-hygiene,Hygiene,%,0,yes,0,100,80,100,-0.5,-0.6,-2,-0.3,-2,0
-alcohol,Alcohol,%,0,yes,0,100,0,0,-1,-1,-1,-1,-1,0
-toxin,Toxin,%,0,yes,0,100,0,0,-1,-1,-1,-1,-1,0
+satiety,Độ no,%,0,yes,0,100,80,50,-0.25,-0.25,-0.5,-0.25,-0.75,0
+hydration,Nước,%,0,yes,0,100,80,50,-0.5,-0.5,-1,-0.5,-1.5,0
+energy,Năng lượng,%,0,yes,0,100,80,50,-0.9,-0.9,-1.8,3,-3,0
+stamina,Thể lực,%,0,yes,0,100,100,100,30,-3,-60,30,-30,0
+blood,Máu,%,0,yes,0,100,100,100,0.1,0.1,0.1,0.1,0.1,0
+heart_rate,Nhịp tim,bpm,0,yes,30,220,70,70,0,40,160,-20,140,200
+temperature,Thân nhiệt,°C,1,yes,30,43,37,37,0,0.05,0.25,-0.05,0.2,20
+fat,Mỡ,kg,1,yes,0,40,12,,0,-0.04,-0.2,0,-0.08,0
+muscle,Cơ,kg,1,yes,13,63,28,,0,0,0,0,0.25,0
+hygiene,Độ sạch,%,0,yes,0,100,80,100,-0.5,-0.6,-2,-0.3,-2,0
+alcohol,Rượu,%,0,yes,0,100,0,0,-1,-1,-1,-1,-1,0
+toxin,Độc,%,0,yes,0,100,0,0,-1,-1,-1,-1,-1,0

@@ -30,15 +30,15 @@ test("watching a body shows decimals, rate and pending", async () => {
 	const city = await openCity();
 	await city.game("body", "set", "hydration", "70");
 	await city.game("world", "wait", "1m");
-	await city.game("char", "eat", "com-tam");
+	await city.game("char", "eat", "broken_rice");
 	const frame = lastFrame((await city.watch(["body", "--watch"])).out);
 	expect(frame[0]).toMatch(
 		/^┌ Na, standing ─+ Day 1, 06:30, daytime ─┐$/,
 	);
-	expect(frame.find((line) => line.includes("Hydration"))).toMatch(
+	expect(frame.find((line) => line.includes("Nước"))).toMatch(
 		/ 69\.50% +-0\.50\/min/,
 	);
-	expect(frame.find((line) => line.includes("Satiety"))).toMatch(
+	expect(frame.find((line) => line.includes("Độ no"))).toMatch(
 		/\+2\.00\/min {2}digesting 45\.00/,
 	);
 });
@@ -57,7 +57,7 @@ test("--log, or output to a file, adds a line a second and no control codes", as
 		expect(output.out).not.toContain("\x1b");
 	}
 	expect(lines(log)[1]).toBe(
-		"Day 1, 06:00 | Na               | standing | average | 165cm, 61.8kg, BMI 22.7, 19.4% body fat | speed 60, strength 50, endurance 55 | satiety 79.99% (-0.25/min) | hydration 79.99% (-0.50/min) | energy 79.98% (-0.90/min) | stamina 100.00% (0.00/min) | blood 100.00% (0.00/min) | heart rate 70.00bpm (0.00/min) | temperature 37.00°C (0.00/min) | fat 12.00kg (0.00/min) | muscle 28.00kg (0.00/min) | hygiene 79.99% (-0.50/min) | alcohol 0.00% (0.00/min) | toxin 0.00% (0.00/min)",
+		"Day 1, 06:00 | Na               | standing | average | 165cm, 61.8kg, BMI 22.7, 19.4% body fat | tốc độ 60, sức mạnh 50, sức bền 55 | độ no 79.99% (-0.25/min) | nước 79.99% (-0.50/min) | năng lượng 79.98% (-0.90/min) | thể lực 100.00% (0.00/min) | máu 100.00% (0.00/min) | nhịp tim 70.00bpm (0.00/min) | thân nhiệt 37.00°C (0.00/min) | mỡ 12.00kg (0.00/min) | cơ 28.00kg (0.00/min) | độ sạch 79.99% (-0.50/min) | rượu 0.00% (0.00/min) | độc 0.00% (0.00/min)",
 	);
 });
 
@@ -65,7 +65,7 @@ test("ten seconds of running: ten falling columns with the right ends", async ()
 	const city = await openCity();
 	await city.game("char", "run");
 	const { out } = await city.watch(["body", "--watch"], { seconds: 10 });
-	const chart = chartOf(lastFrame(out), "Stamina");
+	const chart = chartOf(lastFrame(out), "Thể lực");
 	expect(chart).toMatchObject({ low: "91.00", high: "100.00" });
 	expect(chart.columns).toHaveLength(10);
 	expect(chart.columns).toBe(
@@ -80,7 +80,7 @@ test("a still stat is a flat chart; after 60 seconds only 60 columns stay", asyn
 		seconds: 75,
 		columns: 200,
 	});
-	expect(chartOf(lastFrame(out), "Stamina")).toEqual({
+	expect(chartOf(lastFrame(out), "Thể lực")).toEqual({
 		low: "99.00",
 		columns: "█".repeat(60),
 		high: "100.00",
@@ -116,7 +116,7 @@ test("--compact: same frame, no chart, however wide the screen is", async () => 
 		new Set([75]),
 	);
 	expect(frame[7]).toMatch(
-		/^│ Stamina {5}█{20} 100\.00% +0\.00\/min +│$/,
+		/^│ Thể lực {5}█{20} 100\.00% +0\.00\/min +│$/,
 	);
 	expect(out).not.toMatch(/[▁-▇]| 99\.00/);
 	const narrow = await city.watch(args, { columns: 76 });
@@ -194,7 +194,7 @@ test("watching events: only new ones, in order; other ids see nothing", async ()
 		at,
 	});
 	const expected = [
-		"Day 1, 06:00 | Na               | used Phở bò, digesting +40% satiety, +10% hydration",
+		"Day 1, 06:00 | Na               | used Phở bò, digesting +40% độ no, +10% nước",
 		"Day 1, 06:00 | Na               | started running",
 		"Day 1, 06:50 | Na               | out of stamina, slowed to a walk",
 	];

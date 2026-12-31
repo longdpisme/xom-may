@@ -5,6 +5,7 @@
 - Specs, README, issues and pull requests: Vietnamese.
 - Text players see: Vietnamese.
 - Text in the terminal, CLI and server logs: English. One word per concept, from the table in the feature's spec.
+- Data in `data/`: `code` in English snake_case, `name` in Vietnamese. The terminal shows names as they are.
 - Code comments: English.
 - Always English: names in code, CLI commands, file names, Markdown headers in `.specs/`.
 
