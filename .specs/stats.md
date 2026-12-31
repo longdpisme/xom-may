@@ -34,7 +34,7 @@ Luật ngấm, xỉu, chết ở [game-core.md](game-core.md) và [body.md](body
 | `energy` | `tired` 20: dưới mốc là mệt |
 | `fat` | `thin` 15: dưới mốc là gầy. `heavy` 60: từ mốc là béo |
 | `muscle` | `faint` 10: hết no, hết mỡ mà dưới mốc thì xỉu. `thin` 15, `muscular` 60 |
-| `blood` | Dưới `dead` 50 thì chết, dưới `faint` 60 thì xỉu. Từ `wake` 65 thì tỉnh. Dưới `weak` 70 là yếu, dưới `dizzy` 85 là choáng |
+| `blood` | Dưới `dead` 50 thì chết, dưới `faint` 60 thì xỉu. Cứu tới `wake` 65 thì xong. Dưới `weak` 70 là yếu, dưới `dizzy` 85 là choáng |
 
 - Mọi mốc nằm trong `min` đến `max` của chỉ số. Trong một chỉ số, mốc sau phải cao hơn mốc trước. `wake` không được cao hơn mức lúc đầu và mức sau hồi sinh, để không ai vừa tạo đã xỉu.
 - Thiếu dòng, thừa mã lạ, trùng, hay số ngoài khoảng: báo tên file, số dòng, tên cột, lý do, không mở thế giới, DB không đổi. Như file món.

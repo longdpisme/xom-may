@@ -185,7 +185,7 @@ function parseThreshold(row: Row): RowResult<Threshold> {
 		: good({ stat, code, points: points.value });
 }
 
-// Each one above the one before it: who is dead must have fainted first.
+// Each one above the one before it: the dead must be under the faint line.
 function checkThresholds(
 	commons: readonly Common[],
 	thresholds: readonly Threshold[],

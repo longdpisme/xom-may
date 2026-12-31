@@ -16,8 +16,6 @@ export type Moment = {
 	readonly activity: Activity;
 	// Game minutes since the start of the world.
 	readonly minute: number;
-	// Someone is giving first aid.
-	readonly reviving: boolean;
 };
 
 const WINDOW_FACTOR = 1.5;
@@ -29,8 +27,9 @@ export function rates(
 	moment: Moment,
 	stats: Stats,
 ): Readonly<Record<StatCode, number>> {
-	const { activity, minute, reviving } = moment;
+	const { activity, minute } = moment;
 	const base = (code: StatCode) => stats[code].rates[activity];
+	const { reviving } = body;
 	const percent = percents(body, stats);
 	const window = isInWindow(body.rhythm, minute) ? WINDOW_FACTOR : 1;
 	const energy = base("energy") > 0 ? percent.rest : percent.fatigue;

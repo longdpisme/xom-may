@@ -5,6 +5,7 @@ import {
 	type BodyPart,
 	type CharacterCommand,
 	conditions,
+	faintOf,
 	physique,
 	type StatCode,
 	type World,
@@ -46,7 +47,13 @@ const bandage = (injury: number): CharacterCommand => ({
 const SLEEP: CharacterCommand = { kind: "sleep" };
 const WAKE: CharacterCommand = { kind: "wake" };
 const REVIVE: CharacterCommand = { kind: "revive" };
-const lifeOf = (world: World) => character(world).life;
+function lifeOf(world: World) {
+	const { life, body } = character(world);
+	const faint = faintOf(body, STATS);
+	return life.kind === "dead" || faint === null
+		? life
+		: { kind: "unconscious", cause: faint.cause };
+}
 const shapeOf = (world: World) => physique(character(world).body, STATS);
 const windowOf = (world: World) => character(world).body.rhythm.start / 60;
 
@@ -294,7 +301,7 @@ describe("fainting and death", () => {
 	});
 
 	test("the dead stand still", () => {
-		const dead = wait(set(fresh, { blood: 40 }), 2);
+		const dead = wait(set(fresh, { blood: 40 }), 1);
 		expect(lifeOf(dead).kind).toBe("dead");
 		expect(character(wait(dead, 59))).toEqual(character(dead));
 		expect(lifeOf(wait(dead, 60)).kind).toBe("alive");
@@ -361,10 +368,25 @@ describe("fainting and death", () => {
 		expect(
 			lifeOf(wait(set(fainted, { muscle: 0 }), 1)),
 		).toMatchObject({ kind: "dead", cause: "hunger" });
-		// Never straight from alive to dead.
-		expect(lifeOf(wait(set(start, { muscle: 0 }), 1)).kind).toBe(
-			"unconscious",
-		);
+	});
+
+	test("blood set under 60 and back: the label follows at once", () => {
+		const running = act(fresh, move("run"));
+		const set55: CharacterCommand = {
+			kind: "set",
+			stat: "blood",
+			points: 55,
+		};
+		expect(eventsOf(running, set55).slice(1)).toEqual([
+			{ kind: "fainted", cause: "blood-loss" },
+		]);
+		const fainted = act(running, set55);
+		expect(character(fainted)).toMatchObject({
+			activity: "stand",
+			life: { kind: "alive" },
+		});
+		const back = eventsOf(fainted, { ...set55, points: 60 });
+		expect(back.slice(1)).toEqual([{ kind: "came-to" }]);
 	});
 
 	const ORDINARY = [

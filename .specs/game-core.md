@@ -16,7 +16,7 @@ Cơ chế sinh học và đồ ăn chạy được, chưa cần hình, để An 
 - Game có đồng hồ riêng, hiện số ngày, giờ phút, ban ngày hay ban đêm, như `Day 3, 14:05, daytime`. Đồng hồ để hiện ngày đêm. Chỉ khung giờ ngủ ở [body.md](body.md) dùng tới nó.
 - Mặc định một ngày trong game dài 48 phút thật. Thế giới mới bắt đầu ở `Day 1, 06:00`. Ban ngày từ 06:00, ban đêm từ 18:00.
 - Trong spec này, giây, phút, giờ là thời gian thật ở tốc độ bình thường. Giờ của game thì ghi rõ "trong game".
-- Mỗi tick làm theo thứ tự: đồng hồ game, chỉ số và vết thương, trạng thái sống, hết hơi, quá yếu hay quá mệt, vóc dáng. Lệnh của nhân vật chạy giữa hai tick.
+- Mỗi tick làm theo thứ tự: đồng hồ game, chỉ số và vết thương, sống hay chết, hết hơi, quá yếu hay quá mệt, xỉu hay tỉnh, vóc dáng. Lệnh của nhân vật chạy giữa hai tick.
 - Chờ một lần dài hay chia thành nhiều lần ngắn thì kết quả y hệt, kể cả sự kiện.
 
 **Lệnh để thử**
@@ -232,12 +232,12 @@ classDiagram
     id: số nguyên, tự cấp
     name: tên
     activity: stand, walk, run, sleep, train
-    life: alive, unconscious, dead
+    life: alive, dead
     body: Body
   }
   class Body {
     food, water, energy, stamina, fat, muscle, blood: số phần, trong khoảng của từng chỉ số
-    injuries, dry, rhythm: xem body.md
+    injuries, reviving, dry, rhythm: xem body.md
   }
   class Meal {
     item: mã món

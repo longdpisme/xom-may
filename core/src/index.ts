@@ -13,6 +13,8 @@ export {
 	type Cause,
 	type Condition,
 	conditions,
+	type Faint,
+	faintOf,
 	type Gauge,
 	type Injury,
 	type Life,

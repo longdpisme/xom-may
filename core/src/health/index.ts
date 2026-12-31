@@ -13,7 +13,15 @@ export {
 	MAX_BLEED,
 	MAX_INJURIES,
 } from "./injuries.ts";
-export { ALIVE, CAUSES, type Cause, type Life, nextLife } from "./life.ts";
+export {
+	ALIVE,
+	CAUSES,
+	type Cause,
+	type Faint,
+	faintOf,
+	type Life,
+	nextLife,
+} from "./life.ts";
 export type { Moment } from "./rates.ts";
 export {
 	DAY,

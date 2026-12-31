@@ -13,13 +13,7 @@ export function currentGauges(
 	const { activity, body, life } = character;
 	const units = unitsPerTick(settings);
 	const minute = minuteAt(time + units, settings.clock);
-	const reviving = life.kind === "unconscious" && life.reviving;
-	const shown = gauges(
-		body,
-		{ activity, minute, reviving },
-		units,
-		stats,
-	);
+	const shown = gauges(body, { activity, minute }, units, stats);
 	// The dead stand still.
 	return life.kind === "dead"
 		? shown.map((gauge) => ({

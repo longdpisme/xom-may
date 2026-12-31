@@ -19,7 +19,6 @@ const UNITS = 20;
 const at = (activity: Activity): Moment => ({
 	activity,
 	minute: 12 * 60,
-	reviving: false,
 });
 
 function live(

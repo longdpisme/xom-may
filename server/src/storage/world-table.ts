@@ -63,6 +63,7 @@ function writeCharacters(
 			...lifeColumns(life),
 			...body.rhythm,
 			dry: body.dry,
+			reviving: Number(body.reviving),
 		});
 	}
 	db.prepare(
@@ -73,23 +74,10 @@ function writeCharacters(
 function lifeColumns(life: Life) {
 	switch (life.kind) {
 		case "alive":
-			return {
-				life: life.kind,
-				since: null,
-				cause: null,
-				reviving: 0,
-			};
-		case "unconscious":
+			return { life: life.kind, since: null, cause: null };
 		case "dead": {
 			const { kind, since, cause } = life;
-			const reviving =
-				kind === "unconscious" && life.reviving;
-			return {
-				life: kind,
-				since,
-				cause,
-				reviving: Number(reviving),
-			};
+			return { life: kind, since, cause };
 		}
 		default:
 			return unreachable(life);
@@ -176,11 +164,11 @@ function readCharacters(db: DatabaseSync) {
 				kind: row.life,
 				since: row.since,
 				cause: row.cause,
-				reviving: toBoolean(row.reviving),
 			},
 			body: {
 				...values.get(row.id),
 				dry: row.dry,
+				reviving: toBoolean(row.reviving),
 				meals: meals.filter(({ id }) => id === row.id),
 				injuries: injuries.filter(
 					(injury) => injury.owner === row.id,

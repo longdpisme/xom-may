@@ -202,4 +202,10 @@ export const MIGRATIONS: readonly string[] = [
 	ALTER TABLE characters RENAME COLUMN aided TO reviving;
 	ALTER TABLE digesting RENAME TO meals;
 	`,
+	// Fainting is read from the stats now, only death is stored.
+	`
+	UPDATE characters
+	SET life = 'alive', life_since = NULL, life_cause = NULL
+	WHERE life = 'unconscious';
+	`,
 ];

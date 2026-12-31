@@ -1,6 +1,7 @@
 import {
 	ACTIVITIES,
 	bleedOf,
+	type Cause,
 	type Clock,
 	consumableOf,
 	type Gauge,
@@ -30,17 +31,23 @@ const TREND_LABELS: Readonly<Record<Trend, string>> = {
 	still: "steady",
 };
 
-export function stateText({ activity, life }: CharacterView): string {
+export function stateText({ activity, life, faint }: CharacterView): string {
 	switch (life.kind) {
 		case "alive":
-			return ACTIVITY_LABELS[activity];
-		case "unconscious":
-			return `unconscious from ${CAUSE_LABELS[life.cause]}`;
+			return faint === null
+				? ACTIVITY_LABELS[activity]
+				: faintText(faint.cause);
 		case "dead":
 			return `dead from ${CAUSE_LABELS[life.cause]}`;
 		default:
 			return unreachable(life);
 	}
+}
+
+function faintText(cause: Cause | null): string {
+	return cause === null
+		? "unconscious"
+		: `unconscious from ${CAUSE_LABELS[cause]}`;
 }
 
 export function signsText(body: BodyView): string {
@@ -52,11 +59,9 @@ export function windowText(body: BodyView): string {
 }
 
 export function bodyLines(body: BodyView): readonly string[] {
-	const { life } = body;
 	const width = Math.max(...body.gauges.map(({ name }) => name.length));
-	const reviving = life.kind === "unconscious" && life.reviving;
 	return [
-		`${body.name}, ${stateText(body)}${reviving ? ", being revived" : ""}`,
+		`${body.name}, ${stateText(body)}${body.faint?.reviving ? ", being revived" : ""}`,
 		`${signsText(body)}, ${windowText(body)}`,
 		...body.gauges.map((gauge) => gaugeLine(gauge, width)),
 		...body.injuries.map(injuryLine),

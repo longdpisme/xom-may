@@ -1,6 +1,7 @@
 import {
 	type Activity,
 	type Body,
+	faintOf,
 	forgetSleep,
 	isEmpty,
 	isExhausted,
@@ -33,7 +34,6 @@ export function tick(
 		case "dead":
 			return waitForRespawn(character, time, stats);
 		case "alive":
-		case "unconscious":
 			return live(character, units, time, minute, stats);
 		default:
 			return unreachable(character.life);
@@ -70,14 +70,14 @@ function live(
 	stats: Stats,
 ): TickResult {
 	const { life } = character;
-	const reviving = life.kind === "unconscious" && life.reviving;
-	const moment = { activity: character.activity, minute, reviving };
+	const moment = { activity: character.activity, minute };
 	const result = step(character.body, moment, units, stats);
 	const { digested, healed, emptied } = result;
 	const after = nextLife(life, result.body, time, stats);
-	const falls = after.kind !== "alive";
-	const slowed = falls
-		? { activity: "stand" as const, events: [] }
+	const isDown =
+		after.kind === "dead" || faintOf(result.body, stats) !== null;
+	const slowed = isDown
+		? { activity: character.activity, events: [] }
 		: slowDown(character.activity, result.body, stats);
 	const events: EventBody[] = [
 		...digested.map((item) => ({
@@ -90,25 +90,32 @@ function live(
 		})),
 		...emptied.map((stat) => ({ kind: "empty" as const, stat })),
 		...slowed.events,
-		...lifeEvents(life, after),
+		...faintEvents(character.body, result.body, after, stats),
+		...deathEvents(after),
 		...physiqueEvents(character.body, result.body, stats),
 	];
-	return {
-		character: {
-			...character,
-			activity: slowed.activity,
-			life: after,
-			body: falls
-				? {
-						...result.body,
-						rhythm: forgetSleep(
-							result.body.rhythm,
-						),
-					}
-				: result.body,
-		},
-		events,
+	const next = {
+		...character,
+		activity: slowed.activity,
+		life: after,
+		body: result.body,
 	};
+	return { character: lieDown(next, stats), events };
+}
+
+// Out of the conscious world: no activity, and this sleep is over.
+export function lieDown(character: Character, stats: Stats): Character {
+	const { life, body } = character;
+	return life.kind === "alive" && faintOf(body, stats) === null
+		? character
+		: {
+				...character,
+				activity: "stand",
+				body: {
+					...body,
+					rhythm: forgetSleep(body.rhythm),
+				},
+			};
 }
 
 function slowDown(
@@ -132,20 +139,26 @@ function slowDown(
 	return { activity: to, events: [{ kind: "out-of-stamina", to }] };
 }
 
-function lifeEvents(before: Life, after: Life): readonly EventBody[] {
-	if (before.kind === after.kind) {
+function deathEvents(after: Life): readonly EventBody[] {
+	return after.kind === "dead"
+		? [{ kind: "died", cause: after.cause }]
+		: [];
+}
+
+export function faintEvents(
+	before: Body,
+	after: Body,
+	life: Life,
+	stats: Stats,
+): readonly EventBody[] {
+	const was = faintOf(before, stats);
+	const is = faintOf(after, stats);
+	if (life.kind === "dead" || (was === null) === (is === null)) {
 		return [];
 	}
-	switch (after.kind) {
-		case "alive":
-			return [{ kind: "came-to" }];
-		case "unconscious":
-			return [{ kind: "fainted", cause: after.cause }];
-		case "dead":
-			return [{ kind: "died", cause: after.cause }];
-		default:
-			return unreachable(after);
-	}
+	return is === null || is.cause === null
+		? [{ kind: "came-to" }]
+		: [{ kind: "fainted", cause: is.cause }];
 }
 
 export function physiqueEvents(

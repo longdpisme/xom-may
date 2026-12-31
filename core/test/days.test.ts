@@ -1,5 +1,11 @@
 import { expect, test } from "vitest";
-import { clock, physique, type StatCode, type World } from "../src/index.ts";
+import {
+	clock,
+	faintOf,
+	physique,
+	type StatCode,
+	type World,
+} from "../src/index.ts";
 import {
 	act,
 	character,
@@ -78,18 +84,19 @@ function liveDays(habit: Habit, days: number, until?: string) {
 }
 
 const bar = (world: World, stat: StatCode) => Math.ceil(points(world, stat));
+const faint = (world: World) => faintOf(character(world).body, STATS);
 const shape = (world: World) => physique(character(world).body, STATS);
 
 test("a new one who drinks but never eats: unconscious after 524 minutes", () => {
 	let world = fresh;
 	let minute = 0;
-	while (character(world).life.kind === "alive" && minute < 600) {
+	while (faint(world) === null && minute < 600) {
 		const isDry = points(world, "water") < 50;
 		world = wait(isDry ? act(world, eat("nuoc-loc")) : world, 60);
 		minute += 1;
 	}
 	expect(minute).toBe(524);
-	expect(character(world).life).toMatchObject({ cause: "hunger" });
+	expect(faint(world)).toMatchObject({ cause: "hunger" });
 });
 
 test("eating when hungry: fat and muscle stay 30 for 30 days", () => {
