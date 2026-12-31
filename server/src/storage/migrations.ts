@@ -371,44 +371,16 @@ export const MIGRATIONS: readonly string[] = [
 
 	DROP TABLE new_codes;
 	`,
-	// Where people are. An empty place is no place: loading puts them
-	// at the start.
+	// Where people are, and what they can do to each other.
 	`
-	CREATE TABLE places (
+	CREATE TABLE interactions (
 		code TEXT NOT NULL PRIMARY KEY,
 		position INTEGER NOT NULL,
 		name TEXT NOT NULL,
-		role TEXT,
-		width REAL NOT NULL,
-		height REAL NOT NULL
+		range_m REAL NOT NULL,
+		stamina_cost INTEGER NOT NULL
 	) STRICT;
 
-	CREATE TABLE doors (
-		place TEXT NOT NULL REFERENCES places (code),
-		"to" TEXT NOT NULL REFERENCES places (code),
-		position INTEGER NOT NULL,
-		x REAL NOT NULL,
-		y REAL NOT NULL,
-		PRIMARY KEY (place, "to")
-	) STRICT;
-
-	CREATE TABLE gaits (
-		code TEXT NOT NULL PRIMARY KEY,
-		position INTEGER NOT NULL,
-		name TEXT NOT NULL,
-		slowest REAL NOT NULL,
-		fastest REAL NOT NULL
-	) STRICT;
-
-	CREATE TABLE actions (
-		code TEXT NOT NULL PRIMARY KEY,
-		position INTEGER NOT NULL,
-		name TEXT NOT NULL,
-		range REAL NOT NULL,
-		stamina INTEGER NOT NULL
-	) STRICT;
-
-	ALTER TABLE characters ADD COLUMN place TEXT NOT NULL DEFAULT '';
 	ALTER TABLE characters ADD COLUMN x INTEGER NOT NULL DEFAULT 0;
 	ALTER TABLE characters ADD COLUMN y INTEGER NOT NULL DEFAULT 0;
 	ALTER TABLE characters ADD COLUMN goal_x INTEGER;

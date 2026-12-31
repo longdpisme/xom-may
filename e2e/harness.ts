@@ -44,11 +44,8 @@ export function makeFolder(settings = SETTINGS) {
 			thresholds: join(dir, "thresholds.csv"),
 		},
 		ratings: { ratings: join(dir, "ratings.csv") },
-		space: {
-			places: join(dir, "places.csv"),
-			doors: join(dir, "doors.csv"),
-			gaits: join(dir, "gaits.csv"),
-			actions: join(dir, "actions.csv"),
+		interactions: {
+			interactions: join(dir, "interactions.csv"),
 		},
 		save: join(dir, "city.db"),
 		events: join(dir, "events.log"),
@@ -59,9 +56,10 @@ export function makeFolder(settings = SETTINGS) {
 	copyFileSync(`${DATA}/consumables.csv`, folder.items.consumables);
 	copyFileSync(`${DATA}/item_effects.csv`, folder.items.item_effects);
 	copyFileSync(`${DATA}/ratings.csv`, folder.ratings.ratings);
-	for (const [table, path] of Object.entries(folder.space)) {
-		copyFileSync(`${DATA}/${table}.csv`, path);
-	}
+	copyFileSync(
+		`${DATA}/interactions.csv`,
+		folder.interactions.interactions,
+	);
 	copyFileSync(`${DATA}/stats.csv`, folder.stats.stats);
 	copyFileSync(`${DATA}/thresholds.csv`, folder.stats.thresholds);
 	return folder;
@@ -80,10 +78,7 @@ const TABLES = [
 	"consumables",
 	"item_effects",
 	"ratings",
-	"places",
-	"doors",
-	"gaits",
-	"actions",
+	"interactions",
 	"meal_effects",
 	"stats",
 	"thresholds",

@@ -157,49 +157,21 @@ export function characterLines(
 
 export function whereLines(
 	character: CharacterView,
-	{ place, position, goal, paces, people, doors }: Surroundings,
+	{ position, goal, paces, people }: Surroundings,
 ): readonly string[] {
 	const heading = goal === null ? "" : `, heading to ${pointText(goal)}`;
-	const reach = (inReach: readonly string[]) =>
-		inReach.length > 0 ? inReach.join(", ") : "-";
-	const rows = [
-		...people.map((person) => [
-			`${person.id}`,
-			person.name,
-			pointText(person),
-			lengthText(person.distance),
-			reach(person.inReach),
-		]),
-		...doors.map((door) => [
-			door.to,
-			door.name,
-			pointText(door),
-			lengthText(door.distance),
-			reach(door.inReach),
-		]),
-	];
+	const rows = people.map((person) => [
+		`${person.id}`,
+		person.name,
+		pointText(person.position),
+		lengthText(person.distance),
+		person.inReach.join(", ") || "-",
+	]);
+	const header = ["ID", "NAME", "POSITION", "DISTANCE", "IN REACH"];
 	return [
-		`${character.name}, ${stateText(character)}${heading}`,
-		`${place.name} (${place.code}), ${lengthText(place.width)} x ${lengthText(place.height)}, at ${pointText(position)}`,
-		paces
-			.map(
-				({ name, pace }) =>
-					`${name.toLowerCase()} ${pace.toFixed(1)}m/s`,
-			)
-			.join(", "),
-		...alignColumns(
-			[
-				[
-					"ID",
-					"NAME",
-					"POSITION",
-					"DISTANCE",
-					"IN REACH",
-				],
-				...rows,
-			],
-			"  ",
-		),
+		`${character.name}, ${stateText(character)}, at ${pointText(position)}${heading}`,
+		`walk ${paces.walk.toFixed(1)}m/s, run ${paces.run.toFixed(1)}m/s`,
+		...alignColumns([header, ...rows], "  "),
 	];
 }
 

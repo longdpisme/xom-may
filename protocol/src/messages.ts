@@ -54,8 +54,7 @@ export type Request =
 	| {
 			kind: "interact";
 			char: CharRef;
-			target: number;
-			action: Interaction;
+			interaction: Interaction;
 	  }
 	| { kind: "where"; char: CharRef }
 	| { kind: "speed"; speed: number }
@@ -93,7 +92,7 @@ export type EventView = {
 	readonly seq: number;
 	readonly clock: Clock;
 	readonly event: WorldEvent;
-	// Name of the item, stat, place or person it is about.
+	// Name of the item, stat or person it is about.
 	readonly subject: string | null;
 };
 

@@ -150,8 +150,9 @@ export function handle(game: Game, request: Request): Handled {
 			}));
 		case "interact":
 			return act(game, request.char, (id) => ({
-				...request,
+				kind: "interact",
 				id,
+				interaction: request.interaction,
 			}));
 		case "where":
 			return reply(
@@ -195,16 +196,11 @@ function viewSurroundings(game: Game, char: CharRef): Response {
 	}
 	const { character } = found;
 	const around = surroundings(game.world, character, game.rules);
-	return around === null
-		? { kind: "error", error: { kind: "bad-request" } }
-		: {
-				kind: "where",
-				character: toCharacterView(
-					character,
-					game.rules,
-				),
-				around,
-			};
+	return {
+		kind: "where",
+		character: toCharacterView(character, game.rules),
+		around,
+	};
 }
 
 function recentEvents(game: Game, chars: readonly number[]): Response {

@@ -4,7 +4,6 @@ import {
 	type Character,
 	type CharacterCommand,
 	type InteractError,
-	type Interaction,
 	interact,
 	MAX_HEIGHT,
 	MIN_HEIGHT,
@@ -13,9 +12,9 @@ import {
 	sameName,
 } from "../characters/index.ts";
 import type { Rating, Stats } from "../health/index.ts";
+import type { Interaction, InteractionRules } from "../interactions/index.ts";
 import type { Item } from "../items/index.ts";
 import { isIntegerBetween, unreachable } from "../shared/index.ts";
-import { type Space, spawnAt } from "../space/index.ts";
 import { minuteAt } from "../time/index.ts";
 import type { Settings } from "./settings.ts";
 import { toEvents, type World, type WorldEvent } from "./world.ts";
@@ -25,7 +24,7 @@ export const MAX_CHARACTERS = 20;
 export type Command =
 	| { kind: "create"; name: string; height: number }
 	| { kind: "character"; id: number; command: CharacterCommand }
-	| { kind: "interact"; id: number; target: number; action: Interaction };
+	| { kind: "interact"; id: number; interaction: Interaction };
 
 export type CommandError =
 	| { kind: "bad-name" }
@@ -45,7 +44,7 @@ export type Rules = {
 	readonly items: readonly Item[];
 	readonly stats: Stats;
 	readonly ratings: readonly Rating[];
-	readonly space: Space;
+	readonly interactions: InteractionRules;
 	readonly settings: Settings;
 };
 
@@ -74,7 +73,7 @@ export function apply(
 function create(
 	world: World,
 	{ name: rawName, height }: Extract<Command, { kind: "create" }>,
-	{ stats, space }: Rules,
+	{ stats }: Rules,
 ): ApplyResult {
 	const parsed = parseName(rawName);
 	if (parsed.kind === "bad-name") {
@@ -99,13 +98,7 @@ function create(
 	}
 	const ids = world.characters.map((other) => other.id);
 	const id = Math.max(0, ...ids) + 1;
-	const character = newCharacter(
-		id,
-		name,
-		height,
-		stats,
-		spawnAt(space, "start"),
-	);
+	const character = newCharacter(id, name, height, stats);
 	return {
 		kind: "ok",
 		world: {
@@ -146,26 +139,26 @@ function applyTo(
 function applyBetween(
 	world: World,
 	rules: Rules,
-	{
-		id,
-		target: targetId,
-		action,
-	}: Extract<Command, { kind: "interact" }>,
+	{ id, interaction }: Extract<Command, { kind: "interact" }>,
 ): ApplyResult {
 	const actor = findCharacter(world, id);
 	if (actor === undefined) {
 		return fail({ kind: "unknown-character", id });
 	}
+	const targetId = interaction.target ?? id;
 	const target = findCharacter(world, targetId);
 	if (target === undefined) {
 		return fail({ kind: "unknown-character", id: targetId });
 	}
 	const minute = minuteAt(world.time, rules.settings.clock);
-	const result = interact(actor, target, action, { ...rules, minute });
+	const result = interact(actor, target, interaction, {
+		...rules,
+		minute,
+	});
 	if (result.kind === "error") {
 		return result;
 	}
-	const changed = [result.actor, result.target];
+	const { changed } = result;
 	return {
 		kind: "ok",
 		world: {

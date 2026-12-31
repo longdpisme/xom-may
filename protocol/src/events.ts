@@ -2,6 +2,7 @@ import {
 	type Activity,
 	type EffectView,
 	type EventBody,
+	type InteractionCode,
 	unreachable,
 } from "@city/core";
 import {
@@ -13,6 +14,22 @@ import {
 } from "./labels.ts";
 import type { EventView } from "./messages.ts";
 import { padName } from "./width.ts";
+
+// Before the name of the other one.
+const DID_LABELS: Readonly<Record<InteractionCode, string>> = {
+	use: "used an item on",
+	touch: "touched",
+	push: "pushed",
+	hit: "hit",
+	revive: "started reviving",
+};
+const GOT_LABELS: Readonly<Record<InteractionCode, string>> = {
+	use: "got an item from",
+	touch: "touched by",
+	push: "pushed by",
+	hit: "hit by",
+	revive: "helped by",
+};
 
 export function eventLine(view: EventView): string {
 	const { body, name } = view.event;
@@ -34,14 +51,10 @@ export function eventText(body: EventBody, subject: string | null): string {
 			return `heading to ${pointText(body.to)}`;
 		case "arrived":
 			return `arrived at ${pointText(body.at)}`;
-		case "entered":
-			return `entered ${subject ?? body.place}`;
-		case "hit":
-			return `hit ${subject ?? body.target}`;
-		case "hit-by":
-			return `hit by ${subject ?? body.attacker}`;
-		case "helped":
-			return `started reviving ${subject ?? body.target}`;
+		case "did":
+			return `${DID_LABELS[body.interaction]} ${subject ?? body.to}`;
+		case "got":
+			return `${GOT_LABELS[body.interaction]} ${subject ?? body.from}`;
 		case "out-of-stamina":
 			return body.to === "walk"
 				? "out of stamina, slowed to a walk"

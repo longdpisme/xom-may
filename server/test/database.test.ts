@@ -12,8 +12,8 @@ import {
 } from "@city/core";
 import { expect, test } from "vitest";
 import {
+	loadInteractions,
 	loadRatings,
-	loadSpace,
 	loadStats,
 } from "../src/storage/data-files.ts";
 import { openSave, type SaveFile } from "../src/storage/database.ts";
@@ -60,21 +60,18 @@ if (ratings.kind === "error") {
 	throw new Error(ratings.message);
 }
 const RATINGS = ratings.value;
-const space = loadSpace({
-	places: join(DATA, "places.csv"),
-	doors: join(DATA, "doors.csv"),
-	gaits: join(DATA, "gaits.csv"),
-	actions: join(DATA, "actions.csv"),
+const interactions = loadInteractions({
+	interactions: join(DATA, "interactions.csv"),
 });
-if (space.kind === "error") {
-	throw new Error(space.message);
+if (interactions.kind === "error") {
+	throw new Error(interactions.message);
 }
-const SPACE = space.value;
+const INTERACTIONS = interactions.value;
 const RULES = {
 	items: PHO,
 	stats: STATS,
 	ratings: RATINGS,
-	space: SPACE,
+	interactions: INTERACTIONS,
 	settings: settings.value,
 };
 
@@ -85,7 +82,12 @@ function open(
 ): SaveFile {
 	const result = openSave(
 		path,
-		{ items, stats: STATS, ratings: RATINGS, space: SPACE },
+		{
+			items,
+			stats: STATS,
+			ratings: RATINGS,
+			interactions: INTERACTIONS,
+		},
 		migrations,
 	);
 	if (result.kind === "error") {
@@ -106,9 +108,13 @@ function worldOf(...names: readonly string[]): World {
 		}
 		const id = made.world.characters.at(-1)?.id ?? 0;
 		const ate = apply(made.world, RULES, {
-			kind: "character",
+			kind: "interact",
 			id,
-			command: { kind: "use", item: "pho" },
+			interaction: {
+				kind: "use",
+				item: "pho",
+				target: null,
+			},
 		});
 		return ate.kind === "ok" ? ate.world : made.world;
 	}, createWorld());
@@ -132,7 +138,7 @@ test("loading items that fail halfway keeps the whole old list", () => {
 			items: half,
 			stats: STATS,
 			ratings: RATINGS,
-			space: SPACE,
+			interactions: INTERACTIONS,
 		}).kind,
 	).toBe("error");
 	expect(readFileSync(path)).toEqual(before);
@@ -172,7 +178,7 @@ test("an older file is upgraded and keeps its world; the newer one is then refus
 			items: PHO,
 			stats: STATS,
 			ratings: RATINGS,
-			space: SPACE,
+			interactions: INTERACTIONS,
 		}),
 	).toEqual({
 		kind: "error",
@@ -195,7 +201,7 @@ test("a failed upgrade leaves the old version whole", () => {
 				items: PHO,
 				stats: STATS,
 				ratings: RATINGS,
-				space: SPACE,
+				interactions: INTERACTIONS,
 			},
 			[...MIGRATIONS, bad],
 		).kind,
@@ -226,7 +232,7 @@ test("a file of version 1 opens: old stats and meals kept, the rest like new", (
 				id: 1,
 				name: "Na",
 				height: 165,
-				position: { place: "home", x: 4000, y: 3000 },
+				position: { x: 0, y: 0 },
 				goal: null,
 				activity: "sleep",
 				life: { kind: "alive" },

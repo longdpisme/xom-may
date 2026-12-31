@@ -1,6 +1,5 @@
 import {
 	addInjury,
-	addMeal,
 	type Body,
 	type BodyPart,
 	bandage,
@@ -15,28 +14,23 @@ import {
 	type StatCode,
 	type Stats,
 	setStat,
-	viewEffects,
 	wakeUp,
 } from "../health/index.ts";
-import { consumableOf, type Item } from "../items/index.ts";
 import { isIntegerBetween, unreachable } from "../shared/index.ts";
-import { type Space, spawnAt } from "../space/index.ts";
 import { type Character, newCharacter } from "./character.ts";
-import type { Done } from "./effort.ts";
-import type { EventBody } from "./events.ts";
+import type { Done, EventBody } from "./events.ts";
 import { faintEvents, lieDown, signEvents } from "./tick.ts";
-import { type TravelCommand, type TravelError, travel } from "./travel.ts";
+import { type GoCommand, type GoError, go } from "./travel.ts";
 
 type Move = "stand" | "walk" | "run" | "train";
 
 export type CharacterCommand =
-	| { kind: "use"; item: string }
 	| { kind: "move"; to: Move }
 	| { kind: "sleep" }
 	| { kind: "wake" }
 	| { kind: "bandage"; injury: number }
 	| { kind: "revive" }
-	| TravelCommand
+	| GoCommand
 	| DevCommand;
 
 type DevCommand =
@@ -45,9 +39,6 @@ type DevCommand =
 	| { kind: "reset" };
 
 export type ActError =
-	| { kind: "unknown-item"; code: string }
-	| { kind: "not-usable"; item: string }
-	| { kind: "full"; item: string }
 	| { kind: "asleep" }
 	| { kind: "already-awake" }
 	| { kind: "no-stamina" }
@@ -63,15 +54,13 @@ export type ActError =
 	| { kind: "bad-bleed"; max: number }
 	| { kind: "bad-points"; min: number; max: number }
 	| { kind: "stat-disabled"; name: string }
-	| TravelError;
+	| GoError;
 
 type ActDone = Done & { readonly kind: "ok" };
 export type ActResult = ActDone | { kind: "error"; error: ActError };
 
 export type ActContext = {
-	readonly items: readonly Item[];
 	readonly stats: Stats;
-	readonly space: Space;
 	// Game minutes since the start of the world.
 	readonly minute: number;
 };
@@ -111,10 +100,8 @@ function actDead(
 	context: ActContext,
 ): ActResult {
 	switch (command.kind) {
-		case "use":
 		case "move":
 		case "go":
-		case "enter":
 		case "sleep":
 		case "wake":
 		case "bandage":
@@ -135,17 +122,15 @@ function actUnconscious(
 	context: ActContext,
 ): ActResult {
 	switch (command.kind) {
-		case "use":
 		case "move":
 		case "go":
-		case "enter":
 		case "sleep":
 		case "wake":
 			return fail({ kind: "unconscious" });
 		case "bandage":
 			return bandageOne(character, command.injury);
 		case "revive":
-			return revive(character);
+			return reviveBody(character);
 		case "set":
 		case "injure":
 		case "reset":
@@ -163,10 +148,8 @@ function actAsleep(
 	switch (command.kind) {
 		case "wake":
 			return getUp(character, context.minute);
-		case "use":
 		case "move":
 		case "go":
-		case "enter":
 		case "sleep":
 		case "bandage":
 			return fail({ kind: "asleep" });
@@ -187,13 +170,10 @@ function actAwake(
 	context: ActContext,
 ): ActResult {
 	switch (command.kind) {
-		case "use":
-			return useItem(character, command.item, context);
 		case "move":
 			return move(character, command.to, context.stats);
 		case "go":
-		case "enter":
-			return travel(character, command, context);
+			return go(character, command);
 		case "sleep":
 			return goToSleep(character, context.minute);
 		case "wake":
@@ -230,38 +210,6 @@ function actDev(
 			return reset(character, context);
 		default:
 			return unreachable(command);
-	}
-}
-
-function useItem(
-	character: Character,
-	code: string,
-	{ items, stats }: ActContext,
-): ActResult {
-	const item = items.find((entry) => entry.code === code);
-	if (item === undefined) {
-		return fail({ kind: "unknown-item", code });
-	}
-	const consumable = consumableOf(item);
-	if (consumable === undefined) {
-		return fail({ kind: "not-usable", item: code });
-	}
-	const { effects, minutes } = consumable;
-	const meal = { code, minutes, effects };
-	const result = addMeal(character.body, meal, stats);
-	switch (result.kind) {
-		case "full":
-			return fail({ kind: "full", item: code });
-		case "ok":
-			return done({ ...character, body: result.body }, [
-				{
-					kind: "used",
-					item: code,
-					effects: viewEffects(effects, stats),
-				},
-			]);
-		default:
-			return unreachable(result);
 	}
 }
 
@@ -332,7 +280,8 @@ function bandageOne(character: Character, id: number): ActResult {
 	]);
 }
 
-function revive(character: Character): ActResult {
+// Of an unconscious one: who calls this checks that.
+export function reviveBody(character: Character): ActResult {
 	const { body } = character;
 	if (body.reviving) {
 		return fail({ kind: "already-reviving" });
@@ -391,10 +340,9 @@ function injure(
 
 function reset(
 	{ id, name, height, body: before }: Character,
-	{ stats, space }: ActContext,
+	{ stats }: ActContext,
 ): ActResult {
-	const position = spawnAt(space, "start");
-	const next = newCharacter(id, name, height, stats, position);
+	const next = newCharacter(id, name, height, stats);
 	return done(next, [
 		{ kind: "reset" },
 		...signEvents(before, next.body, stats),

@@ -10,8 +10,6 @@ export type ConfigRule =
 	| { kind: "code" }
 	| { kind: "missing-rows"; rows: readonly string[] }
 	| { kind: "duplicate-code" }
-	| { kind: "one-role"; role: string }
-	| { kind: "one-way-door" }
 	| { kind: "no-effect" }
 	| { kind: "not-zero" }
 	| { kind: "no-items" }

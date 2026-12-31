@@ -29,8 +29,7 @@ export type Action =
 	| {
 			kind: "interact";
 			char: number | null;
-			target: number;
-			action: Interaction;
+			interaction: Interaction;
 	  }
 	| { kind: "where"; char: number | null }
 	| { kind: "list-injuries"; char: number | null }
@@ -73,7 +72,6 @@ export type ParseError =
 				| "bleed"
 				| "speed"
 				| "duration"
-				| "place"
 				| "x"
 				| "y";
 	  }
@@ -93,8 +91,11 @@ type Options = {
 	readonly compact: boolean;
 	readonly chars: readonly number[];
 	readonly height: number | null;
+	// The other character, to use an item on.
+	readonly on: number | null;
 };
-type OptionName = "--watch" | "--log" | "--compact" | "--char" | "--height";
+type OptionName =
+	"--watch" | "--log" | "--compact" | "--char" | "--height" | "--on";
 type Split =
 	| { kind: "ok"; words: readonly string[]; options: Options }
 	| { kind: "error"; error: ParseError };
@@ -106,6 +107,7 @@ const SECONDS_PER_UNIT: Readonly<Record<string, number>> = {
 };
 const DURATION_PATTERN = /^(\d+)([smh])$/;
 const LENGTH_PATTERN = /^-?\d+(?:\.\d{1,2})?$/;
+const USE_VERBS = ["use", "eat", "drink"] as const;
 const INTEGER_PATTERN = /^-?\d+$/;
 
 export function parseArgs(args: readonly string[]): ParseResult {
@@ -169,6 +171,7 @@ function splitOptions(args: readonly string[]): Split {
 		compact: false,
 		chars: [],
 		height: null,
+		on: null,
 	};
 	const parts = args.flatMap(splitValue);
 	for (let i = 0; i < parts.length; i++) {
@@ -191,7 +194,7 @@ function splitOptions(args: readonly string[]): Split {
 			const chars = [...options.chars, ...ids.values];
 			options = { ...options, chars: [...new Set(chars)] };
 		} else if (arg === "--height") {
-			const height = integersOf(
+			const height = integerOf(
 				arg,
 				parts[++i],
 				"a height in cm",
@@ -199,14 +202,13 @@ function splitOptions(args: readonly string[]): Split {
 			if (height.kind === "error") {
 				return height;
 			}
-			const [first = null, ...others] = height.values;
-			if (others.length > 0) {
-				return fail({
-					kind: "bad-number",
-					text: parts[i] ?? "",
-				});
+			options = { ...options, height: height.value };
+		} else if (arg === "--on") {
+			const on = integerOf(arg, parts[++i], "a character ID");
+			if (on.kind === "error") {
+				return on;
 			}
-			options = { ...options, height: first };
+			options = { ...options, on: on.value };
 		} else if (arg.startsWith("--")) {
 			return fail({ kind: "unknown-option", option: arg });
 		} else {
@@ -218,7 +220,7 @@ function splitOptions(args: readonly string[]): Split {
 
 // "--char=1" is "--char 1".
 function splitValue(arg: string): readonly string[] {
-	const match = /^(--(?:char|height))=(.*)$/.exec(arg);
+	const match = /^(--(?:char|height|on))=(.*)$/.exec(arg);
 	return match === null ? [arg] : [match[1] ?? "", match[2] ?? ""];
 }
 
@@ -237,6 +239,21 @@ function integersOf(
 	return bad === undefined
 		? { kind: "ok", values: texts.map(Number) }
 		: fail({ kind: "bad-number", text: bad });
+}
+
+function integerOf(
+	option: OptionName,
+	value: string | undefined,
+	needs: string,
+): { kind: "ok"; value: number } | { kind: "error"; error: ParseError } {
+	const result = integersOf(option, value, needs);
+	if (result.kind === "error") {
+		return result;
+	}
+	const [first, ...others] = result.values;
+	return first === undefined || others.length > 0
+		? fail({ kind: "bad-number", text: value ?? "" })
+		: { kind: "ok", value: first };
 }
 
 function findMisusedOption(
@@ -265,6 +282,11 @@ function findMisusedOption(
 		!(group === "char" && verb === "create")
 	) {
 		return "--height";
+	}
+	const usesItem =
+		group === "char" && USE_VERBS.some((name) => name === verb);
+	if (options.on !== null && !usesItem) {
+		return "--on";
 	}
 	return options.chars.length > 0 && !actsOnCharacter ? "--char" : null;
 }
@@ -327,7 +349,11 @@ function parseChar(
 		case "eat":
 		case "drink":
 			return withWord(rest, "item", (item) =>
-				act(options, { kind: "use", item }),
+				interact(options, {
+					kind: "use",
+					item,
+					target: options.on,
+				}),
 			);
 		case "stand":
 		case "walk":
@@ -338,10 +364,6 @@ function parseChar(
 			);
 		case "move":
 			return parseMove(rest, options);
-		case "enter":
-			return withWord(rest, "place", (place) =>
-				act(options, { kind: "enter", place }),
-			);
 		case "where":
 			return exactly(rest, 0, () =>
 				forOne(options, (char) => ({
@@ -354,9 +376,16 @@ function parseChar(
 		case "revive":
 			return rest.length === 0
 				? act(options, { kind: "revive" })
-				: withTarget(rest, options, {
+				: withTarget(rest, options, (target) => ({
 						kind: "revive",
-					});
+						target,
+					}));
+		case "touch":
+		case "push":
+			return withTarget(rest, options, (target) => ({
+				kind: verb,
+				target,
+			}));
 		case "sleep":
 		case "wake":
 		case "reset":
@@ -494,24 +523,31 @@ function parseHit(rest: readonly string[], options: Options): ParseResult {
 		return fail({ kind: "bad-part", text: part });
 	}
 	const words = target === undefined ? [] : [target, ...extra];
-	return withTarget(words, options, { kind: "hit", part });
+	return withTarget(words, options, (target) => ({
+		kind: "hit",
+		target,
+		part,
+	}));
 }
 
 function withTarget(
 	words: readonly string[],
 	options: Options,
-	action: Interaction,
+	interactionFor: (target: number) => Interaction,
 ): ParseResult {
 	return withWord(words, "id", (text) =>
 		withInteger(text, (target) =>
-			forOne(options, (char) => ({
-				kind: "interact",
-				char,
-				target,
-				action,
-			})),
+			interact(options, interactionFor(target)),
 		),
 	);
+}
+
+function interact(options: Options, interaction: Interaction): ParseResult {
+	return forOne(options, (char) => ({
+		kind: "interact",
+		char,
+		interaction,
+	}));
 }
 
 function act(options: Options, command: CharacterCommand): ParseResult {

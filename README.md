@@ -13,8 +13,8 @@ Game online 2D, nhìn từ trên xuống, giả lập đời sống trong một 
 | Bảng chỉ số, luật sức | [stats.md](.specs/stats.md) | Xong, thử bằng lệnh `game` |
 | Cơ thể: vóc dáng, tập gym, giờ ngủ, máu, xỉu, chết | [body.md](.specs/body.md) | Xong, thử bằng lệnh `game` |
 | Sức khỏe: nhịp tim, thân nhiệt, rượu, độc, chỉ số thẻ | [health.md](.specs/health.md) | Xong, thử bằng lệnh `game` |
-| Thành phố: vị trí, đi lại, tầm với | [positions.md](.specs/positions.md) | Xong, thử bằng lệnh `game` |
-| Thành phố: túi đồ, thoát game, xe cấp cứu | Chưa có | Làm tiếp |
+| Thành phố: vị trí, tương tác giữa hai người | [interactions.md](.specs/interactions.md) | Xong, thử bằng lệnh `game` |
+| Thành phố: nơi chốn, túi đồ, thoát game, xe cấp cứu | Chưa có | Làm tiếp |
 | Server cho nhiều người | Chưa có | Làm sau thành phố |
 | Client Godot: app điện thoại | Chưa có | Làm sau server |
 | Mini game | Chưa có | Làm sau client |
@@ -102,14 +102,9 @@ Luật chung cho mọi file CSV:
 
 [ratings.csv](data/ratings.csv), tốc độ, sức mạnh, sức bền tính từ cơ thể ra sao: gốc, mỗi kg cơ, mỗi % mỡ, mỗi cm cao, và mất bao nhiêu phần trăm khi đói, mệt, choáng, say, đau bụng. Ý nghĩa từng cột ở [health.md#in-scope](.specs/health.md#in-scope).
 
-## Nơi chốn và tầm với
+## Tương tác
 
-- [places.csv](data/places.csv): các nơi, rộng dài bao nhiêu mét. `role` là `start` ở nơi người mới xuất hiện, `respawn` ở nơi hồi sinh.
-- [doors.csv](data/doors.csv): cửa nằm ở đâu trong `place`, dẫn tới đâu. Mỗi cửa hai dòng, mỗi phía một dòng.
-- [gaits.csv](data/gaits.csv): đi bộ, chạy bao nhiêu mét mỗi giây, lúc chậm nhất và nhanh nhất.
-- [actions.csv](data/actions.csv): đánh, cứu, vào cửa trong tầm bao nhiêu mét, tốn bao nhiêu hơi.
-
-Khoảng cho phép của từng cột ở [positions.md#in-scope](.specs/positions.md#in-scope).
+[interactions.csv](data/interactions.csv): dùng món, chạm, đẩy, đánh, cứu trong tầm bao nhiêu mét, tốn bao nhiêu hơi. Khoảng cho phép của từng cột ở [interactions.md#in-scope](.specs/interactions.md#in-scope).
 
 ## Đọc gì trước
 

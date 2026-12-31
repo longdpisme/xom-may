@@ -1,0 +1,6 @@
+code,name,range_m,stamina_cost
+use,Dùng,1,0
+touch,Chạm,1,0
+push,Đẩy,1,3
+hit,Đánh,1.5,5
+revive,Cứu,1,2

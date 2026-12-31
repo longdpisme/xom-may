@@ -9,7 +9,6 @@ export {
 export type { EventBody } from "./events.ts";
 export {
 	type InteractError,
-	type Interaction,
 	interact,
 } from "./interact.ts";
 export { MAX_NAME_LENGTH, parseName, sameName } from "./names.ts";

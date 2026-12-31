@@ -15,6 +15,7 @@ import {
 	character,
 	create,
 	createError,
+	type Doing,
 	eat,
 	errorOf,
 	food,
@@ -23,11 +24,12 @@ import {
 	move,
 	points,
 	RULES,
+	run,
 	set,
 	settings,
 	wait,
 } from "./harness.ts";
-import { SPACE, STATS } from "./stats.ts";
+import { STATS } from "./stats.ts";
 
 const MINUTE = 60;
 
@@ -220,7 +222,7 @@ test("a later character starts its own countdown", () => {
 	expect([bar(later, 1), bar(later, 2)]).toEqual([79, 80]);
 });
 
-const COMMANDS: Readonly<Record<string, CharacterCommand>> = {
+const COMMANDS: Readonly<Record<string, Doing>> = {
 	train: move("train"),
 	bandage: { kind: "bandage", injury: 1 },
 	revive: { kind: "revive" },
@@ -267,11 +269,7 @@ test.each([
 	const start = act(fresh, COMMANDS[from] ?? move("stand"));
 	const outcomes = Object.entries(COMMANDS).map(([name, command]) => {
 		const before = structuredClone(start);
-		const result = apply(start, RULES, {
-			kind: "character",
-			id: 1,
-			command,
-		});
+		const result = run(start, command);
 		expect(start).toEqual(before);
 		const outcome =
 			result.kind === "ok"
@@ -386,7 +384,7 @@ test("at 0 for food and water you can still eat, run and sleep", () => {
 
 test("save and load give the same world, with fractions and meals", () => {
 	const world = wait(act(act(fresh, eat("pho")), move("run")), 7);
-	expect(decode(structuredClone(world), STATS, SPACE)).toEqual({
+	expect(decode(structuredClone(world), STATS)).toEqual({
 		kind: "ok",
 		world,
 	});
@@ -416,7 +414,7 @@ test("a broken save is refused", () => {
 		},
 	];
 	for (const data of [null, "", [], ...broken]) {
-		expect(decode(data, STATS, SPACE).kind).toBe("error");
+		expect(decode(data, STATS).kind).toBe("error");
 	}
 });
 

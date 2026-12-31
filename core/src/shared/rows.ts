@@ -18,12 +18,7 @@ export type RowResult<V> =
 	| { kind: "error"; column: string; rule: ConfigRule };
 
 const DIGITS_PATTERN = /^-?\d+$/;
-const CODE_PATTERN = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
 const DECIMAL_PATTERN = /^-?\d+(?:\.\d{1,2})?$/;
-
-export function isCode(text: string): boolean {
-	return CODE_PATTERN.test(text);
-}
 
 // keys: the columns that together name one row.
 export function parseRows<T extends string, V>(

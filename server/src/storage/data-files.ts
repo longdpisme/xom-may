@@ -1,15 +1,15 @@
 import {
+	INTERACTION_TABLES,
+	type InteractionRules,
 	ITEM_TABLES,
 	type Item,
+	parseInteractions,
 	parseItems,
 	parseRatings,
-	parseSpace,
 	parseStats,
 	RATING_TABLES,
 	type Rating,
 	type Rows,
-	SPACE_TABLES,
-	type Space,
 	STAT_TABLES,
 	type Stats,
 	type TableError,
@@ -24,7 +24,7 @@ export type DataPaths = {
 	readonly items: TablePaths<keyof typeof ITEM_TABLES>;
 	readonly stats: TablePaths<keyof typeof STAT_TABLES>;
 	readonly ratings: TablePaths<keyof typeof RATING_TABLES>;
-	readonly space: TablePaths<keyof typeof SPACE_TABLES>;
+	readonly interactions: TablePaths<keyof typeof INTERACTION_TABLES>;
 };
 type Files<T extends string> = Readonly<Record<T, readonly CsvRow[]>>;
 
@@ -42,8 +42,10 @@ export function loadRatings(
 	return loadTables(paths, RATING_TABLES, parseRatings);
 }
 
-export function loadSpace(paths: DataPaths["space"]): Outcome<Space> {
-	return loadTables(paths, SPACE_TABLES, parseSpace);
+export function loadInteractions(
+	paths: DataPaths["interactions"],
+): Outcome<InteractionRules> {
+	return loadTables(paths, INTERACTION_TABLES, parseInteractions);
 }
 
 // One file per table.

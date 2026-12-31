@@ -3,9 +3,11 @@ import {
 	apply,
 	type Character,
 	type CharacterCommand,
+	type Command,
 	createWorld,
 	DEFAULT_HEIGHT,
 	type Effect,
+	type Interaction,
 	type Item,
 	PARTS_PER_POINT,
 	parseSettings,
@@ -15,7 +17,7 @@ import {
 	type World,
 	type WorldEvent,
 } from "../src/index.ts";
-import { RATINGS, SPACE, STATS } from "./stats.ts";
+import { INTERACTIONS, RATINGS, STATS } from "./stats.ts";
 
 const SIZE = { weight: 1, volume: 1, durabilityMax: null };
 
@@ -23,7 +25,6 @@ export function food(
 	code: string,
 	name: string,
 	points: Partial<Record<StatCode, number>>,
-
 	minutes: number,
 ): Item {
 	const effects = Object.entries(points).map(
@@ -65,7 +66,7 @@ export const RULES: Rules = {
 	items: ITEMS,
 	stats: STATS,
 	ratings: RATINGS,
-	space: SPACE,
+	interactions: INTERACTIONS,
 	settings: SLOW,
 };
 
@@ -81,20 +82,26 @@ export function create(
 	return result.world;
 }
 
-export function act(world: World, command: CharacterCommand, id = 1): World {
-	const result = apply(world, RULES, { kind: "character", id, command });
+export type Doing = CharacterCommand | Extract<Interaction, { kind: "use" }>;
+
+export function run(world: World, doing: Doing, id = 1, rules = RULES) {
+	const command: Command =
+		doing.kind === "use"
+			? { kind: "interact", id, interaction: doing }
+			: { kind: "character", id, command: doing };
+	return apply(world, rules, command);
+}
+
+export function act(world: World, doing: Doing, id = 1): World {
+	const result = run(world, doing, id);
 	if (result.kind === "error") {
 		throw new Error(result.error.kind);
 	}
 	return result.world;
 }
 
-export function errorOf(world: World, command: CharacterCommand): string {
-	const result = apply(world, RULES, {
-		kind: "character",
-		id: 1,
-		command,
-	});
+export function errorOf(world: World, doing: Doing): string {
+	const result = run(world, doing);
 	return result.kind === "error" ? result.error.kind : "none";
 }
 
@@ -140,10 +147,8 @@ export function set(
 
 export const kinds = (events: readonly WorldEvent[]) =>
 	events.map((event) => event.body.kind);
-export const eat = (item: string): CharacterCommand => ({
-	kind: "use",
-	item,
-});
+export const eat = (item: string) =>
+	({ kind: "use", item, target: null }) as const;
 export const move = (
 	to: "stand" | "walk" | "run" | "train",
 ): CharacterCommand => ({

@@ -22,9 +22,8 @@ import { unreachable } from "../shared/index.ts";
 import {
 	distance,
 	MM_PER_METER,
+	ORIGIN,
 	paceOf,
-	type Space,
-	spawnAt,
 	stepToward,
 } from "../space/index.ts";
 import type { Character } from "./character.ts";
@@ -42,7 +41,6 @@ export type TickContext = {
 	readonly minute: number;
 	readonly stats: Stats;
 	readonly ratings: readonly Rating[];
-	readonly space: Space;
 };
 
 export function tick(character: Character, context: TickContext): TickResult {
@@ -58,7 +56,7 @@ export function tick(character: Character, context: TickContext): TickResult {
 
 function waitForRespawn(
 	character: Character,
-	{ time, stats, space }: TickContext,
+	{ time, stats }: TickContext,
 ): TickResult {
 	const life = nextLife(character.life, character.body, time, stats);
 	return life.kind === "dead"
@@ -66,7 +64,7 @@ function waitForRespawn(
 		: {
 				character: {
 					...character,
-					position: spawnAt(space, "respawn"),
+					position: ORIGIN,
 					goal: null,
 					activity: "stand",
 					life,
@@ -126,12 +124,12 @@ function moveOn(
 	if (goal === null || (activity !== "walk" && activity !== "run")) {
 		return { character, events };
 	}
-	const { units, space } = context;
-	const pace = paceOf(space.gaits[activity], speedOf(character, context));
+	const { units } = context;
+	const pace = paceOf(activity, speedOf(character, context));
 	const stride = Math.round(
 		(pace * MM_PER_METER * units) / UNITS_PER_SECOND,
 	);
-	const next = { ...position, ...stepToward(position, goal, stride) };
+	const next = stepToward(position, goal, stride);
 	return distance(next, goal) > 0
 		? { character: { ...character, position: next }, events }
 		: {

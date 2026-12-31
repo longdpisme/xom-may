@@ -9,7 +9,6 @@ import {
 	decimalCell,
 	good,
 	integerCell,
-	isCode,
 	isOneOf,
 	parseRows,
 	type Row,
@@ -42,6 +41,7 @@ type Usage = Omit<Consumable, "effects">;
 const MIN_SIZE = 0.01;
 const MAX_SIZE = 10_000;
 const MAX_DURABILITY = 10_000;
+const CODE_PATTERN = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
 
 export function parseItems(
 	rows: Rows<ItemTable>,
@@ -143,7 +143,7 @@ function valuesOf<T>(owned: readonly Owned<T>[], code: string): readonly T[] {
 function parseCommon(row: Row): RowResult<Common> {
 	const { code = "", kind } = row;
 	const name = (row.name ?? "").trim();
-	if (!isCode(code)) {
+	if (!CODE_PATTERN.test(code)) {
 		return bad("code", { kind: "code" });
 	}
 	if (name === "") {

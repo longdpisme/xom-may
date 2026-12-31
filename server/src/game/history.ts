@@ -1,10 +1,4 @@
-import {
-	clockAt,
-	placeOf,
-	type Rules,
-	type World,
-	type WorldEvent,
-} from "@city/core";
+import { clockAt, type Rules, type World, type WorldEvent } from "@city/core";
 import type { EventView } from "@city/protocol";
 
 const CAPACITY = 1000;
@@ -67,13 +61,10 @@ function subjectName(
 		case "empty":
 		case "stat-set":
 			return rules.stats[body.stat].name;
-		case "entered":
-			return placeOf(rules.space, body.place)?.name ?? null;
-		case "hit":
-		case "helped":
-			return personName(body.target);
-		case "hit-by":
-			return personName(body.attacker);
+		case "did":
+			return personName(body.to);
+		case "got":
+			return personName(body.from);
 		default:
 			return null;
 	}

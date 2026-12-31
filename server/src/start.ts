@@ -5,10 +5,10 @@ import { close, listen, parseRequest, serve } from "./http/index.ts";
 import {
 	type DataPaths,
 	eventFile,
+	loadInteractions,
 	loadItems,
 	loadRatings,
 	loadSettings,
-	loadSpace,
 	loadStats,
 	openSave,
 } from "./storage/index.ts";
@@ -49,9 +49,9 @@ export async function start(options: StartOptions): Promise<StartResult> {
 	if (ratings.kind === "error") {
 		return ratings;
 	}
-	const space = loadSpace(paths.space);
-	if (space.kind === "error") {
-		return space;
+	const interactions = loadInteractions(paths.interactions);
+	if (interactions.kind === "error") {
+		return interactions;
 	}
 	// Port first, save second: a second world on the same port
 	// must not touch the save.
@@ -64,7 +64,7 @@ export async function start(options: StartOptions): Promise<StartResult> {
 		items: items.value,
 		stats: stats.value,
 		ratings: ratings.value,
-		space: space.value,
+		interactions: interactions.value,
 	});
 	if (save.kind === "error") {
 		await close(server);

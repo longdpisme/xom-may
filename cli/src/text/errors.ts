@@ -38,7 +38,7 @@ export function serverErrorText(error: ServerError): string {
 		case "no-stamina":
 			return "Out of stamina. Stand still to recover.";
 		case "too-weak":
-			return "Too weak to run or train: lost too much blood.";
+			return "Too weak for that: lost too much blood.";
 		case "too-tired":
 			return "Too tired to run or train. Sleep to recover energy.";
 		case "unconscious":
@@ -61,20 +61,16 @@ export function serverErrorText(error: ServerError): string {
 			return `Stat value must be an integer from ${error.min} to ${error.max}.`;
 		case "stat-disabled":
 			return `${error.name} is turned off in data/stats.csv.`;
-		case "outside":
-			return `Outside this place. Use x from 0 to ${metersText(error.width)}, y from 0 to ${metersText(error.height)}.`;
-		case "unknown-place":
-			return `Place not found: ${error.code}. Run "game char where" to see the doors.`;
-		case "no-door":
-			return `No door leads from here to ${error.to}. Run "game char where" to see the doors.`;
+		case "too-far-out":
+			return `Too far out. Use x and y from -${error.max} to ${error.max} meters.`;
 		case "too-far":
-			return `Too far from ${error.target ?? "the door"}: ${farText(error.distance)} away, must be within ${lengthText(error.range)}.`;
+			return `Too far from ${error.target}: ${farText(error.distance)} away, must be within ${lengthText(error.range)}.`;
 		case "on-self":
 			return "A character cannot do this to itself.";
-		case "other-place":
-			return `Too far: ${error.target} is in another place.`;
 		case "target-dead":
-			return `${error.target} is dead and will respawn at the hospital soon.`;
+			return `${error.target} is dead and will respawn soon.`;
+		case "target-not-awake":
+			return `${error.target} is asleep or unconscious, and cannot eat or drink.`;
 		case "bad-speed":
 			return "Speed must be an integer from 1 to 3600.";
 		case "bad-wait":
@@ -93,10 +89,6 @@ export function serverErrorText(error: ServerError): string {
 // Rounded up: "1.5m away, must be within 1.5m" would make no sense.
 function farText(length: number): string {
 	return lengthText(Math.ceil(length / MM_PER_CM) * MM_PER_CM);
-}
-
-function metersText(length: number): string {
-	return lengthText(length).slice(0, -1);
 }
 
 export function replyErrorText(
@@ -165,7 +157,6 @@ const MISSING_LABELS: Readonly<
 	bleed: "bleeding, from 1 to 20",
 	speed: "speed, from 1 to 3600",
 	duration: "duration, like 30s, 20m, 1h",
-	place: 'place code, run "game char where" to see the doors',
 	x: "x and y in meters",
 	y: "y in meters",
 };

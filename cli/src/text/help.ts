@@ -22,8 +22,8 @@ const ENTRIES: readonly Entry[] = [
 	],
 	[
 		"char",
-		"game char use <item>",
-		"Use an item: eat or drink it. Aliases: eat, drink",
+		"game char use <item> [--on <id>]",
+		"Use an item, on yourself or someone close by. Aliases: eat, drink",
 	],
 	[
 		"char",
@@ -36,14 +36,14 @@ const ENTRIES: readonly Entry[] = [
 	[
 		"char",
 		"game char where",
-		"Show the place, the position, who and which doors are near",
+		"Show the position, how far everybody is and what is in reach",
 	],
 	[
 		"char",
 		"game char move <x> <y>",
-		"Go to a point of this place, in meters. Walks, or runs if running",
+		"Go to a point, in meters. Walks, or runs if running",
 	],
-	["char", "game char enter <place>", "Go through a door close by"],
+	["char", "game char touch | push <id>", "Touch, push someone close by"],
 	[
 		"char",
 		"game char hit <id> [<part>]",

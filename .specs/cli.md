@@ -128,14 +128,14 @@ scripts/             Script build.
 | `game char create <name>` | Tạo nhân vật, in id. `--height <cm>` chọn chiều cao, không ghi thì 165 |
 | `game char list` | Mọi nhân vật, dấu `*` ở người đang chọn |
 | `game char switch <id>` | Chọn nhân vật cho các lệnh sau |
-| `game char use <item>` | Dùng món, tính năng của món quyết định tác dụng. Bản này là ăn hoặc uống. `eat` và `drink` là tên gọi khác, y hệt |
+| `game char use <item>`, `use <item> --on <id>` | Dùng món cho mình, hoặc cho người ở gần, tính năng của món quyết định tác dụng. Bản này là ăn hoặc uống. `eat` và `drink` là tên gọi khác, y hệt |
 | `game char run`, `walk`, `stand`, `train` | Chạy, đi bộ, đứng yên, tập |
 | `game char sleep`, `wake` | Ngủ, dậy |
 | `game char injuries` | Các vết thương kèm số thứ tự |
 | `game char bandage <n>` | Băng vết số `<n>` |
-| `game char where` | Nơi, vị trí, đích, tốc độ, người và cửa ở quanh |
-| `game char move <x> <y>` | Đi tới một chỗ trong nơi đang đứng, tính bằng mét |
-| `game char enter <place>` | Qua cửa sang nơi khác |
+| `game char where` | Vị trí, đích, tốc độ, mọi người cách bao xa, tương tác nào tới được |
+| `game char move <x> <y>` | Đi tới một chỗ, tính bằng mét |
+| `game char touch <id>`, `push <id>` | Chạm, đẩy người ở gần |
 | `game char hit <id>`, `hit <id> <part>` | Đánh người ở gần, không ghi chỗ thì vào thân |
 | `game char revive <id>` | Cứu người đang xỉu ở gần |
 | `game char revive` | Để thử: cứu mà không cần ai ở gần |

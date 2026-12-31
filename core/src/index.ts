@@ -3,7 +3,6 @@ export {
 	type CharacterCommand,
 	DEFAULT_HEIGHT,
 	type EventBody,
-	type Interaction,
 	MAX_HEIGHT,
 	MAX_NAME_LENGTH,
 	MIN_HEIGHT,
@@ -45,6 +44,7 @@ export {
 	viewEffects,
 	weightOf,
 } from "./health/index.ts";
+export * from "./interactions/index.ts";
 export * from "./items/index.ts";
 export {
 	type ConfigError,

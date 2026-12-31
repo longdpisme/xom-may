@@ -1,105 +1,59 @@
 import { type Character, speedOf } from "../characters/index.ts";
-import {
-	type Action,
-	distance,
-	type GaitCode,
-	type Place,
-	type Point,
-	paceOf,
-	placeOf,
-	type Space,
-} from "../space/index.ts";
+import { distance, type Gait, type Point, paceOf } from "../space/index.ts";
 import type { Rules } from "./commands.ts";
 import type { World } from "./world.ts";
 
-type Near = Point & {
+export type NearPerson = {
+	readonly id: number;
 	readonly name: string;
+	readonly position: Point;
 	// Millimeters.
 	readonly distance: number;
-	// Names of what can be done from here.
+	// Names of the interactions that reach this far.
 	readonly inReach: readonly string[];
-};
-export type NearPerson = Near & { readonly id: number };
-export type NearDoor = Near & { readonly to: string };
-export type Pace = {
-	readonly code: GaitCode;
-	readonly name: string;
-	// Meters a second, with the body as it is now.
-	readonly pace: number;
 };
 
 export type Surroundings = {
-	readonly place: Place;
 	readonly position: Point;
 	readonly goal: Point | null;
-	readonly paces: readonly Pace[];
+	// Meters a second, with the body as it is now.
+	readonly paces: Readonly<Record<Gait, number>>;
 	readonly people: readonly NearPerson[];
-	readonly doors: readonly NearDoor[];
 };
 
-// null: a place that does not exist, which loading rules out.
 export function surroundings(
 	world: World,
 	character: Character,
 	rules: Rules,
-): Surroundings | null {
-	const { space } = rules;
-	const { position, goal } = character;
-	const place = placeOf(space, position.place);
-	if (place === undefined) {
-		return null;
-	}
+): Surroundings {
+	const { id, position, goal } = character;
 	const speed = speedOf(character, rules);
-	const { hit, revive } = space.actions;
 	return {
-		place,
 		position,
 		goal,
-		paces: Object.values(space.gaits).map((gait) => ({
-			code: gait.code,
-			name: gait.name,
-			pace: paceOf(gait, speed),
-		})),
+		paces: {
+			walk: paceOf("walk", speed),
+			run: paceOf("run", speed),
+		},
 		people: world.characters
-			.filter(
-				(other) =>
-					other.id !== character.id &&
-					other.position.place === place.code,
-			)
-			.map((other) => ({
-				id: other.id,
-				name: other.name,
-				...near(position, other.position, [
-					hit,
-					revive,
-				]),
-			})),
-		doors: nearDoors(position, place, space),
+			.filter((other) => other.id !== id)
+			.map((other) => nearPerson(position, other, rules)),
 	};
 }
 
-function nearDoors(
+function nearPerson(
 	from: Point,
-	place: Place,
-	space: Space,
-): readonly NearDoor[] {
-	return space.doors
-		.filter((door) => door.place === place.code)
-		.map((door) => ({
-			to: door.to,
-			name: placeOf(space, door.to)?.name ?? door.to,
-			...near(from, door, [space.actions.enter]),
-		}));
-}
-
-function near(from: Point, { x, y }: Point, actions: readonly Action[]) {
-	const away = distance(from, { x, y });
+	{ id, name, position }: Character,
+	{ interactions }: Rules,
+): NearPerson {
+	const away = distance(from, position);
 	return {
-		x,
-		y,
+		id,
+		name,
+		position,
 		distance: away,
-		inReach: actions
+		inReach: Object.values(interactions)
 			.filter(({ range }) => away <= range)
-			.map(({ name }) => name),
+			.map((rule) => rule.name),
 	};
 }

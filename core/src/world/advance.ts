@@ -16,7 +16,7 @@ export function unitsPerTick(settings: Pick<Settings, "tickRate">): number {
 
 export function advance(
 	world: World,
-	{ stats, ratings, space, settings }: Omit<Rules, "items">,
+	{ stats, ratings, settings }: Omit<Rules, "items" | "interactions">,
 	ticks: number,
 ): AdvanceResult {
 	const units = unitsPerTick(settings);
@@ -33,7 +33,6 @@ export function advance(
 				minute,
 				stats,
 				ratings,
-				space,
 			});
 			if (result.events.length > 0) {
 				events.push(

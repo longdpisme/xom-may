@@ -36,10 +36,10 @@ const PARSERS: Readonly<Record<Request["kind"], Parser>> = {
 			? { kind: "act", char, command: parsed }
 			: null;
 	},
-	interact: ({ char, target, action }) => {
-		const parsed = parseInteraction(action);
-		return isCharRef(char) && isNumber(target) && parsed !== null
-			? { kind: "interact", char, target, action: parsed }
+	interact: ({ char, interaction }) => {
+		const parsed = parseInteraction(interaction);
+		return isCharRef(char) && parsed !== null
+			? { kind: "interact", char, interaction: parsed }
 			: null;
 	},
 	where: ({ char }) => (isCharRef(char) ? { kind: "where", char } : null),
@@ -57,7 +57,6 @@ const COMMAND_PARSERS: Readonly<
 		(fields: Fields) => CharacterCommand | null
 	>
 > = {
-	use: ({ item }) => (isString(item) ? { kind: "use", item } : null),
 	move: ({ to }) =>
 		to === "stand" ||
 		to === "walk" ||
@@ -72,8 +71,6 @@ const COMMAND_PARSERS: Readonly<
 	revive: () => ({ kind: "revive" }),
 	go: ({ x, y }) =>
 		isNumber(x) && isNumber(y) ? { kind: "go", x, y } : null,
-	enter: ({ place }) =>
-		isString(place) ? { kind: "enter", place } : null,
 	injure: ({ part, bleed }) =>
 		isBodyPart(part) && isNumber(bleed)
 			? { kind: "injure", part, bleed }
@@ -88,8 +85,20 @@ const COMMAND_PARSERS: Readonly<
 const INTERACTION_PARSERS: Readonly<
 	Record<Interaction["kind"], (fields: Fields) => Interaction | null>
 > = {
-	hit: ({ part }) => (isBodyPart(part) ? { kind: "hit", part } : null),
-	revive: () => ({ kind: "revive" }),
+	use: ({ item, target }) =>
+		isString(item) && (target === null || isNumber(target))
+			? { kind: "use", item, target }
+			: null,
+	touch: ({ target }) =>
+		isNumber(target) ? { kind: "touch", target } : null,
+	push: ({ target }) =>
+		isNumber(target) ? { kind: "push", target } : null,
+	hit: ({ target, part }) =>
+		isNumber(target) && isBodyPart(part)
+			? { kind: "hit", target, part }
+			: null,
+	revive: ({ target }) =>
+		isNumber(target) ? { kind: "revive", target } : null,
 };
 
 export function parseRequest(text: string): Request | null {

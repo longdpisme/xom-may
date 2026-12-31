@@ -4,7 +4,6 @@ import {
 	type DecodeResult,
 	decode,
 	type Life,
-	type Space,
 	STAT_CODES,
 	type Stats,
 	unreachable,
@@ -36,13 +35,13 @@ function writeCharacters(
 			id, position, name, height, activity,
 			life, life_since, life_cause, reviving,
 			sleep_start, asleep_at, sleep_shifted_at, dry_units,
-			racing_units, place, x, y, goal_x, goal_y
+			racing_units, x, y, goal_x, goal_y
 		)
 		VALUES (
 			:id, :position, :name, :height, :activity,
 			:life, :since, :cause, :reviving,
 			:start, :asleepAt, :shiftedAt, :dry,
-			:racing, :place, :x, :y, :goalX, :goalY
+			:racing, :x, :y, :goalX, :goalY
 		)
 		ON CONFLICT (id) DO UPDATE SET
 			position = excluded.position,
@@ -58,7 +57,6 @@ function writeCharacters(
 			sleep_shifted_at = excluded.sleep_shifted_at,
 			dry_units = excluded.dry_units,
 			racing_units = excluded.racing_units,
-			place = excluded.place,
 			x = excluded.x,
 			y = excluded.y,
 			goal_x = excluded.goal_x,
@@ -167,16 +165,11 @@ function writeMeals(db: DatabaseSync, characters: readonly Character[]): void {
 	}
 }
 
-export function readWorld(
-	db: DatabaseSync,
-	stats: Stats,
-	space: Space,
-): DecodeResult {
+export function readWorld(db: DatabaseSync, stats: Stats): DecodeResult {
 	const row = db.prepare("SELECT time FROM world").get();
 	return decode(
 		{ time: row?.time, characters: readCharacters(db) },
 		stats,
-		space,
 	);
 }
 
@@ -191,7 +184,7 @@ function readCharacters(db: DatabaseSync) {
 				sleep_start AS start, asleep_at AS asleepAt,
 				sleep_shifted_at AS shiftedAt,
 				dry_units AS dry, racing_units AS racing,
-				place, x, y, goal_x, goal_y
+				x, y, goal_x, goal_y
 			FROM characters
 			ORDER BY position
 		`)
