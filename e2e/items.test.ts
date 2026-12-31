@@ -105,3 +105,21 @@ test.each([
 		expect.stringContaining(message),
 	]);
 });
+
+test("the ground is shown up to 10m away, the nearest first", async () => {
+	const city = await cityWith("hammer", "umbrella");
+	const interact = interactIn(city);
+	await interact("drop", "hammer");
+	await city.game("char", "position", "2", "0");
+	await interact("drop", "umbrella");
+	await city.game("char", "position", "10", "0");
+	expect(lines(await city.game("char", "items")).slice(3)).toEqual([
+		"On the ground:",
+		"  umbrella:2 Ô 0.4kg, 8m away",
+		"  hammer:1 Búa 1.2kg, 10m away",
+	]);
+	await city.game("char", "position", "10.01", "0");
+	const { out } = await city.game("char", "items");
+	expect(out).toContain("umbrella:2");
+	expect(out).not.toContain("hammer:1");
+});
