@@ -72,6 +72,7 @@ const startSecond = (env: NodeJS.ProcessEnv) =>
 
 test("the dev process and dist/game.js, run from another folder, work together", async () => {
 	const { env, game, end } = await startProcess(makeFolder());
+	await game("item", "create", "pho");
 	expect((await game("char", "eat", "pho")).stdout).toContain("used Phở");
 	expect((await game("body")).stdout).toContain("digesting 40");
 	await expect(startSecond(env)).rejects.toMatchObject({
@@ -104,6 +105,7 @@ test("another port, same save: the second process fails, the first plays on", as
 test("kill -9 while running: opens again as last saved", async () => {
 	const folder = makeFolder();
 	const { game, end } = await startProcess(folder);
+	await game("item", "create", "pho");
 	await game("char", "eat", "pho");
 	await game("char", "run");
 	// Paused, so no beat saves between the reading and the kill.

@@ -30,7 +30,7 @@ test("watching a body shows decimals, rate and pending", async () => {
 	const city = await openCity();
 	await city.game("body", "set", "hydration", "70");
 	await city.game("world", "wait", "1m");
-	await city.game("char", "eat", "broken_rice");
+	await city.eat("broken_rice");
 	const frame = lastFrame((await city.watch(["body", "--watch"])).out);
 	expect(frame[0]).toMatch(
 		/^┌ Na, standing ─+ Day 1, 06:30, daytime ─┐$/,
@@ -185,7 +185,7 @@ test("watching events: only new ones, in order; other ids see nothing", async ()
 	await city.game("char", "create", "Mận");
 	const at = {
 		1: async () => {
-			await city.game("char", "eat", "pho");
+			await city.eat("pho");
 			await city.game("char", "run");
 		},
 	};
@@ -194,6 +194,7 @@ test("watching events: only new ones, in order; other ids see nothing", async ()
 		at,
 	});
 	const expected = [
+		"Day 1, 06:00 | Na               | created Phở bò",
 		"Day 1, 06:00 | Na               | used Phở bò, digesting +40% độ no, +10% nước",
 		"Day 1, 06:00 | Na               | started running",
 		"Day 1, 06:50 | Na               | out of stamina, slowed to a walk",
@@ -207,7 +208,7 @@ test("watching events: only new ones, in order; other ids see nothing", async ()
 		...created,
 		...expected,
 	]);
-	expect(city.terminal.slice(-5)).toEqual([...created, ...expected]);
+	expect(city.terminal.slice(-6)).toEqual([...created, ...expected]);
 	const other = await city.watch(["event", "--watch", "--char", "2"], {
 		seconds: 3,
 		at: { 1: () => city.game("char", "stand") },

@@ -29,10 +29,12 @@ export type Rating = {
 	// Points for each kg of muscle, percent of fat and centimeter of
 	// height above that body.
 	readonly muscle: number;
-	readonly fatPercent: number;
+	readonly bodyFat: number;
 	readonly height: number;
 	// Percent lost in each condition.
 	readonly losses: Readonly<Record<RatingLoss, number>>;
+	// Percent lost when carrying the most the body can.
+	readonly loaded: number;
 };
 
 export type RatingView = {
@@ -44,10 +46,12 @@ export type RatingView = {
 const MAX_RATING = 99;
 const MAX_LOSS = 80;
 
-// Never stored: always what the body can do right now.
+// Never stored: always what the body can do right now. load: percent of
+// the most it can carry.
 export function ratingsOf(
 	body: Body,
 	height: number,
+	load: number,
 	stats: Stats,
 	ratings: readonly Rating[],
 ): readonly RatingView[] {
@@ -61,11 +65,11 @@ export function ratingsOf(
 		const shape =
 			rating.start +
 			rating.muscle * muscle +
-			rating.fatPercent * fat +
+			rating.bodyFat * fat +
 			rating.height * extraHeight;
 		const lost = active.reduce(
 			(sum, loss) => sum + rating.losses[loss],
-			0,
+			(rating.loaded * load) / 100,
 		);
 		const share = 1 - Math.min(MAX_LOSS, lost) / 100;
 		const points = Math.round(shape * share);
@@ -82,11 +86,12 @@ export function pointsOf(
 	code: RatingCode,
 	body: Body,
 	height: number,
+	load: number,
 	stats: Stats,
 	ratings: readonly Rating[],
 ): number {
 	const rating = ratings.filter((entry) => entry.code === code);
-	return ratingsOf(body, height, stats, rating)[0]?.points ?? 0;
+	return ratingsOf(body, height, load, stats, rating)[0]?.points ?? 0;
 }
 
 function activeLosses(body: Body, stats: Stats): readonly RatingLoss[] {

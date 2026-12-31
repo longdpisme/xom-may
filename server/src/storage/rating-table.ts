@@ -9,12 +9,12 @@ export function syncRatings(
 ): void {
 	const insert = db.prepare(`
 		INSERT INTO ratings (
-			code, position, name, start, muscle, fat_percent, height,
-			hungry, tired, dizzy, drunk, sick
+			code, position, name, start, muscle, body_fat, height,
+			hungry, tired, dizzy, drunk, sick, loaded
 		)
 		VALUES (
-			:code, :position, :name, :start, :muscle, :fatPercent, :height,
-			:hungry, :tired, :dizzy, :drunk, :sick
+			:code, :position, :name, :start, :muscle, :bodyFat, :height,
+			:hungry, :tired, :dizzy, :drunk, :sick, :loaded
 		)
 	`);
 	db.exec("DELETE FROM ratings");
@@ -29,8 +29,8 @@ export function readRatings(db: DatabaseSync): readonly Rating[] {
 		ratings: textRows(
 			db,
 			`
-			SELECT code, name, start, muscle, fat_percent, height,
-				hungry, tired, dizzy, drunk, sick
+			SELECT code, name, start, muscle, body_fat, height,
+				hungry, tired, dizzy, drunk, sick, loaded
 			FROM ratings ORDER BY position
 			`,
 		),

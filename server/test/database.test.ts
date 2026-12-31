@@ -28,7 +28,7 @@ function food(code: string, points: number): Item {
 		kind: "consumable",
 		action: "eat",
 		effects: [{ stat: "satiety", mode: "add", amount: points }],
-		minutes: 10,
+		digestTime: 10,
 	} as const;
 	return {
 		code,
@@ -37,6 +37,7 @@ function food(code: string, points: number): Item {
 		weight: 0.8,
 		volume: 1,
 		durabilityMax: null,
+		shape: "##/#.",
 		abilities: [ability],
 	};
 }
@@ -107,14 +108,25 @@ function worldOf(...names: readonly string[]): World {
 			throw new Error(made.error.kind);
 		}
 		const id = made.world.characters.at(-1)?.id ?? 0;
-		const ate = apply(made.world, RULES, {
+		const got = apply(made.world, RULES, {
+			kind: "create-item",
+			id,
+			item: "pho",
+		});
+		if (got.kind === "error") {
+			throw new Error(got.error.kind);
+		}
+		const ate = apply(got.world, RULES, {
 			kind: "interact",
 			id,
 			interaction: {
 				code: "use",
 				target: null,
-				item: "pho",
+				item: { code: "pho", id: null },
 				part: null,
+				into: null,
+				at: null,
+				turn: null,
 			},
 		});
 		return ate.kind === "ok" ? ate.world : made.world;
@@ -228,6 +240,7 @@ test("a file of version 1 opens: old stats and meals kept, the rest like new", (
 	const file = open(path);
 	expect(file.world).toEqual({
 		time: 1000,
+		things: [],
 		characters: [
 			{
 				id: 1,
@@ -327,6 +340,7 @@ test("injuries, first aid, death and the sleep window come back as saved", () =>
 		throw new Error("missing");
 	}
 	const world: World = {
+		...made,
 		time: 5000,
 		characters: [
 			{
@@ -395,6 +409,7 @@ test("an item comes back with its size, wear and effects", () => {
 			weight: 0.25,
 			volume: 0.3,
 			durabilityMax: 5,
+			shape: "#/#",
 			abilities: [
 				{
 					kind: "consumable",
@@ -416,7 +431,7 @@ test("an item comes back with its size, wear and effects", () => {
 							amount: 10,
 						},
 					],
-					minutes: 10,
+					digestTime: 10,
 				},
 			],
 		},
@@ -424,6 +439,74 @@ test("an item comes back with its size, wear and effects", () => {
 	const file = open(path, items);
 	expect(file.items).toEqual(items);
 	file.close();
+});
+
+const BAG: Item = {
+	...food("backpack", 1),
+	kind: "bag",
+	abilities: [{ kind: "container", width: 3, height: 3, maxLoad: 9 }],
+};
+
+function packedWorld(): World {
+	const world = worldOf("Na");
+	return {
+		...world,
+		things: [
+			{
+				id: 2,
+				item: "pho",
+				place: {
+					kind: "inside",
+					container: 5,
+					at: { x: 1, y: 0 },
+					turn: 270,
+				},
+			},
+			{
+				id: 5,
+				item: "backpack",
+				place: { kind: "held", by: 1 },
+			},
+			{
+				id: 9,
+				item: "pho",
+				place: {
+					kind: "ground",
+					at: { x: -1500, y: 20 },
+				},
+			},
+		],
+	};
+}
+
+test("things come back where they were, and may go again", () => {
+	const path = makePath();
+	const file = open(path, [...PHO, BAG]);
+	const world = packedWorld();
+	expect(file.store.save(world).kind).toBe("ok");
+	expect(file.store.save(world).kind).toBe("ok");
+	file.close();
+	const again = open(path, [...PHO, BAG]);
+	expect(again.world).toEqual(world);
+	expect(again.store.save({ ...world, things: [] }).kind).toBe("ok");
+	again.close();
+});
+
+test("the files may not take away an item the world still uses", () => {
+	const path = makePath();
+	const file = open(path, [...PHO, BAG]);
+	file.store.save(packedWorld());
+	file.close();
+	const before = readFileSync(path);
+	const errorWith = (items: readonly Item[]) => {
+		const result = openSave(path, { ...RULES, items });
+		return result.kind === "error" ? result.message : "opened";
+	};
+	expect(errorWith([BAG])).toMatch(/item pho is still .* items\.csv$/);
+	expect(errorWith([...PHO, { ...BAG, abilities: [] }])).toMatch(
+		/item backpack still holds things.* containers\.csv$/,
+	);
+	expect(readFileSync(path)).toEqual(before);
 });
 
 test("a file of version 4 opens: renamed stats keep their ids and values", () => {
@@ -575,4 +658,34 @@ test("a file of version 6 opens: item codes and meals become English", () => {
 		{ item: "pho" },
 	]);
 	after.close();
+});
+
+test("a file of version 8 opens: same numbers under names without a unit", () => {
+	const path = makePath();
+	const db = new DatabaseSync(path);
+	for (const migration of MIGRATIONS.slice(0, 8)) {
+		db.exec(migration);
+	}
+	db.exec(`
+		PRAGMA application_id = ${0x63697479};
+		PRAGMA user_version = 8;
+		INSERT INTO characters
+			(id, position, name, activity, life, reviving,
+			sleep_start, dry_units, racing_units, height, x, y)
+		VALUES (3, 0, 'Na', 'stand', 'alive', 0, 1320, 40, 30, 165, 5, 6);
+		INSERT INTO character_stats
+		SELECT 3, id, ${30 * 14_400_000} FROM stats;
+	`);
+	db.close();
+	const file = open(path);
+	expect(file.world).toMatchObject({
+		characters: [
+			{
+				position: { x: 5, y: 6 },
+				body: { dry: 40, racing: 30 },
+			},
+		],
+		things: [],
+	});
+	file.close();
 });

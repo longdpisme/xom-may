@@ -34,19 +34,20 @@ test("a new world: city.db holds every item, Na, and says so to any tool", async
 	const city = await openCity();
 	const tables = readTables(city.folder.save);
 	const { items, consumables, characters } = tables;
-	expect(items).toHaveLength(32);
+	expect(items).toHaveLength(37);
 	expect(items).toContainEqual(
 		expect.objectContaining({
 			code: "pho",
 			weight: 0.8,
 			volume: 1,
 			durability_max: null,
+			shape: "##/##",
 		}),
 	);
 	expect(consumables).toContainEqual({
 		item_id: 12,
 		action: "drink",
-		digest_min: 10,
+		digest_time: 10,
 	});
 	expect(tables.item_effects).toContainEqual({
 		item_id: 12,
@@ -146,9 +147,9 @@ test("item list lines up, with units", async () => {
 	const city = await openCity();
 	const list = lines(await city.game("item", "list"));
 	expect([list[0], list[1], list[15]]).toEqual([
-		"CODE                  NAME            KIND   WEIGHT  VOLUME  ACTION  DIGESTS IN  EFFECTS",
-		"pho                   Phở bò          food   0.8kg   1l      eat     20min       +40% độ no, +10% nước",
-		"milk_coffee           Cà phê sữa      drink  0.2kg   0.25l   drink   10min       +15% nước, +10% năng lượng, +10bpm nhịp tim meanwhile",
+		"CODE                  NAME            KIND   WEIGHT  VOLUME  SHAPE            HOLDS      ACTION  DIGESTS IN  EFFECTS",
+		"pho                   Phở bò          food   0.8kg   1l      ##/##            -          eat     20min       +40% độ no, +10% nước",
+		"milk_coffee           Cà phê sữa      drink  0.2kg   0.25l   #/#              -          drink   10min       +15% nước, +10% năng lượng, +10bpm nhịp tim meanwhile",
 	]);
 });
 
@@ -166,8 +167,8 @@ test("added, changed and removed items reach the list and the database; meals st
 	const city = await openCity();
 	const { items, save } = city.folder;
 	await city.game("body", "set", "satiety", "10");
-	await city.game("char", "eat", "pho");
-	await city.game("char", "eat", "sticky_rice");
+	await city.eat("pho");
+	await city.eat("sticky_rice");
 	await city.stop();
 	const { meals } = readTables(save);
 	expect(meals).toHaveLength(2);
@@ -191,7 +192,7 @@ test("added, changed and removed items reach the list and the database; meals st
 	expect(list).toMatch(/pho +Phở bò .* 25min +\+45% độ no, \+10% nước$/m);
 	expect(list).not.toContain("sticky_rice");
 	const after = readTables(save);
-	expect(after.items).toHaveLength(32);
+	expect(after.items).toHaveLength(37);
 	expect(after.meals).toEqual(meals);
 });
 
@@ -201,7 +202,7 @@ test("an item changed by hand in the database goes back to the file", async () =
 	const before = readTables(city.folder.save);
 	runSql(
 		city.folder.save,
-		"UPDATE items SET name = 'Bún'; UPDATE consumables SET digest_min = 1",
+		"UPDATE items SET name = 'Bún'; UPDATE consumables SET digest_time = 1",
 	);
 	const again = await openCity(city.folder);
 	expect(readTables(again.folder.save)).toEqual(before);
@@ -211,15 +212,19 @@ test("spreadsheet files are read: BOM, CRLF, other column order, blank rows, quo
 	const folder = makeFolder();
 	writeFileSync(
 		folder.items.items,
-		'\uFEFFname,kind,code,volume,weight,durability_max,\r\n"Phở, đặc biệt",food,pho,1,0.8,,\r\n,,,,,,\r\n\r\nXôi,food,sticky_rice,0.3,0.25,,\r\n',
+		'\uFEFFname,kind,code,volume,weight,durability_max,shape,\r\n"Phở, đặc biệt",food,pho,1,0.8,,##/##,\r\n,,,,,,,\r\n\r\nXôi,food,sticky_rice,0.3,0.25,,#,\r\n',
 	);
 	writeFileSync(
 		folder.items.consumables,
-		"digest_min,action,item_code\r\n12,eat,sticky_rice\r\n20,eat,pho\r\n",
+		"digest_time,action,item_code\r\n12,eat,sticky_rice\r\n20,eat,pho\r\n",
 	);
 	writeFileSync(
 		folder.items.item_effects,
 		"amount,stat,item_code,mode\r\n25,satiety,sticky_rice,add\r\n40,satiety,pho,add\r\n",
+	);
+	writeFileSync(
+		folder.items.containers,
+		"item_code,width,height,max_load\r\n",
 	);
 	const city = await openCity(folder);
 	const list = (await city.game("item", "list")).out;
@@ -296,10 +301,10 @@ test("many characters, asleep, running and digesting, come back exactly", async 
 	const city = await openCity();
 	await city.game("char", "create", "Mận");
 	await city.game("char", "create", "Bà Tư");
-	await city.game("char", "eat", "pho");
+	await city.eat("pho");
 	await city.game("char", "run");
 	await city.game("char", "sleep", "--char", "2");
-	await city.game("char", "drink", "iced_tea", "--char", "3");
+	await city.eat("iced_tea", "--char", "3");
 	city.seconds(7);
 	await city.stop();
 	const body = ["body", "--char", "1,2,3"];
@@ -352,12 +357,12 @@ test.each([
 	"UPDATE meals SET elapsed = duration",
 	"UPDATE meal_effects SET amount = 101",
 	"UPDATE meal_effects SET mode = 'set'",
-	"UPDATE characters SET racing_units = -1",
+	"UPDATE characters SET racing = -1",
 	"UPDATE world SET time = -1",
 	"DELETE FROM world",
 ])("bad data, %s: says where, not one byte changes", async (sql) => {
 	const city = await openCity();
-	await city.game("char", "eat", "pho");
+	await city.eat("pho");
 	await city.stop();
 	const { save, items } = city.folder;
 	runSql(save, `PRAGMA journal_mode = DELETE; ${sql}`);
@@ -394,7 +399,7 @@ test("a second world on the same save fails, by any name of the file; the first 
 
 test("after a clean stop city.db alone is the whole world", async () => {
 	const city = await openCity(makeFolder(SETTINGS));
-	await city.game("char", "eat", "pho");
+	await city.eat("pho");
 	city.seconds(5);
 	await city.stop();
 	expect(existsSync(`${city.folder.save}-wal`)).toBe(false);

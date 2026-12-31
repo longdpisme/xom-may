@@ -24,9 +24,10 @@ export const RATING_TABLES = {
 		"name",
 		"start",
 		"muscle",
-		"fat_percent",
+		"body_fat",
 		"height",
 		...RATING_LOSSES,
+		"loaded",
 	],
 } as const;
 
@@ -78,9 +79,9 @@ function parseRating(row: Row): RowResult<Rating> {
 	if (muscle.kind === "error") {
 		return muscle;
 	}
-	const fatPercent = factor("fat_percent");
-	if (fatPercent.kind === "error") {
-		return fatPercent;
+	const bodyFat = factor("body_fat");
+	if (bodyFat.kind === "error") {
+		return bodyFat;
 	}
 	const height = factor("height");
 	if (height.kind === "error") {
@@ -90,14 +91,19 @@ function parseRating(row: Row): RowResult<Rating> {
 	if (losses.kind === "error") {
 		return losses;
 	}
+	const loaded = integerCell(row, "loaded", 0, 100);
+	if (loaded.kind === "error") {
+		return loaded;
+	}
 	return good({
 		code,
 		name,
 		start: start.value,
 		muscle: muscle.value,
-		fatPercent: fatPercent.value,
+		bodyFat: bodyFat.value,
 		height: height.value,
 		losses: losses.value,
+		loaded: loaded.value,
 	});
 }
 

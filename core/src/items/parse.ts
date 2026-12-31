@@ -19,17 +19,28 @@ import {
 	tableError,
 } from "../shared/index.ts";
 import {
+	type Ability,
 	type Consumable,
+	type Container,
 	ITEM_ACTIONS,
-	ITEM_KINDS,
 	type Item,
 } from "./items.ts";
+import { isShape, MAX_SIDE } from "./shape.ts";
 
 // One table holds what all items share, then one table per ability.
 export const ITEM_TABLES = {
-	items: ["code", "name", "kind", "weight", "volume", "durability_max"],
-	consumables: ["item_code", "action", "digest_min"],
+	items: [
+		"code",
+		"name",
+		"kind",
+		"weight",
+		"volume",
+		"durability_max",
+		"shape",
+	],
+	consumables: ["item_code", "action", "digest_time"],
 	item_effects: ["item_code", "stat", "mode", "amount"],
+	containers: ["item_code", "width", "height", "max_load"],
 } as const;
 
 export type ItemTable = keyof typeof ITEM_TABLES;
@@ -70,9 +81,29 @@ export function parseItems(
 		["item_code", "stat", "mode"],
 		parseEffect,
 	);
-	return effects.kind === "error"
-		? effects
-		: combine(commons.value, usages.value, effects.value);
+	if (effects.kind === "error") {
+		return effects;
+	}
+	const containers = parseOwned(
+		"containers",
+		rows.containers,
+		{ table: "items", owners: commons.value },
+		["item_code"],
+		parseContainer,
+	);
+	if (containers.kind === "error") {
+		return containers;
+	}
+	const consumables = combine(usages.value, effects.value);
+	return consumables.kind === "error"
+		? consumables
+		: {
+				kind: "ok",
+				value: withAbilities(commons.value, [
+					...consumables.value,
+					...containers.value,
+				]),
+			};
 }
 
 // Rows that belong to a row of another table, by item_code.
@@ -103,35 +134,42 @@ function parseOwned<T>(
 }
 
 function combine(
-	commons: readonly Common[],
 	usages: readonly Owned<Usage>[],
 	effects: readonly Owned<Effect>[],
-): TableResult<ItemTable, readonly Item[]> {
+): TableResult<ItemTable, readonly Owned<Consumable>[]> {
 	const idle = usages.findIndex(
 		({ code }) => !effects.some((effect) => effect.code === code),
 	);
-	if (idle !== -1) {
-		return tableError(
-			"consumables",
-			{ row: idle, column: "item_code" },
-			{ kind: "no-effect" },
-		);
-	}
-	const items = commons.map((common) => ({
-		...common,
-		abilities: valuesOf(usages, common.code).map((usage) => ({
-			...usage,
-			effects: valuesOf(effects, common.code),
-		})),
-	}));
-	const row = items.findIndex(({ abilities }) => abilities.length === 0);
-	return row === -1
-		? { kind: "ok", value: items }
+	return idle === -1
+		? {
+				kind: "ok",
+				value: usages.map(({ code, value }) => ({
+					code,
+					value: {
+						...value,
+						effects: valuesOf(
+							effects,
+							code,
+						),
+					},
+				})),
+			}
 		: tableError(
-				"items",
-				{ row, column: "code" },
-				{ kind: "no-ability" },
+				"consumables",
+				{ row: idle, column: "item_code" },
+				{ kind: "no-effect" },
 			);
+}
+
+// Some items can do nothing but be carried.
+function withAbilities(
+	commons: readonly Common[],
+	abilities: readonly Owned<Ability>[],
+): readonly Item[] {
+	return commons.map((common) => ({
+		...common,
+		abilities: valuesOf(abilities, common.code),
+	}));
 }
 
 function valuesOf<T>(owned: readonly Owned<T>[], code: string): readonly T[] {
@@ -141,7 +179,7 @@ function valuesOf<T>(owned: readonly Owned<T>[], code: string): readonly T[] {
 }
 
 function parseCommon(row: Row): RowResult<Common> {
-	const { code = "", kind } = row;
+	const { code = "", kind = "", shape = "" } = row;
 	const name = (row.name ?? "").trim();
 	if (!isCode(code)) {
 		return bad("code", { kind: "code" });
@@ -149,8 +187,8 @@ function parseCommon(row: Row): RowResult<Common> {
 	if (name === "") {
 		return bad("name", { kind: "text" });
 	}
-	if (!isOneOf(ITEM_KINDS, kind)) {
-		return bad("kind", { kind: "one-of", values: ITEM_KINDS });
+	if (!isCode(kind)) {
+		return bad("kind", { kind: "code" });
 	}
 	const weight = decimalCell(row, "weight", MIN_SIZE, MAX_SIZE);
 	if (weight.kind === "error") {
@@ -166,6 +204,9 @@ function parseCommon(row: Row): RowResult<Common> {
 	if (durabilityMax.kind === "error") {
 		return durabilityMax;
 	}
+	if (!isShape(shape)) {
+		return bad("shape", { kind: "shape", max: MAX_SIDE });
+	}
 	return good({
 		code,
 		name,
@@ -173,6 +214,7 @@ function parseCommon(row: Row): RowResult<Common> {
 		weight: weight.value,
 		volume: volume.value,
 		durabilityMax: durabilityMax.value,
+		shape,
 	});
 }
 
@@ -181,10 +223,34 @@ function parseUsage(row: Row): RowResult<Usage> {
 	if (!isOneOf(ITEM_ACTIONS, action)) {
 		return bad("action", { kind: "one-of", values: ITEM_ACTIONS });
 	}
-	const minutes = integerCell(row, "digest_min", 1, 120);
-	return minutes.kind === "error"
-		? minutes
-		: good({ kind: "consumable", action, minutes: minutes.value });
+	const digestTime = integerCell(row, "digest_time", 1, 120);
+	return digestTime.kind === "error"
+		? digestTime
+		: good({
+				kind: "consumable",
+				action,
+				digestTime: digestTime.value,
+			});
+}
+
+function parseContainer(row: Row): RowResult<Container> {
+	const width = integerCell(row, "width", 1, MAX_SIDE);
+	if (width.kind === "error") {
+		return width;
+	}
+	const height = integerCell(row, "height", 1, MAX_SIDE);
+	if (height.kind === "error") {
+		return height;
+	}
+	const maxLoad = decimalCell(row, "max_load", MIN_SIZE, MAX_SIZE);
+	return maxLoad.kind === "error"
+		? maxLoad
+		: good({
+				kind: "container",
+				width: width.value,
+				height: height.value,
+				maxLoad: maxLoad.value,
+			});
 }
 
 function parseEffect(row: Row): RowResult<Effect> {

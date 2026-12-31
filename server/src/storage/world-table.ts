@@ -9,6 +9,7 @@ import {
 	unreachable,
 	type World,
 } from "@city/core";
+import { clearThings, readThings, writeThings } from "./thing-table.ts";
 
 export function writeWorld(db: DatabaseSync, world: World): void {
 	db.prepare("UPDATE world SET time = ?").run(world.time);
@@ -19,7 +20,9 @@ export function writeWorld(db: DatabaseSync, world: World): void {
 		DELETE FROM injuries;
 		DELETE FROM character_stats;
 	`);
+	clearThings(db);
 	writeCharacters(db, world.characters);
+	writeThings(db, world.things);
 	writeStats(db, world.characters);
 	writeMeals(db, world.characters);
 	writeInjuries(db, world.characters);
@@ -34,8 +37,8 @@ function writeCharacters(
 		INSERT INTO characters (
 			id, position, name, height, activity,
 			life, life_since, life_cause, reviving,
-			sleep_start, asleep_at, sleep_shifted_at, dry_units,
-			racing_units, x, y
+			sleep_start, asleep_at, sleep_shifted_at, dry,
+			racing, x, y
 		)
 		VALUES (
 			:id, :position, :name, :height, :activity,
@@ -55,8 +58,8 @@ function writeCharacters(
 			sleep_start = excluded.sleep_start,
 			asleep_at = excluded.asleep_at,
 			sleep_shifted_at = excluded.sleep_shifted_at,
-			dry_units = excluded.dry_units,
-			racing_units = excluded.racing_units,
+			dry = excluded.dry,
+			racing = excluded.racing,
 			x = excluded.x,
 			y = excluded.y
 	`);
@@ -164,7 +167,11 @@ function writeMeals(db: DatabaseSync, characters: readonly Character[]): void {
 export function readWorld(db: DatabaseSync, stats: Stats): DecodeResult {
 	const row = db.prepare("SELECT time FROM world").get();
 	return decode(
-		{ time: row?.time, characters: readCharacters(db) },
+		{
+			time: row?.time,
+			characters: readCharacters(db),
+			things: readThings(db),
+		},
 		stats,
 	);
 }
@@ -179,7 +186,7 @@ function readCharacters(db: DatabaseSync) {
 				life_cause AS cause, reviving,
 				sleep_start AS start, asleep_at AS asleepAt,
 				sleep_shifted_at AS shiftedAt,
-				dry_units AS dry, racing_units AS racing,
+				dry, racing,
 				x, y
 			FROM characters
 			ORDER BY position

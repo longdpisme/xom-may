@@ -34,7 +34,7 @@ export function addMeal(body: Body, item: Nutrition, stats: Stats): MealResult {
 	const meal: Meal = {
 		item: item.code,
 		effects: item.effects,
-		duration: item.minutes * UNITS_PER_MINUTE,
+		duration: item.digestTime * UNITS_PER_MINUTE,
 		elapsed: 0,
 	};
 	return {

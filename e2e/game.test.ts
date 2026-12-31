@@ -129,7 +129,7 @@ test("git-like selection: remembered per world, --char does not change it", asyn
 		"  1   Na    running",
 		"* 2   Mận   standing",
 	]);
-	await city.game("char", "use", "banh_mi");
+	await city.eat("banh_mi");
 	await city.game("char", "walk", "--char", "1");
 	const both = await city.game("body", "--char", "1,2");
 	expect(both.out).toMatch(
@@ -168,7 +168,7 @@ test("a selected character missing from a fresh world asks to choose again", asy
 
 test("item list shows every item; an added item works after a restart", async () => {
 	const folder = makeFolder();
-	appendFileSync(folder.items.items, "cam,Cam,food,0.2,0.2,\n");
+	appendFileSync(folder.items.items, "cam,Cam,food,0.2,0.2,,#\n");
 	appendFileSync(folder.items.consumables, "cam,eat,5\n");
 	appendFileSync(folder.items.item_effects, "cam,satiety,add,15\n");
 	const city = await openCity(folder);
@@ -181,6 +181,8 @@ test("item list shows every item; an added item works after a restart", async ()
 		"drink",
 		"0.3kg",
 		"0.3l",
+		"#/#",
+		"-",
 		"drink",
 		"10min",
 		"+10% độ no, +30% nước, +20% cơ gain",
@@ -191,12 +193,14 @@ test("item list shows every item; an added item works after a restart", async ()
 		"food",
 		"0.2kg",
 		"0.2l",
+		"#",
+		"-",
 		"eat",
 		"5min",
 		"+15% độ no",
 	]);
-	expect(rows).toHaveLength(34);
-	await city.game("char", "use", "cam");
+	expect(rows).toHaveLength(39);
+	await city.eat("cam");
 	expect((await city.game("body")).out).toContain("digesting 15");
 });
 
@@ -204,6 +208,7 @@ test("eat and drink equal use; an unknown item is an error", async () => {
 	const results = [];
 	for (const verb of ["use", "eat", "drink"]) {
 		const city = await openCity();
+		await city.game("item", "create", "pho");
 		const { out } = await city.game("char", verb, "pho");
 		results.push(out + (await city.game("body")).out);
 		expect((await city.game("char", verb, "bong")).code).toBe(1);
@@ -213,7 +218,7 @@ test("eat and drink equal use; an unknown item is an error", async () => {
 
 test("restart keeps everything, fractions and meals included", async () => {
 	const city = await openCity();
-	await city.game("char", "eat", "pho");
+	await city.eat("pho");
 	await city.game("char", "run");
 	city.seconds(7);
 	await city.stop();
@@ -245,7 +250,7 @@ test("a broken save stops the start, names the path and stays untouched", async 
 });
 
 test.each([
-	["day_minutes = 48", "day_minutes = 0", "clock.day_minutes"],
+	["day_length = 48", "day_length = 0", "clock.day_length"],
 	['start_time = "06:00"', 'start_time = "25:00"', "clock.start_time"],
 	["tick_rate = 1", "tick_rate = 3", "tick_rate"],
 	["tick_rate = 1", "tickRate = 1", "invalid tickRate: unknown key"],
@@ -268,7 +273,7 @@ test("bad items stop the start and name the item", async () => {
 	for (const [bad, where] of [
 		[`${pho}\n${pho}`, "consumables.csv line 3, item_code"],
 		["pho,wear,20", "consumables.csv line 2, action"],
-		["pho,eat,0", "consumables.csv line 2, digest_min"],
+		["pho,eat,0", "consumables.csv line 2, digest_time"],
 	] as const) {
 		const folder = makeFolder();
 		const path = folder.items.consumables;

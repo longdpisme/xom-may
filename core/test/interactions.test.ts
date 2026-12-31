@@ -16,17 +16,20 @@ import {
 	fresh,
 	kinds,
 	move,
+	NOTHING_ELSE,
 	points,
 	RULES,
+	ref,
 	set,
+	stock,
 	wait,
 } from "./harness.ts";
 import { INTERACTION_ROWS, INTERACTIONS, STATS } from "./stats.ts";
 
 const pair = create(fresh, "Mận");
-const plain = { target: 2, item: null, part: null };
+const plain = { ...NOTHING_ELSE, target: 2 };
 const others = {
-	use: { ...plain, code: "use", item: "pho" },
+	use: { ...plain, code: "use", item: ref("pho") },
 	touch: { ...plain, code: "touch" },
 	push: { ...plain, code: "push" },
 	hit: { ...plain, code: "hit" },
@@ -44,7 +47,11 @@ const setOther = (world: World, blood: number) =>
 	act(world, { kind: "set", stat: "blood", points: blood }, 2);
 
 const attempt = (world: World, interaction: Interaction, id = 1) =>
-	apply(world, RULES, { kind: "interact", id, interaction });
+	apply(stock(world, interaction, id), RULES, {
+		kind: "interact",
+		id,
+		interaction,
+	});
 const error = (world: World, interaction: Interaction, id = 1) => {
 	const result = attempt(world, interaction, id);
 	return result.kind === "error" ? result.error.kind : "none";
@@ -137,9 +144,9 @@ describe("the same checks for every interaction", () => {
 			error(pair, { ...others.touch, ...cells });
 		expect(asked({ code: "kick" })).toBe("unknown-interaction");
 		expect(asked({ code: "use" })).toBe("needs-item");
-		expect(asked({ item: "pho" })).toBe("takes-no");
+		expect(asked({ item: ref("pho") })).toBe("takes-no");
 		expect(asked({ part: "head" })).toBe("takes-no");
-		expect(asked({ target: null })).toBe("on-self");
+		expect(asked({ target: null })).toBe("needs-target");
 	});
 
 	test("both are told, the actor first", () => {
@@ -300,14 +307,20 @@ test.each([
 	[{ code: "Đá" }, "code", "code"],
 	[{ code: "touch" }, "code", "duplicate-code"],
 	[{ name: "" }, "name", "short-text"],
-	[{ range_m: "0" }, "range_m", "decimal"],
+	[{ range: "-1" }, "range", "decimal"],
 	[{ stamina_cost: "x" }, "stamina_cost", "integer"],
 	[{ effect: "fly" }, "effect", "one-of"],
 	[{ effect: "push", amount: "" }, "amount", "decimal"],
 	[{ effect: "injure", amount: "11" }, "amount", "decimal"],
 	[{ effect: "none", amount: "1" }, "amount", "empty"],
+	[{ destination: "hand" }, "destination", "empty"],
+	[{ effect: "move_item" }, "destination", "one-of"],
+	[{ effect: "move_item", amount: "1" }, "amount", "empty"],
 ] as const)("interactions.csv refused: %o", (cells, column, rule) => {
 	expect(withRow(cells)).toMatchObject({
-		error: { cell: { row: 5, column }, rule: { kind: rule } },
+		error: {
+			cell: { row: INTERACTION_ROWS.length, column },
+			rule: { kind: rule },
+		},
 	});
 });

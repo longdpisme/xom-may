@@ -1,6 +1,7 @@
 import { type Character, decodeCharacter } from "../characters/index.ts";
 import type { Stats } from "../health/index.ts";
 import { isCount, isRecord } from "../shared/index.ts";
+import { decodeThings } from "../things/index.ts";
 import { MAX_CHARACTERS } from "./commands.ts";
 import type { World } from "./world.ts";
 
@@ -12,7 +13,7 @@ export function decode(data: unknown, stats: Stats): DecodeResult {
 	if (!isRecord(data)) {
 		return { kind: "error", where: "world" };
 	}
-	const { time, characters } = data;
+	const { time, characters, things } = data;
 	if (!isCount(time)) {
 		return { kind: "error", where: "time" };
 	}
@@ -30,5 +31,18 @@ export function decode(data: unknown, stats: Stats): DecodeResult {
 		}
 		decoded.push(character);
 	}
-	return { kind: "ok", world: { time, characters: decoded } };
+	const placed = decodeThings(
+		things,
+		decoded.map(({ id }) => id),
+	);
+	return placed.kind === "error"
+		? placed
+		: {
+				kind: "ok",
+				world: {
+					time,
+					characters: decoded,
+					things: placed.things,
+				},
+			};
 }

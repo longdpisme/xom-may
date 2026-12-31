@@ -3,6 +3,7 @@ import {
 	act,
 	type Character,
 	type CharacterCommand,
+	holdProblem,
 	type InteractError,
 	interact,
 	MAX_HEIGHT,
@@ -15,6 +16,7 @@ import type { Rating, Stats } from "../health/index.ts";
 import type { Interaction, InteractionRule } from "../interactions/index.ts";
 import type { Item } from "../items/index.ts";
 import { isIntegerBetween, unreachable } from "../shared/index.ts";
+import { addThing, MAX_THINGS, moveThing } from "../things/index.ts";
 import { minuteAt } from "../time/index.ts";
 import type { Settings } from "./settings.ts";
 import { toEvents, type World, type WorldEvent } from "./world.ts";
@@ -24,7 +26,9 @@ export const MAX_CHARACTERS = 20;
 export type Command =
 	| { kind: "create"; name: string; height: number }
 	| { kind: "character"; id: number; command: CharacterCommand }
-	| { kind: "interact"; id: number; interaction: Interaction };
+	| { kind: "interact"; id: number; interaction: Interaction }
+	// Dev: out of nothing, until nature makes some.
+	| { kind: "create-item"; id: number; item: string };
 
 export type CommandError =
 	| { kind: "bad-name" }
@@ -32,6 +36,7 @@ export type CommandError =
 	| { kind: "duplicate-name"; name: string }
 	| { kind: "too-many-characters"; max: number }
 	| { kind: "unknown-character"; id: number }
+	| { kind: "too-many-items"; max: number }
 	| ActError
 	| InteractError;
 
@@ -65,6 +70,8 @@ export function apply(
 			);
 		case "interact":
 			return applyBetween(world, rules, command);
+		case "create-item":
+			return createItem(world, rules, command);
 		default:
 			return unreachable(command);
 	}
@@ -153,16 +160,18 @@ function applyBetween(
 	const minute = minuteAt(world.time, rules.settings.clock);
 	const result = interact(actor, target, interaction, {
 		...rules,
+		things: world.things,
 		minute,
 	});
 	if (result.kind === "error") {
 		return result;
 	}
-	const { changed } = result;
+	const { changed, things } = result;
 	return {
 		kind: "ok",
 		world: {
 			...world,
+			things,
 			characters: world.characters.map(
 				(other) =>
 					changed.find(
@@ -175,6 +184,45 @@ function applyBetween(
 		events: changed.flatMap(({ character, events }) =>
 			toEvents(world.time, character, events),
 		),
+	};
+}
+
+// Into a free hand, or on the ground when it does not fit there.
+function createItem(
+	world: World,
+	rules: Rules,
+	{ id, item: code }: Extract<Command, { kind: "create-item" }>,
+): ApplyResult {
+	const person = findCharacter(world, id);
+	if (person === undefined) {
+		return fail({ kind: "unknown-character", id });
+	}
+	if (!rules.items.some((item) => item.code === code)) {
+		return fail({ kind: "unknown-item", code });
+	}
+	if (world.things.length >= MAX_THINGS) {
+		return fail({ kind: "too-many-items", max: MAX_THINGS });
+	}
+	const at = person.position;
+	const things = addThing(world.things, code, { kind: "ground", at });
+	const made = things.at(-1);
+	const isHeld =
+		made !== undefined &&
+		holdProblem(person, made, { ...rules, things }) === null;
+	return {
+		kind: "ok",
+		world: {
+			...world,
+			things: isHeld
+				? moveThing(things, made.id, {
+						kind: "held",
+						by: id,
+					})
+				: things,
+		},
+		events: toEvents(world.time, person, [
+			{ kind: "item-created", item: code },
+		]),
 	};
 }
 

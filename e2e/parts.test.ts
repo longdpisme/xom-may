@@ -14,10 +14,17 @@ const PARTS: Readonly<Record<string, readonly string[]>> = {
 	"core/src/items": ["core/src/health", "core/src/shared"],
 	"core/src/stats": ["core/src/health", "core/src/shared"],
 	"core/src/space": [],
-	"core/src/interactions": [
-		"core/src/health",
+	"core/src/things": [
+		"core/src/items",
 		"core/src/shared",
 		"core/src/space",
+	],
+	"core/src/interactions": [
+		"core/src/health",
+		"core/src/items",
+		"core/src/shared",
+		"core/src/space",
+		"core/src/things",
 	],
 	"core/src/characters": [
 		"core/src/health",
@@ -25,6 +32,7 @@ const PARTS: Readonly<Record<string, readonly string[]>> = {
 		"core/src/items",
 		"core/src/shared",
 		"core/src/space",
+		"core/src/things",
 	],
 	"core/src/world": [
 		"core/src/characters",
@@ -33,6 +41,7 @@ const PARTS: Readonly<Record<string, readonly string[]>> = {
 		"core/src/items",
 		"core/src/shared",
 		"core/src/space",
+		"core/src/things",
 		"core/src/time",
 	],
 	"server/src/game": ["@city/core", "@city/protocol", "node:crypto"],

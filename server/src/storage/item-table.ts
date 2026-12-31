@@ -14,11 +14,11 @@ export function syncItems(db: DatabaseSync, items: readonly Item[]): void {
 	const upsert = db.prepare(`
 		INSERT INTO items (
 			code, kind, name, position,
-			weight, volume, durability_max
+			weight, volume, durability_max, shape
 		)
 		VALUES (
 			:code, :kind, :name, :position,
-			:weight, :volume, :durabilityMax
+			:weight, :volume, :durabilityMax, :shape
 		)
 		ON CONFLICT (code) DO UPDATE SET
 			kind = excluded.kind,
@@ -26,10 +26,12 @@ export function syncItems(db: DatabaseSync, items: readonly Item[]): void {
 			position = excluded.position,
 			weight = excluded.weight,
 			volume = excluded.volume,
-			durability_max = excluded.durability_max
+			durability_max = excluded.durability_max,
+			shape = excluded.shape
 		RETURNING id
 	`);
 	db.exec("DELETE FROM item_effects; DELETE FROM consumables");
+	db.exec("DELETE FROM containers");
 	for (const [position, item] of items.entries()) {
 		const { abilities, ...columns } = item;
 		const row = upsert.get({ ...columns, position });
@@ -49,18 +51,28 @@ function insertAbility(
 ): void {
 	switch (ability.kind) {
 		case "consumable": {
-			const { action, effects, minutes } = ability;
+			const { action, effects, digestTime } = ability;
 			db.prepare(`
 				INSERT INTO consumables (
-					item_id, action, digest_min
+					item_id, action, digest_time
 				)
 				VALUES (?, ?, ?)
-			`).run(itemId, action, minutes);
+			`).run(itemId, action, digestTime);
 			insertEffects(db, itemId, effects);
 			return;
 		}
+		case "container": {
+			const { width, height, maxLoad } = ability;
+			db.prepare(`
+				INSERT INTO containers (
+					item_id, width, height, max_load
+				)
+				VALUES (?, ?, ?, ?)
+			`).run(itemId, width, height, maxLoad);
+			return;
+		}
 		default:
-			unreachable(ability.kind);
+			unreachable(ability);
 	}
 }
 
@@ -87,15 +99,23 @@ export function readItems(db: DatabaseSync): readonly Item[] {
 			db,
 			`
 			SELECT code, name, kind, weight, volume,
-				coalesce(durability_max, '') AS durability_max
+				coalesce(durability_max, '') AS durability_max,
+				shape
 			FROM items ORDER BY position
 			`,
 		),
 		consumables: textRows(
 			db,
 			`
-			SELECT code AS item_code, action, digest_min
+			SELECT code AS item_code, action, digest_time
 			FROM consumables JOIN items ON items.id = item_id
+			`,
+		),
+		containers: textRows(
+			db,
+			`
+			SELECT code AS item_code, width, height, max_load
+			FROM containers JOIN items ON items.id = item_id
 			`,
 		),
 		item_effects: textRows(

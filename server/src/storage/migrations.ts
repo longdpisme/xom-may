@@ -386,4 +386,37 @@ export const MIGRATIONS: readonly string[] = [
 	ALTER TABLE characters ADD COLUMN x INTEGER NOT NULL DEFAULT 0;
 	ALTER TABLE characters ADD COLUMN y INTEGER NOT NULL DEFAULT 0;
 	`,
+	// Names of columns carry no unit. Items have a shape, some hold others,
+	// and each real one is a row of things.
+	`
+	ALTER TABLE consumables RENAME COLUMN digest_min TO digest_time;
+	ALTER TABLE characters RENAME COLUMN dry_units TO dry;
+	ALTER TABLE characters RENAME COLUMN racing_units TO racing;
+	ALTER TABLE interactions RENAME COLUMN range_m TO range;
+	ALTER TABLE ratings RENAME COLUMN fat_percent TO body_fat;
+
+	ALTER TABLE interactions ADD COLUMN destination TEXT;
+	ALTER TABLE ratings ADD COLUMN loaded INTEGER NOT NULL DEFAULT 0;
+	ALTER TABLE items ADD COLUMN shape TEXT NOT NULL DEFAULT '#';
+
+	CREATE TABLE containers (
+		item_id INTEGER NOT NULL PRIMARY KEY
+			REFERENCES items (id) ON DELETE CASCADE,
+		width INTEGER NOT NULL,
+		height INTEGER NOT NULL,
+		max_load REAL NOT NULL
+	) STRICT;
+
+	CREATE TABLE things (
+		id INTEGER NOT NULL PRIMARY KEY,
+		item_id INTEGER NOT NULL REFERENCES items (id),
+		place TEXT NOT NULL,
+		holder_id INTEGER REFERENCES characters (id),
+		container_id INTEGER REFERENCES things (id)
+			DEFERRABLE INITIALLY DEFERRED,
+		x INTEGER,
+		y INTEGER,
+		turn INTEGER
+	) STRICT;
+	`,
 ];

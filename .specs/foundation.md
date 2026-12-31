@@ -31,7 +31,7 @@ Game giống một ngôn ngữ lập trình: chỉ cho những thứ gốc, ngư
     - Nhịp dời dần theo giờ ngủ, thức thật của nhân vật, không đổi ngay trong một ngày. Tính theo giờ trong game.
 - Thành phố: làm sau cơ thể, gồm những thứ gốc để người chơi tự dựng phần còn lại. Mỗi thứ một feature, làm theo thứ tự này:
   - Vị trí và tương tác giữa hai người: đã có, xem [interactions.md](interactions.md).
-  - Đồ vật có thật: mỗi món nằm ở một người, dưới đất, hoặc trong một món khác như balo. Đưa, lấy, bỏ xuống. Ăn uống thì mất món đó.
+  - Đồ vật có thật: mỗi món nằm ở một người, dưới đất, hoặc trong một món khác như balo. Đưa, lấy, bỏ xuống. Ăn uống thì mất món đó. Đã có, xem [items.md](items.md).
   - Tương tác nhiều tác dụng: một tương tác đổi được nhiều thứ, kể cả chỉ số, bằng dòng CSV.
   - Lời nói: ai đứng gần thì nghe được. Nội dung không ghi vào log.
   - Chữ viết: viết lên một món, ai cầm cũng đọc được.
@@ -90,7 +90,7 @@ Mỗi phần là một feature, có spec và PR riêng.
 
 ### Open questions
 
-- Đồ từ đâu ra, khi ăn thì mất món. Tạm định: thiên nhiên sinh nguyên liệu, người chơi chế biến, là feature riêng sau đồ vật. Trước đó người làm game tạo đồ bằng lệnh để thử.
+- Đồ từ đâu ra. Tạm định: thiên nhiên sinh nguyên liệu, người chơi chế biến, là feature riêng sau đồ vật. Trước đó người làm game tạo đồ bằng `game item create`.
 - Chỉ có biệt danh thì ai gõ đúng tên cũng vào được nhân vật của người khác. Tạm định: máy người chơi giữ một mã bí mật cho nhân vật. Chốt ở feature server.
 - Mạng chập chờn thì chờ bao lâu mới tính là thoát. Tạm định 30 giây, để rớt mạng ngắn không mất đồ. Chốt ở feature server.
 - Tên game chưa đặt. Tài liệu gọi chung là "thành phố". Khi có tên thì tra nhãn hiệu, rồi An đổi tên repo.

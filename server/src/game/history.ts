@@ -26,6 +26,7 @@ export function record(
 		clock: clockAt(event.time, rules.settings.clock),
 		event,
 		subject: subjectName(event, world, rules),
+		...movedNames(event, rules),
 	}));
 	return {
 		history: {
@@ -51,21 +52,38 @@ function subjectName(
 		characters.find((person) => person.id === id)?.name ?? null;
 	switch (body.kind) {
 		case "used":
-		case "digested": {
-			const { items } = rules;
-			const item = items.find(
-				({ code }) => code === body.item,
-			);
-			return item?.name ?? null;
-		}
+		case "digested":
+		case "item-created":
+			return itemName(body.item, rules);
 		case "empty":
 		case "stat-set":
 			return rules.stats[body.stat].name;
 		case "did":
-			return personName(body.to);
+			return body.to === null ? null : personName(body.to);
 		case "got":
 			return personName(body.from);
 		default:
 			return null;
 	}
+}
+
+function movedNames(
+	{ body }: WorldEvent,
+	rules: Rules,
+): Pick<EventView, "item" | "into"> {
+	switch (body.kind) {
+		case "did":
+			return {
+				item: itemName(body.item, rules),
+				into: itemName(body.into, rules),
+			};
+		case "got":
+			return { item: itemName(body.item, rules), into: null };
+		default:
+			return { item: null, into: null };
+	}
+}
+
+function itemName(code: string | null, { items }: Rules): string | null {
+	return items.find((item) => item.code === code)?.name ?? null;
 }

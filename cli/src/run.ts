@@ -10,6 +10,7 @@ import {
 	serverErrorText,
 } from "./text/errors.ts";
 import { helpLines } from "./text/help.ts";
+import { thingLines } from "./text/things.ts";
 import {
 	bodyLines,
 	characterLines,
@@ -89,6 +90,7 @@ async function perform(action: Action, context: Context): Promise<Outcome> {
 				action.char === null,
 			);
 		case "interact":
+		case "create-item":
 			return ask(
 				{
 					...action,
@@ -98,9 +100,10 @@ async function perform(action: Action, context: Context): Promise<Outcome> {
 				action.char === null,
 			);
 		case "position":
+		case "things":
 			return ask(
 				{
-					kind: "position",
+					kind: action.kind,
 					char: action.char ?? selected(context),
 				},
 				context,
@@ -260,6 +263,8 @@ function responseLines(response: Success, context: Context): readonly string[] {
 			];
 		case "position":
 			return positionLines(response);
+		case "things":
+			return thingLines(response);
 		case "events":
 			return response.events.length > 0
 				? response.events.map(eventLine)

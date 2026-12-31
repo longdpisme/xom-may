@@ -17,7 +17,7 @@ export const SETTINGS = `main_character = "Na"
 tick_rate = 1
 speed = 1
 [clock]
-day_minutes = 48
+day_length = 48
 start_time = "06:00"
 day_start = "06:00"
 night_start = "18:00"
@@ -38,6 +38,7 @@ export function makeFolder(settings = SETTINGS) {
 			items: join(dir, "items.csv"),
 			consumables: join(dir, "consumables.csv"),
 			item_effects: join(dir, "item_effects.csv"),
+			containers: join(dir, "containers.csv"),
 		},
 		stats: {
 			stats: join(dir, "stats.csv"),
@@ -55,6 +56,7 @@ export function makeFolder(settings = SETTINGS) {
 	copyFileSync(`${DATA}/items.csv`, folder.items.items);
 	copyFileSync(`${DATA}/consumables.csv`, folder.items.consumables);
 	copyFileSync(`${DATA}/item_effects.csv`, folder.items.item_effects);
+	copyFileSync(`${DATA}/containers.csv`, folder.items.containers);
 	copyFileSync(`${DATA}/ratings.csv`, folder.ratings.ratings);
 	copyFileSync(
 		`${DATA}/interactions.csv`,
@@ -77,6 +79,8 @@ const TABLES = [
 	"items",
 	"consumables",
 	"item_effects",
+	"containers",
+	"things",
 	"ratings",
 	"interactions",
 	"meal_effects",
@@ -112,6 +116,8 @@ export type City = {
 	readonly elapse: (ms: number) => void;
 	readonly stop: () => Promise<void>;
 	readonly game: (...args: string[]) => Promise<Output>;
+	// Makes one first.
+	readonly eat: (item: string, ...options: string[]) => Promise<Output>;
 	readonly watch: (
 		args: readonly string[],
 		options?: WatchOptions,
@@ -156,6 +162,7 @@ export async function openCity(folder = makeFolder()): Promise<City> {
 	};
 	const watch = (args: readonly string[], options: WatchOptions = {}) =>
 		runCli(args, port, folder.selection, elapse, options);
+	const game = (...args: string[]) => watch(args, { live: false });
 	return {
 		port,
 		folder,
@@ -164,6 +171,10 @@ export async function openCity(folder = makeFolder()): Promise<City> {
 		seconds: (count) => elapse(count * MS_PER_SECOND),
 		stop,
 		watch,
-		game: (...args) => watch(args, { live: false }),
+		game,
+		eat: async (item, ...options) => {
+			await game("item", "create", item, ...options);
+			return game("char", "use", item, ...options);
+		},
 	};
 }

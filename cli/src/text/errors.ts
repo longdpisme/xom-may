@@ -2,6 +2,7 @@ import { BODY_PARTS, STAT_CODES, unreachable } from "@city/core";
 import { lengthText, type ServerError } from "@city/protocol";
 import type { ParseError } from "../args.ts";
 import type { Reply } from "../client.ts";
+import { kgText } from "./views.ts";
 
 const MM_PER_CM = 10;
 
@@ -27,6 +28,24 @@ export function serverErrorText(error: ServerError): string {
 			return `Character not found: ${error.id}. Run "game char list" to see all characters.`;
 		case "unknown-item":
 			return `Item not found: ${error.code}. Run "game item list" to see all items.`;
+		case "out-of-reach":
+			return `${error.item} is not within reach. Run "game char items" to see what is.`;
+		case "too-many-items":
+			return `The world is full: at most ${error.max} real items.`;
+		case "hands-full":
+			return `${error.person} already holds ${error.max} things.`;
+		case "too-heavy":
+			return `Too heavy for ${error.person}: ${kgText(error.total)} in all, at most ${kgText(error.max)}.`;
+		case "too-heavy-inside":
+			return `Too heavy for ${error.item}: ${kgText(error.total)} inside, at most ${kgText(error.max)}.`;
+		case "not-container":
+			return `${error.item} cannot hold anything.`;
+		case "inside-itself":
+			return `${error.item} cannot go inside itself.`;
+		case "no-room":
+			return `No room for that shape there in ${error.item}.`;
+		case "not-empty":
+			return `Empty ${error.item} first.`;
 		case "not-usable":
 			return `This item cannot be used: ${error.item}.`;
 		case "full":
@@ -64,7 +83,11 @@ export function serverErrorText(error: ServerError): string {
 		case "unknown-interaction":
 			return `Interaction not found: ${error.code}. Use one of: ${error.known.join(", ")}.`;
 		case "needs-item":
-			return `Interaction ${error.interaction} needs --item <code>.`;
+			return `Interaction ${error.interaction} needs an item: game char interact ${error.interaction} <item>.`;
+		case "needs-into":
+			return `Interaction ${error.interaction} needs --into <item>.`;
+		case "needs-target":
+			return `Interaction ${error.interaction} needs the ID of another character.`;
 		case "takes-no":
 			return `Interaction ${error.interaction} does not take --${error.what}.`;
 		case "off-plane":
@@ -76,7 +99,9 @@ export function serverErrorText(error: ServerError): string {
 		case "target-dead":
 			return `${error.target} is dead and will respawn soon.`;
 		case "target-not-awake":
-			return `${error.target} is asleep or unconscious, and cannot eat or drink.`;
+			return `${error.target} is asleep or unconscious.`;
+		case "target-awake":
+			return `${error.target} is awake and holds on to it.`;
 		case "bad-speed":
 			return "Speed must be an integer from 1 to 3600.";
 		case "bad-wait":
@@ -141,6 +166,12 @@ export function parseErrorText(error: ParseError): string {
 			return `Unknown body part: ${error.text}. Use one of: ${BODY_PARTS.join(", ")}.`;
 		case "bad-number":
 			return `"${error.text}" is not an integer.`;
+		case "bad-item":
+			return `"${error.text}" is not an item. Use a code like pho, or pho:12.`;
+		case "bad-cell":
+			return `"${error.text}" is not a cell. Use column and row from 0, like 2,0.`;
+		case "bad-turn":
+			return `"${error.text}" is not a turn. Use 0, 90, 180 or 270.`;
 		case "bad-length":
 			return `"${error.text}" is not a number of meters with at most 2 decimals.`;
 		case "bad-duration":

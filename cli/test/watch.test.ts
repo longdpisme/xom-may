@@ -32,6 +32,8 @@ function fakeSend(
 		weight: 61.8,
 		fatPercent: 19.4,
 		bmi: 22.7,
+		carried: 0,
+		carryLimit: 50,
 		ratings: [
 			{ code: "speed", name: "Speed", points: 99 },
 			{ code: "strength", name: "Strength", points: 99 },

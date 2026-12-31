@@ -1,6 +1,7 @@
 export {
 	type Character,
 	type CharacterCommand,
+	carryLimit,
 	DEFAULT_HEIGHT,
 	type EventBody,
 	MAX_HEIGHT,
@@ -57,5 +58,12 @@ export {
 } from "./shared/index.ts";
 export * from "./space/index.ts";
 export * from "./stats/index.ts";
+export {
+	isTurn,
+	kilograms,
+	type Thing,
+	type ThingRef,
+	type Things,
+} from "./things/index.ts";
 export { type Clock, clockAt } from "./time/index.ts";
 export * from "./world/index.ts";

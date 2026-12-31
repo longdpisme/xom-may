@@ -14,6 +14,7 @@ import {
 } from "../shared/index.ts";
 import { MM_PER_METER } from "../space/index.ts";
 import {
+	DESTINATIONS,
 	EFFECT_KINDS,
 	type InteractionEffect,
 	type InteractionRule,
@@ -23,10 +24,11 @@ export const INTERACTION_TABLES = {
 	interactions: [
 		"code",
 		"name",
-		"range_m",
+		"range",
 		"stamina_cost",
 		"effect",
 		"amount",
+		"destination",
 	],
 } as const;
 
@@ -56,7 +58,7 @@ function parseRule(row: Row): RowResult<InteractionRule> {
 	if (name === "" || name.length > MAX_NAME) {
 		return bad("name", { kind: "short-text", max: MAX_NAME });
 	}
-	const range = lengthCell(row, "range_m");
+	const range = lengthCell(row, "range", 0);
 	if (range.kind === "error") {
 		return range;
 	}
@@ -78,9 +80,12 @@ function parseRule(row: Row): RowResult<InteractionRule> {
 }
 
 function parseEffect(row: Row): RowResult<InteractionEffect> {
-	const { effect: kind, amount } = row;
+	const { effect: kind, amount, destination } = row;
 	if (!isOneOf(EFFECT_KINDS, kind)) {
 		return bad("effect", { kind: "one-of", values: EFFECT_KINDS });
+	}
+	if (kind !== "move_item" && destination !== "") {
+		return bad("destination", { kind: "empty" });
 	}
 	switch (kind) {
 		case "none":
@@ -90,7 +95,7 @@ function parseEffect(row: Row): RowResult<InteractionEffect> {
 				? good({ kind })
 				: bad("amount", { kind: "empty" });
 		case "push": {
-			const length = lengthCell(row, "amount");
+			const length = lengthCell(row, "amount", MIN_LENGTH);
 			return length.kind === "error"
 				? length
 				: good({ kind, distance: length.value });
@@ -106,14 +111,24 @@ function parseEffect(row: Row): RowResult<InteractionEffect> {
 				? force
 				: good({ kind, force: force.value });
 		}
+		case "move_item":
+			if (amount !== "") {
+				return bad("amount", { kind: "empty" });
+			}
+			return isOneOf(DESTINATIONS, destination)
+				? good({ kind, destination })
+				: bad("destination", {
+						kind: "one-of",
+						values: DESTINATIONS,
+					});
 		default:
 			return unreachable(kind);
 	}
 }
 
 // Meters in the file, millimeters in the game.
-function lengthCell(row: Row, column: string): RowResult<number> {
-	const meters = decimalCell(row, column, MIN_LENGTH, MAX_LENGTH);
+function lengthCell(row: Row, column: string, min: number): RowResult<number> {
+	const meters = decimalCell(row, column, min, MAX_LENGTH);
 	return meters.kind === "error"
 		? meters
 		: good(Math.round(meters.value * MM_PER_METER));

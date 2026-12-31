@@ -1,33 +1,38 @@
-code,name,kind,weight,volume,durability_max
-pho,Phở bò,food,0.8,1,
-grilled_pork_noodles,Bún chả,food,0.6,0.9,
-broken_rice,Cơm tấm,food,0.5,0.8,
-banh_mi,Bánh mì,food,0.2,0.5,
-sticky_rice,Xôi,food,0.25,0.3,
-instant_noodles,Mì gói,food,0.5,0.7,
-balut,Trứng vịt lộn,food,0.08,0.07,
-sweet_bean_soup,Chè đậu,food,0.3,0.3,
-banana,Chuối,food,0.12,0.12,
-water,Nước lọc,drink,0.5,0.5,
-iced_tea,Trà đá,drink,0.3,0.35,
-soy_milk,Sữa đậu nành,drink,0.3,0.3,
-sugarcane_juice,Nước mía,drink,0.35,0.4,
-avocado_smoothie,Sinh tố bơ,drink,0.35,0.4,
-milk_coffee,Cà phê sữa,drink,0.2,0.25,
-draft_beer,Bia hơi,drink,0.33,0.4,
-fried_chicken,Gà rán,food,0.35,0.6,
-chicken_breast,Ức gà luộc,food,0.2,0.25,
-rice_porridge,Cháo trắng,food,0.5,0.6,
-yogurt,Sữa chua,food,0.1,0.1,
-dried_squid,Mực khô,food,0.05,0.2,
-chips,Bim bim,food,0.05,0.6,
-spoiled_rice,Cơm thiu,food,0.4,0.5,
-spoiled_seafood,Hải sản ươn,food,0.3,0.3,
-black_coffee,Cà phê đen,drink,0.15,0.2,
-milk_tea,Trà sữa,drink,0.5,0.6,
-soda,Nước ngọt,drink,0.35,0.35,
-energy_drink,Nước tăng lực,drink,0.27,0.27,
-electrolyte_drink,Nước điện giải,drink,0.5,0.5,
-whey_shake,Sữa whey,drink,0.35,0.4,
-lemonade,Nước chanh,drink,0.35,0.4,
-rice_wine,Rượu đế,drink,0.05,0.05,
+code,name,kind,weight,volume,durability_max,shape
+pho,Phở bò,food,0.8,1,,##/##
+grilled_pork_noodles,Bún chả,food,0.6,0.9,,##/##
+broken_rice,Cơm tấm,food,0.5,0.8,,##/##
+banh_mi,Bánh mì,food,0.2,0.5,,##
+sticky_rice,Xôi,food,0.25,0.3,,#
+instant_noodles,Mì gói,food,0.5,0.7,,##
+balut,Trứng vịt lộn,food,0.08,0.07,,#
+sweet_bean_soup,Chè đậu,food,0.3,0.3,,#
+banana,Chuối,food,0.12,0.12,,#./##
+water,Nước lọc,drink,0.5,0.5,,#/#
+iced_tea,Trà đá,drink,0.3,0.35,,#/#
+soy_milk,Sữa đậu nành,drink,0.3,0.3,,#/#
+sugarcane_juice,Nước mía,drink,0.35,0.4,,#/#
+avocado_smoothie,Sinh tố bơ,drink,0.35,0.4,,#/#
+milk_coffee,Cà phê sữa,drink,0.2,0.25,,#/#
+draft_beer,Bia hơi,drink,0.33,0.4,,#/#
+fried_chicken,Gà rán,food,0.35,0.6,,##/##
+chicken_breast,Ức gà luộc,food,0.2,0.25,,##
+rice_porridge,Cháo trắng,food,0.5,0.6,,##/##
+yogurt,Sữa chua,food,0.1,0.1,,#
+dried_squid,Mực khô,food,0.05,0.2,,###
+chips,Bim bim,food,0.05,0.6,,##/##
+spoiled_rice,Cơm thiu,food,0.4,0.5,,##/##
+spoiled_seafood,Hải sản ươn,food,0.3,0.3,,##
+black_coffee,Cà phê đen,drink,0.15,0.2,,#
+milk_tea,Trà sữa,drink,0.5,0.6,,#/#
+soda,Nước ngọt,drink,0.35,0.35,,#/#
+energy_drink,Nước tăng lực,drink,0.27,0.27,,#/#
+electrolyte_drink,Nước điện giải,drink,0.5,0.5,,#/#
+whey_shake,Sữa whey,drink,0.35,0.4,,#/#
+lemonade,Nước chanh,drink,0.35,0.4,,#/#
+rice_wine,Rượu đế,drink,0.05,0.05,,#
+backpack,Balo,bag,0.9,25,,##/##/##
+handbag,Túi xách,bag,0.5,8,,##/##
+hammer,Búa,tool,1.2,0.6,,###/.#./.#.
+umbrella,Ô,tool,0.4,1.5,,##/.#/.#
+rice_sack,Bao gạo,goods,25,30,,###/###/###/###

@@ -1,9 +1,11 @@
 import type { Character, EventBody } from "../characters/index.ts";
+import type { Things } from "../things/index.ts";
 import { type Clock, type ClockSettings, clockAt } from "../time/index.ts";
 
 export type World = {
 	readonly time: number;
 	readonly characters: readonly Character[];
+	readonly things: Things;
 };
 
 export type WorldEvent = {
@@ -14,7 +16,7 @@ export type WorldEvent = {
 };
 
 export function createWorld(): World {
-	return { time: 0, characters: [] };
+	return { time: 0, characters: [], things: [] };
 }
 
 export function clock(world: World, settings: ClockSettings): Clock {

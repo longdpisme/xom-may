@@ -16,7 +16,7 @@ const MINUTES_PER_DAY = HOURS_PER_DAY * MINUTES_PER_HOUR;
 export function minuteAt(time: number, settings: ClockSettings): number {
 	const passed = Math.floor(
 		(time * HOURS_PER_DAY) /
-			(UNITS_PER_SECOND * settings.dayMinutes),
+			(UNITS_PER_SECOND * settings.dayLength),
 	);
 	return settings.startTime + passed;
 }

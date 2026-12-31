@@ -8,6 +8,7 @@ import { readItems, syncItems } from "./item-table.ts";
 import { MIGRATIONS } from "./migrations.ts";
 import { readRatings, syncRatings } from "./rating-table.ts";
 import { readStats, syncStats } from "./stat-table.ts";
+import { checkUsedItems } from "./thing-table.ts";
 import { readWorld, writeWorld } from "./world-table.ts";
 
 // What the CSV files say.
@@ -109,6 +110,10 @@ function openLocked(
 			syncStats(db.value, data.stats);
 			syncRatings(db.value, data.ratings);
 			syncInteractions(db.value, data.interactions);
+			const used = checkUsedItems(db.value, data.items);
+			if (used.kind === "error") {
+				return cannotOpen(path, used.message);
+			}
 			syncItems(db.value, data.items);
 			return load(db.value, path);
 		});

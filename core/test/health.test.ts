@@ -19,6 +19,7 @@ const UNITS = 20;
 const at = (activity: Activity): Moment => ({
 	activity,
 	minute: 12 * 60,
+	load: 0,
 });
 
 function live(
@@ -50,7 +51,7 @@ function eat(body: Body, satiety: number, minutes: number): Body {
 					amount: satiety,
 				},
 			],
-			minutes,
+			digestTime: minutes,
 		},
 		STATS,
 	);
