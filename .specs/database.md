@@ -26,11 +26,11 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 **Danh sách món**
 
 - Không file nào có id số. Dòng nào cũng gọi bằng `code`, đã đặt thì không đổi. Id số do DB tự sinh, chỉ dùng trong DB. Lý do ở [stats.md#decisions](stats.md#decisions).
-- Bản gốc là file CSV trong [data/](../data/), để sửa bằng bảng tính được, và mọi thay đổi xem lại được trong PR. Sửa món ở đây, không sửa trong DB:
-  - [items.csv](../data/items.csv): phần chung, mỗi món một dòng. Cột `code`, `name`, `kind`, `weight`, `volume`, `durability_max`, `shape`. Hình ở [items.md#in-scope](items.md#in-scope).
-  - [consumables.csv](../data/consumables.csv): tính năng ăn uống được. Cột `item_code`, `action`, `digest_time`.
-  - [item_effects.csv](../data/item_effects.csv): món tác động lên chỉ số nào. Cột `item_code`, `stat`, `mode`, `amount`. Ý nghĩa ở [health.md#in-scope](health.md#in-scope).
-  - [containers.csv](../data/containers.csv): tính năng đựng được. Cột `item_code`, `width`, `height`, `max_load`. Ý nghĩa ở [items.md#in-scope](items.md#in-scope).
+- Bản gốc là file CSV trong [data/](../data/), để sửa bằng bảng tính được, và mọi thay đổi xem lại được trong PR. Sửa món ở đây, không sửa trong DB. Mỗi thư mục là một cụm bảng, như `items/`, mỗi file là một bảng trong DB:
+  - [items.csv](../data/items/items.csv): phần chung, mỗi món một dòng. Cột `code`, `name`, `kind`, `weight`, `volume`, `durability_max`, `shape`. Hình ở [items.md#in-scope](items.md#in-scope).
+  - [consumables.csv](../data/items/consumables.csv): tính năng ăn uống được. Cột `item_code`, `action`, `digest_time`.
+  - [item_effects.csv](../data/items/item_effects.csv): món tác động lên chỉ số nào. Cột `item_code`, `stat`, `mode`, `amount`. Ý nghĩa ở [health.md#in-scope](health.md#in-scope).
+  - [containers.csv](../data/items/containers.csv): tính năng đựng được. Cột `item_code`, `width`, `height`, `max_load`. Ý nghĩa ở [items.md#in-scope](items.md#in-scope).
   - Số đo của món, đơn vị ghi ở đây, không nằm trong tên cột:
     - `weight`: kg, từ 0,01 đến 10000, tối đa 2 số lẻ. Tính cả vỏ chai, ly.
     - `volume`: lít, chỉ để xem, từ 0,01 đến 10000, tối đa 2 số lẻ.
@@ -44,7 +44,7 @@ Danh sách món và thế giới nằm trong một file SQLite, thay cho `city.s
 - Nạp món cũng trọn vẹn: tắt ngang giữa chừng thì DB còn nguyên danh sách cũ, không nửa cũ nửa mới.
 - Sau khi nạp, server chỉ dùng danh sách trong DB.
 - Món đang ngấm giữ các tác động lúc ăn. Sửa hay xóa món không đổi phần đang ngấm.
-- File sai thì báo tên file, số dòng, tên cột và lý do, không mở thế giới, DB không đổi. Ví dụ: `data/consumables.csv line 3, digest_time: must be an integer from 1 to 120`.
+- File sai thì báo tên file, số dòng, tên cột và lý do, không mở thế giới, DB không đổi. Ví dụ: `data/items/consumables.csv line 3, digest_time: must be an integer from 1 to 120`.
 
 **Lưu**
 

@@ -135,14 +135,14 @@ scripts/             Script build.
 | `game char bandage <n>` | Băng vết số `<n>` |
 | `game char position` | Vị trí, mọi người cách bao xa, tương tác nào tới được |
 | `game char position <x> <y>` | Để thử: đặt nhân vật ở đó ngay, tính bằng mét |
-| `game char interact <code> [<item>] [<id>]` | Làm một tương tác trong [interactions.csv](../data/interactions.csv), như `interact give hammer 2`. `--part <part>` chọn chỗ trên người |
+| `game char interact <code> [<item>] [<id>]` | Làm một tương tác trong [interactions.csv](../data/interactions/interactions.csv), như `interact give hammer 2`. `--part <part>` chọn chỗ trên người |
 | `game char interact put <item> --into <item>` | Xếp vào túi. `--at <x,y>` chọn ô, đếm từ 0. `--rot <n>` xoay 0, 90, 180, 270 |
 | `game char items` | Đồ trên tay, lưới của từng túi, đồ dưới đất trong 10 m |
 | `game char revive` | Để thử: cứu mà không cần ai ở gần |
 | `game char injure <part> <bleed>` | Để thử: gây một vết, chảy 1 đến 20 điểm mỗi phút |
 | `game char reset` | Để thử: làm lại nhân vật |
 | `game body` | Cơ thể: giờ, tên, hoạt động, vóc dáng, chiều cao, cân nặng, chỉ số thẻ, mười hai thanh, vết thương |
-| `game body set <stat> <value>` | Để thử: đặt một chỉ số theo mã ở [stats.csv](../data/stats.csv) |
+| `game body set <stat> <value>` | Để thử: đặt một chỉ số theo mã ở [stats.csv](../data/stats/stats.csv) |
 | `game stat list` | Mọi chỉ số: mã, tên, khoảng, mức lúc đầu, tốc độ từng hoạt động, `pull`, các mốc |
 | `game item create <code>` | Để thử: tạo một cái vào tay, không cầm được thì dưới chân |
 | `game item list` | Mọi món: mã, tên, loại, khối lượng, thể tích, hình, đựng được bao nhiêu, cách dùng, số phút ngấm, các tác động |

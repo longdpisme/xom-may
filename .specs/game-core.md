@@ -120,7 +120,7 @@ stateDiagram-v2
 - Phải có món trong tay, trong túi hay dưới đất gần đó mới dùng được, dùng xong là hết: xem [items.md](items.md). Nguồn đồ là feature riêng sau này.
 - Một chỉ số coi là đã đủ khi số trên thanh cộng số còn chờ ngấm từ 100 trở lên. Cộng hai số đang hiện, đã làm tròn lên, để người chơi tự tính được.
 - No, khát, sức, rượu: mọi chỉ số trong bốn cái này mà món làm tăng đều đã đủ thì không dùng được, báo lỗi. Còn ít nhất một cái chưa đủ thì dùng được.
-- Có sẵn 32 món ăn uống. Món mặn ngọt thường ngày ở dưới, tác động đầy đủ của mọi món ở [item_effects.csv](../data/item_effects.csv), món có hại có lợi ở [health.md#in-scope](health.md#in-scope):
+- Có sẵn 32 món ăn uống. Món mặn ngọt thường ngày ở dưới, tác động đầy đủ của mọi món ở [item_effects.csv](../data/items/item_effects.csv), món có hại có lợi ở [health.md#in-scope](health.md#in-scope):
 
 | Món | Mã | No | Khát | Sức | Ngấm hết trong |
 | --- | --- | --- | --- | --- | --- |
@@ -327,7 +327,7 @@ function actAwake(character: Character, items: Items, command: CharacterCommand)
 | `step(body, moment, units, stats)` | Chạy một tick dài `units` phần 1/20 giây: ngấm, cộng trừ, rồi chặn trong khoảng của từng chỉ số. `moment` là hoạt động, phút trong game, có đang được cứu không |
 | `gauges(body, moment, units, stats)` | Cho từng chỉ số đang bật: tên, khoảng, số trên thanh, chiều, số chính xác, tốc độ, số còn chờ ngấm |
 
-Tốc độ gốc nằm ở [stats.csv](../data/stats.csv), viết bằng điểm mỗi phút. Phần trăm của từng người nhân vào đó, rồi mới đổi ra số phần nguyên mỗi 1/20 giây.
+Tốc độ gốc nằm ở [stats.csv](../data/stats/stats.csv), viết bằng điểm mỗi phút. Phần trăm của từng người nhân vào đó, rồi mới đổi ra số phần nguyên mỗi 1/20 giây.
 
 - `advance` lặp từng tick. Không nhân gộp nhiều tick, vì hoạt động đổi giữa chừng khi hết hơi, và chặn sát 0 hay 100 sẽ ra kết quả khác.
 

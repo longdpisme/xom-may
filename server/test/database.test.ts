@@ -49,20 +49,20 @@ if (settings.kind === "error") {
 	throw new Error(settings.error.where);
 }
 const stats = loadStats({
-	stats: join(DATA, "stats.csv"),
-	thresholds: join(DATA, "thresholds.csv"),
+	stats: join(DATA, "stats/stats.csv"),
+	thresholds: join(DATA, "stats/thresholds.csv"),
 });
 if (stats.kind === "error") {
 	throw new Error(stats.message);
 }
 const STATS = stats.value;
-const ratings = loadRatings({ ratings: join(DATA, "ratings.csv") });
+const ratings = loadRatings({ ratings: join(DATA, "stats/ratings.csv") });
 if (ratings.kind === "error") {
 	throw new Error(ratings.message);
 }
 const RATINGS = ratings.value;
 const interactions = loadInteractions({
-	interactions: join(DATA, "interactions.csv"),
+	interactions: join(DATA, "interactions/interactions.csv"),
 });
 if (interactions.kind === "error") {
 	throw new Error(interactions.message);

@@ -47,9 +47,9 @@ game help
 
 ## Danh sách món
 
-Bốn file CSV, mở bằng bảng tính được. Món nào cũng có một dòng ở `items.csv`. Món ăn uống được thì có thêm một dòng ở `consumables.csv` và ít nhất một dòng ở `item_effects.csv`. Món đựng được thì có thêm một dòng ở `containers.csv`.
+Bốn file CSV trong [data/items/](data/items/), mở bằng bảng tính được. Món nào cũng có một dòng ở `items.csv`. Món ăn uống được thì có thêm một dòng ở `consumables.csv` và ít nhất một dòng ở `item_effects.csv`. Món đựng được thì có thêm một dòng ở `containers.csv`.
 
-[items.csv](data/items.csv), thứ tự dòng là thứ tự hiện ra:
+[items.csv](data/items/items.csv), thứ tự dòng là thứ tự hiện ra:
 
 | Cột | Ý nghĩa |
 | --- | --- |
@@ -61,7 +61,7 @@ Bốn file CSV, mở bằng bảng tính được. Món nào cũng có một dò
 | `durability_max` | Dùng được mấy lần thì hỏng. Để trống là không hao mòn |
 | `shape` | Hình khi xếp vào túi: `#` là ô đầy, `.` là ô trống, `/` là xuống hàng. `##/#.` là chữ L, `###/.#.` là chữ T. Mỗi ô chừng 10 cm, tối đa 10 x 10 |
 
-[consumables.csv](data/consumables.csv), món ăn uống được thì dùng ra sao:
+[consumables.csv](data/items/consumables.csv), món ăn uống được thì dùng ra sao:
 
 | Cột | Ý nghĩa |
 | --- | --- |
@@ -69,16 +69,16 @@ Bốn file CSV, mở bằng bảng tính được. Món nào cũng có một dò
 | `action` | `eat` hoặc `drink`, để giao diện vẽ động tác |
 | `digest_time` | Số phút ngấm hết, 1 đến 120 |
 
-[item_effects.csv](data/item_effects.csv), món tác động lên chỉ số nào, mỗi tác động một dòng:
+[item_effects.csv](data/items/item_effects.csv), món tác động lên chỉ số nào, mỗi tác động một dòng:
 
 | Cột | Ý nghĩa |
 | --- | --- |
 | `item_code` | Mã của món trong `consumables.csv` |
-| `stat` | Mã chỉ số trong [stats.csv](data/stats.csv) |
+| `stat` | Mã chỉ số trong [stats.csv](data/stats/stats.csv) |
 | `mode` | `add`: cộng dần từng ấy. `shift`: trong lúc ngấm, nhịp tim hay thân nhiệt cao hơn từng ấy. `boost`: trong lúc ngấm, tăng nhanh hơn từng ấy phần trăm |
 | `amount` | -100 đến 100, khác 0, tối đa 2 số lẻ. Số âm là làm giảm |
 
-[containers.csv](data/containers.csv), món đựng được món khác:
+[containers.csv](data/items/containers.csv), món đựng được món khác:
 
 | Cột | Ý nghĩa |
 | --- | --- |
@@ -95,7 +95,7 @@ Luật chung cho mọi file CSV:
 
 ## Bảng chỉ số
 
-[stats.csv](data/stats.csv), mỗi chỉ số một dòng, đủ mười hai dòng, không thêm mã mới được:
+[stats.csv](data/stats/stats.csv), mỗi chỉ số một dòng, đủ mười hai dòng, không thêm mã mới được:
 
 | Cột | Ý nghĩa |
 | --- | --- |
@@ -110,13 +110,13 @@ Luật chung cho mọi file CSV:
 | `stand`, `walk`, `run`, `sleep`, `train` | Đổi mấy điểm mỗi phút khi đứng, đi, chạy, ngủ, tập. Tối đa 2 số lẻ |
 | `pull` | Mỗi phút tự về `start` bao nhiêu phần trăm quãng đường. 0 là không tự về |
 
-[thresholds.csv](data/thresholds.csv), các mốc, như dưới bao nhiêu máu thì xỉu: `stat` là mã chỉ số, `code` là tên mốc, `points` là số điểm. Ý nghĩa từng mốc ở [stats.md#in-scope](.specs/stats.md#in-scope). Xem số đang dùng: `game stat list`.
+[thresholds.csv](data/stats/thresholds.csv), các mốc, như dưới bao nhiêu máu thì xỉu: `stat` là mã chỉ số, `code` là tên mốc, `points` là số điểm. Ý nghĩa từng mốc ở [stats.md#in-scope](.specs/stats.md#in-scope). Xem số đang dùng: `game stat list`.
 
-[ratings.csv](data/ratings.csv), tốc độ, sức mạnh, sức bền tính từ cơ thể ra sao: gốc, mỗi kg cơ, mỗi % mỡ, mỗi cm cao, và mất bao nhiêu phần trăm khi đói, mệt, choáng, say, đau bụng, mang nặng hết mức. Ý nghĩa từng cột ở [health.md#in-scope](.specs/health.md#in-scope).
+[ratings.csv](data/stats/ratings.csv), tốc độ, sức mạnh, sức bền tính từ cơ thể ra sao: gốc, mỗi kg cơ, mỗi % mỡ, mỗi cm cao, và mất bao nhiêu phần trăm khi đói, mệt, choáng, say, đau bụng, mang nặng hết mức. Ý nghĩa từng cột ở [health.md#in-scope](.specs/health.md#in-scope).
 
 ## Tương tác
 
-[interactions.csv](data/interactions.csv): mỗi dòng là một việc làm với người khác hay với đồ vật. `range` là tầm, tính bằng mét. Muốn tạm bỏ kiểm tầm, như lúc làm GUI, thì đặt `range = false` ở mục `[checks]` của [settings.toml](data/settings.toml). `stamina_cost` là số hơi tốn. `effect`, `amount`, `destination` là tác dụng gì, mạnh bao nhiêu, đồ đi đâu. Muốn có "đá" hay "ôm" thì thêm một dòng, không sửa code. Các tác dụng có sẵn ở [interactions.md#in-scope](.specs/interactions.md#in-scope).
+[interactions.csv](data/interactions/interactions.csv): mỗi dòng là một việc làm với người khác hay với đồ vật. `range` là tầm, tính bằng mét. Muốn tạm bỏ kiểm tầm, như lúc làm GUI, thì đặt `range = false` ở mục `[checks]` của [settings.toml](data/settings.toml). `stamina_cost` là số hơi tốn. `effect`, `amount`, `destination` là tác dụng gì, mạnh bao nhiêu, đồ đi đâu. Muốn có "đá" hay "ôm" thì thêm một dòng, không sửa code. Các tác dụng có sẵn ở [interactions.md#in-scope](.specs/interactions.md#in-scope).
 
 Thử xếp balo:
 

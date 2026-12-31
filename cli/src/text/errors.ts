@@ -79,7 +79,7 @@ export function serverErrorText(error: ServerError): string {
 		case "bad-points":
 			return `Stat value must be an integer from ${error.min} to ${error.max}.`;
 		case "stat-disabled":
-			return `${error.name} is turned off in data/stats.csv.`;
+			return `${error.name} is turned off in data/stats/stats.csv.`;
 		case "unknown-interaction":
 			return `Interaction not found: ${error.code}. Use one of: ${error.known.join(", ")}.`;
 		case "needs-item":

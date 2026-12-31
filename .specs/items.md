@@ -2,7 +2,7 @@
 
 ## Goals
 
-Mỗi món là một cái có thật, nằm ở đúng một chỗ. Balo, túi xách đựng món khác, người chơi tự xếp như xếp hình. Mang nặng thì mệt hơn. Bỏ vào, lấy ra, nhặt, bỏ xuống, đưa đều là tương tác trong [interactions.csv](../data/interactions.csv).
+Mỗi món là một cái có thật, nằm ở đúng một chỗ. Balo, túi xách đựng món khác, người chơi tự xếp như xếp hình. Mang nặng thì mệt hơn. Bỏ vào, lấy ra, nhặt, bỏ xuống, đưa đều là tương tác trong [interactions.csv](../data/interactions/interactions.csv).
 
 Là phần đồ vật ở [foundation.md#in-scope](foundation.md#in-scope).
 
@@ -10,7 +10,7 @@ Là phần đồ vật ở [foundation.md#in-scope](foundation.md#in-scope).
 
 **Cái và món**
 
-- Món là một dòng trong [items.csv](../data/items.csv), như búa. Cái là một chiếc búa cụ thể, có id số riêng.
+- Món là một dòng trong [items.csv](../data/items/items.csv), như búa. Cái là một chiếc búa cụ thể, có id số riêng.
 - Mỗi cái ở đúng một chỗ:
   - Trên tay một người. Mỗi người cầm nhiều nhất 2 cái, to nhỏ như nhau.
   - Dưới đất, tại một điểm.
@@ -27,7 +27,7 @@ Là phần đồ vật ở [foundation.md#in-scope](foundation.md#in-scope).
 
 **Đựng đồ**
 
-- [containers.csv](../data/containers.csv): món nào có dòng ở đây thì đựng được. `width`, `height` là số ô, 1 đến 10. `max_load` là số kg bên trong, tính cả đồ trong túi con.
+- [containers.csv](../data/items/containers.csv): món nào có dòng ở đây thì đựng được. `width`, `height` là số ô, 1 đến 10. `max_load` là số kg bên trong, tính cả đồ trong túi con.
 - Có sẵn: balo 5 x 6 ô, 20 kg; túi xách 3 x 3 ô, 6 kg.
 - Có sẵn để thử: búa, ô, bao gạo 25 kg.
 - Ô chọn là góc trên trái của hình đã xoay, đếm từ 0. Hình phải nằm trọn trong lưới, không đè ô đã đầy.
@@ -57,7 +57,7 @@ Là phần đồ vật ở [foundation.md#in-scope](foundation.md#in-scope).
 - Mang được nhiều nhất bao nhiêu kg là bằng chỉ số `strength` lúc không mang gì, ít nhất 1 kg. Người mới là 50 kg. Nhận thêm làm vượt mức thì báo lỗi. Đồ đã mang thì xếp lại, lấy ra lúc nào cũng được.
 - Tải là số kg đang mang chia mức đó, 0 đến 100 phần trăm. Ngủ, xỉu, chết thì tải là 0.
 - Mỗi phần trăm tải: chạy, tập tốn hơi hơn 1%, đứng nghỉ hồi hơi chậm hơn 1%, mất sức nhanh hơn 1%, tim nhanh hơn 0,5 nhịp. Cộng chung với các tác động khác rồi chặn trong 50 đến 150%, như ở [health.md](health.md).
-- Tải còn làm giảm chỉ số thẻ theo cột `loaded` của [ratings.csv](../data/ratings.csv): mang hết mức thì tốc độ mất 50%, sức bền mất 30%, sức mạnh không mất.
+- Tải còn làm giảm chỉ số thẻ theo cột `loaded` của [ratings.csv](../data/stats/ratings.csv): mang hết mức thì tốc độ mất 50%, sức bền mất 30%, sức mạnh không mất.
 
 **Chết**
 

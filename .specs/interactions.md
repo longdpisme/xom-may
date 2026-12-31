@@ -33,7 +33,7 @@ Là phần đầu của feature thành phố ở [foundation.md#in-scope](founda
 
 **Tương tác**
 
-[interactions.csv](../data/interactions.csv), mỗi dòng một tương tác, sửa rồi chạy lại server:
+[interactions.csv](../data/interactions/interactions.csv), mỗi dòng một tương tác, sửa rồi chạy lại server:
 
 | Cột | Giá trị |
 | --- | --- |
