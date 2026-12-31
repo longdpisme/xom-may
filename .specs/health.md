@@ -147,7 +147,7 @@ Mở rộng [body.md](body.md). Chỉ số là gì, chỉnh ở đâu: [stats.md
 - Say làm đi loạng choạng, hôi làm người khác tránh: cần client.
 - Nghiện, ngán, dị ứng.
 - Chỉ số thẻ làm đi nhanh hay chậm: feature client và thành phố.
-- Tâm trạng, bàng quang, xã hội: [foundation.md#later](foundation.md#later).
+- Tâm trạng, bàng quang: [foundation.md#later](foundation.md#later).
 
 ### Acceptance criteria
 

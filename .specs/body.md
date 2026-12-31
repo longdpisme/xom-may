@@ -46,7 +46,7 @@ Mở rộng bộ máy sức khỏe của [game-core.md](game-core.md). Nhịp ti
 - Thêm hoạt động thứ năm: tập, lệnh `game char train`. Giữ tới khi đổi, như đi bộ và chạy. Đang ngủ thì không tập được.
 - Tốc độ khi tập, điểm mỗi phút: no -0,75, khát -1,5, sức -3, hơi -30.
 - Hơi về 0 thì tự đứng nghỉ, có sự kiện hết hơi. Hơi 0 thì không tập được.
-- Bản này tập ở đâu cũng được. Phòng gym là một nơi chốn, làm ở feature thành phố.
+- Bản này tập ở đâu cũng được.
 
 **Vóc dáng**
 
@@ -98,7 +98,7 @@ Mở rộng bộ máy sức khỏe của [game-core.md](game-core.md). Nhịp ti
 - Tỉnh khi không còn nguyên nhân nào ở trên, và không còn đang được cứu. Tỉnh thì đứng dậy. Không ai cứu mà máu tự hồi tới 60 thì cũng tỉnh. Được cứu thì tỉnh ở máu 65, để không xỉu lại ngay.
 - Chết: mọi thứ đứng yên 1 phút, rồi tự hồi sinh ở bệnh viện. Mọi lệnh cho nhân vật đều báo lỗi, trừ các lệnh để thử.
 - Hồi sinh: no, khát, sức 50, hơi 100, máu 100, độ sạch 100, nhịp tim 70, thân nhiệt 37, hết rượu, hết độc, hết vết thương, hết đồ đang ngấm, đang đứng. Mỡ, cơ, khung giờ ngủ giữ nguyên.
-- Bệnh viện mới là chữ trong sự kiện. Mất viện phí và đồ đang cầm thì làm khi có tiền, túi đồ và nơi chốn, ở feature thành phố.
+- Bệnh viện mới là chữ trong sự kiện. Không có viện phí. Đồ đang cầm đi đâu khi chết: chốt ở feature đồ vật.
 
 ```mermaid
 stateDiagram-v2
@@ -174,7 +174,8 @@ stateDiagram-v2
 ### Out of scope
 
 - Thứ gây thương tích, như té ngã, xe. Tác dụng riêng của từng chỗ bị thương.
-- Bệnh viện, viện phí, mất đồ, phòng gym, tiền tập: feature thành phố.
+- Viện phí, tiền tập: game không có luật cho tiền, xem [foundation.md#guiding-principle](foundation.md#guiding-principle).
+- Mất đồ khi chết: feature đồ vật.
 - Tự ngủ gục khi hết sức.
 - Thoát game thì cơ thể đứng yên: cần có đăng nhập, làm ở feature thành phố và server.
 - Tâm trạng, thuốc, và các chỉ số khác trong mục [foundation.md#later](foundation.md#later).

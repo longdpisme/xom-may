@@ -2,11 +2,20 @@
 
 ## Goals
 
-Game online 2D, nhìn từ trên xuống, giả lập đời sống trong một thành phố. Nhiều người chơi cùng sống trong một thế giới: ăn, uống, ngủ, đi lại, tán gẫu, chơi mini game. Việc mình làm ảnh hưởng tới người khác, như bỏ đi giữa chợ thì bị lục đồ. Ăn uống, tập luyện làm vóc dáng thay đổi theo ngày. Về sau thêm mua bán ở chợ, và bản đồ mở rộng ra ngoài thành phố.
+Game online 2D, nhìn từ trên xuống, giả lập đời sống trong một thành phố. Nhiều người chơi cùng sống trong một thế giới: ăn, uống, ngủ, đi lại, tán gẫu, trao đổi đồ. Việc mình làm ảnh hưởng tới người khác, như ngủ giữa đường thì bị lấy đồ. Ăn uống, tập luyện làm vóc dáng thay đổi theo ngày. Về sau bản đồ mở rộng ra ngoài thành phố.
 
 Cảm hứng: thế giới chung có luật như đời thật của các server nhập vai GTA, và không khí dễ thương của game xã hội 2D ngày xưa. Chỉ lấy ý tưởng chung, không chép, xem [Constraints](#constraints).
 
 Luật chơi nằm trong Game Core, tách hẳn khỏi giao diện.
+
+### Guiding principle
+
+Game giống một ngôn ngữ lập trình: chỉ cho những thứ gốc, người chơi tự dựng phần còn lại.
+
+- Game giữ: cơ thể con người, đồ vật, và tương tác giữa người với người, người với đồ vật.
+- Người chơi tự định nghĩa: tiền, giá cả, nghề, luật lệ, quan hệ xã hội. Game không có luật riêng cho chúng. Ví dụ: tiền là món đồ mọi người cùng chịu nhận, chợ là chỗ nhiều người đứng đổi đồ.
+- Trước khi thêm một luật, hỏi: người chơi tự làm được bằng thứ gốc đã có không. Được thì không thêm.
+- Thêm nội dung là thêm dòng CSV. Chỉ thêm code khi cần một thứ gốc mới.
 
 ### In scope
 
@@ -20,22 +29,25 @@ Luật chơi nằm trong Game Core, tách hẳn khỏi giao diện.
   - Đồng hồ sinh học: mỗi nhân vật có nhịp ngày đêm riêng, là phần nặng nhất của feature này.
     - Đến giờ ngủ của mình mà còn thức thì sức giảm nhanh hơn. Ngủ đúng giờ thì hồi nhanh hơn ngủ lệch giờ.
     - Nhịp dời dần theo giờ ngủ, thức thật của nhân vật, không đổi ngay trong một ngày. Tính theo giờ trong game.
-- Thành phố: làm sau cơ thể. Nơi chốn, túi đồ, và luật khi thoát game. Vị trí và tương tác giữa hai người đã có, xem [interactions.md](interactions.md):
-  - Sáu nơi: nhà, đường phố, chợ, ao cá, phòng gym, cổng bệnh viện. Đường phố thông với năm nơi kia. Nhà là nơi chung.
-  - Thoát game thì cơ thể đứng yên, trừ sức vẫn hồi nếu thoát lúc đang ngủ ở nhà. Đồng hồ game vẫn chạy.
-  - Ngủ chỉ được ở nhà. Mỗi người có túi đồ, ăn uống thì bớt đồ trong túi. Chợ có quầy phát đồ ăn miễn phí.
-  - Thoát kiểu nào cũng xỉu tại chỗ, trừ khi đang ngủ ở nhà. Vào lại trước khi xe tới thì tỉnh tại chỗ.
-  - Xỉu đủ 5 phút thì xe cấp cứu chở vào bệnh viện, vào lại thì đứng ở cổng bệnh viện.
-  - Người đang xỉu thì ai ở cùng nơi cũng lục soát được, mỗi lần lấy một phần của một món. Vào lại thì được báo ai đã lấy gì.
+- Thành phố: làm sau cơ thể, gồm những thứ gốc để người chơi tự dựng phần còn lại. Mỗi thứ một feature, làm theo thứ tự này:
+  - Vị trí và tương tác giữa hai người: đã có, xem [interactions.md](interactions.md).
+  - Đồ vật có thật: mỗi món nằm ở một người hoặc dưới đất. Đưa, lấy, bỏ xuống. Ăn uống thì mất món đó.
+  - Tương tác nhiều tác dụng: một tương tác đổi được nhiều thứ, kể cả chỉ số, bằng dòng CSV.
+  - Lời nói: ai đứng gần thì nghe được. Nội dung không ghi vào log.
+  - Chữ viết: viết lên một món, ai cầm cũng đọc được.
+  - Hoạt động: đứng, đi, chạy, ngủ, tập nằm trong bảng CSV, thêm được hoạt động mới.
+  - Thoát game: cơ thể đứng yên và nằm tại chỗ. Đang ngủ thì ngủ tiếp, sức vẫn hồi. Đang thức thì xỉu. Vào lại thì dậy tại chỗ. Đồng hồ game vẫn chạy.
+  - Ai đang ngủ, xỉu hay thoát game thì người đứng gần lấy đồ được, bằng đúng lệnh lấy đồ chung. Vào lại thì được báo ai đã lấy gì.
 - Server cho nhiều người: mở rộng server nhỏ đã có từ Game Core. Chạy một thế giới duy nhất, lưu dữ liệu vào DB. Ai đăng nhập cũng vào chung thế giới đó, là thành phố.
 - Client làm bằng Godot: đi lại trên bản đồ, thấy và chat với người khác. Là app điện thoại, iOS và Android. Có thêm bản chạy trên trình duyệt để thử nhanh.
-- Một mini game.
 
 Mỗi phần là một feature, có spec và PR riêng.
 
 ### Out of scope
 
-- Chợ mua bán giữa người chơi: bản sau.
+- Luật riêng cho tiền, chợ, nghề, quan hệ xã hội, xem [Guiding principle](#guiding-principle).
+- Mini game.
+- Xe cấp cứu, viện phí. Cứu người là việc của người chơi. Chết thì tự hồi sinh, xem [body.md](body.md).
 - Tài khoản, mật khẩu. Bản đầu vào chơi bằng biệt danh.
 - Đưa app lên App Store, Google Play. Bản đầu cài thử trực tiếp.
 - Bắn súng, vũ khí.
@@ -52,7 +64,7 @@ Mỗi phần là một feature, có spec và PR riêng.
   - Bàng quang: uống vào thì đầy dần, làm nhẹ để không gây phiền.
   - Bệnh: đói khát lâu hoặc ở bẩn thì dễ ốm. Đau bụng vì đồ ăn đã có.
   - Thời tiết và quần áo: làm nóng, làm lạnh người. Thân nhiệt đã có.
-  - Xã hội: lâu không gặp ai thì giảm.
+- Nơi chốn: làm khi có bản đồ, là dữ liệu, không có luật riêng cho từng nơi.
 - Bản đồ mở rộng ra ngoài thành phố, đi sang được bản đồ khác.
 - Mỗi cung hoàng đạo là một thế giới, tổng cộng 12. Người chơi chọn cung khi đăng nhập.
 - Nhân vật và đồ đạc chỉ thuộc một thế giới. Sang cung mới là làm lại từ đầu, đồ ở cung cũ vẫn còn đó.
@@ -63,7 +75,7 @@ Mỗi phần là một feature, có spec và PR riêng.
 - Pixel art, màu tươi, nhân vật nhỏ đầu to. Màn hình gốc 480 x 270, ô bản đồ 16 x 16, khung nhân vật 24 x 32. Phóng to theo số nguyên.
 - Game online. Server giữ trạng thái gốc và quyết định mọi kết quả, client chỉ gửi lệnh và vẽ.
 - Đồng hồ trong game nhanh hơn ngoài đời: một ngày trong game dài 48 phút thật, chỉnh được trong file cài đặt. Dùng để hiện ngày đêm và cho các tính năng theo ngày đêm. Chung cho mọi người, vẫn chạy khi có người thoát, người chơi không tua được.
-- Thoát kiểu nào nhân vật cũng xỉu tại chỗ và bị lục đồ được, trừ khi đang ngủ ở nhà. Chi tiết ở [In scope](#in-scope).
+- Thoát kiểu nào nhân vật cũng nằm lại tại chỗ và bị lấy đồ được. Chi tiết ở [In scope](#in-scope).
 - Mọi chỉ số chạy theo một tick chung của thế giới, mặc định mỗi giây thật 5 tick, không chạy theo đồng hồ game. Số tick mỗi giây chỉnh được mà không làm chỉ số nhanh hơn. Người làm game có lệnh để thử: chỉnh tốc độ, dừng, nhảy qua một đoạn thời gian. Người chơi không có. Không chỉ số nào có đồng hồ riêng.
 - Mọi chỉ số do một bộ máy sức khỏe riêng trong Game Core giữ, tăng giảm dần, không bị đặt thẳng thành một mức. Ngoại lệ: lúc tạo nhân vật, lúc hồi sinh, hơi trả ngay cho một tương tác, và lệnh để thử của người làm game. Phần khác chỉ báo nhân vật đang làm gì, ăn uống gì, bị thương hay được cứu, và giờ trong game.
 - Mọi chỉ số, kể cả hơi, mỡ và cơ, đều có thanh cho người chơi thấy mức hiện tại và đang tăng hay giảm.
@@ -78,11 +90,10 @@ Mỗi phần là một feature, có spec và PR riêng.
 
 ### Open questions
 
-- Hết đồ ăn thì kiếm ở đâu. Cơ thể cần ăn đều mỗi ngày, mà chợ mua bán để bản sau. Tạm định: quầy miễn phí ở chợ phát mỗi người vài phần mỗi ngày trong game. Chốt ở feature thành phố.
+- Đồ từ đâu ra, khi ăn thì mất món. Tạm định: thiên nhiên sinh nguyên liệu, người chơi chế biến, là feature riêng sau đồ vật. Trước đó người làm game tạo đồ bằng lệnh để thử.
 - Chỉ có biệt danh thì ai gõ đúng tên cũng vào được nhân vật của người khác. Tạm định: máy người chơi giữ một mã bí mật cho nhân vật. Chốt ở feature server.
 - Mạng chập chờn thì chờ bao lâu mới tính là thoát. Tạm định 30 giây, để rớt mạng ngắn không mất đồ. Chốt ở feature server.
 - Tên game chưa đặt. Tài liệu gọi chung là "thành phố". Khi có tên thì tra nhãn hiệu, rồi An đổi tên repo.
-- Mini game đầu tiên là gì. Tạm định: câu cá.
 - App có mượt trên iPhone và máy Android rẻ không. Thử ngay ở PR đầu tiên của client.
 
 ## Solution
@@ -119,6 +130,7 @@ flowchart LR
 
 ### Decisions
 
+- **Chỉ làm thứ gốc, xã hội để người chơi dựng.** Why: An chốt làm kim chỉ nam. Ít luật, ít code, mà người chơi tạo ra được nhiều thứ không ai tính trước. Rejected: chợ, lục đồ, bệnh viện, nơi ngủ có luật riêng, vì lấy đồ, đưa đồ và cứu người đã đủ để tạo ra chúng.
 - **TypeScript cho `core`, `protocol`, `cli`, `server`.** Why: một ngôn ngữ cho cả luật chơi và server, test nhanh, không cần mở Godot. Rejected: viết luật bằng GDScript, vì luật sẽ dính vào Godot và khó dùng cho giao diện khác. C#, vì Godot 4 chưa xuất được bản web khi dùng C#.
 - **ADT và pattern matching, không theo OOP.** Dữ liệu là kiểu union có `kind`, luật chơi là hàm thuần dùng `switch` trên `kind`. Áp dụng cho `core`, `protocol`, `cli`, `server`. `class` chỉ để giữ tài nguyên, như kết nối ở server. Why: trạng thái sai không viết ra được, và thêm một nhánh mới thì type check chỉ ra mọi chỗ chưa xử lý. Rejected: OOP với `class Character` có hàm bên trong, vì dữ liệu và luật dính nhau, khó lưu và khó thử. Thư viện `ts-pattern`, vì `switch` đã đủ mà `core` không cần thư viện ngoài.
 - **Client dùng Godot, viết bằng GDScript.** Why: xuất được iOS, Android và web, miễn phí không điều kiện, file dự án là chữ nên sửa và review được trong repo. Rejected: Unity, vì có điều kiện giấy phép theo doanh thu và nhiều bước phải làm tay trong Unity Editor.
