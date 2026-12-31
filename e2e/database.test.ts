@@ -272,6 +272,8 @@ test("a rating with a bad number stops the start and says where", async () => {
 	expect(await startError(folder)).toBe(
 		`${folder.ratings.ratings} line 2, start: must be an integer from 0 to 99`,
 	);
+	editFile(folder.ratings.ratings, "speed,Tốc độ,100", "speed,,60");
+	expect(await startError(folder)).toContain("line 2, name: ");
 });
 
 test.each(["items", "consumables", "item_effects"] as const)(

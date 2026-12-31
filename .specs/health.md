@@ -110,6 +110,8 @@ Mở rộng [body.md](body.md). Chỉ số là gì, chỉnh ở đâu: [stats.md
 
 | Cột | Ý nghĩa | `speed` | `strength` | `endurance` |
 | --- | --- | --- | --- | --- |
+| `code` | Mã, tiếng Anh | `speed` | `strength` | `endurance` |
+| `name` | Tên hiện ra, 1 đến 16 ký tự | Tốc độ | Sức mạnh | Sức bền |
 | `start` | Gốc, 0 đến 99 | 60 | 50 | 55 |
 | `muscle` | Mỗi kg cơ hơn | +0,6 | +1,4 | +0,5 |
 | `fat_percent` | Mỗi % mỡ cơ thể hơn | -1,5 | 0 | -1,2 |
@@ -187,7 +189,7 @@ Mỗi tiêu chí dùng thế giới mới ở 06:00, chỉ có Na, trừ khi ghi
 - [x] Khi vừa tạo, cao 165 cm, thì 60, 50, 55. Mỡ 19,4%, BMI 22,7.
 - [x] Khi mỡ 24 kg, thì tốc độ dưới 50, sức mạnh vẫn 50. Khi cơ 43 kg, thì sức mạnh 71, tốc độ trên 60. Cao 190 cm thì tốc độ trên 60.
 - [x] Khi sức 10, thì 48, 45, 39. Khi đói, mệt, choáng, say, đau bụng cùng lúc, thì tốc độ 12, vì mất tối đa 80%.
-- [x] Khi `ratings.csv` thiếu dòng, có mã lạ, trùng, hay số ngoài khoảng, thì báo tên file, số dòng, tên cột, không mở thế giới.
+- [x] Khi `ratings.csv` thiếu dòng, có mã lạ, trùng, tên trống, hay số ngoài khoảng, thì báo tên file, số dòng, tên cột, không mở thế giới.
 
 ## Solution
 
