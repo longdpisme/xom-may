@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
+import { isRecord } from "@city/core";
 
 // One selected character per port, like one branch per checkout in git.
 type WriteResult = { kind: "ok" } | { kind: "error"; message: string };
@@ -40,8 +41,7 @@ function readAll(path: string): Selections {
 
 function isSelections(data: unknown): data is Selections {
 	return (
-		typeof data === "object" &&
-		data !== null &&
+		isRecord(data) &&
 		Object.values(data).every((id) => Number.isInteger(id))
 	);
 }

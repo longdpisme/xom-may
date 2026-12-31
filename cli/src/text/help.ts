@@ -1,5 +1,5 @@
 import { DEFAULT_HEIGHT, MAX_HEIGHT, MIN_HEIGHT, STAT_CODES } from "@city/core";
-import type { Group } from "../args.ts";
+import type { Group } from "../action.ts";
 
 type Entry = readonly [group: Group, usage: string, meaning: string];
 

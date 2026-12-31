@@ -20,7 +20,7 @@ export const STAT_THRESHOLDS = {
 
 export type StatCode = keyof typeof STAT_THRESHOLDS;
 export const STAT_CODES = Object.keys(STAT_THRESHOLDS) as readonly StatCode[];
-export type ThresholdCode<S extends StatCode> =
+type ThresholdCode<S extends StatCode> =
 	(typeof STAT_THRESHOLDS)[S][number];
 
 // The ones that ask for food, drink or sleep when they are empty.

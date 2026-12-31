@@ -4,6 +4,7 @@ import { containerOf } from "../items/index.ts";
 import { unreachable } from "../shared/index.ts";
 import {
 	carriedBy,
+	carriedWeight,
 	chainOf,
 	findSpot,
 	heldBy,
@@ -161,7 +162,7 @@ function weightProblem(
 	if (isCarriedBy(things, person.id, thing)) {
 		return null;
 	}
-	const carried = totalWeight(things, items, heldBy(things, person.id));
+	const carried = carriedWeight(things, items, person.id);
 	const total = kilograms(carried + weightOf(things, items, thing));
 	const max = carryLimit(person, context);
 	return total > max

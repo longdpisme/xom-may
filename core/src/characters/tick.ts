@@ -18,12 +18,7 @@ import {
 import { unreachable } from "../shared/index.ts";
 import { ORIGIN } from "../space/index.ts";
 import type { Character } from "./character.ts";
-import type { EventBody } from "./events.ts";
-
-export type TickResult = {
-	readonly character: Character;
-	readonly events: readonly EventBody[];
-};
+import type { Done, EventBody } from "./events.ts";
 
 export type TickContext = {
 	readonly units: number;
@@ -35,7 +30,7 @@ export type TickContext = {
 	readonly stats: Stats;
 };
 
-export function tick(character: Character, context: TickContext): TickResult {
+export function tick(character: Character, context: TickContext): Done {
 	switch (character.life.kind) {
 		case "dead":
 			return waitForRespawn(character, context);
@@ -49,7 +44,7 @@ export function tick(character: Character, context: TickContext): TickResult {
 function waitForRespawn(
 	character: Character,
 	{ time, stats }: TickContext,
-): TickResult {
+): Done {
 	const life = nextLife(character.life, character.body, time, stats);
 	return life.kind === "dead"
 		? { character, events: [] }
@@ -71,7 +66,7 @@ function waitForRespawn(
 function live(
 	character: Character,
 	{ units, time, minute, load, stats }: TickContext,
-): TickResult {
+): Done {
 	const { life } = character;
 	const moment = { activity: character.activity, minute, load };
 	const result = step(character.body, moment, units, stats);

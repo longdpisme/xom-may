@@ -1,9 +1,8 @@
-export { filledCells, findSpot, type Spot, type Wish } from "./packing.ts";
+export { filledCells, findSpot } from "./packing.ts";
 export {
 	carriedBy,
 	isCarriedBy,
 	matches,
-	type Reacher,
 	withinReach,
 } from "./reach.ts";
 export { decodeThings, isTurn } from "./save.ts";
@@ -20,6 +19,7 @@ export {
 	type Things,
 } from "./things.ts";
 export {
+	carriedWeight,
 	chainOf,
 	heldBy,
 	insideOf,

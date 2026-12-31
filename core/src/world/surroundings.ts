@@ -17,7 +17,7 @@ import {
 	totalWeight,
 	weightOf,
 } from "../things/index.ts";
-import { type Rules, reachingInteractions } from "./commands.ts";
+import { type Rules, reachingInteractions } from "./rules.ts";
 import type { World } from "./world.ts";
 
 export type NearPerson = {

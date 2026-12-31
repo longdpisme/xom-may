@@ -12,13 +12,11 @@ import {
 	parseName,
 	sameName,
 } from "../characters/index.ts";
-import type { Rating, Stats } from "../health/index.ts";
-import type { Interaction, InteractionRule } from "../interactions/index.ts";
-import type { Item } from "../items/index.ts";
+import type { Interaction } from "../interactions/index.ts";
 import { isIntegerBetween, unreachable } from "../shared/index.ts";
 import { addThing, MAX_THINGS, moveThing } from "../things/index.ts";
 import { minuteAt } from "../time/index.ts";
-import type { Settings } from "./settings.ts";
+import { type Rules, reachingInteractions } from "./rules.ts";
 import { toEvents, type World, type WorldEvent } from "./world.ts";
 
 export const MAX_CHARACTERS = 20;
@@ -43,28 +41,6 @@ export type CommandError =
 export type ApplyResult =
 	| { kind: "ok"; world: World; events: readonly WorldEvent[] }
 	| { kind: "error"; error: CommandError };
-
-// The fixed data that commands and ticks read.
-export type Rules = {
-	readonly items: readonly Item[];
-	readonly stats: Stats;
-	readonly ratings: readonly Rating[];
-	readonly interactions: readonly InteractionRule[];
-	readonly settings: Settings;
-};
-
-// With the range check off, everything reaches everywhere.
-export function reachingInteractions({
-	interactions,
-	settings,
-}: Rules): readonly InteractionRule[] {
-	return settings.checks.range
-		? interactions
-		: interactions.map((rule) => ({
-				...rule,
-				range: Number.POSITIVE_INFINITY,
-			}));
-}
 
 export function apply(
 	world: World,

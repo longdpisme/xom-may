@@ -49,7 +49,10 @@ export * from "./items/index.ts";
 export {
 	type ConfigError,
 	type ConfigRule,
+	type Fields,
 	isIntegerBetween,
+	isOneOf,
+	isRecord,
 	type Row,
 	type Rows,
 	type TableError,
@@ -59,6 +62,7 @@ export {
 export * from "./space/index.ts";
 export * from "./stats/index.ts";
 export {
+	carriedWeight,
 	isTurn,
 	kilograms,
 	type Thing,

@@ -1,11 +1,9 @@
 import {
-	addInjury,
 	type BodyPart,
 	exert,
 	faintOf,
 	isWeak,
 	MAX_BLEED,
-	MAX_INJURIES,
 	pointsOf,
 	type Stats,
 } from "../health/index.ts";
@@ -16,8 +14,8 @@ import type {
 } from "../interactions/index.ts";
 import { unreachable } from "../shared/index.ts";
 import { distance, stepAway } from "../space/index.ts";
-import { heldBy, type Things, totalWeight } from "../things/index.ts";
-import { getUp, reviveBody } from "./act.ts";
+import { carriedWeight, type Things } from "../things/index.ts";
+import { getUp, reviveBody, wound } from "./act.ts";
 import type { Character } from "./character.ts";
 import type { Done } from "./events.ts";
 import { loadOf } from "./load.ts";
@@ -329,17 +327,11 @@ function injure(
 	if (isWeak(actor.body, context.stats)) {
 		return fail({ kind: "too-weak" });
 	}
-	if (target.body.injuries.length >= MAX_INJURIES) {
-		return fail({ kind: "too-many-injuries", max: MAX_INJURIES });
-	}
 	const { character, events } = startle(target, context.minute);
-	const { body } = character;
-	const bleed = bleedOf(actor, force, context);
-	const injuries = addInjury(body.injuries, part, bleed);
-	return done({ ...character, body: { ...body, injuries } }, [
-		{ kind: "injured", part, bleed },
-		...events,
-	]);
+	const hurt = wound(character, part, bleedOf(actor, force, context));
+	return hurt.kind === "error"
+		? hurt
+		: done(hurt.character, [...hurt.events, ...events]);
 }
 
 // A sleeper wakes up. An unconscious one does not.
@@ -355,7 +347,7 @@ function bleedOf(
 	{ stats, ratings, items, things }: InteractContext,
 ): number {
 	const { id, body, height } = actor;
-	const grams = totalWeight(things, items, heldBy(things, id));
+	const grams = carriedWeight(things, items, id);
 	const load = loadOf(actor, grams, { stats, ratings });
 	const strength = pointsOf(
 		"strength",

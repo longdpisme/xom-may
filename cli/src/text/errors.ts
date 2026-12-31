@@ -1,6 +1,6 @@
 import { BODY_PARTS, STAT_CODES, unreachable } from "@city/core";
 import { lengthText, type ServerError } from "@city/protocol";
-import type { ParseError } from "../args.ts";
+import type { ParseError } from "../action.ts";
 import type { Reply } from "../client.ts";
 import { kgText } from "./views.ts";
 

@@ -20,7 +20,7 @@ import type {
 	WorldEvent,
 } from "@city/core";
 
-export const DEFAULT_PORT = 4600;
+const DEFAULT_PORT = 4600;
 export const COMMAND_PATH = "/command";
 export const BAD_PORT_TEXT = "PORT must be an integer from 1 to 65535.";
 const MAX_PORT = 65535;
