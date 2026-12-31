@@ -15,7 +15,7 @@ import {
 	type World,
 	type WorldEvent,
 } from "../src/index.ts";
-import { RATINGS, STATS } from "./stats.ts";
+import { RATINGS, SPACE, STATS } from "./stats.ts";
 
 const SIZE = { weight: 1, volume: 1, durabilityMax: null };
 
@@ -65,6 +65,7 @@ export const RULES: Rules = {
 	items: ITEMS,
 	stats: STATS,
 	ratings: RATINGS,
+	space: SPACE,
 	settings: SLOW,
 };
 

@@ -4,6 +4,7 @@ import {
 	type DecodeResult,
 	decode,
 	type Life,
+	type Space,
 	STAT_CODES,
 	type Stats,
 	unreachable,
@@ -35,13 +36,13 @@ function writeCharacters(
 			id, position, name, height, activity,
 			life, life_since, life_cause, reviving,
 			sleep_start, asleep_at, sleep_shifted_at, dry_units,
-			racing_units
+			racing_units, place, x, y, goal_x, goal_y
 		)
 		VALUES (
 			:id, :position, :name, :height, :activity,
 			:life, :since, :cause, :reviving,
 			:start, :asleepAt, :shiftedAt, :dry,
-			:racing
+			:racing, :place, :x, :y, :goalX, :goalY
 		)
 		ON CONFLICT (id) DO UPDATE SET
 			position = excluded.position,
@@ -56,26 +57,38 @@ function writeCharacters(
 			asleep_at = excluded.asleep_at,
 			sleep_shifted_at = excluded.sleep_shifted_at,
 			dry_units = excluded.dry_units,
-			racing_units = excluded.racing_units
+			racing_units = excluded.racing_units,
+			place = excluded.place,
+			x = excluded.x,
+			y = excluded.y,
+			goal_x = excluded.goal_x,
+			goal_y = excluded.goal_y
 	`);
 	for (const [position, character] of characters.entries()) {
-		const { id, name, height, activity, life, body } = character;
-		upsert.run({
-			id,
-			position,
-			name,
-			height,
-			activity,
-			...lifeColumns(life),
-			...body.rhythm,
-			dry: body.dry,
-			racing: body.racing,
-			reviving: Number(body.reviving),
-		});
+		upsert.run({ position, ...characterColumns(character) });
 	}
 	db.prepare(
 		"DELETE FROM characters WHERE id NOT IN (SELECT value FROM json_each(?))",
 	).run(JSON.stringify(characters.map(({ id }) => id)));
+}
+
+function characterColumns(character: Character) {
+	const { id, name, height, activity, life, body } = character;
+	const { position, goal } = character;
+	return {
+		id,
+		name,
+		height,
+		activity,
+		...position,
+		goalX: goal?.x ?? null,
+		goalY: goal?.y ?? null,
+		...lifeColumns(life),
+		...body.rhythm,
+		dry: body.dry,
+		racing: body.racing,
+		reviving: Number(body.reviving),
+	};
 }
 
 function lifeColumns(life: Life) {
@@ -154,11 +167,16 @@ function writeMeals(db: DatabaseSync, characters: readonly Character[]): void {
 	}
 }
 
-export function readWorld(db: DatabaseSync, stats: Stats): DecodeResult {
+export function readWorld(
+	db: DatabaseSync,
+	stats: Stats,
+	space: Space,
+): DecodeResult {
 	const row = db.prepare("SELECT time FROM world").get();
 	return decode(
 		{ time: row?.time, characters: readCharacters(db) },
 		stats,
+		space,
 	);
 }
 
@@ -172,7 +190,8 @@ function readCharacters(db: DatabaseSync) {
 				life_cause AS cause, reviving,
 				sleep_start AS start, asleep_at AS asleepAt,
 				sleep_shifted_at AS shiftedAt,
-				dry_units AS dry, racing_units AS racing
+				dry_units AS dry, racing_units AS racing,
+				place, x, y, goal_x, goal_y
 			FROM characters
 			ORDER BY position
 		`)
@@ -181,6 +200,11 @@ function readCharacters(db: DatabaseSync) {
 			id: row.id,
 			name: row.name,
 			height: row.height,
+			position: row,
+			goal:
+				row.goal_x === null && row.goal_y === null
+					? null
+					: { x: row.goal_x, y: row.goal_y },
 			activity: row.activity,
 			life: {
 				kind: row.life,

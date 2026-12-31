@@ -2,6 +2,7 @@ import {
 	BODY_PARTS,
 	type BodyPart,
 	type CharacterCommand,
+	type Interaction,
 	STAT_CODES,
 	type StatCode,
 } from "@city/core";
@@ -35,6 +36,13 @@ const PARSERS: Readonly<Record<Request["kind"], Parser>> = {
 			? { kind: "act", char, command: parsed }
 			: null;
 	},
+	interact: ({ char, target, action }) => {
+		const parsed = parseInteraction(action);
+		return isCharRef(char) && isNumber(target) && parsed !== null
+			? { kind: "interact", char, target, action: parsed }
+			: null;
+	},
+	where: ({ char }) => (isCharRef(char) ? { kind: "where", char } : null),
 	speed: ({ speed }) =>
 		isNumber(speed) ? { kind: "speed", speed } : null,
 	pause: () => ({ kind: "pause" }),
@@ -62,6 +70,10 @@ const COMMAND_PARSERS: Readonly<
 	bandage: ({ injury }) =>
 		isNumber(injury) ? { kind: "bandage", injury } : null,
 	revive: () => ({ kind: "revive" }),
+	go: ({ x, y }) =>
+		isNumber(x) && isNumber(y) ? { kind: "go", x, y } : null,
+	enter: ({ place }) =>
+		isString(place) ? { kind: "enter", place } : null,
 	injure: ({ part, bleed }) =>
 		isBodyPart(part) && isNumber(bleed)
 			? { kind: "injure", part, bleed }
@@ -71,6 +83,13 @@ const COMMAND_PARSERS: Readonly<
 			? { kind: "set", stat, points }
 			: null,
 	reset: () => ({ kind: "reset" }),
+};
+
+const INTERACTION_PARSERS: Readonly<
+	Record<Interaction["kind"], (fields: Fields) => Interaction | null>
+> = {
+	hit: ({ part }) => (isBodyPart(part) ? { kind: "hit", part } : null),
+	revive: () => ({ kind: "revive" }),
 };
 
 export function parseRequest(text: string): Request | null {
@@ -83,6 +102,12 @@ export function parseRequest(text: string): Request | null {
 function parseCharacterCommand(data: unknown): CharacterCommand | null {
 	return isFields(data) && isKeyOf(COMMAND_PARSERS, data.kind)
 		? COMMAND_PARSERS[data.kind](data)
+		: null;
+}
+
+function parseInteraction(data: unknown): Interaction | null {
+	return isFields(data) && isKeyOf(INTERACTION_PARSERS, data.kind)
+		? INTERACTION_PARSERS[data.kind](data)
 		: null;
 }
 

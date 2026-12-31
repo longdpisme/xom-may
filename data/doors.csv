@@ -1,0 +1,11 @@
+place,to,x,y
+home,street,4,6
+street,home,5,0
+street,market,20,0
+market,street,15,20
+street,gym,40,0
+gym,street,7.5,10
+street,pond,15,12
+pond,street,12.5,0
+street,hospital,50,12
+hospital,street,10,0

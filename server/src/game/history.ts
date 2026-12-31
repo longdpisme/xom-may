@@ -1,4 +1,10 @@
-import { clockAt, type Rules, type WorldEvent } from "@city/core";
+import {
+	clockAt,
+	placeOf,
+	type Rules,
+	type World,
+	type WorldEvent,
+} from "@city/core";
 import type { EventView } from "@city/protocol";
 
 const CAPACITY = 1000;
@@ -15,6 +21,7 @@ export function emptyHistory(): History {
 export function record(
 	history: History,
 	events: readonly WorldEvent[],
+	world: World,
 	rules: Rules,
 ): { history: History; fresh: readonly EventView[] } {
 	if (events.length === 0) {
@@ -24,7 +31,7 @@ export function record(
 		seq: history.last + index + 1,
 		clock: clockAt(event.time, rules.settings.clock),
 		event,
-		subject: subjectName(event, rules),
+		subject: subjectName(event, world, rules),
 	}));
 	return {
 		history: {
@@ -41,7 +48,13 @@ export function missedSince(history: History, after: number): number {
 }
 
 // The name of what the event is about. Core only knows codes.
-function subjectName({ body }: WorldEvent, rules: Rules): string | null {
+function subjectName(
+	{ body }: WorldEvent,
+	{ characters }: World,
+	rules: Rules,
+): string | null {
+	const personName = (id: number) =>
+		characters.find((person) => person.id === id)?.name ?? null;
 	switch (body.kind) {
 		case "used":
 		case "digested": {
@@ -54,6 +67,13 @@ function subjectName({ body }: WorldEvent, rules: Rules): string | null {
 		case "empty":
 		case "stat-set":
 			return rules.stats[body.stat].name;
+		case "entered":
+			return placeOf(rules.space, body.place)?.name ?? null;
+		case "hit":
+		case "helped":
+			return personName(body.target);
+		case "hit-by":
+			return personName(body.attacker);
 		default:
 			return null;
 	}

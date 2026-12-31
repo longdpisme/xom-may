@@ -25,6 +25,7 @@ export {
 } from "./life.ts";
 export type { Moment } from "./rates.ts";
 export {
+	pointsOf,
 	RATING_CODES,
 	RATING_LOSSES,
 	type Rating,
@@ -57,6 +58,7 @@ export {
 } from "./signs.ts";
 export * from "./stats.ts";
 export {
+	exert,
 	type SetStatResult,
 	type StepResult,
 	setStat,

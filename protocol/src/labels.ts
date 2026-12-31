@@ -1,4 +1,11 @@
-import type { Activity, BodyPart, Cause, Clock } from "@city/core";
+import {
+	type Activity,
+	type BodyPart,
+	type Cause,
+	type Clock,
+	MM_PER_METER,
+	type Point,
+} from "@city/core";
 
 export const ACTIVITY_LABELS: Readonly<Record<Activity, string>> = {
 	stand: "standing",
@@ -49,6 +56,20 @@ export function sleepWindowText(start: number): string {
 
 export function timeText(clock: Clock): string {
 	return `${pad(clock.hour)}:${pad(clock.minute)}`;
+}
+
+// From millimeters: 1500 is "1.5m".
+export function lengthText(length: number): string {
+	return `${metersOf(length)}m`;
+}
+
+// "4, 1.5", as "game char move" takes it.
+export function pointText({ x, y }: Point): string {
+	return `${metersOf(x)}, ${metersOf(y)}`;
+}
+
+function metersOf(length: number): number {
+	return Number((length / MM_PER_METER).toFixed(2));
 }
 
 function pad(value: number): string {

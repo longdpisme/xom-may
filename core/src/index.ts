@@ -3,9 +3,11 @@ export {
 	type CharacterCommand,
 	DEFAULT_HEIGHT,
 	type EventBody,
+	type Interaction,
 	MAX_HEIGHT,
 	MAX_NAME_LENGTH,
 	MIN_HEIGHT,
+	speedOf,
 } from "./characters/index.ts";
 export {
 	ACTIVITIES,
@@ -54,6 +56,7 @@ export {
 	type TableResult,
 	unreachable,
 } from "./shared/index.ts";
+export * from "./space/index.ts";
 export * from "./stats/index.ts";
 export { type Clock, clockAt } from "./time/index.ts";
 export * from "./world/index.ts";

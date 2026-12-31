@@ -3,6 +3,7 @@ import {
 	type BodyPart,
 	type CharacterCommand,
 	DEFAULT_HEIGHT,
+	type Interaction,
 	STAT_CODES,
 	type StatCode,
 } from "@city/core";
@@ -25,6 +26,13 @@ export type Action =
 	| { kind: "list-characters" }
 	| { kind: "switch"; id: number }
 	| { kind: "act"; char: number | null; command: CharacterCommand }
+	| {
+			kind: "interact";
+			char: number | null;
+			target: number;
+			action: Interaction;
+	  }
+	| { kind: "where"; char: number | null }
 	| { kind: "list-injuries"; char: number | null }
 	| { kind: "list-items" }
 	| { kind: "list-stats" }
@@ -64,12 +72,16 @@ export type ParseError =
 				| "part"
 				| "bleed"
 				| "speed"
-				| "duration";
+				| "duration"
+				| "place"
+				| "x"
+				| "y";
 	  }
 	| { kind: "too-many-words"; word: string }
 	| { kind: "bad-stat"; text: string }
 	| { kind: "bad-part"; text: string }
 	| { kind: "bad-number"; text: string }
+	| { kind: "bad-length"; text: string }
 	| { kind: "bad-duration"; text: string };
 
 export type ParseResult =
@@ -93,6 +105,7 @@ const SECONDS_PER_UNIT: Readonly<Record<string, number>> = {
 	h: 3600,
 };
 const DURATION_PATTERN = /^(\d+)([smh])$/;
+const LENGTH_PATTERN = /^-?\d+(?:\.\d{1,2})?$/;
 const INTEGER_PATTERN = /^-?\d+$/;
 
 export function parseArgs(args: readonly string[]): ParseResult {
@@ -323,10 +336,30 @@ function parseChar(
 			return exactly(rest, 0, () =>
 				act(options, { kind: "move", to: verb }),
 			);
+		case "move":
+			return parseMove(rest, options);
+		case "enter":
+			return withWord(rest, "place", (place) =>
+				act(options, { kind: "enter", place }),
+			);
+		case "where":
+			return exactly(rest, 0, () =>
+				forOne(options, (char) => ({
+					kind: "where",
+					char,
+				})),
+			);
+		case "hit":
+			return parseHit(rest, options);
+		case "revive":
+			return rest.length === 0
+				? act(options, { kind: "revive" })
+				: withTarget(rest, options, {
+						kind: "revive",
+					});
 		case "sleep":
 		case "wake":
 		case "reset":
-		case "revive":
 			return exactly(rest, 0, () =>
 				act(options, { kind: verb }),
 			);
@@ -433,6 +466,50 @@ function parseHurt(rest: readonly string[], options: Options): ParseResult {
 	return exactly(rest, 2, () =>
 		withInteger(bleed, (value) =>
 			act(options, { kind: "injure", part, bleed: value }),
+		),
+	);
+}
+
+function parseMove(rest: readonly string[], options: Options): ParseResult {
+	const [x, y] = rest;
+	if (x === undefined || y === undefined) {
+		const what = x === undefined ? "x" : "y";
+		return fail({ kind: "missing", what });
+	}
+	const bad = [x, y].find((text) => !LENGTH_PATTERN.test(text));
+	return bad !== undefined
+		? fail({ kind: "bad-length", text: bad })
+		: exactly(rest, 2, () =>
+				act(options, {
+					kind: "go",
+					x: Number(x),
+					y: Number(y),
+				}),
+			);
+}
+
+function parseHit(rest: readonly string[], options: Options): ParseResult {
+	const [target, part = "torso", ...extra] = rest;
+	if (!isBodyPart(part)) {
+		return fail({ kind: "bad-part", text: part });
+	}
+	const words = target === undefined ? [] : [target, ...extra];
+	return withTarget(words, options, { kind: "hit", part });
+}
+
+function withTarget(
+	words: readonly string[],
+	options: Options,
+	action: Interaction,
+): ParseResult {
+	return withWord(words, "id", (text) =>
+		withInteger(text, (target) =>
+			forOne(options, (char) => ({
+				kind: "interact",
+				char,
+				target,
+				action,
+			})),
 		),
 	);
 }

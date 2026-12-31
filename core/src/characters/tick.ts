@@ -11,11 +11,22 @@ import {
 	type Life,
 	nextLife,
 	physique,
+	pointsOf,
+	type Rating,
 	respawnBody,
 	type Stats,
 	step,
+	UNITS_PER_SECOND,
 } from "../health/index.ts";
 import { unreachable } from "../shared/index.ts";
+import {
+	distance,
+	MM_PER_METER,
+	paceOf,
+	type Space,
+	spawnAt,
+	stepToward,
+} from "../space/index.ts";
 import type { Character } from "./character.ts";
 import type { EventBody } from "./events.ts";
 
@@ -24,19 +35,22 @@ export type TickResult = {
 	readonly events: readonly EventBody[];
 };
 
-// time, minute: at the end of this tick.
-export function tick(
-	character: Character,
-	units: number,
-	time: number,
-	minute: number,
-	stats: Stats,
-): TickResult {
+export type TickContext = {
+	readonly units: number;
+	// time, minute: at the end of this tick.
+	readonly time: number;
+	readonly minute: number;
+	readonly stats: Stats;
+	readonly ratings: readonly Rating[];
+	readonly space: Space;
+};
+
+export function tick(character: Character, context: TickContext): TickResult {
 	switch (character.life.kind) {
 		case "dead":
-			return waitForRespawn(character, time, stats);
+			return waitForRespawn(character, context);
 		case "alive":
-			return live(character, units, time, minute, stats);
+			return live(character, context);
 		default:
 			return unreachable(character.life);
 	}
@@ -44,8 +58,7 @@ export function tick(
 
 function waitForRespawn(
 	character: Character,
-	time: number,
-	stats: Stats,
+	{ time, stats, space }: TickContext,
 ): TickResult {
 	const life = nextLife(character.life, character.body, time, stats);
 	return life.kind === "dead"
@@ -53,6 +66,8 @@ function waitForRespawn(
 		: {
 				character: {
 					...character,
+					position: spawnAt(space, "respawn"),
+					goal: null,
 					activity: "stand",
 					life,
 					body: respawnBody(
@@ -64,13 +79,8 @@ function waitForRespawn(
 			};
 }
 
-function live(
-	character: Character,
-	units: number,
-	time: number,
-	minute: number,
-	stats: Stats,
-): TickResult {
+function live(character: Character, context: TickContext): TickResult {
+	const { units, time, minute, stats } = context;
 	const { life } = character;
 	const moment = { activity: character.activity, minute };
 	const result = step(character.body, moment, units, stats);
@@ -102,7 +112,47 @@ function live(
 		life: after,
 		body: result.body,
 	};
-	return { character: lieDown(next, stats), events };
+	return isDown
+		? { character: lieDown(next, stats), events }
+		: moveOn(next, events, context);
+}
+
+function moveOn(
+	character: Character,
+	events: readonly EventBody[],
+	context: TickContext,
+): TickResult {
+	const { activity, position, goal } = character;
+	if (goal === null || (activity !== "walk" && activity !== "run")) {
+		return { character, events };
+	}
+	const { units, space } = context;
+	const pace = paceOf(space.gaits[activity], speedOf(character, context));
+	const stride = Math.round(
+		(pace * MM_PER_METER * units) / UNITS_PER_SECOND,
+	);
+	const next = { ...position, ...stepToward(position, goal, stride) };
+	return distance(next, goal) > 0
+		? { character: { ...character, position: next }, events }
+		: {
+				character: {
+					...character,
+					position: next,
+					goal: null,
+					activity: "stand",
+				},
+				events: [
+					...events,
+					{ kind: "arrived", at: goal },
+				],
+			};
+}
+
+export function speedOf(
+	{ body, height }: Character,
+	{ stats, ratings }: Pick<TickContext, "stats" | "ratings">,
+): number {
+	return pointsOf("speed", body, height, stats, ratings);
 }
 
 // Out of the conscious world: no activity, and this sleep is over.
@@ -113,6 +163,7 @@ export function lieDown(character: Character, stats: Stats): Character {
 		: {
 				...character,
 				activity: "stand",
+				goal: null,
 				body: {
 					...body,
 					rhythm: forgetSleep(body.rhythm),

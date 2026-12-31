@@ -1,7 +1,9 @@
 import { BODY_PARTS, STAT_CODES, unreachable } from "@city/core";
-import type { ServerError } from "@city/protocol";
+import { lengthText, type ServerError } from "@city/protocol";
 import type { ParseError } from "../args.ts";
 import type { Reply } from "../client.ts";
+
+const MM_PER_CM = 10;
 
 export const LOST_TEXT =
 	"Connection lost: the world stopped or restarted. Run the command again to keep watching.";
@@ -40,7 +42,7 @@ export function serverErrorText(error: ServerError): string {
 		case "too-tired":
 			return "Too tired to run or train. Sleep to recover energy.";
 		case "unconscious":
-			return 'Character is unconscious. Run "game char revive" to help.';
+			return 'Character is unconscious. Another character can help with "game char revive <id>".';
 		case "dead":
 			return "Character is dead and will respawn at the hospital soon.";
 		case "not-unconscious":
@@ -59,6 +61,20 @@ export function serverErrorText(error: ServerError): string {
 			return `Stat value must be an integer from ${error.min} to ${error.max}.`;
 		case "stat-disabled":
 			return `${error.name} is turned off in data/stats.csv.`;
+		case "outside":
+			return `Outside this place. Use x from 0 to ${metersText(error.width)}, y from 0 to ${metersText(error.height)}.`;
+		case "unknown-place":
+			return `Place not found: ${error.code}. Run "game char where" to see the doors.`;
+		case "no-door":
+			return `No door leads from here to ${error.to}. Run "game char where" to see the doors.`;
+		case "too-far":
+			return `Too far from ${error.target ?? "the door"}: ${farText(error.distance)} away, must be within ${lengthText(error.range)}.`;
+		case "on-self":
+			return "A character cannot do this to itself.";
+		case "other-place":
+			return `Too far: ${error.target} is in another place.`;
+		case "target-dead":
+			return `${error.target} is dead and will respawn at the hospital soon.`;
 		case "bad-speed":
 			return "Speed must be an integer from 1 to 3600.";
 		case "bad-wait":
@@ -72,6 +88,15 @@ export function serverErrorText(error: ServerError): string {
 		default:
 			return unreachable(error);
 	}
+}
+
+// Rounded up: "1.5m away, must be within 1.5m" would make no sense.
+function farText(length: number): string {
+	return lengthText(Math.ceil(length / MM_PER_CM) * MM_PER_CM);
+}
+
+function metersText(length: number): string {
+	return lengthText(length).slice(0, -1);
 }
 
 export function replyErrorText(
@@ -118,6 +143,8 @@ export function parseErrorText(error: ParseError): string {
 			return `Unknown body part: ${error.text}. Use one of: ${BODY_PARTS.join(", ")}.`;
 		case "bad-number":
 			return `"${error.text}" is not an integer.`;
+		case "bad-length":
+			return `"${error.text}" is not a number of meters with at most 2 decimals.`;
 		case "bad-duration":
 			return `"${error.text}" is not a valid duration. Use an integer with s, m or h, like 30s, 20m, 1h.`;
 		default:
@@ -138,4 +165,7 @@ const MISSING_LABELS: Readonly<
 	bleed: "bleeding, from 1 to 20",
 	speed: "speed, from 1 to 3600",
 	duration: "duration, like 30s, 20m, 1h",
+	place: 'place code, run "game char where" to see the doors',
+	x: "x and y in meters",
+	y: "y in meters",
 };

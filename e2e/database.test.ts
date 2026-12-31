@@ -10,6 +10,7 @@ import { DatabaseSync } from "node:sqlite";
 import { expect, test } from "vitest";
 import { lines } from "../cli/test/harness.ts";
 import {
+	editFile,
 	type Folder,
 	makeFolder,
 	openCity,
@@ -17,12 +18,6 @@ import {
 	SETTINGS,
 	tryStart,
 } from "./harness.ts";
-
-function editFile(path: string, from: string, to: string): void {
-	const text = readFileSync(path, "utf8");
-	expect(text).toContain(from);
-	writeFileSync(path, text.replace(from, to));
-}
 
 function runSql(path: string, sql: string): void {
 	const db = new DatabaseSync(path);

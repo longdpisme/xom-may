@@ -7,6 +7,7 @@ import {
 	type Gauge,
 	type Injury,
 	type Stat,
+	type Surroundings,
 	type Trend,
 	UNITS_PER_MINUTE,
 	unreachable,
@@ -17,8 +18,10 @@ import {
 	CAUSE_LABELS,
 	dayTimeText,
 	effectsText,
+	lengthText,
 	PART_LABELS,
 	padName,
+	pointText,
 	sleepWindowText,
 } from "@city/protocol";
 import { barText } from "./bar.ts";
@@ -150,6 +153,54 @@ export function characterLines(
 		stateText(character),
 	]);
 	return alignColumns(rows, "   ");
+}
+
+export function whereLines(
+	character: CharacterView,
+	{ place, position, goal, paces, people, doors }: Surroundings,
+): readonly string[] {
+	const heading = goal === null ? "" : `, heading to ${pointText(goal)}`;
+	const reach = (inReach: readonly string[]) =>
+		inReach.length > 0 ? inReach.join(", ") : "-";
+	const rows = [
+		...people.map((person) => [
+			`${person.id}`,
+			person.name,
+			pointText(person),
+			lengthText(person.distance),
+			reach(person.inReach),
+		]),
+		...doors.map((door) => [
+			door.to,
+			door.name,
+			pointText(door),
+			lengthText(door.distance),
+			reach(door.inReach),
+		]),
+	];
+	return [
+		`${character.name}, ${stateText(character)}${heading}`,
+		`${place.name} (${place.code}), ${lengthText(place.width)} x ${lengthText(place.height)}, at ${pointText(position)}`,
+		paces
+			.map(
+				({ name, pace }) =>
+					`${name.toLowerCase()} ${pace.toFixed(1)}m/s`,
+			)
+			.join(", "),
+		...alignColumns(
+			[
+				[
+					"ID",
+					"NAME",
+					"POSITION",
+					"DISTANCE",
+					"IN REACH",
+				],
+				...rows,
+			],
+			"  ",
+		),
+	];
 }
 
 export function itemLines(items: readonly ItemView[]): readonly string[] {

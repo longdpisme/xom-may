@@ -33,7 +33,24 @@ const ENTRIES: readonly Entry[] = [
 	["char", "game char sleep | wake", "Sleep, wake up"],
 	["char", "game char injuries", "List injuries with their numbers"],
 	["char", "game char bandage <n>", "Bandage injury n"],
-	["char", "game char revive", "Revive an unconscious character"],
+	[
+		"char",
+		"game char where",
+		"Show the place, the position, who and which doors are near",
+	],
+	[
+		"char",
+		"game char move <x> <y>",
+		"Go to a point of this place, in meters. Walks, or runs if running",
+	],
+	["char", "game char enter <place>", "Go through a door close by"],
+	[
+		"char",
+		"game char hit <id> [<part>]",
+		"Hit someone close by, on the torso by default",
+	],
+	["char", "game char revive <id>", "Revive someone close by"],
+	["char", "game char revive", "Dev: revive with nobody near"],
 	[
 		"char",
 		"game char injure <part> <bleed>",

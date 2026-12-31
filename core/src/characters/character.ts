@@ -7,6 +7,7 @@ import {
 	STANDARD_HEIGHT,
 	type Stats,
 } from "../health/index.ts";
+import type { Point, Position } from "../space/index.ts";
 
 export const MIN_HEIGHT = 140;
 export const MAX_HEIGHT = 200;
@@ -18,6 +19,9 @@ export type Character = {
 	readonly name: string;
 	// Centimeters. Never changes.
 	readonly height: number;
+	readonly position: Position;
+	// Where the walk or run goes. null: nowhere.
+	readonly goal: Point | null;
 	readonly activity: Activity;
 	readonly life: Life;
 	readonly body: Body;
@@ -28,11 +32,14 @@ export function newCharacter(
 	name: string,
 	height: number,
 	stats: Stats,
+	position: Position,
 ): Character {
 	return {
 		id,
 		name,
 		height,
+		position,
+		goal: null,
 		activity: "stand",
 		life: ALIVE,
 		body: newBody(stats),

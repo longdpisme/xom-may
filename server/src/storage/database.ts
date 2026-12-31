@@ -1,11 +1,12 @@
 import { existsSync, realpathSync, statSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import type { Item, Rating, Stats, World } from "@city/core";
+import type { Item, Rating, Space, Stats, World } from "@city/core";
 import type { Outcome, WorldStore } from "../game/index.ts";
 import { attempt } from "./attempt.ts";
 import { readItems, syncItems } from "./item-table.ts";
 import { MIGRATIONS } from "./migrations.ts";
 import { readRatings, syncRatings } from "./rating-table.ts";
+import { readSpace, syncSpace } from "./space-table.ts";
 import { readStats, syncStats } from "./stat-table.ts";
 import { readWorld, writeWorld } from "./world-table.ts";
 
@@ -14,6 +15,7 @@ export type MasterData = {
 	readonly items: readonly Item[];
 	readonly stats: Stats;
 	readonly ratings: readonly Rating[];
+	readonly space: Space;
 };
 
 export type SaveFile = MasterData & {
@@ -80,7 +82,8 @@ function lockSave(path: string): Outcome<DatabaseSync> {
 	}
 }
 
-type Opened = Pick<SaveFile, "items" | "stats" | "ratings" | "world"> & {
+type Opened = MasterData & {
+	readonly world: World;
 	readonly db: DatabaseSync;
 };
 
@@ -105,6 +108,7 @@ function openLocked(
 			migrate(db.value, version.value, migrations);
 			syncStats(db.value, data.stats);
 			syncRatings(db.value, data.ratings);
+			syncSpace(db.value, data.space);
 			syncItems(db.value, data.items);
 			return load(db.value, path);
 		});
@@ -163,7 +167,8 @@ function load(db: DatabaseSync, path: string): Outcome<Omit<Opened, "db">> {
 	const items = readItems(db);
 	const stats = readStats(db);
 	const ratings = readRatings(db);
-	const result = readWorld(db, stats);
+	const space = readSpace(db);
+	const result = readWorld(db, stats, space);
 	return result.kind === "ok"
 		? {
 				kind: "ok",
@@ -171,6 +176,7 @@ function load(db: DatabaseSync, path: string): Outcome<Omit<Opened, "db">> {
 					items,
 					stats,
 					ratings,
+					space,
 					world: result.world,
 				},
 			}

@@ -29,7 +29,7 @@ import {
 	set,
 	wait,
 } from "./harness.ts";
-import { RATING_ROWS, STAT_ROWS, STATS, statsFrom } from "./stats.ts";
+import { RATING_ROWS, SPACE, STAT_ROWS, STATS, statsFrom } from "./stats.ts";
 
 const MINUTE = 60;
 
@@ -186,7 +186,11 @@ describe("tuned numbers", () => {
 			part: "head",
 			bleed: 20,
 		});
-		const loaded = decode(structuredClone(hurt), rules.stats);
+		const loaded = decode(
+			structuredClone(hurt),
+			rules.stats,
+			SPACE,
+		);
 		if (loaded.kind === "error") {
 			throw new Error(loaded.where);
 		}
@@ -262,6 +266,7 @@ describe("tuned numbers", () => {
 		const loaded = decode(
 			structuredClone(create(fresh, "Mận")),
 			stats,
+			SPACE,
 		);
 		expect(loaded).toMatchObject({
 			world: {

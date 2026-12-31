@@ -8,11 +8,13 @@ import type {
 	Faint,
 	Gauge,
 	Injury,
+	Interaction,
 	Item,
 	Life,
 	Physique,
 	RatingView,
 	Stat,
+	Surroundings,
 	WorldEvent,
 } from "@city/core";
 
@@ -49,6 +51,13 @@ export type Request =
 	  }
 	| { kind: "create"; name: string; height: number }
 	| { kind: "act"; char: CharRef; command: CharacterCommand }
+	| {
+			kind: "interact";
+			char: CharRef;
+			target: number;
+			action: Interaction;
+	  }
+	| { kind: "where"; char: CharRef }
 	| { kind: "speed"; speed: number }
 	| { kind: "pause" }
 	| { kind: "resume" }
@@ -84,7 +93,7 @@ export type EventView = {
 	readonly seq: number;
 	readonly clock: Clock;
 	readonly event: WorldEvent;
-	// Name of the item or stat it is about.
+	// Name of the item, stat, place or person it is about.
 	readonly subject: string | null;
 };
 
@@ -115,6 +124,11 @@ export type Response =
 			missed: number;
 	  }
 	| { kind: "created"; character: CharacterView }
+	| {
+			kind: "where";
+			character: CharacterView;
+			around: Surroundings;
+	  }
 	| {
 			kind: "acted";
 			character: CharacterView;

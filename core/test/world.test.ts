@@ -27,7 +27,7 @@ import {
 	settings,
 	wait,
 } from "./harness.ts";
-import { STATS } from "./stats.ts";
+import { SPACE, STATS } from "./stats.ts";
 
 const MINUTE = 60;
 
@@ -386,7 +386,7 @@ test("at 0 for food and water you can still eat, run and sleep", () => {
 
 test("save and load give the same world, with fractions and meals", () => {
 	const world = wait(act(act(fresh, eat("pho")), move("run")), 7);
-	expect(decode(structuredClone(world), STATS)).toEqual({
+	expect(decode(structuredClone(world), STATS, SPACE)).toEqual({
 		kind: "ok",
 		world,
 	});
@@ -416,7 +416,7 @@ test("a broken save is refused", () => {
 		},
 	];
 	for (const data of [null, "", [], ...broken]) {
-		expect(decode(data, STATS).kind).toBe("error");
+		expect(decode(data, STATS, SPACE).kind).toBe("error");
 	}
 });
 

@@ -7,6 +7,11 @@ export {
 	newCharacter,
 } from "./character.ts";
 export type { EventBody } from "./events.ts";
+export {
+	type InteractError,
+	type Interaction,
+	interact,
+} from "./interact.ts";
 export { MAX_NAME_LENGTH, parseName, sameName } from "./names.ts";
 export { decodeCharacter } from "./save.ts";
-export { tick } from "./tick.ts";
+export { speedOf, tick } from "./tick.ts";

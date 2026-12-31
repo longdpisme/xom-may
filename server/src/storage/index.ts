@@ -3,6 +3,7 @@ export {
 	type DataPaths,
 	loadItems,
 	loadRatings,
+	loadSpace,
 	loadStats,
 } from "./data-files.ts";
 export { openSave } from "./database.ts";

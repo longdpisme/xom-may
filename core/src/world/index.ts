@@ -9,6 +9,13 @@ export { currentGauges } from "./look.ts";
 export { type DecodeResult, decode } from "./save.ts";
 export { MAX_SPEED, parseSettings, type Settings } from "./settings.ts";
 export {
+	type NearDoor,
+	type NearPerson,
+	type Pace,
+	type Surroundings,
+	surroundings,
+} from "./surroundings.ts";
+export {
 	clock,
 	createWorld,
 	type World,

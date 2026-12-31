@@ -1,0 +1,7 @@
+code,name,role,width,height
+home,Nhà,start,8,6
+street,Đường phố,,60,12
+market,Chợ,,30,20
+pond,Ao cá,,25,25
+gym,Phòng gym,,15,10
+hospital,Cổng bệnh viện,respawn,20,12

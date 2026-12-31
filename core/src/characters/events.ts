@@ -8,6 +8,7 @@ import type {
 	Physique,
 	StatCode,
 } from "../health/index.ts";
+import type { Point } from "../space/index.ts";
 
 // What happened to one character.
 export type EventBody =
@@ -15,6 +16,12 @@ export type EventBody =
 	| { kind: "used"; item: string; effects: readonly EffectView[] }
 	| { kind: "digested"; item: string }
 	| { kind: "activity"; from: Activity; to: Activity }
+	| { kind: "heading"; to: Point }
+	| { kind: "arrived"; at: Point }
+	| { kind: "entered"; place: string }
+	| { kind: "hit"; target: number }
+	| { kind: "hit-by"; attacker: number }
+	| { kind: "helped"; target: number }
 	| { kind: "out-of-stamina"; to: "walk" | "stand" }
 	| { kind: "too-weak" }
 	| { kind: "too-tired" }

@@ -11,7 +11,11 @@ import {
 	type World,
 } from "@city/core";
 import { expect, test } from "vitest";
-import { loadRatings, loadStats } from "../src/storage/data-files.ts";
+import {
+	loadRatings,
+	loadSpace,
+	loadStats,
+} from "../src/storage/data-files.ts";
 import { openSave, type SaveFile } from "../src/storage/database.ts";
 import { MIGRATIONS } from "../src/storage/migrations.ts";
 
@@ -56,10 +60,21 @@ if (ratings.kind === "error") {
 	throw new Error(ratings.message);
 }
 const RATINGS = ratings.value;
+const space = loadSpace({
+	places: join(DATA, "places.csv"),
+	doors: join(DATA, "doors.csv"),
+	gaits: join(DATA, "gaits.csv"),
+	actions: join(DATA, "actions.csv"),
+});
+if (space.kind === "error") {
+	throw new Error(space.message);
+}
+const SPACE = space.value;
 const RULES = {
 	items: PHO,
 	stats: STATS,
 	ratings: RATINGS,
+	space: SPACE,
 	settings: settings.value,
 };
 
@@ -70,7 +85,7 @@ function open(
 ): SaveFile {
 	const result = openSave(
 		path,
-		{ items, stats: STATS, ratings: RATINGS },
+		{ items, stats: STATS, ratings: RATINGS, space: SPACE },
 		migrations,
 	);
 	if (result.kind === "error") {
@@ -113,8 +128,12 @@ test("loading items that fail halfway keeps the whole old list", () => {
 		},
 	];
 	expect(
-		openSave(path, { items: half, stats: STATS, ratings: RATINGS })
-			.kind,
+		openSave(path, {
+			items: half,
+			stats: STATS,
+			ratings: RATINGS,
+			space: SPACE,
+		}).kind,
 	).toBe("error");
 	expect(readFileSync(path)).toEqual(before);
 	const again = open(path);
@@ -149,7 +168,12 @@ test("an older file is upgraded and keeps its world; the newer one is then refus
 
 	const before = readFileSync(path);
 	expect(
-		openSave(path, { items: PHO, stats: STATS, ratings: RATINGS }),
+		openSave(path, {
+			items: PHO,
+			stats: STATS,
+			ratings: RATINGS,
+			space: SPACE,
+		}),
 	).toEqual({
 		kind: "error",
 		message: expect.stringMatching(
@@ -165,10 +189,16 @@ test("a failed upgrade leaves the old version whole", () => {
 	const before = readFileSync(path);
 	const bad = "CREATE TABLE extra (id INTEGER) STRICT; SELECT nothing;";
 	expect(
-		openSave(path, { items: PHO, stats: STATS, ratings: RATINGS }, [
-			...MIGRATIONS,
-			bad,
-		]).kind,
+		openSave(
+			path,
+			{
+				items: PHO,
+				stats: STATS,
+				ratings: RATINGS,
+				space: SPACE,
+			},
+			[...MIGRATIONS, bad],
+		).kind,
 	).toBe("error");
 	expect(readFileSync(path)).toEqual(before);
 	open(path).close();
@@ -196,6 +226,8 @@ test("a file of version 1 opens: old stats and meals kept, the rest like new", (
 				id: 1,
 				name: "Na",
 				height: 165,
+				position: { place: "home", x: 4000, y: 3000 },
+				goal: null,
 				activity: "sleep",
 				life: { kind: "alive" },
 				body: {
