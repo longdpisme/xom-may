@@ -17,7 +17,6 @@ Game online 2D, nhìn từ trên xuống, giả lập đời sống trong một 
 | Thành phố: đồ vật, lời nói, chữ viết, thoát game | Chưa có | Làm tiếp |
 | Server cho nhiều người | Chưa có | Làm sau thành phố |
 | Client Godot: app điện thoại | Chưa có | Làm sau server |
-| Mini game | Chưa có | Làm sau client |
 
 ## Chạy thử
 

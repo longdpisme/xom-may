@@ -117,7 +117,7 @@ stateDiagram-v2
     - Cách dùng: `eat` hoặc `drink`. Giao diện sau này chọn động tác theo nó, luật thì như nhau.
     - Các tác động lên chỉ số, ít nhất một. Tăng hay giảm đều được, có lợi hay có hại đều được. Các kiểu ở [health.md#in-scope](health.md#in-scope).
     - Số phút ngấm hết, số nguyên từ 1 đến 120.
-- Bản này không có túi đồ, không có cách kiếm đồ: món nào trong danh sách cũng dùng được, không hết. Túi và chỗ kiếm đồ làm ở feature thành phố.
+- Bản này không có túi đồ, không có cách kiếm đồ: món nào trong danh sách cũng dùng được, không hết. Đồ vật làm ở feature thành phố, nguồn đồ là feature riêng sau đó.
 - Một chỉ số coi là đã đủ khi số trên thanh cộng số còn chờ ngấm từ 100 trở lên. Cộng hai số đang hiện, đã làm tròn lên, để người chơi tự tính được.
 - No, khát, sức, rượu: mọi chỉ số trong bốn cái này mà món làm tăng đều đã đủ thì không dùng được, báo lỗi. Còn ít nhất một cái chưa đủ thì dùng được.
 - Có sẵn 32 món. Món mặn ngọt thường ngày ở dưới, tác động đầy đủ của mọi món ở [item_effects.csv](../data/item_effects.csv), món có hại có lợi ở [health.md#in-scope](health.md#in-scope):
