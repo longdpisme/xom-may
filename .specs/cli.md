@@ -2,7 +2,7 @@
 
 ## Goals
 
-Công cụ thử cho người làm game: gõ lệnh `game` vào thế giới đang chạy, như `game char consume pho`. Người chơi sau này vào game bằng client. Luật chơi nằm ở [game-core.md](game-core.md), thế giới do [server.md](server.md) giữ.
+Công cụ thử cho người làm game: gõ lệnh `game` vào thế giới đang chạy, như `game char use pho`. Người chơi sau này vào game bằng client. Luật chơi nằm ở [game-core.md](game-core.md), thế giới do [server.md](server.md) giữ.
 
 CLI là một file chạy được, tên `game`. Lệnh thường: gõ một lệnh, in chữ, xong. Riêng lệnh theo dõi thì chạy tới khi bấm Ctrl+C. Không phải TUI: không có phím bấm, không chiếm cả màn hình. Nó là công cụ thử cho người làm game. Người chơi sau này vào game bằng client.
 
@@ -75,7 +75,7 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 - [x] Khi gõ `game help`, thì thấy mọi lệnh. Khi dùng `--log` mà thiếu `--watch`, thì báo lỗi.
 - [x] Khi server không trả lời quá 60 giây, thì CLI báo lỗi và thoát mã 1.
 - [x] Khi có chữ tiếng Việt trong code của CLI, server hoặc phần dùng chung, thì test báo lỗi.
-- [x] Khi gõ `eat` hoặc `drink` thay cho `consume`, thì kết quả y hệt. Khi gõ mã món không có, thì báo lỗi.
+- [x] Khi gõ `eat` hoặc `drink` thay cho `use`, thì kết quả y hệt. Khi gõ mã món không có, thì báo lỗi.
 
 **Chọn nhân vật**
 
@@ -124,8 +124,8 @@ scripts/             Script build.
 | `game time` | Giờ trong game, ban ngày hay ban đêm |
 | `game char create <name>` | Tạo nhân vật, in id |
 | `game char list` | Mọi nhân vật, dấu `*` ở người đang chọn |
-| `game char use <id>` | Chọn nhân vật cho các lệnh sau |
-| `game char consume <item>` | Ăn hoặc uống. `eat` và `drink` là tên gọi khác, y hệt |
+| `game char switch <id>` | Chọn nhân vật cho các lệnh sau |
+| `game char use <item>` | Dùng món, tính năng của món quyết định tác dụng. Bản này là ăn hoặc uống. `eat` và `drink` là tên gọi khác, y hệt |
 | `game char run`, `walk`, `stand`, `train` | Chạy, đi bộ, đứng yên, tập |
 | `game char sleep`, `wake` | Ngủ, dậy |
 | `game char injuries` | Các vết thương kèm số thứ tự |
@@ -211,6 +211,7 @@ Tên luôn chiếm 16 cột, bằng tên dài nhất được đặt, nên các 
 
 ### Decisions
 
+- **`use` là dùng món, `switch` là chọn nhân vật.** Why: An muốn ít động từ chung, dữ liệu của món quyết định kết quả. Một từ không mang hai nghĩa, và `switch` giống `git switch`. Rejected: `consume`, vì chỉ đúng với đồ ăn uống. `use` cho cả hai, đoán theo số hay mã món, vì gõ sai thì chạy nhầm lệnh.
 - **Chữ trên terminal là tiếng Anh.** Why: An yêu cầu. Từ khớp với tên lệnh và code, dễ tra, dễ tìm trong nhật ký. Rejected: tiếng Việt, chỉ dành cho chữ người chơi thấy trong client.
 - **Một lệnh cho một thứ, thêm `--watch` để theo dõi.** Why: ít lệnh phải nhớ, giống `kubectl get -w`. Rejected: `show` và `monitor` riêng, vì cùng một nội dung.
 - **Theo dõi vẽ đè tại chỗ, có `--log` để in từng dòng.** Why: nhìn gọn như `htop`, khi dò lỗi vẫn cuộn lại được. Rejected: thư viện giao diện terminal, vì chỉ vẽ lại vài dòng, và An muốn lệnh thường.

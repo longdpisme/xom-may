@@ -272,7 +272,7 @@ Mẫu viết, áp dụng cho mọi union:
 
 ```ts
 type CharacterCommand =
-	| { kind: "consume"; item: string }
+	| { kind: "use"; item: string }
 	| { kind: "move"; to: "stand" | "walk" | "run" | "train" }
 	| { kind: "sleep" }
 	| { kind: "wake" }
@@ -281,8 +281,8 @@ type CharacterCommand =
 
 function actAwake(character: Character, items: Items, command: CharacterCommand): Result {
 	switch (command.kind) {
-		case "consume":
-			return consume(character, items, command.item);
+		case "use":
+			return useItem(character, items, command.item);
 		case "move":
 			return move(character, command.to);
 		case "sleep":

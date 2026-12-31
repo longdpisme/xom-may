@@ -179,7 +179,7 @@ type Item = {
 ```
 
 - Thêm một tính năng: một bước nâng cấp tạo bảng, một nhánh trong `Ability`. Type check chỉ ra mọi `switch` chưa xử lý. Không sửa bảng `items` và các bảng cũ.
-- Lệnh dùng món tìm tính năng `consumable`. Món không có thì báo lỗi `not-consumable`. Bản này chưa có món nào như vậy.
+- Lệnh `use` tìm tính năng dùng được của món, bản này là `consumable`. Món không có thì báo lỗi `not-usable`. Bản này chưa có món nào như vậy.
 - Bộ máy sức khỏe vẫn chỉ nhận mã, điểm no, điểm khát, số phút. Nó không biết có loại hay tính năng.
 
 Hướng cho túi đồ sau này. Không làm ở bản này, chi tiết chốt lúc làm:

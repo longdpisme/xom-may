@@ -24,7 +24,7 @@ import { physiqueEvents } from "./tick.ts";
 type Move = "stand" | "walk" | "run" | "train";
 
 export type CharacterCommand =
-	| { kind: "consume"; item: string }
+	| { kind: "use"; item: string }
 	| { kind: "move"; to: Move }
 	| { kind: "sleep" }
 	| { kind: "wake" }
@@ -39,7 +39,7 @@ type DevCommand =
 
 export type ActError =
 	| { kind: "unknown-item"; code: string }
-	| { kind: "not-consumable"; item: string }
+	| { kind: "not-usable"; item: string }
 	| { kind: "full"; item: string }
 	| { kind: "asleep" }
 	| { kind: "already-awake" }
@@ -87,7 +87,7 @@ export function act(
 
 function actDead(character: Character, command: CharacterCommand): ActResult {
 	switch (command.kind) {
-		case "consume":
+		case "use":
 		case "move":
 		case "sleep":
 		case "wake":
@@ -109,7 +109,7 @@ function actUnconscious(
 	command: CharacterCommand,
 ): ActResult {
 	switch (command.kind) {
-		case "consume":
+		case "use":
 		case "move":
 		case "sleep":
 		case "wake":
@@ -135,7 +135,7 @@ function actAsleep(
 	switch (command.kind) {
 		case "wake":
 			return getUp(character, minute);
-		case "consume":
+		case "use":
 		case "move":
 		case "sleep":
 		case "bandage":
@@ -157,8 +157,8 @@ function actAwake(
 	{ items, minute }: ActContext,
 ): ActResult {
 	switch (command.kind) {
-		case "consume":
-			return consumeItem(character, items, command.item);
+		case "use":
+			return useItem(character, items, command.item);
 		case "move":
 			return move(character, command.to);
 		case "sleep":
@@ -195,7 +195,7 @@ function actDev(character: Character, command: DevCommand): ActResult {
 	}
 }
 
-function consumeItem(
+function useItem(
 	character: Character,
 	items: readonly Item[],
 	code: string,
@@ -206,7 +206,7 @@ function consumeItem(
 	}
 	const consumable = consumableOf(item);
 	if (consumable === undefined) {
-		return fail({ kind: "not-consumable", item: code });
+		return fail({ kind: "not-usable", item: code });
 	}
 	const { food, water, minutes } = consumable;
 	const meal = { code, food, water, minutes };

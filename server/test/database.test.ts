@@ -55,7 +55,7 @@ function worldOf(...names: readonly string[]): World {
 		const ate = apply(made.world, RULES, {
 			kind: "character",
 			id,
-			command: { kind: "consume", item: "pho" },
+			command: { kind: "use", item: "pho" },
 		});
 		return ate.kind === "ok" ? ate.world : made.world;
 	}, createWorld());

@@ -22,7 +22,7 @@ export type Action =
 	| { kind: "watch"; topic: Topic; style: Style }
 	| { kind: "create"; name: string }
 	| { kind: "list-characters" }
-	| { kind: "use"; id: number }
+	| { kind: "switch"; id: number }
 	| { kind: "act"; char: number | null; command: CharacterCommand }
 	| { kind: "list-injuries"; char: number | null }
 	| { kind: "list-items" }
@@ -199,7 +199,7 @@ function findMisusedOption(
 		verb === undefined && ["time", "body", "event"].includes(group);
 	const actsOnCharacter =
 		(group === "char" &&
-			!["create", "list", "use"].includes(verb ?? "")) ||
+			!["create", "list", "switch"].includes(verb ?? "")) ||
 		group === "body" ||
 		group === "event";
 	if (options.watch && !isView) {
@@ -256,17 +256,17 @@ function parseChar(
 			return exactly(rest, 0, () =>
 				ok({ kind: "list-characters" }),
 			);
-		case "use":
+		case "switch":
 			return withWord(rest, "id", (text) =>
 				withInteger(text, (id) =>
-					ok({ kind: "use", id }),
+					ok({ kind: "switch", id }),
 				),
 			);
-		case "consume":
+		case "use":
 		case "eat":
 		case "drink":
 			return withWord(rest, "item", (item) =>
-				act(options, { kind: "consume", item }),
+				act(options, { kind: "use", item }),
 			);
 		case "stand":
 		case "walk":

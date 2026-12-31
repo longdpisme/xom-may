@@ -7,7 +7,7 @@ const game = (...args: string[]) => runCli(args, 1, "/nowhere", () => {});
 test("help lists every command", async () => {
 	const { out } = await game("help");
 	const words = [
-		"time create list use consume eat drink",
+		"time create list switch use eat drink",
 		"run walk stand train sleep wake reset",
 		"injuries bandage revive hurt fat muscle blood",
 		"body set item event speed pause resume wait",

@@ -12,13 +12,13 @@ const ENTRIES: readonly Entry[] = [
 	],
 	[
 		"char",
-		"game char use <id>",
+		"game char switch <id>",
 		"Select the character for later commands",
 	],
 	[
 		"char",
-		"game char consume <item>",
-		"Eat or drink an item. Aliases: eat, drink",
+		"game char use <item>",
+		"Use an item: eat or drink it. Aliases: eat, drink",
 	],
 	[
 		"char",
