@@ -130,7 +130,7 @@ flowchart LR
 
 ### Decisions
 
-- **Chỉ làm thứ gốc, xã hội để người chơi dựng.** Why: An chốt làm kim chỉ nam. Ít luật, ít code, mà người chơi tạo ra được nhiều thứ không ai tính trước. Rejected: chợ, lục đồ, bệnh viện, nơi ngủ có luật riêng, vì lấy đồ, đưa đồ và cứu người đã đủ để tạo ra chúng.
+- **Chỉ làm thứ gốc, xã hội để người chơi dựng.** Why: kim chỉ nam An đưa ra. Ít luật, ít code, mà người chơi tạo ra được nhiều thứ không ai tính trước. Rejected: chợ, lục đồ, bệnh viện, nơi ngủ có luật riêng, vì lấy đồ, đưa đồ và cứu người đã đủ để tạo ra chúng.
 - **TypeScript cho `core`, `protocol`, `cli`, `server`.** Why: một ngôn ngữ cho cả luật chơi và server, test nhanh, không cần mở Godot. Rejected: viết luật bằng GDScript, vì luật sẽ dính vào Godot và khó dùng cho giao diện khác. C#, vì Godot 4 chưa xuất được bản web khi dùng C#.
 - **ADT và pattern matching, không theo OOP.** Dữ liệu là kiểu union có `kind`, luật chơi là hàm thuần dùng `switch` trên `kind`. Áp dụng cho `core`, `protocol`, `cli`, `server`. `class` chỉ để giữ tài nguyên, như kết nối ở server. Why: trạng thái sai không viết ra được, và thêm một nhánh mới thì type check chỉ ra mọi chỗ chưa xử lý. Rejected: OOP với `class Character` có hàm bên trong, vì dữ liệu và luật dính nhau, khó lưu và khó thử. Thư viện `ts-pattern`, vì `switch` đã đủ mà `core` không cần thư viện ngoài.
 - **Client dùng Godot, viết bằng GDScript.** Why: xuất được iOS, Android và web, miễn phí không điều kiện, file dự án là chữ nên sửa và review được trong repo. Rejected: Unity, vì có điều kiện giấy phép theo doanh thu và nhiều bước phải làm tay trong Unity Editor.
