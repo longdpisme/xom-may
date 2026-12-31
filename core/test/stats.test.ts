@@ -199,6 +199,49 @@ describe("tuned numbers", () => {
 		).toMatchObject({ error: { kind: "stat-disabled" } });
 	});
 
+	test.each([
+		"food",
+		"water",
+		"energy",
+		"stamina",
+		"fat",
+		"muscle",
+	] as const)(
+		"%s turned off reads as its start while running",
+		(code) => {
+			const rules = rulesFrom(
+				edit("stats", code, { enabled: "no" }),
+			);
+			const start = act(fresh, move("run"));
+			const { world } = advance(start, rules, 10 * MINUTE);
+			const { body, activity } = character(world);
+			expect(points(world, code)).toBe(
+				rules.stats[code].start,
+			);
+			expect(conditions(body, rules.stats)).toEqual([]);
+			const shown = currentGauges(
+				character(world),
+				world.time,
+				rules,
+			);
+			expect(shown.map(({ stat }) => stat)).not.toContain(
+				code,
+			);
+			expect(activity).toBe(
+				code === "stamina" ? "run" : "walk",
+			);
+		},
+	);
+
+	test("food turned off: a meal has nothing left to fill", () => {
+		const rules = rulesFrom(
+			edit("stats", "food", { enabled: "no" }),
+		);
+		expect(run(fresh, rules, eat("pho"))).toMatchObject({
+			error: { kind: "full" },
+		});
+	});
+
 	test("a smaller max: a saved value moves down to it", () => {
 		const { stats } = rulesFrom(
 			edit("stats", "stamina", {

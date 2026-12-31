@@ -40,7 +40,10 @@ Luật ngấm, xỉu, chết ở [game-core.md](game-core.md) và [body.md](body
 - Thiếu dòng, thừa mã lạ, trùng, hay số ngoài khoảng: báo tên file, số dòng, tên cột, lý do, không mở thế giới, DB không đổi. Như file món.
 - Sửa file rồi chạy lại `npm run dev` là có tác dụng. Giá trị đã lưu nằm ngoài khoảng mới thì về mức gần nhất.
 - Mọi luật nói chỉ số "bằng 0", "về 0" hay "đầy 100", ở đây và ở các spec khác, là nói số mặc định: đổi `min`, `max` thì tính theo `min`, `max` mới.
-- `enabled` là `no`: chỉ số đứng ở `start`, không hiện, không luật nào đổi được nó. Lệnh đặt chỉ số báo lỗi.
+- `enabled` là `no`: chỉ số đứng ở `start`, không hiện, không luật nào đổi được nó. Lệnh đặt chỉ số báo lỗi. Luật nào đọc nó thì đọc thấy mức `start`, không có luật riêng cho từng chỉ số. Với số của bản này nghĩa là:
+  - Tắt no hay khát: không bao giờ đói hay khát, coi như đủ no. Món chỉ cộng chỉ số đã tắt thì báo đã đủ.
+  - Tắt sức: không bao giờ mệt. Tắt hơi: chạy, tập không bao giờ hết hơi.
+  - Tắt mỡ hay cơ: luôn ở mức bình thường, không làm nhanh hay chậm tốc độ nào, không xỉu vì đói.
 
 **`code` và id**
 
@@ -85,14 +88,15 @@ Luật ngấm, xỉu, chết ở [game-core.md](game-core.md) và [body.md](body
 - [x] Khi đổi `min`, `max` của no thành 10 và 200, thì no 100 vẫn ăn phở được, no dừng ở 10 và hiện `hungry`, đặt 9 thì báo lỗi.
 - [x] Khi đổi `min` của sức thành 10, thì sức 10 là `exhausted` và chạy báo lỗi. Khi mốc `tired` thấp hơn `min`, thì báo lỗi.
 - [x] Khi tắt máu, thì không có thanh máu, bị thương không mất máu, người đang ít máu không xỉu, đặt máu báo lỗi.
+- [x] Khi tắt từng chỉ số còn lại rồi vừa chạy vừa chờ 10 phút, thì nó đứng ở `start`, không có trong danh sách thanh, không sinh nhãn. Tắt hơi thì vẫn đang chạy. Tắt no thì ăn phở báo đã đủ.
 - [x] Khi giảm `max` dưới mức đã lưu, thì giá trị về đúng `max`.
 - [x] Khi file có tên trống, khoảng sai, tốc độ sai, mã lạ, mã trùng, thiếu chỉ số, thiếu mốc, mốc không tăng dần, thì báo đúng bảng, dòng, cột.
 - [x] Khi file mốc sai, thì `npm run dev` báo tên file, số dòng, tên cột, DB không đổi một byte.
 - [x] Khi sửa CSV rồi mở lại, thì id số của chỉ số trong DB giữ nguyên.
 - [x] Khi mở DB của bản trước, thì giá trị bảy chỉ số, thời gian khát, việc đang được cứu còn nguyên.
-- [x] Khi sức 100 mà đứng, thì sau 90 phút còn trên 0, sau 96 phút là 0.
+- [x] Khi sức 100 mà đứng từ 06:00, thì sau 90 phút còn trên 0, sau 96 phút là 0.
 - [x] Khi hơi 0 mà đứng 1 phút, thì sức 50 cho hơi 30, sức 19 cho hơi 15.
-- [x] Khi sức 0, thì chạy và tập báo lỗi, đi bộ được. Đang chạy hay tập thì thành đi bộ, có sự kiện. Ngủ 5 phút thì sức 15.
+- [x] Khi sức 0, thì chạy và tập báo lỗi, đi bộ được. Đang chạy hay tập thì thành đi bộ, có sự kiện. Ngủ từ 06:00 trong 5 phút, ngoài khung giờ ngủ, thì sức 15.
 - [x] Khi gõ `game stat list`, thì thấy đủ bảy chỉ số và các mốc.
 
 ## Solution
