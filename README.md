@@ -14,10 +14,9 @@ Game online 2D, nhìn từ trên xuống, giả lập đời sống trong một 
 | Cơ thể: vóc dáng, tập gym, giờ ngủ, máu, xỉu, chết | [body.md](.specs/body.md) | Xong, thử bằng lệnh `game` |
 | Sức khỏe: nhịp tim, thân nhiệt, rượu, độc, chỉ số thẻ | [health.md](.specs/health.md) | Xong, thử bằng lệnh `game` |
 | Thành phố: vị trí, tương tác giữa hai người | [interactions.md](.specs/interactions.md) | Xong, thử bằng lệnh `game` |
-| Thành phố: nơi chốn, túi đồ, thoát game, xe cấp cứu | Chưa có | Làm tiếp |
+| Thành phố: đồ vật, lời nói, chữ viết, thoát game | Chưa có | Làm tiếp |
 | Server cho nhiều người | Chưa có | Làm sau thành phố |
 | Client Godot: app điện thoại | Chưa có | Làm sau server |
-| Mini game | Chưa có | Làm sau client |
 
 ## Chạy thử
 

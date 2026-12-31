@@ -117,7 +117,7 @@ stateDiagram-v2
     - Cách dùng: `eat` hoặc `drink`. Giao diện sau này chọn động tác theo nó, luật thì như nhau.
     - Các tác động lên chỉ số, ít nhất một. Tăng hay giảm đều được, có lợi hay có hại đều được. Các kiểu ở [health.md#in-scope](health.md#in-scope).
     - Số phút ngấm hết, số nguyên từ 1 đến 120.
-- Bản này không có túi đồ, không có cách kiếm đồ: món nào trong danh sách cũng dùng được, không hết. Túi và chỗ kiếm đồ làm ở feature thành phố.
+- Bản này không có túi đồ, không có cách kiếm đồ: món nào trong danh sách cũng dùng được, không hết. Đồ vật làm ở feature thành phố, nguồn đồ là feature riêng sau đó.
 - Một chỉ số coi là đã đủ khi số trên thanh cộng số còn chờ ngấm từ 100 trở lên. Cộng hai số đang hiện, đã làm tròn lên, để người chơi tự tính được.
 - No, khát, sức, rượu: mọi chỉ số trong bốn cái này mà món làm tăng đều đã đủ thì không dùng được, báo lỗi. Còn ít nhất một cái chưa đủ thì dùng được.
 - Có sẵn 32 món. Món mặn ngọt thường ngày ở dưới, tác động đầy đủ của mọi món ở [item_effects.csv](../data/item_effects.csv), món có hại có lợi ở [health.md#in-scope](health.md#in-scope):
@@ -147,7 +147,7 @@ stateDiagram-v2
 
 ### Out of scope
 
-- Thành phố: chợ, nhà và các nơi khác, túi đồ, thoát game thì xỉu, bệnh viện, lục soát. Luật đã chốt nằm ở [foundation.md#in-scope](foundation.md#in-scope).
+- Thành phố: đồ vật, lời nói, chữ viết, thoát game. Luật chung nằm ở [foundation.md#in-scope](foundation.md#in-scope).
 - Chơi qua mạng, chat. Bản này server chỉ nhận lệnh từ chính máy đang chạy.
 - Đồng hồ sinh học, vóc dáng, tập gym, máu: [body.md](body.md).
 - Xóa hay đổi tên nhân vật.
@@ -345,9 +345,9 @@ Tốc độ gốc nằm ở [stats.csv](../data/stats.csv), viết bằng điể
 
 ### Decisions
 
-- **Chia thư mục theo lĩnh vực, như bounded context của DDD.** Why: túi đồ, đồ đạc, nơi chốn sắp vào, mỗi thứ có một chỗ riêng và không dính nhau. Rejected: DDD đầy đủ, có class Entity, Repository và ba tầng thư mục trong từng phần, vì code còn nhỏ, thêm nhiều file mà luật không rõ hơn.
+- **Chia thư mục theo lĩnh vực, như bounded context của DDD.** Why: túi đồ, lời nói, chữ viết sắp vào, mỗi thứ có một chỗ riêng và không dính nhau. Rejected: DDD đầy đủ, có class Entity, Repository và ba tầng thư mục trong từng phần, vì code còn nhỏ, thêm nhiều file mà luật không rõ hơn.
 - **Chỉ số lưu bằng số nguyên, 14400000 phần mỗi điểm.** Why: cộng số nguyên không có sai số, nên chờ một lần hay chia nhỏ đều ra y hệt. Số này đủ lớn để 0,5% của tốc độ nhỏ nhất vẫn là số nguyên ở cả 20 tick mỗi giây. Rejected: số thực, vì sai số cộng dồn làm hai cách chờ lệch nhau.
-- **Chưa có túi và nơi chốn.** Why: An cần kiểm cơ chế sinh học trước. Giá phải trả: feature thành phố sẽ đổi dạng file lưu, phải kèm một bước nâng cấp, xem [database.md](database.md).
+- **Chưa có đồ vật thật và nơi chốn.** Why: An cần kiểm cơ chế sinh học trước. Nơi chốn chờ có bản đồ. Giá phải trả: feature đồ vật sẽ đổi dạng file lưu, phải kèm một bước nâng cấp, xem [database.md](database.md).
 - **Một lệnh dùng món, dữ liệu quyết định tác dụng.** Why: thêm món vừa no vừa đỡ khát không phải sửa code. Rejected: hai luật ăn và uống riêng, vì cơ chế giống nhau.
 - **Id nhân vật là số tự cấp.** Why: An chốt. Không trùng, gõ ngắn, đổi tên sau này không ảnh hưởng. Rejected: người chơi tự gõ id, vì dễ trùng và dễ sai. Id sinh từ tên, như `ba-tu`, vì dài và dính vào tên.
 - **Trả thế giới mới, không sửa cái cũ.** Why: lệnh lỗi chắc chắn không làm đổi gì, và test dễ so sánh. Rejected: sửa tại chỗ, nhanh hơn nhưng lỗi giữa chừng để lại trạng thái dở. Xem lại khi có số đo thật với nhiều người.
