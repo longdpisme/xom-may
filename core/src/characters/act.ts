@@ -1,9 +1,9 @@
 import {
 	ALIVE,
 	addInjury,
+	addMeal,
 	type BodyPart,
 	bandage,
-	consume,
 	fallAsleep,
 	isWeak,
 	type Life,
@@ -210,13 +210,13 @@ function useItem(
 	}
 	const { food, water, minutes } = consumable;
 	const meal = { code, food, water, minutes };
-	const result = consume(character.body, meal);
+	const result = addMeal(character.body, meal);
 	switch (result.kind) {
 		case "full":
 			return fail({ kind: "full", item: code });
 		case "ok":
 			return done({ ...character, body: result.body }, [
-				{ kind: "consumed", item: code, food, water },
+				{ kind: "used", item: code, food, water },
 			]);
 		default:
 			return unreachable(result);

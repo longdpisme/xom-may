@@ -304,7 +304,7 @@ function actAwake(character: Character, items: Items, command: CharacterCommand)
 | --- | --- |
 | `newBody()` | Cơ thể lúc đầu, không có gì chờ ngấm |
 | `setStat(body, stat, points)` | Đặt thẳng một chỉ số, cho lệnh để thử |
-| `consume(body, item)` | Thêm món vào phần chờ ngấm, hoặc báo đã đủ |
+| `addMeal(body, item)` | Thêm món vào phần chờ ngấm, hoặc báo đã đủ |
 | `step(body, moment, units)` | Chạy một tick dài `units` phần 1/20 giây: ngấm, cộng trừ, rồi chặn ở 0 và 100. `moment` là hoạt động, phút trong game, có đang được cứu không |
 | `gauges(body, moment, units)` | Cho từng chỉ số: số trên thanh, chiều, số chính xác, tốc độ, số còn chờ ngấm |
 

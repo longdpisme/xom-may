@@ -19,8 +19,8 @@ export function eventText(body: EventBody, itemName: string | null): string {
 	switch (body.kind) {
 		case "created":
 			return "created";
-		case "consumed":
-			return consumedText(itemName ?? body.item, body);
+		case "used":
+			return usedText(itemName ?? body.item, body);
 		case "digested":
 			return `finished digesting ${itemName ?? body.item}`;
 		case "activity":
@@ -64,13 +64,13 @@ export function eventText(body: EventBody, itemName: string | null): string {
 
 type Effect = { readonly food: number; readonly water: number };
 
-function consumedText(item: string, effect: Effect): string {
+function usedText(item: string, effect: Effect): string {
 	const parts = [
 		effect.food > 0 ? `${effect.food} food` : "",
 		effect.water > 0 ? `${effect.water} water` : "",
 	];
 	const effects = parts.filter((part) => part !== "").join(", ");
-	return `consumed ${item}, digesting ${effects}`;
+	return `used ${item}, digesting ${effects}`;
 }
 
 function activityText(from: Activity, to: Activity): string {

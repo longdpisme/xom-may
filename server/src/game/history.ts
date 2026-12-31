@@ -42,7 +42,7 @@ export function missedSince(history: History, after: number): number {
 }
 
 function itemName({ body }: WorldEvent, items: readonly Item[]): string | null {
-	if (body.kind !== "consumed" && body.kind !== "digested") {
+	if (body.kind !== "used" && body.kind !== "digested") {
 		return null;
 	}
 	return items.find((item) => item.code === body.item)?.name ?? null;

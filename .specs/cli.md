@@ -26,7 +26,7 @@ CLI là một file chạy được, tên `game`. Lệnh thường: gõ một l�
 | No, khát, sức, hơi | `food`, `water`, `energy`, `stamina` |
 | Đứng, đi bộ, chạy, ngủ | `standing`, `walking`, `running`, `sleeping` |
 | Tăng, giảm, đứng yên | `rising`, `falling`, `steady` |
-| Dùng món, còn chờ ngấm | `consumed`, `digesting` |
+| Dùng món, còn chờ ngấm | `used`, `digesting` |
 | Hết hơi, chạm 0 | `out of stamina`, `depleted` |
 | Ban ngày, ban đêm | `daytime`, `nighttime` |
 | File lưu thế giới | `save file` |
@@ -184,7 +184,7 @@ Mẫu của `game event`:
 ```text
 Day 1, 06:00 | Na               | created
 Day 1, 06:00 | Mận              | created
-Day 1, 06:00 | Na               | consumed Phở, digesting 40 food
+Day 1, 06:00 | Na               | used Phở, digesting 40 food
 Day 1, 06:02 | Na               | started running
 Day 1, 06:52 | Na               | out of stamina, slowed to a walk
 ```

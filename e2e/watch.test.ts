@@ -192,7 +192,7 @@ test("watching events: only new ones, in order; other ids see nothing", async ()
 		at,
 	});
 	const expected = [
-		"Day 1, 06:00 | Na               | consumed Phở, digesting 40 food",
+		"Day 1, 06:00 | Na               | used Phở, digesting 40 food",
 		"Day 1, 06:00 | Na               | started running",
 		"Day 1, 06:50 | Na               | out of stamina, slowed to a walk",
 	];

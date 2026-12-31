@@ -72,9 +72,7 @@ const startSecond = (env: NodeJS.ProcessEnv) =>
 
 test("the dev process and dist/game.js, run from another folder, work together", async () => {
 	const { env, game, end } = await startProcess(makeFolder());
-	expect((await game("char", "eat", "pho")).stdout).toContain(
-		"consumed Phở",
-	);
+	expect((await game("char", "eat", "pho")).stdout).toContain("used Phở");
 	expect((await game("body")).stdout).toContain("digesting 40");
 	await expect(startSecond(env)).rejects.toMatchObject({
 		code: 1,

@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 import {
 	type Activity,
+	addMeal,
 	type Body,
-	consume,
 	gauges,
 	type Moment,
 	newBody,
@@ -39,7 +39,7 @@ function points(body: Body, stat: Stat): number {
 }
 
 function eat(body: Body, food: number, minutes: number): Body {
-	const result = consume(body, { code: "test", food, water: 0, minutes });
+	const result = addMeal(body, { code: "test", food, water: 0, minutes });
 	if (result.kind === "full") {
 		throw new Error("full");
 	}

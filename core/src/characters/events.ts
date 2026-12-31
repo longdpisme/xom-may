@@ -10,7 +10,7 @@ import type {
 // What happened to one character.
 export type EventBody =
 	| { kind: "created" }
-	| { kind: "consumed"; item: string; food: number; water: number }
+	| { kind: "used"; item: string; food: number; water: number }
 	| { kind: "digested"; item: string }
 	| { kind: "activity"; from: Activity; to: Activity }
 	| { kind: "out-of-stamina"; to: "walk" | "stand" }
