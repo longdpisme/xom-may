@@ -1,9 +1,11 @@
 import {
 	type Body,
-	PARTS_PER_POINT,
+	isEmpty,
+	toParts,
 	toWholePoints,
 	UNITS_PER_MINUTE,
 } from "./body.ts";
+import type { Stats } from "./stats.ts";
 
 export const CAUSES = ["blood-loss", "thirst", "hunger"] as const;
 export type Cause = (typeof CAUSES)[number];
@@ -15,7 +17,7 @@ export type Life =
 			readonly kind: "unconscious";
 			readonly since: number;
 			readonly cause: Cause;
-			readonly aided: boolean;
+			readonly reviving: boolean;
 	  }
 	| {
 			readonly kind: "dead";
@@ -25,36 +27,40 @@ export type Life =
 
 export const ALIVE: Life = { kind: "alive" };
 
-const FAINT_BLOOD = 60;
-const DEADLY_BLOOD = 50;
-const WAKE_BLOOD = 65;
 const FAINT_DRY = 48 * UNITS_PER_MINUTE;
 const DEADLY_DRY = 96 * UNITS_PER_MINUTE;
-const FAINT_MUSCLE = 10;
-const AIDED_NEEDS = 10 * PARTS_PER_POINT;
+// Food and water above empty before a helped one wakes.
+const REVIVED_POINTS = 10;
 const RESPAWN_UNITS = UNITS_PER_MINUTE;
 
 // Only from the numbers, at the end of every tick. A dead one comes
 // back alive here, the caller gives the new body.
-export function nextLife(life: Life, body: Body, time: number): Life {
+export function nextLife(
+	life: Life,
+	body: Body,
+	time: number,
+	stats: Stats,
+): Life {
 	switch (life.kind) {
 		case "alive": {
-			const cause = faintCause(body);
+			const cause = faintCause(body, stats);
 			return cause === null
 				? life
 				: {
 						kind: "unconscious",
 						since: time,
 						cause,
-						aided: false,
+						reviving: false,
 					};
 		}
 		case "unconscious": {
-			const cause = deathCause(body);
+			const cause = deathCause(body, stats);
 			if (cause !== null) {
 				return { kind: "dead", since: time, cause };
 			}
-			return canWake(body, life.aided) ? ALIVE : life;
+			return canWake(body, life.reviving, stats)
+				? ALIVE
+				: life;
 		}
 		case "dead":
 			return time - life.since >= RESPAWN_UNITS
@@ -68,38 +74,45 @@ export function nextLife(life: Life, body: Body, time: number): Life {
 	}
 }
 
-function faintCause(body: Body): Cause | null {
-	if (toWholePoints(body.blood) < FAINT_BLOOD) {
+function faintCause(body: Body, stats: Stats): Cause | null {
+	if (toWholePoints(body.blood) < stats.blood.thresholds.faint) {
 		return "blood-loss";
 	}
 	if (body.dry >= FAINT_DRY) {
 		return "thirst";
 	}
 	const starving =
-		isStarving(body) && toWholePoints(body.muscle) < FAINT_MUSCLE;
+		isStarving(body, stats) &&
+		toWholePoints(body.muscle) < stats.muscle.thresholds.faint;
 	return starving ? "hunger" : null;
 }
 
-function deathCause(body: Body): Cause | null {
-	if (toWholePoints(body.blood) < DEADLY_BLOOD) {
+function deathCause(body: Body, stats: Stats): Cause | null {
+	if (toWholePoints(body.blood) < stats.blood.thresholds.dead) {
 		return "blood-loss";
 	}
 	if (body.dry >= DEADLY_DRY) {
 		return "thirst";
 	}
-	return isStarving(body) && body.muscle === 0 ? "hunger" : null;
+	return isStarving(body, stats) && isEmpty(body, stats, "muscle")
+		? "hunger"
+		: null;
 }
 
 // Fat burns first, so it must be gone too.
-function isStarving(body: Body): boolean {
-	return body.food === 0 && body.fat === 0;
+function isStarving(body: Body, stats: Stats): boolean {
+	return isEmpty(body, stats, "food") && isEmpty(body, stats, "fat");
 }
 
-function canWake(body: Body, aided: boolean): boolean {
-	const needs = aided ? AIDED_NEEDS : 1;
+function canWake(body: Body, reviving: boolean, stats: Stats): boolean {
+	const isReady = (code: "food" | "water") =>
+		reviving
+			? body[code] >=
+				toParts(stats[code].min + REVIVED_POINTS)
+			: !isEmpty(body, stats, code);
 	return (
-		toWholePoints(body.blood) >= WAKE_BLOOD &&
-		body.food >= needs &&
-		body.water >= needs
+		toWholePoints(body.blood) >= stats.blood.thresholds.wake &&
+		isReady("food") &&
+		isReady("water")
 	);
 }

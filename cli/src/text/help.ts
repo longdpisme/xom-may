@@ -31,7 +31,7 @@ const ENTRIES: readonly Entry[] = [
 	["char", "game char revive", "Revive an unconscious character"],
 	[
 		"char",
-		"game char hurt <part> <bleed>",
+		"game char injure <part> <bleed>",
 		"Dev: injure a body part, bleeding 1 to 20 a minute",
 	],
 	[
@@ -45,6 +45,7 @@ const ENTRIES: readonly Entry[] = [
 		"game body set <stat> <value>",
 		"Dev: set food, water, energy, stamina, fat, muscle or blood",
 	],
+	["stat", "game stat list", "List all stats and their numbers"],
 	["item", "game item list", "List all food and drinks"],
 	["event", "game event", "Show the 20 latest events"],
 	[

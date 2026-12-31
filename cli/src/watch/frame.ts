@@ -1,6 +1,6 @@
-import type { Clock, Gauge, Stat } from "@city/core";
+import type { Clock, Gauge, StatCode } from "@city/core";
 import type { BodyView } from "@city/protocol";
-import { clockText, displayWidth, STAT_LABELS } from "@city/protocol";
+import { clockText, displayWidth } from "@city/protocol";
 import { barText } from "../text/bar.ts";
 import { decimalText, rateText } from "../text/numbers.ts";
 import { signsText, stateText, windowText } from "../text/views.ts";
@@ -15,7 +15,7 @@ const BASE_WIDTH = 68;
 const CHART_LABELS_WIDTH = 16;
 const MIN_CHART_COLUMNS = 10;
 
-export type StatSeries = Readonly<Partial<Record<Stat, Series>>>;
+export type StatSeries = Readonly<Partial<Record<StatCode, Series>>>;
 
 // series is null in the compact style: no chart.
 export function frameLines(
@@ -72,7 +72,7 @@ function gaugeText(gauge: Gauge): string {
 			? `digesting ${decimalText(gauge.pending)}`
 			: "";
 	return [
-		STAT_LABELS[gauge.stat].padEnd(LABEL_WIDTH),
+		fitName(gauge.name, LABEL_WIDTH - 1).padEnd(LABEL_WIDTH),
 		barText(gauge),
 		` ${decimalText(gauge.parts).padStart(VALUE_WIDTH)}`,
 		` ${rateText(gauge).padStart(RATE_WIDTH)}`,

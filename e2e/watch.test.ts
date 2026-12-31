@@ -57,7 +57,7 @@ test("--log, or output to a file, adds a line a second and no control codes", as
 		expect(output.out).not.toContain("\x1b");
 	}
 	expect(lines(log)[1]).toBe(
-		"Day 1, 06:00 | Na               | standing | average | food 79.99 (-0.25/min) | water 79.99 (-0.50/min) | energy 79.99 (-0.25/min) | stamina 100.00 (0.00/min) | fat 30.00 (0.00/min) | muscle 30.00 (0.00/min) | blood 100.00 (0.00/min)",
+		"Day 1, 06:00 | Na               | standing | average | food 79.99 (-0.25/min) | water 79.99 (-0.50/min) | energy 79.98 (-0.90/min) | stamina 100.00 (0.00/min) | fat 30.00 (0.00/min) | muscle 30.00 (0.00/min) | blood 100.00 (0.00/min)",
 	);
 });
 

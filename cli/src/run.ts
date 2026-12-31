@@ -15,6 +15,7 @@ import {
 	characterLines,
 	injuryListLines,
 	itemLines,
+	statLines,
 } from "./text/views.ts";
 import type { Screen } from "./watch/screen.ts";
 import { type Target, watch } from "./watch/watch.ts";
@@ -97,6 +98,8 @@ async function perform(action: Action, context: Context): Promise<Outcome> {
 			);
 		case "list-items":
 			return ask({ kind: "items" }, context);
+		case "list-stats":
+			return ask({ kind: "stats" }, context);
 		case "speed":
 		case "pause":
 		case "resume":
@@ -220,6 +223,8 @@ function responseLines(response: Success, context: Context): readonly string[] {
 			return [clockText(response.clock)];
 		case "items":
 			return itemLines(response.items);
+		case "stats":
+			return statLines(response.stats);
 		case "characters":
 			return characterLines(
 				response.characters,

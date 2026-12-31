@@ -122,4 +122,84 @@ export const MIGRATIONS: readonly string[] = [
 	DROP TABLE old_digesting;
 	DROP TABLE old_characters;
 	`,
+	// Stats become a table, and characters point to it. The rows here only
+	// give the old values a stat to point to, the CSV files fill in the
+	// rest. Items get a number inside, and are loaded again.
+	`
+	DROP TABLE consumables;
+	DROP TABLE items;
+
+	CREATE TABLE items (
+		id INTEGER NOT NULL PRIMARY KEY,
+		code TEXT NOT NULL UNIQUE,
+		kind TEXT NOT NULL,
+		name TEXT NOT NULL,
+		position INTEGER NOT NULL
+	) STRICT;
+
+	CREATE TABLE consumables (
+		item_id INTEGER NOT NULL PRIMARY KEY
+			REFERENCES items (id) ON DELETE CASCADE,
+		food_points INTEGER NOT NULL,
+		water_points INTEGER NOT NULL,
+		minutes INTEGER NOT NULL
+	) STRICT;
+
+	CREATE TABLE stats (
+		id INTEGER NOT NULL PRIMARY KEY,
+		code TEXT NOT NULL UNIQUE,
+		position INTEGER NOT NULL,
+		name TEXT NOT NULL,
+		enabled INTEGER NOT NULL,
+		min INTEGER NOT NULL,
+		max INTEGER NOT NULL,
+		start INTEGER NOT NULL,
+		respawn INTEGER,
+		stand REAL NOT NULL,
+		walk REAL NOT NULL,
+		run REAL NOT NULL,
+		sleep REAL NOT NULL,
+		train REAL NOT NULL
+	) STRICT;
+
+	INSERT INTO stats
+	SELECT key + 1, value, key, value, 1, 0, 100, 0, NULL, 0, 0, 0, 0, 0
+	FROM json_each('["food", "water", "energy", "stamina",
+		"fat", "muscle", "blood"]');
+
+	CREATE TABLE thresholds (
+		stat_id INTEGER NOT NULL REFERENCES stats (id),
+		code TEXT NOT NULL,
+		points INTEGER NOT NULL,
+		PRIMARY KEY (stat_id, code)
+	) STRICT;
+
+	CREATE TABLE character_stats (
+		character_id INTEGER NOT NULL REFERENCES characters (id),
+		stat_id INTEGER NOT NULL REFERENCES stats (id),
+		parts INTEGER NOT NULL,
+		PRIMARY KEY (character_id, stat_id)
+	) STRICT;
+
+	INSERT INTO character_stats
+	SELECT character_id, stats.id, CASE code
+		WHEN 'food' THEN food_parts
+		WHEN 'water' THEN water_parts
+		WHEN 'energy' THEN energy_parts
+		WHEN 'stamina' THEN stamina_parts
+		WHEN 'fat' THEN fat_parts
+		WHEN 'muscle' THEN muscle_parts
+		WHEN 'blood' THEN blood_parts
+	END
+	FROM character_vitals CROSS JOIN stats;
+
+	ALTER TABLE characters ADD COLUMN dry_units INTEGER NOT NULL DEFAULT 0;
+	UPDATE characters SET dry_units = (
+		SELECT dry_units FROM character_vitals WHERE character_id = id
+	);
+	DROP TABLE character_vitals;
+
+	ALTER TABLE characters RENAME COLUMN aided TO reviving;
+	ALTER TABLE digesting RENAME TO meals;
+	`,
 ];

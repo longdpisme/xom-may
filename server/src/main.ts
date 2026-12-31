@@ -23,6 +23,10 @@ async function open(): Promise<StartResult> {
 				items: data("items.csv"),
 				consumables: data("consumables.csv"),
 			},
+			stats: {
+				stats: data("stats.csv"),
+				thresholds: data("thresholds.csv"),
+			},
 			save: SAVE || root("city.db"),
 			events: EVENTS || root("data/events.log"),
 		},

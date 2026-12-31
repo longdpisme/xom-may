@@ -4,6 +4,7 @@ import {
 	type Body,
 	type Life,
 	newBody,
+	type Stats,
 } from "../health/index.ts";
 
 export type Character = {
@@ -15,6 +16,16 @@ export type Character = {
 	readonly body: Body;
 };
 
-export function newCharacter(id: number, name: string): Character {
-	return { id, name, activity: "stand", life: ALIVE, body: newBody() };
+export function newCharacter(
+	id: number,
+	name: string,
+	stats: Stats,
+): Character {
+	return {
+		id,
+		name,
+		activity: "stand",
+		life: ALIVE,
+		body: newBody(stats),
+	};
 }

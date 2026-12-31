@@ -2,8 +2,8 @@ import {
 	BODY_PARTS,
 	type BodyPart,
 	type CharacterCommand,
-	STATS,
-	type Stat,
+	STAT_CODES,
+	type StatCode,
 } from "@city/core";
 
 // chars: ids typed with --char.
@@ -26,6 +26,7 @@ export type Action =
 	| { kind: "act"; char: number | null; command: CharacterCommand }
 	| { kind: "list-injuries"; char: number | null }
 	| { kind: "list-items" }
+	| { kind: "list-stats" }
 	| { kind: "speed"; speed: number }
 	| { kind: "pause" }
 	| { kind: "resume" }
@@ -35,6 +36,7 @@ export const GROUPS = [
 	"time",
 	"char",
 	"body",
+	"stat",
 	"item",
 	"event",
 	"world",
@@ -134,7 +136,9 @@ export function parseArgs(args: readonly string[]): ParseResult {
 		case "char":
 			return parseChar(verb, rest, options);
 		case "item":
-			return parseItem(verb, rest);
+			return parseCatalog("item", "list-items", verb, rest);
+		case "stat":
+			return parseCatalog("stat", "list-stats", verb, rest);
 		case "world":
 			return parseWorld(verb, rest);
 		default:
@@ -298,26 +302,27 @@ function parseChar(
 					}),
 				),
 			);
-		case "hurt":
+		case "injure":
 			return parseHurt(rest, options);
 		default:
 			return unknown(["char", verb]);
 	}
 }
 
-function parseItem(
+// A group whose only command is "list".
+function parseCatalog(
+	group: "item" | "stat",
+	list: "list-items" | "list-stats",
 	verb: string | undefined,
 	rest: readonly string[],
 ): ParseResult {
 	switch (verb) {
 		case undefined:
-			return ok({ kind: "help", group: "item" });
+			return ok({ kind: "help", group });
 		case "list":
-			return exactly(rest, 0, () =>
-				ok({ kind: "list-items" }),
-			);
+			return exactly(rest, 0, () => ok({ kind: list }));
 		default:
-			return unknown(["item", verb]);
+			return unknown([group, verb]);
 	}
 }
 
@@ -383,7 +388,7 @@ function parseHurt(rest: readonly string[], options: Options): ParseResult {
 	}
 	return exactly(rest, 2, () =>
 		withInteger(bleed, (value) =>
-			act(options, { kind: "hurt", part, bleed: value }),
+			act(options, { kind: "injure", part, bleed: value }),
 		),
 	);
 }
@@ -437,8 +442,8 @@ function isBodyPart(text: string): text is BodyPart {
 	return BODY_PARTS.some((part) => part === text);
 }
 
-function isStat(text: string): text is Stat {
-	return STATS.some((stat) => stat === text);
+function isStat(text: string): text is StatCode {
+	return STAT_CODES.some((stat) => stat === text);
 }
 
 function unknown(words: readonly string[]): ParseResult {

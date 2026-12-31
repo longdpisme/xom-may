@@ -12,6 +12,7 @@ const PARTS: Readonly<Record<string, readonly string[]>> = {
 	"core/src/shared": [],
 	"core/src/time": ["core/src/health", "core/src/shared"],
 	"core/src/items": ["core/src/health", "core/src/shared"],
+	"core/src/stats": ["core/src/health", "core/src/shared"],
 	"core/src/characters": [
 		"core/src/health",
 		"core/src/items",

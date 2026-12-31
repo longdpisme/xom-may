@@ -1,4 +1,4 @@
-import { clockAt, type Item, type Settings, type WorldEvent } from "@city/core";
+import { clockAt, type Rules, type WorldEvent } from "@city/core";
 import type { EventView } from "@city/protocol";
 
 const CAPACITY = 1000;
@@ -15,17 +15,16 @@ export function emptyHistory(): History {
 export function record(
 	history: History,
 	events: readonly WorldEvent[],
-	settings: Settings,
-	items: readonly Item[],
+	rules: Rules,
 ): { history: History; fresh: readonly EventView[] } {
 	if (events.length === 0) {
 		return { history, fresh: [] };
 	}
 	const fresh = events.map((event, index) => ({
 		seq: history.last + index + 1,
-		clock: clockAt(event.time, settings.clock),
+		clock: clockAt(event.time, rules.settings.clock),
 		event,
-		itemName: itemName(event, items),
+		subject: subjectName(event, rules),
 	}));
 	return {
 		history: {
@@ -41,9 +40,21 @@ export function missedSince(history: History, after: number): number {
 	return Math.max(0, oldest - 1 - after);
 }
 
-function itemName({ body }: WorldEvent, items: readonly Item[]): string | null {
-	if (body.kind !== "used" && body.kind !== "digested") {
-		return null;
+// The name of what the event is about. Core only knows codes.
+function subjectName({ body }: WorldEvent, rules: Rules): string | null {
+	switch (body.kind) {
+		case "used":
+		case "digested": {
+			const { items } = rules;
+			const item = items.find(
+				({ code }) => code === body.item,
+			);
+			return item?.name ?? null;
+		}
+		case "empty":
+		case "stat-set":
+			return rules.stats[body.stat].name;
+		default:
+			return null;
 	}
-	return items.find((item) => item.code === body.item)?.name ?? null;
 }

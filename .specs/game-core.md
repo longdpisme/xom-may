@@ -16,7 +16,7 @@ Cơ chế sinh học và đồ ăn chạy được, chưa cần hình, để An 
 - Game có đồng hồ riêng, hiện số ngày, giờ phút, ban ngày hay ban đêm, như `Day 3, 14:05, daytime`. Đồng hồ để hiện ngày đêm. Chỉ khung giờ ngủ ở [body.md](body.md) dùng tới nó.
 - Mặc định một ngày trong game dài 48 phút thật. Thế giới mới bắt đầu ở `Day 1, 06:00`. Ban ngày từ 06:00, ban đêm từ 18:00.
 - Trong spec này, giây, phút, giờ là thời gian thật ở tốc độ bình thường. Giờ của game thì ghi rõ "trong game".
-- Mỗi tick làm theo thứ tự: đồng hồ game, chỉ số và vết thương, trạng thái sống, hết hơi hay quá yếu, vóc dáng. Lệnh của nhân vật chạy giữa hai tick.
+- Mỗi tick làm theo thứ tự: đồng hồ game, chỉ số và vết thương, trạng thái sống, hết hơi, quá yếu hay quá mệt, vóc dáng. Lệnh của nhân vật chạy giữa hai tick.
 - Chờ một lần dài hay chia thành nhiều lần ngắn thì kết quả y hệt, kể cả sự kiện.
 
 **Lệnh để thử**
@@ -25,7 +25,7 @@ Cơ chế sinh học và đồ ăn chạy được, chưa cần hình, để An 
   - Tốc độ: cho thế giới chạy nhanh gấp 1 đến 3600 lần, số nguyên. Có tác dụng ngay, tắt thế giới thì quên, lần sau lấy lại theo cấu hình.
   - Dừng và chạy tiếp. Đang dừng thì thời gian đứng yên, lệnh khác vẫn dùng được, kể cả lệnh chờ. Dừng lúc đang dừng, hay chạy tiếp lúc đang chạy, thì báo lỗi. Mở thế giới thì luôn đang chạy.
   - Chờ: thế giới nhảy ngay qua một đoạn, không phải đợi thật. Nhận số nguyên giây, phút hoặc giờ, mỗi lần từ 1 giây đến 24 giờ.
-  - Đặt chỉ số: đặt thẳng một chỉ số thành số nguyên từ 0 đến 100. Phần đang chờ ngấm giữ nguyên.
+  - Đặt chỉ số: đặt thẳng một chỉ số thành số nguyên trong khoảng của nó, mặc định 0 đến 100. Phần đang chờ ngấm giữ nguyên.
   - Làm lại: một nhân vật về như lúc đầu, bỏ hết phần chờ ngấm. Đồng hồ game và nhân vật khác giữ nguyên.
 
 **Nhân vật**
@@ -71,15 +71,15 @@ stateDiagram-v2
 
 - Bộ máy sức khỏe là phần riêng trong Game Core, giữ mọi chỉ số. Nó chỉ nhận bốn loại tin: nhân vật đang làm gì, vừa dùng món gì, giờ trong game, và vết thương, băng bó, cứu.
 - Chỉ bộ máy sức khỏe được đổi chỉ số, luôn bằng cách cộng trừ từ mức đang có. Chỉ có bốn ngoại lệ được đặt thẳng: lúc tạo nhân vật, lúc hồi sinh, lệnh đặt chỉ số và lệnh làm lại.
-- Bốn chỉ số no, khát, sức, hơi, từ 0 đến 100, cao là tốt. Mỗi chỉ số có một thanh. Ba chỉ số nữa, mỡ, cơ, máu, ở [body.md](body.md). Hơi là sức chạy trước mắt, lên xuống nhanh.
+- Bốn chỉ số no, khát, sức, hơi, từ 0 đến 100, cao là tốt. Khoảng, mức lúc đầu, tốc độ gốc và mốc của mọi chỉ số chỉnh được, xem [stats.md](stats.md). Mỗi chỉ số có một thanh. Ba chỉ số nữa, mỡ, cơ, máu, ở [body.md](body.md). Hơi là sức chạy trước mắt, lên xuống nhanh.
 - Mọi chỉ số của mọi nhân vật đổi cùng lúc, ở mỗi tick. 
-- Tốc độ gốc, tính ra điểm mỗi phút. Cơ thể từng người làm nó nhanh hay chậm hơn, xem [body.md](body.md):
+- Tốc độ gốc của bản này, tính ra điểm mỗi phút. Cơ thể từng người làm nó nhanh hay chậm hơn, xem [body.md](body.md):
 
 | Chỉ số | Đứng | Đi bộ | Chạy | Ngủ |
 | --- | --- | --- | --- | --- |
 | No | -0,25 | -0,25 | -0,5 | -0,25 |
 | Khát | -0,5 | -0,5 | -1 | -0,5 |
-| Sức | -0,25 | -0,25 | -0,5 | +0,5 |
+| Sức | -0,9 | -0,9 | -1,8 | +3 |
 | Hơi | +30 | -3 | -60 | +30 |
 
 - Ngủ là hồi dần: sức nhích lên ở từng tick, dậy lúc nào thì giữ mức lúc đó. Không có chuyện ngủ dậy là đầy.
@@ -88,7 +88,7 @@ stateDiagram-v2
 - Dùng nhiều món thì các món ngấm cùng lúc, mỗi món theo tốc độ của nó.
 - Đang ngấm thì chỉ số vẫn giảm như thường, thanh đổi theo số chênh lệch. Đang ngủ vẫn ngấm.
 - Trong một tick, phần ngấm vào và phần giảm đi gộp thành một số, cộng vào chỉ số, rồi mới chặn ở 0 và 100 một lần. Đã 100 mà vẫn còn đồ đang ngấm thì phần no dư thành mỡ, phần nước dư mất đi.
-- No, khát, sức bằng 0 thì hiện lần lượt `hungry`, `thirsty`, `tired`. Chỉ để báo, không chặn việc gì. Nhịn quá lâu thì xỉu rồi chết, xem [body.md](body.md).
+- No, khát, sức bằng 0 thì hiện lần lượt `hungry`, `thirsty`, `exhausted`. No và khát bằng 0 không chặn việc gì, nhưng nhịn quá lâu thì xỉu rồi chết, xem [body.md](body.md). Sức thấp thì hồi hơi chậm, bằng 0 thì không chạy, không tập được, xem [stats.md#in-scope](stats.md#in-scope).
 
 **Sự kiện**
 
@@ -98,6 +98,7 @@ stateDiagram-v2
 | Dùng món | Ăn hoặc uống được một món, bắt đầu ngấm |
 | Ngấm hết | Một món đã ngấm xong |
 | Đổi hoạt động | Dùng lệnh đứng, đi bộ, chạy, ngủ, dậy và hoạt động có đổi |
+| Quá mệt | Đang chạy hay tập mà sức về 0, tự chuyển sang đi bộ |
 | Hết hơi | Đang chạy mà hơi về 0, tự chuyển sang đi bộ. Đặt hơi thành 0 lúc đang chạy thì tính ở tick tới |
 | Chạm 0 | No, khát hoặc sức đang trên 0 mà về 0, kể cả do lệnh đặt chỉ số |
 | Đặt chỉ số, làm lại | Dùng lệnh để thử |
@@ -177,15 +178,16 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 **Sức khỏe**
 
 - [x] Khi chạy test cho bộ máy sức khỏe mà không tạo thế giới, thì vẫn chạy được. Khi nó import phần khác của Game Core, thì CI báo lỗi.
-- [x] Khi chờ 20 phút từ lúc mới tạo, thì no 75, khát 70, sức 75.
-- [x] Khi sức 50 mà ngủ, thì sau 2 phút là 51, sau 4 phút là 52. Dậy lúc đó thì sức là 52.
-- [x] Khi sức 50 mà ngủ lúc 06:00 rồi chờ 60 phút, thì sức 84, no giảm 15, khát giảm 30. 60 phút là 30 giờ trong game, có 16 phút nằm trong khung giờ ngủ: 16 x 0,75 + 44 x 0,5 = 34. Luôn ở ngoài khung thì sức là 80.
+- [x] Khi chờ 20 phút từ lúc mới tạo, thì no 75, khát 70, sức 62.
+- [x] Khi sức 50 mà ngủ, thì sau 2 phút là 56, sau 4 phút là 62. Dậy lúc đó thì sức là 62.
+- [x] Khi sức 100 mà đứng từ 06:00 rồi chờ 60 phút, thì sức 39, no giảm 15, khát giảm 30. 60 phút là 30 giờ trong game, có 16 phút nằm trong khung giờ ngủ: 16 x 1,35 + 44 x 0,9 = 61,2.
+- [x] Khi sức 50 mà ngủ 10 phút ngoài khung giờ ngủ, thì sức 80, no giảm 2,5, khát giảm 5.
 - [x] Khi ngủ rồi dậy ngay, thì không chỉ số nào đổi.
 - [x] Khi sức 100 mà ngủ rồi chờ 60 phút, thì sức vẫn 100.
 - [x] Khi vừa tạo mà chạy 60 giây, thì hơi 40, khát 79. Đứng lại 60 giây thì hơi 70.
 - [x] Khi vừa tạo mà chạy 99 giây, thì hơi 1, vẫn đang chạy. Thêm 1 giây thì hơi 0, đang đi bộ, có sự kiện hết hơi. Chạy lúc đó thì báo lỗi.
 - [x] Khi vừa tạo mà đi bộ 20 giây, thì hơi 99.
-- [x] Khi no, khát, sức bằng 0, thì hiện `hungry`, `thirsty`, `tired` và vẫn dùng món, ngủ, chạy được.
+- [x] Khi no, khát bằng 0, thì hiện `hungry`, `thirsty` và vẫn dùng món, ngủ, chạy được.
 
 **Đồ ăn, đồ uống**
 
@@ -205,6 +207,7 @@ Mỗi tiêu chí dùng thế giới mới, chỉ có nhân vật chính, trừ k
 
 ```text
 core/src/health/      Bộ máy sức khỏe: chỉ số, tiêu hóa. Không import gì ngoài thư mục này.
+core/src/stats/       Kiểm bảng chỉ số.
 core/src/time/        Đồng hồ, ngày đêm.
 core/src/items/       Món là gì, kiểm danh sách món.
 core/src/characters/  Một nhân vật: tên, hành động, tick, sự kiện, kiểm dữ liệu đọc lên.
@@ -214,7 +217,7 @@ core/src/shared/      Hàm kiểm dữ liệu và `unreachable`, phần nào cũ
 
 - Mỗi thư mục là một lĩnh vực. Lĩnh vực mới, như túi đồ, là một thư mục mới, tạo khi làm tới.
 - Việc của một người thì ở `characters`. Việc của nhiều người, hoặc cần đồng hồ, thì ở `world`.
-- Chỉ `world` được ghép mọi lĩnh vực với nhau. `time`, `items` chỉ được dùng `health` và `shared`. `characters` dùng thêm `items`, vì một người ăn món.
+- Chỉ `world` được ghép mọi lĩnh vực với nhau. `time`, `items`, `stats` chỉ được dùng `health` và `shared`. `characters` dùng thêm `items`, vì một người ăn món.
 - Phần này gọi phần kia qua `index.ts`, không gọi thẳng file bên trong.
 
 **Dữ liệu**
@@ -233,17 +236,17 @@ classDiagram
     body: Body
   }
   class Body {
-    food, water, energy, stamina, fat, muscle, blood: số phần, 0 đến 1440000000
+    food, water, energy, stamina, fat, muscle, blood: số phần, trong khoảng của từng chỉ số
     injuries, dry, rhythm: xem body.md
   }
-  class Digesting {
+  class Meal {
     item: mã món
     food, water: tổng số phần của món
     duration, elapsed: thời gian ngấm và đã ngấm, đếm bằng 1/20 giây
   }
   World "1" --> "*" Character
   Character --> Body
-  Body "1" --> "*" Digesting
+  Body "1" --> "*" Meal
 ```
 
 - Một điểm là 14400000 phần. Chỉ cộng trừ số phần nguyên.
@@ -258,10 +261,11 @@ classDiagram
 | `createWorld()` | Thế giới mới |
 | `parseSettings(data)` | Kiểm cài đặt server đã đọc từ file. Trả dữ liệu, hoặc lỗi kèm chỗ sai |
 | `parseItems(tables)` | Nhận các dòng của từng bảng, như `items` và `consumables`, kiểm rồi ghép tính năng vào món. Trả danh sách món, hoặc lỗi kèm bảng, dòng, cột. Dạng của món ở [database.md](database.md) |
+| `parseStats(tables)` | Như `parseItems`, cho hai bảng `stats` và `thresholds`. Xem [stats.md](stats.md) |
 | `clock(world, settings)` | Ngày, giờ phút, ban ngày hay ban đêm |
-| `apply(world, rules, command)` | `rules` là danh sách món và cài đặt đồng hồ. Chạy một lệnh, gồm cả tạo nhân vật. Trả thế giới mới và sự kiện, hoặc mã lỗi |
-| `advance(world, settings, ticks)` | Chạy tick. Trả thế giới mới và sự kiện |
-| `decode(data)` | Nhận dữ liệu đọc từ file lưu, kiểm từng trường, trả thế giới hoặc chỗ sai. Cách lưu ở [database.md](database.md) |
+| `apply(world, rules, command)` | `rules` là danh sách món, bảng chỉ số và cài đặt. Chạy một lệnh, gồm cả tạo nhân vật. Trả thế giới mới và sự kiện, hoặc mã lỗi |
+| `advance(world, rules, ticks)` | Chạy tick. Trả thế giới mới và sự kiện |
+| `decode(data, stats)` | Nhận dữ liệu đọc từ file lưu, kiểm từng trường, trả thế giới hoặc chỗ sai. Cách lưu ở [database.md](database.md) |
 
 - `core` không đọc file, không biết TOML hay CSV. Server đọc file, đổi ra dữ liệu, rồi đưa `core` kiểm.
 - Không hàm nào sửa thế giới cũ hay ném lỗi khi lệnh sai. Lỗi là một nhánh của kết quả.
@@ -276,7 +280,7 @@ type CharacterCommand =
 	| { kind: "move"; to: "stand" | "walk" | "run" | "train" }
 	| { kind: "sleep" }
 	| { kind: "wake" }
-	| { kind: "set"; stat: Stat; points: number }
+	| { kind: "set"; stat: StatCode; points: number }
 	| { kind: "reset" };
 
 function actAwake(character: Character, items: Items, command: CharacterCommand): Result {
@@ -302,13 +306,13 @@ function actAwake(character: Character, items: Items, command: CharacterCommand)
 
 | Hàm | Việc |
 | --- | --- |
-| `newBody()` | Cơ thể lúc đầu, không có gì chờ ngấm |
-| `setStat(body, stat, points)` | Đặt thẳng một chỉ số, cho lệnh để thử |
-| `addMeal(body, item)` | Thêm món vào phần chờ ngấm, hoặc báo đã đủ |
-| `step(body, moment, units)` | Chạy một tick dài `units` phần 1/20 giây: ngấm, cộng trừ, rồi chặn ở 0 và 100. `moment` là hoạt động, phút trong game, có đang được cứu không |
-| `gauges(body, moment, units)` | Cho từng chỉ số: số trên thanh, chiều, số chính xác, tốc độ, số còn chờ ngấm |
+| `newBody(stats)` | Cơ thể lúc đầu, không có gì chờ ngấm |
+| `setStat(body, stat, points, stats)` | Đặt thẳng một chỉ số, cho lệnh để thử |
+| `addMeal(body, item, stats)` | Thêm món vào phần chờ ngấm, hoặc báo đã đủ |
+| `step(body, moment, units, stats)` | Chạy một tick dài `units` phần 1/20 giây: ngấm, cộng trừ, rồi chặn trong khoảng của từng chỉ số. `moment` là hoạt động, phút trong game, có đang được cứu không |
+| `gauges(body, moment, units, stats)` | Cho từng chỉ số đang bật: tên, khoảng, số trên thanh, chiều, số chính xác, tốc độ, số còn chờ ngấm |
 
-Tốc độ gốc nằm trong một bảng ở [rates.ts](../core/src/health/rates.ts), viết bằng điểm mỗi phút như bảng ở [In scope](#in-scope). Phần trăm của từng người nhân vào đó, rồi mới đổi ra số phần nguyên mỗi 1/20 giây.
+Tốc độ gốc nằm ở [stats.csv](../data/stats.csv), viết bằng điểm mỗi phút. Phần trăm của từng người nhân vào đó, rồi mới đổi ra số phần nguyên mỗi 1/20 giây.
 
 - `advance` lặp từng tick. Không nhân gộp nhiều tick, vì hoạt động đổi giữa chừng khi hết hơi, và chặn sát 0 hay 100 sẽ ra kết quả khác.
 

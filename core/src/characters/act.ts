@@ -5,13 +5,15 @@ import {
 	type BodyPart,
 	bandage,
 	fallAsleep,
+	isEmpty,
+	isExhausted,
 	isWeak,
 	type Life,
 	MAX_BLEED,
 	MAX_INJURIES,
-	MAX_POINTS,
 	newBody,
-	type Stat,
+	type StatCode,
+	type Stats,
 	setStat,
 	wakeUp,
 } from "../health/index.ts";
@@ -33,8 +35,8 @@ export type CharacterCommand =
 	| DevCommand;
 
 type DevCommand =
-	| { kind: "set"; stat: Stat; points: number }
-	| { kind: "hurt"; part: BodyPart; bleed: number }
+	| { kind: "set"; stat: StatCode; points: number }
+	| { kind: "injure"; part: BodyPart; bleed: number }
 	| { kind: "reset" };
 
 export type ActError =
@@ -45,15 +47,17 @@ export type ActError =
 	| { kind: "already-awake" }
 	| { kind: "no-stamina" }
 	| { kind: "too-weak" }
+	| { kind: "too-tired" }
 	| { kind: "unconscious" }
 	| { kind: "dead" }
 	| { kind: "not-unconscious" }
-	| { kind: "already-aided" }
+	| { kind: "already-reviving" }
 	| { kind: "unknown-injury"; injury: number }
 	| { kind: "already-bandaged"; injury: number }
 	| { kind: "too-many-injuries"; max: number }
 	| { kind: "bad-bleed"; max: number }
-	| { kind: "bad-points" };
+	| { kind: "bad-points"; min: number; max: number }
+	| { kind: "stat-disabled"; name: string };
 
 export type ActResult =
 	| { kind: "ok"; character: Character; events: readonly EventBody[] }
@@ -61,6 +65,7 @@ export type ActResult =
 
 export type ActContext = {
 	readonly items: readonly Item[];
+	readonly stats: Stats;
 	// Game minutes since the start of the world.
 	readonly minute: number;
 };
@@ -73,9 +78,14 @@ export function act(
 	const { life } = character;
 	switch (life.kind) {
 		case "dead":
-			return actDead(character, command);
+			return actDead(character, command, context.stats);
 		case "unconscious":
-			return actUnconscious(character, life, command);
+			return actUnconscious(
+				character,
+				life,
+				command,
+				context.stats,
+			);
 		case "alive":
 			return character.activity === "sleep"
 				? actAsleep(character, command, context)
@@ -85,7 +95,11 @@ export function act(
 	}
 }
 
-function actDead(character: Character, command: CharacterCommand): ActResult {
+function actDead(
+	character: Character,
+	command: CharacterCommand,
+	stats: Stats,
+): ActResult {
 	switch (command.kind) {
 		case "use":
 		case "move":
@@ -95,9 +109,9 @@ function actDead(character: Character, command: CharacterCommand): ActResult {
 		case "revive":
 			return fail({ kind: "dead" });
 		case "set":
-		case "hurt":
+		case "injure":
 		case "reset":
-			return actDev(character, command);
+			return actDev(character, command, stats);
 		default:
 			return unreachable(command);
 	}
@@ -107,6 +121,7 @@ function actUnconscious(
 	character: Character,
 	life: Extract<Life, { kind: "unconscious" }>,
 	command: CharacterCommand,
+	stats: Stats,
 ): ActResult {
 	switch (command.kind) {
 		case "use":
@@ -119,9 +134,9 @@ function actUnconscious(
 		case "revive":
 			return revive(character, life);
 		case "set":
-		case "hurt":
+		case "injure":
 		case "reset":
-			return actDev(character, command);
+			return actDev(character, command, stats);
 		default:
 			return unreachable(command);
 	}
@@ -130,7 +145,7 @@ function actUnconscious(
 function actAsleep(
 	character: Character,
 	command: CharacterCommand,
-	{ minute }: ActContext,
+	{ minute, stats }: ActContext,
 ): ActResult {
 	switch (command.kind) {
 		case "wake":
@@ -143,9 +158,9 @@ function actAsleep(
 		case "revive":
 			return fail({ kind: "not-unconscious" });
 		case "set":
-		case "hurt":
+		case "injure":
 		case "reset":
-			return actDev(character, command);
+			return actDev(character, command, stats);
 		default:
 			return unreachable(command);
 	}
@@ -154,13 +169,13 @@ function actAsleep(
 function actAwake(
 	character: Character,
 	command: CharacterCommand,
-	{ items, minute }: ActContext,
+	{ items, minute, stats }: ActContext,
 ): ActResult {
 	switch (command.kind) {
 		case "use":
-			return useItem(character, items, command.item);
+			return useItem(character, items, command.item, stats);
 		case "move":
-			return move(character, command.to);
+			return move(character, command.to, stats);
 		case "sleep":
 			return goToSleep(character, minute);
 		case "wake":
@@ -170,26 +185,31 @@ function actAwake(
 		case "revive":
 			return fail({ kind: "not-unconscious" });
 		case "set":
-		case "hurt":
+		case "injure":
 		case "reset":
-			return actDev(character, command);
+			return actDev(character, command, stats);
 		default:
 			return unreachable(command);
 	}
 }
 
-function actDev(character: Character, command: DevCommand): ActResult {
+function actDev(
+	character: Character,
+	command: DevCommand,
+	stats: Stats,
+): ActResult {
 	switch (command.kind) {
 		case "set":
 			return setPoints(
 				character,
 				command.stat,
 				command.points,
+				stats,
 			);
-		case "hurt":
-			return hurt(character, command.part, command.bleed);
+		case "injure":
+			return injure(character, command.part, command.bleed);
 		case "reset":
-			return reset(character);
+			return reset(character, stats);
 		default:
 			return unreachable(command);
 	}
@@ -199,6 +219,7 @@ function useItem(
 	character: Character,
 	items: readonly Item[],
 	code: string,
+	stats: Stats,
 ): ActResult {
 	const item = items.find((entry) => entry.code === code);
 	if (item === undefined) {
@@ -210,7 +231,7 @@ function useItem(
 	}
 	const { food, water, minutes } = consumable;
 	const meal = { code, food, water, minutes };
-	const result = addMeal(character.body, meal);
+	const result = addMeal(character.body, meal, stats);
 	switch (result.kind) {
 		case "full":
 			return fail({ kind: "full", item: code });
@@ -223,13 +244,16 @@ function useItem(
 	}
 }
 
-function move(character: Character, to: Move): ActResult {
+function move(character: Character, to: Move, stats: Stats): ActResult {
 	const { activity, body } = character;
 	const isHard = to === "run" || to === "train";
-	if (isHard && isWeak(body)) {
+	if (isHard && isWeak(body, stats)) {
 		return fail({ kind: "too-weak" });
 	}
-	if (isHard && body.stamina === 0) {
+	if (isHard && isExhausted(body, stats)) {
+		return fail({ kind: "too-tired" });
+	}
+	if (isHard && isEmpty(body, stats, "stamina")) {
 		return fail({ kind: "no-stamina" });
 	}
 	return activity === to
@@ -284,41 +308,50 @@ function revive(
 	character: Character,
 	life: Extract<Life, { kind: "unconscious" }>,
 ): ActResult {
-	if (life.aided) {
-		return fail({ kind: "already-aided" });
+	if (life.reviving) {
+		return fail({ kind: "already-reviving" });
 	}
 	const { body } = character;
 	const injuries = body.injuries.map(bandage);
 	return done(
 		{
 			...character,
-			life: { ...life, aided: true },
+			life: { ...life, reviving: true },
 			body: { ...body, injuries },
 		},
-		[{ kind: "aided" }],
+		[{ kind: "reviving" }],
 	);
 }
 
 function setPoints(
 	character: Character,
-	stat: Stat,
+	stat: StatCode,
 	points: number,
+	stats: Stats,
 ): ActResult {
-	if (!isIntegerBetween(points, 0, MAX_POINTS)) {
-		return fail({ kind: "bad-points" });
+	const { name, enabled, min, max } = stats[stat];
+	if (!enabled) {
+		return fail({ kind: "stat-disabled", name });
 	}
-	const { body, emptied } = setStat(character.body, stat, points);
+	if (!isIntegerBetween(points, min, max)) {
+		return fail({ kind: "bad-points", min, max });
+	}
+	const { body, emptied } = setStat(character.body, stat, points, stats);
 	return done({ ...character, body }, [
 		{ kind: "stat-set", stat, points },
 		...emptied.map((empty) => ({
 			kind: "empty" as const,
 			stat: empty,
 		})),
-		...physiqueEvents(character.body, body),
+		...physiqueEvents(character.body, body, stats),
 	]);
 }
 
-function hurt(character: Character, part: BodyPart, bleed: number): ActResult {
+function injure(
+	character: Character,
+	part: BodyPart,
+	bleed: number,
+): ActResult {
 	if (!isIntegerBetween(bleed, 1, MAX_BLEED)) {
 		return fail({ kind: "bad-bleed", max: MAX_BLEED });
 	}
@@ -332,11 +365,11 @@ function hurt(character: Character, part: BodyPart, bleed: number): ActResult {
 	]);
 }
 
-function reset(character: Character): ActResult {
-	const body = newBody();
+function reset(character: Character, stats: Stats): ActResult {
+	const body = newBody(stats);
 	return done({ ...character, activity: "stand", life: ALIVE, body }, [
 		{ kind: "reset" },
-		...physiqueEvents(character.body, body),
+		...physiqueEvents(character.body, body, stats),
 	]);
 }
 

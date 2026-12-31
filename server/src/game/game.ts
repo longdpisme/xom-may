@@ -7,12 +7,10 @@ import {
 	clock,
 	conditions,
 	currentGauges,
-	type Item,
 	isIntegerBetween,
 	MAX_SPEED,
 	physique,
 	type Rules,
-	type Settings,
 	unreachable,
 	type World,
 	type WorldEvent,
@@ -34,8 +32,7 @@ const MAX_WAIT_SECONDS = 24 * 60 * 60;
 export type Pace = { kind: "running" } | { kind: "paused" };
 
 export type Game = {
-	readonly settings: Settings;
-	readonly items: readonly Item[];
+	readonly rules: Rules;
 	readonly world: World;
 	readonly speed: number;
 	readonly pace: Pace;
@@ -48,30 +45,21 @@ export type Change = {
 };
 export type Handled = Change & { readonly response: Response };
 
-export function openGame(
-	settings: Settings,
-	items: readonly Item[],
-	world: World,
-): Change {
+export function openGame(rules: Rules, world: World): Change {
 	const game: Game = {
-		settings,
-		items,
+		rules,
 		world,
-		speed: settings.speed,
+		speed: rules.settings.speed,
 		pace: { kind: "running" },
 		history: emptyHistory(),
 	};
 	if (world.characters.length > 0) {
 		return { game, fresh: [] };
 	}
-	const result = apply(
-		world,
-		{ items, settings },
-		{
-			kind: "create",
-			name: settings.mainCharacter,
-		},
-	);
+	const result = apply(world, rules, {
+		kind: "create",
+		name: rules.settings.mainCharacter,
+	});
 	return result.kind === "ok"
 		? commit(game, result)
 		: { game, fresh: [] };
@@ -84,7 +72,7 @@ export function beat(game: Game): Change {
 		case "running":
 			return commit(
 				game,
-				advance(game.world, game.settings, game.speed),
+				advance(game.world, game.rules, game.speed),
 			);
 		default:
 			return unreachable(game.pace);
@@ -96,13 +84,21 @@ export function handle(game: Game, request: Request): Handled {
 		case "time":
 			return reply(game, {
 				kind: "time",
-				clock: clock(game.world, game.settings.clock),
-				tickRate: game.settings.tickRate,
+				clock: clock(
+					game.world,
+					game.rules.settings.clock,
+				),
+				tickRate: game.rules.settings.tickRate,
 			});
 		case "items":
 			return reply(game, {
 				kind: "items",
-				items: game.items,
+				items: game.rules.items,
+			});
+		case "stats":
+			return reply(game, {
+				kind: "stats",
+				stats: Object.values(game.rules.stats),
 			});
 		case "characters":
 			return reply(game, {
@@ -152,8 +148,8 @@ function viewBodies(game: Game, chars: readonly CharRef[]): Response {
 	}
 	return {
 		kind: "bodies",
-		clock: clock(game.world, game.settings.clock),
-		tickRate: game.settings.tickRate,
+		clock: clock(game.world, game.rules.settings.clock),
+		tickRate: game.rules.settings.tickRate,
 		bodies,
 	};
 }
@@ -202,7 +198,7 @@ function filterEvents(
 }
 
 function create(game: Game, name: string): Handled {
-	const result = apply(game.world, rulesOf(game), {
+	const result = apply(game.world, game.rules, {
 		kind: "create",
 		name,
 	});
@@ -229,7 +225,7 @@ function act(game: Game, char: CharRef, command: CharacterCommand): Handled {
 	}
 	const { id } = found.character;
 	const full: Command = { kind: "character", id, command };
-	const result = apply(game.world, rulesOf(game), full);
+	const result = apply(game.world, game.rules, full);
 	if (result.kind === "error") {
 		return refuse(game, result.error);
 	}
@@ -275,10 +271,10 @@ function wait(game: Game, seconds: number): Handled {
 	if (!isIntegerBetween(seconds, 1, MAX_WAIT_SECONDS)) {
 		return refuse(game, { kind: "bad-wait" });
 	}
-	const { settings } = game;
+	const { settings } = game.rules;
 	const change = commit(
 		game,
-		advance(game.world, settings, seconds * settings.tickRate),
+		advance(game.world, game.rules, seconds * settings.tickRate),
 	);
 	return {
 		...change,
@@ -297,8 +293,7 @@ function commit(
 	const { history, fresh } = record(
 		game.history,
 		next.events,
-		game.settings,
-		game.items,
+		game.rules,
 	);
 	return { game: { ...game, world: next.world, history }, fresh };
 }
@@ -332,10 +327,6 @@ function findCharacter(game: Game, char: CharRef): Found {
 		: { kind: "ok", character };
 }
 
-function rulesOf({ items, settings }: Game): Rules {
-	return { items, settings };
-}
-
 function toCharacterView(character: Character): CharacterView {
 	const { id, name, activity, life } = character;
 	return { id, name, activity, life };
@@ -343,13 +334,13 @@ function toCharacterView(character: Character): CharacterView {
 
 function toBodyView(character: Character, game: Game): BodyView {
 	const { body } = character;
-	const { world, settings } = game;
+	const { world, rules } = game;
 	return {
 		...toCharacterView(character),
-		physique: physique(body),
-		conditions: conditions(body),
+		physique: physique(body, rules.stats),
+		conditions: conditions(body, rules.stats),
 		sleepStart: body.rhythm.start,
-		gauges: currentGauges(character, world.time, settings),
+		gauges: currentGauges(character, world.time, rules),
 		injuries: body.injuries,
 	};
 }

@@ -6,6 +6,7 @@ import {
 	parseName,
 	sameName,
 } from "../characters/index.ts";
+import type { Stats } from "../health/index.ts";
 import type { Item } from "../items/index.ts";
 import { unreachable } from "../shared/index.ts";
 import { minuteAt } from "../time/index.ts";
@@ -29,10 +30,11 @@ export type ApplyResult =
 	| { kind: "ok"; world: World; events: readonly WorldEvent[] }
 	| { kind: "error"; error: CommandError };
 
-// The fixed data that commands read.
+// The fixed data that commands and ticks read.
 export type Rules = {
 	readonly items: readonly Item[];
-	readonly settings: Pick<Settings, "clock">;
+	readonly stats: Stats;
+	readonly settings: Settings;
 };
 
 export function apply(
@@ -42,7 +44,7 @@ export function apply(
 ): ApplyResult {
 	switch (command.kind) {
 		case "create":
-			return create(world, command.name);
+			return create(world, command.name, rules.stats);
 		case "character":
 			return applyTo(
 				world,
@@ -55,7 +57,7 @@ export function apply(
 	}
 }
 
-function create(world: World, rawName: string): ApplyResult {
+function create(world: World, rawName: string, stats: Stats): ApplyResult {
 	const parsed = parseName(rawName);
 	if (parsed.kind === "bad-name") {
 		return fail({ kind: "bad-name" });
@@ -71,7 +73,7 @@ function create(world: World, rawName: string): ApplyResult {
 		});
 	}
 	const ids = world.characters.map((other) => other.id);
-	const character = newCharacter(Math.max(0, ...ids) + 1, name);
+	const character = newCharacter(Math.max(0, ...ids) + 1, name, stats);
 	return {
 		kind: "ok",
 		world: {
@@ -84,7 +86,7 @@ function create(world: World, rawName: string): ApplyResult {
 
 function applyTo(
 	world: World,
-	{ items, settings }: Rules,
+	{ items, stats, settings }: Rules,
 	id: number,
 	command: CharacterCommand,
 ): ApplyResult {
@@ -95,7 +97,7 @@ function applyTo(
 		return fail({ kind: "unknown-character", id });
 	}
 	const minute = minuteAt(world.time, settings.clock);
-	const result = act(target, command, { items, minute });
+	const result = act(target, command, { items, stats, minute });
 	if (result.kind === "error") {
 		return result;
 	}

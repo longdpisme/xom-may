@@ -9,10 +9,11 @@ import {
 	parseSettings,
 	type Rules,
 	type Settings,
-	type Stat,
+	type StatCode,
 	type World,
 	type WorldEvent,
 } from "../src/index.ts";
+import { STATS } from "./stats.ts";
 
 export function food(
 	code: string,
@@ -48,7 +49,7 @@ export function settings(data: object = {}): Settings {
 }
 
 export const SLOW = settings();
-export const RULES: Rules = { items: ITEMS, settings: SLOW };
+export const RULES: Rules = { items: ITEMS, stats: STATS, settings: SLOW };
 
 export function create(world: World, name: string): World {
 	const result = apply(world, RULES, { kind: "create", name });
@@ -81,7 +82,7 @@ export function createError(world: World, name: string): string {
 }
 
 export function wait(world: World, seconds: number): World {
-	return advance(world, SLOW, seconds).world;
+	return advance(world, RULES, seconds).world;
 }
 
 export function character(world: World, id = 1): Character {
@@ -92,16 +93,19 @@ export function character(world: World, id = 1): Character {
 	return found;
 }
 
-export function points(world: World, stat: Stat, id = 1): number {
+export function points(world: World, stat: StatCode, id = 1): number {
 	return character(world, id).body[stat] / PARTS_PER_POINT;
 }
 
-export function set(world: World, stats: Partial<Record<Stat, number>>): World {
+export function set(
+	world: World,
+	stats: Partial<Record<StatCode, number>>,
+): World {
 	return Object.entries(stats).reduce(
 		(next, [stat, value]) =>
 			act(next, {
 				kind: "set",
-				stat: stat as Stat,
+				stat: stat as StatCode,
 				points: value,
 			}),
 		world,

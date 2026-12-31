@@ -1,0 +1,13 @@
+stat,code,points
+food,fed,50
+energy,tired,20
+fat,thin,15
+fat,heavy,60
+muscle,faint,10
+muscle,thin,15
+muscle,muscular,60
+blood,dead,50
+blood,faint,60
+blood,wake,65
+blood,weak,70
+blood,dizzy,85

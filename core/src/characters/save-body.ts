@@ -3,15 +3,17 @@ import {
 	type Body,
 	type Care,
 	DAY,
-	type Digesting,
-	FULL,
+	fitBody,
 	HEAL_UNITS,
 	type Injury,
 	MAX_BLEED,
 	MAX_INJURIES,
+	type Meal,
+	mapStats,
 	type Rhythm,
-	STATS,
+	STAT_CODES,
 	type Stats,
+	type StatValues,
 } from "../health/index.ts";
 import {
 	type Fields,
@@ -21,31 +23,31 @@ import {
 	isRecord,
 } from "../shared/index.ts";
 
-export function decodeBody(data: unknown): Body | null {
-	if (!isRecord(data) || !isStats(data) || !isCount(data.dry)) {
+export function decodeBody(data: unknown, stats: Stats): Body | null {
+	if (!isRecord(data) || !isStatValues(data) || !isCount(data.dry)) {
 		return null;
 	}
-	const digesting = decodeList(data.digesting, decodeDigesting);
+	const meals = decodeList(data.meals, decodeMeal);
 	const injuries = decodeList(data.injuries, decodeInjury);
 	const rhythm = decodeRhythm(data.rhythm);
-	if (digesting === null || injuries === null || rhythm === null) {
+	if (meals === null || injuries === null || rhythm === null) {
 		return null;
 	}
 	const ids = new Set(injuries.map(({ id }) => id));
 	if (ids.size < injuries.length || injuries.length > MAX_INJURIES) {
 		return null;
 	}
-	const { food, water, energy, stamina, fat, muscle, blood, dry } = data;
-	const stats = { food, water, energy, stamina, fat, muscle, blood };
-	return { ...stats, digesting, injuries, dry, rhythm };
+	const { dry } = data;
+	const values = mapStats((code) => data[code]);
+	return fitBody({ ...values, meals, injuries, dry, rhythm }, stats);
 }
 
-function decodeDigesting(data: Fields): Digesting | null {
+function decodeMeal(data: Fields): Meal | null {
 	const { item, food, water, duration, elapsed } = data;
 	const valid =
 		typeof item === "string" &&
-		isParts(food) &&
-		isParts(water) &&
+		isCount(food) &&
+		isCount(water) &&
 		isCount(duration) &&
 		isCount(elapsed) &&
 		elapsed < duration;
@@ -101,10 +103,6 @@ function decodeList<T>(
 	return list.length === data.length ? list : null;
 }
 
-function isStats(data: Fields): data is Fields & Stats {
-	return STATS.every((stat) => isParts(data[stat]));
-}
-
-function isParts(value: unknown): value is number {
-	return isIntegerBetween(value, 0, FULL);
+function isStatValues(data: Fields): data is Fields & StatValues {
+	return STAT_CODES.every((code) => isCount(data[code]));
 }

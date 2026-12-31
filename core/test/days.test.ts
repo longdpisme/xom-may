@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { clock, physique, type Stat, type World } from "../src/index.ts";
+import { clock, physique, type StatCode, type World } from "../src/index.ts";
 import {
 	act,
 	character,
@@ -11,6 +11,7 @@ import {
 	SLOW,
 	wait,
 } from "./harness.ts";
+import { STATS } from "./stats.ts";
 
 // Whole days of play with the real commands, one look a second.
 type Habit = {
@@ -56,8 +57,8 @@ function train(world: World, hour: number): World {
 }
 
 function pointsSoon(world: World, stat: "food" | "water"): number {
-	const { digesting } = character(world).body;
-	const pending = digesting.reduce(
+	const { meals } = character(world).body;
+	const pending = meals.reduce(
 		(sum, meal) =>
 			sum + meal[stat] * (1 - meal.elapsed / meal.duration),
 		0,
@@ -76,8 +77,8 @@ function liveDays(habit: Habit, days: number, until?: string) {
 	return { world, day: Number.POSITIVE_INFINITY };
 }
 
-const bar = (world: World, stat: Stat) => Math.ceil(points(world, stat));
-const shape = (world: World) => physique(character(world).body);
+const bar = (world: World, stat: StatCode) => Math.ceil(points(world, stat));
+const shape = (world: World) => physique(character(world).body, STATS);
 
 test("a new one who drinks but never eats: unconscious after 524 minutes", () => {
 	let world = fresh;

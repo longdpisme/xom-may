@@ -2,6 +2,7 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { fileURLToPath } from "node:url";
 import {
 	apply,
 	createWorld,
@@ -10,8 +11,11 @@ import {
 	type World,
 } from "@city/core";
 import { expect, test } from "vitest";
+import { loadStats } from "../src/storage/data-files.ts";
 import { openSave, type SaveFile } from "../src/storage/database.ts";
 import { MIGRATIONS } from "../src/storage/migrations.ts";
+
+const DATA = fileURLToPath(new URL("../../data", import.meta.url));
 
 const makePath = () => join(mkdtempSync(join(tmpdir(), "city-db-")), "city.db");
 
@@ -31,14 +35,22 @@ const settings = parseSettings({});
 if (settings.kind === "error") {
 	throw new Error(settings.error.where);
 }
-const RULES = { items: PHO, settings: settings.value };
+const stats = loadStats({
+	stats: join(DATA, "stats.csv"),
+	thresholds: join(DATA, "thresholds.csv"),
+});
+if (stats.kind === "error") {
+	throw new Error(stats.message);
+}
+const STATS = stats.value;
+const RULES = { items: PHO, stats: STATS, settings: settings.value };
 
 function open(
 	path: string,
 	items: readonly Item[] = PHO,
 	migrations = MIGRATIONS,
 ): SaveFile {
-	const result = openSave(path, items, migrations);
+	const result = openSave(path, { items, stats: STATS }, migrations);
 	if (result.kind === "error") {
 		throw new Error(result.message);
 	}
@@ -66,7 +78,9 @@ test("loading items that fail halfway keeps the whole old list", () => {
 	open(path).close();
 	const before = readFileSync(path);
 	const half = [food("pho", 50), food("xoi", 1.5)];
-	expect(openSave(path, half).kind).toBe("error");
+	expect(openSave(path, { items: half, stats: STATS }).kind).toBe(
+		"error",
+	);
 	expect(readFileSync(path)).toEqual(before);
 	const again = open(path);
 	expect(again.items).toEqual(PHO);
@@ -99,7 +113,7 @@ test("an older file is upgraded and keeps its world; the newer one is then refus
 	upgraded.close();
 
 	const before = readFileSync(path);
-	expect(openSave(path, PHO)).toEqual({
+	expect(openSave(path, { items: PHO, stats: STATS })).toEqual({
 		kind: "error",
 		message: expect.stringMatching(
 			`${path}.*newer version of the game`,
@@ -113,7 +127,12 @@ test("a failed upgrade leaves the old version whole", () => {
 	open(path).close();
 	const before = readFileSync(path);
 	const bad = "CREATE TABLE extra (id INTEGER) STRICT; SELECT nothing;";
-	expect(openSave(path, PHO, [...MIGRATIONS, bad]).kind).toBe("error");
+	expect(
+		openSave(path, { items: PHO, stats: STATS }, [
+			...MIGRATIONS,
+			bad,
+		]).kind,
+	).toBe("error");
 	expect(readFileSync(path)).toEqual(before);
 	open(path).close();
 });
@@ -149,7 +168,7 @@ test("a file of version 1 opens: old stats and meals kept, the rest like new", (
 					fat: 432_000_000,
 					muscle: 432_000_000,
 					blood: 1_440_000_000,
-					digesting: [
+					meals: [
 						{
 							item: "pho",
 							food: 576_000_000,
@@ -170,6 +189,43 @@ test("a file of version 1 opens: old stats and meals kept, the rest like new", (
 		],
 	});
 	expect(file.store.save(file.world).kind).toBe("ok");
+	file.close();
+});
+
+test("a file of version 2 opens: every stat, thirst and first aid kept", () => {
+	const path = makePath();
+	const db = new DatabaseSync(path);
+	db.exec(MIGRATIONS[0] ?? "");
+	db.exec(MIGRATIONS[1] ?? "");
+	db.exec(`
+		PRAGMA application_id = ${0x63697479};
+		PRAGMA user_version = 2;
+		INSERT INTO items VALUES ('old', 'food', 'Old', 0);
+		INSERT INTO consumables VALUES ('old', 1, 1, 1);
+		INSERT INTO characters VALUES
+			(4, 0, 'Na', 'stand', 'unconscious', 0, 'thirst', 1,
+			1320, NULL, NULL);
+		INSERT INTO character_vitals VALUES (4, 1, 0, 3, 4, 5, 6, 7, 77);
+	`);
+	db.close();
+	const file = open(path);
+	expect(file.items).toEqual(PHO);
+	expect(file.world.characters).toMatchObject([
+		{
+			id: 4,
+			life: { cause: "thirst", reviving: true },
+			body: {
+				food: 1,
+				water: 0,
+				energy: 3,
+				stamina: 4,
+				fat: 5,
+				muscle: 6,
+				blood: 7,
+				dry: 77,
+			},
+		},
+	]);
 	file.close();
 });
 
@@ -203,7 +259,7 @@ test("injuries, fainting, death and the sleep window come back as saved", () => 
 					kind: "unconscious",
 					since: 4000,
 					cause: "blood-loss",
-					aided: true,
+					reviving: true,
 				},
 				body: {
 					...man.body,

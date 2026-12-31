@@ -92,7 +92,7 @@ Mỗi phần là một feature, có spec và PR riêng.
 Một repo, năm phần code và một thư mục cấu hình. Mỗi phần một thư mục, thư mục nào làm tới mới tạo:
 
 ```text
-data/     Cấu hình: cài đặt thế giới bằng TOML, danh sách món bằng CSV.
+data/     Cấu hình: cài đặt thế giới bằng TOML, món và chỉ số bằng CSV.
 core/     Game Core: luật chơi, hàm thuần. TypeScript.
 protocol/ Kiểu tin nhắn giữa giao diện và server, phần chữ dùng chung. TypeScript.
 cli/      Lệnh `game`, gửi vào server đang chạy. TypeScript.

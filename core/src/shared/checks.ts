@@ -5,7 +5,10 @@ export type ConfigRule =
 	| { kind: "day-before-night" }
 	| { kind: "character-name" }
 	| { kind: "text" }
-	| { kind: "item-code" }
+	| { kind: "short-text"; max: number }
+	| { kind: "decimal"; min: number; max: number }
+	| { kind: "code" }
+	| { kind: "missing-rows"; rows: readonly string[] }
 	| { kind: "duplicate-code" }
 	| { kind: "no-effect" }
 	| { kind: "no-items" }

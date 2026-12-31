@@ -9,6 +9,7 @@ import type {
 	Item,
 	Life,
 	Physique,
+	Stat,
 	WorldEvent,
 } from "@city/core";
 
@@ -34,6 +35,7 @@ export type CharRef = number | null;
 export type Request =
 	| { kind: "time" }
 	| { kind: "items" }
+	| { kind: "stats" }
 	| { kind: "characters" }
 	| { kind: "bodies"; chars: readonly CharRef[] }
 	| { kind: "recent-events"; chars: readonly number[] }
@@ -69,7 +71,8 @@ export type EventView = {
 	readonly seq: number;
 	readonly clock: Clock;
 	readonly event: WorldEvent;
-	readonly itemName: string | null;
+	// Name of the item or stat it is about.
+	readonly subject: string | null;
 };
 
 export type ServerError =
@@ -84,6 +87,7 @@ export type Response =
 	| { kind: "error"; error: ServerError }
 	| { kind: "time"; clock: Clock; tickRate: number }
 	| { kind: "items"; items: readonly Item[] }
+	| { kind: "stats"; stats: readonly Stat[] }
 	| { kind: "characters"; characters: readonly CharacterView[] }
 	| {
 			kind: "bodies";

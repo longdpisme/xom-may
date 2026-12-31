@@ -4,6 +4,8 @@ import {
 	type DecodeResult,
 	decode,
 	type Life,
+	STAT_CODES,
+	type Stats,
 	unreachable,
 	type World,
 } from "@city/core";
@@ -12,12 +14,12 @@ export function writeWorld(db: DatabaseSync, world: World): void {
 	db.prepare("UPDATE world SET time = ?").run(world.time);
 	// First: these rows point to characters.
 	db.exec(`
-		DELETE FROM digesting;
+		DELETE FROM meals;
 		DELETE FROM injuries;
-		DELETE FROM character_vitals;
+		DELETE FROM character_stats;
 	`);
 	writeCharacters(db, world.characters);
-	writeVitals(db, world.characters);
+	writeStats(db, world.characters);
 	writeMeals(db, world.characters);
 	writeInjuries(db, world.characters);
 }
@@ -30,13 +32,13 @@ function writeCharacters(
 	const upsert = db.prepare(`
 		INSERT INTO characters (
 			id, position, name, activity,
-			life, life_since, life_cause, aided,
-			sleep_start, asleep_at, sleep_shifted_at
+			life, life_since, life_cause, reviving,
+			sleep_start, asleep_at, sleep_shifted_at, dry_units
 		)
 		VALUES (
 			:id, :position, :name, :activity,
-			:life, :since, :cause, :aided,
-			:start, :asleepAt, :shiftedAt
+			:life, :since, :cause, :reviving,
+			:start, :asleepAt, :shiftedAt, :dry
 		)
 		ON CONFLICT (id) DO UPDATE SET
 			position = excluded.position,
@@ -45,10 +47,11 @@ function writeCharacters(
 			life = excluded.life,
 			life_since = excluded.life_since,
 			life_cause = excluded.life_cause,
-			aided = excluded.aided,
+			reviving = excluded.reviving,
 			sleep_start = excluded.sleep_start,
 			asleep_at = excluded.asleep_at,
-			sleep_shifted_at = excluded.sleep_shifted_at
+			sleep_shifted_at = excluded.sleep_shifted_at,
+			dry_units = excluded.dry_units
 	`);
 	for (const [position, character] of characters.entries()) {
 		const { id, name, activity, life, body } = character;
@@ -59,6 +62,7 @@ function writeCharacters(
 			activity,
 			...lifeColumns(life),
 			...body.rhythm,
+			dry: body.dry,
 		});
 	}
 	db.prepare(
@@ -73,17 +77,18 @@ function lifeColumns(life: Life) {
 				life: life.kind,
 				since: null,
 				cause: null,
-				aided: 0,
+				reviving: 0,
 			};
 		case "unconscious":
 		case "dead": {
 			const { kind, since, cause } = life;
-			const aided = kind === "unconscious" && life.aided;
+			const reviving =
+				kind === "unconscious" && life.reviving;
 			return {
 				life: kind,
 				since,
 				cause,
-				aided: Number(aided),
+				reviving: Number(reviving),
 			};
 		}
 		default:
@@ -91,22 +96,15 @@ function lifeColumns(life: Life) {
 	}
 }
 
-function writeVitals(db: DatabaseSync, characters: readonly Character[]): void {
+function writeStats(db: DatabaseSync, characters: readonly Character[]): void {
 	const insert = db.prepare(`
-		INSERT INTO character_vitals (
-			character_id, food_parts, water_parts, energy_parts,
-			stamina_parts, fat_parts, muscle_parts, blood_parts,
-			dry_units
-		)
-		VALUES (
-			:id, :food, :water, :energy,
-			:stamina, :fat, :muscle, :blood,
-			:dry
-		)
+		INSERT INTO character_stats (character_id, stat_id, parts)
+		SELECT ?, id, ? FROM stats WHERE code = ?
 	`);
 	for (const { id, body } of characters) {
-		const { digesting, injuries, rhythm, ...vitals } = body;
-		insert.run({ id, ...vitals });
+		for (const code of STAT_CODES) {
+			insert.run(id, body[code], code);
+		}
 	}
 }
 
@@ -131,7 +129,7 @@ function writeInjuries(
 
 function writeMeals(db: DatabaseSync, characters: readonly Character[]): void {
 	const insert = db.prepare(`
-		INSERT INTO digesting (
+		INSERT INTO meals (
 			character_id, position, item,
 			food_parts, water_parts, duration, elapsed
 		)
@@ -141,33 +139,32 @@ function writeMeals(db: DatabaseSync, characters: readonly Character[]): void {
 		)
 	`);
 	for (const { id, body } of characters) {
-		for (const [position, meal] of body.digesting.entries()) {
+		for (const [position, meal] of body.meals.entries()) {
 			insert.run({ id, position, ...meal });
 		}
 	}
 }
 
-export function readWorld(db: DatabaseSync): DecodeResult {
+export function readWorld(db: DatabaseSync, stats: Stats): DecodeResult {
 	const row = db.prepare("SELECT time FROM world").get();
-	return decode({ time: row?.time, characters: readCharacters(db) });
+	return decode(
+		{ time: row?.time, characters: readCharacters(db) },
+		stats,
+	);
 }
 
 function readCharacters(db: DatabaseSync) {
+	const values = readStatValues(db);
 	const meals = readMeals(db);
 	const injuries = readInjuries(db);
 	return db
 		.prepare(`
 			SELECT id, name, activity, life, life_since AS since,
-				life_cause AS cause, aided,
+				life_cause AS cause, reviving,
 				sleep_start AS start, asleep_at AS asleepAt,
 				sleep_shifted_at AS shiftedAt,
-				food_parts AS food, water_parts AS water,
-				energy_parts AS energy,
-				stamina_parts AS stamina,
-				fat_parts AS fat, muscle_parts AS muscle,
-				blood_parts AS blood, dry_units AS dry
+				dry_units AS dry
 			FROM characters
-			LEFT JOIN character_vitals ON character_id = id
 			ORDER BY position
 		`)
 		.all()
@@ -179,13 +176,12 @@ function readCharacters(db: DatabaseSync) {
 				kind: row.life,
 				since: row.since,
 				cause: row.cause,
-				aided: toBoolean(row.aided),
+				reviving: toBoolean(row.reviving),
 			},
 			body: {
-				...row,
-				digesting: meals.filter(
-					({ id }) => id === row.id,
-				),
+				...values.get(row.id),
+				dry: row.dry,
+				meals: meals.filter(({ id }) => id === row.id),
 				injuries: injuries.filter(
 					(injury) => injury.owner === row.id,
 				),
@@ -194,12 +190,28 @@ function readCharacters(db: DatabaseSync) {
 		}));
 }
 
+// By character, then by the code of the stat.
+function readStatValues(db: DatabaseSync) {
+	const values = new Map<unknown, Record<string, unknown>>();
+	const rows = db
+		.prepare(`
+			SELECT character_id AS id, code, parts
+			FROM character_stats JOIN stats ON stats.id = stat_id
+		`)
+		.all();
+	for (const { id, code, parts } of rows) {
+		const known = values.get(id) ?? {};
+		values.set(id, { ...known, [String(code)]: parts });
+	}
+	return values;
+}
+
 function readMeals(db: DatabaseSync) {
 	return db
 		.prepare(`
 			SELECT character_id AS id, item, food_parts AS food,
 				water_parts AS water, duration, elapsed
-			FROM digesting ORDER BY character_id, position
+			FROM meals ORDER BY character_id, position
 		`)
 		.all();
 }

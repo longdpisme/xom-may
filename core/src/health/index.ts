@@ -25,10 +25,12 @@ export {
 export {
 	type Condition,
 	conditions,
+	isExhausted,
 	isWeak,
 	type Physique,
 	physique,
 } from "./signs.ts";
+export * from "./stats.ts";
 export {
 	type NeedStat,
 	type SetStatResult,

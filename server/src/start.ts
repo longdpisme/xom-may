@@ -3,16 +3,16 @@ import { clockText } from "@city/protocol";
 import { openGame, type RunOptions, run } from "./game/index.ts";
 import { close, listen, parseRequest, serve } from "./http/index.ts";
 import {
+	type DataPaths,
 	eventFile,
-	type ItemPaths,
 	loadItems,
 	loadSettings,
+	loadStats,
 	openSave,
 } from "./storage/index.ts";
 
-export type Paths = {
+export type Paths = DataPaths & {
 	readonly settings: string;
-	readonly items: ItemPaths;
 	readonly save: string;
 	readonly events: string;
 };
@@ -39,6 +39,10 @@ export async function start(options: StartOptions): Promise<StartResult> {
 	if (items.kind === "error") {
 		return items;
 	}
+	const stats = loadStats(paths.stats);
+	if (stats.kind === "error") {
+		return stats;
+	}
 	// Port first, save second: a second world on the same port
 	// must not touch the save.
 	const listening = await listen(options.port);
@@ -46,15 +50,28 @@ export async function start(options: StartOptions): Promise<StartResult> {
 		return { kind: "error", message: busyText(options.port) };
 	}
 	const { server, port } = listening;
-	const save = openSave(paths.save, items.value);
+	const save = openSave(paths.save, {
+		items: items.value,
+		stats: stats.value,
+	});
 	if (save.kind === "error") {
 		await close(server);
 		return save;
 	}
-	const { world, store } = save.value;
+	const {
+		items: savedItems,
+		stats: savedStats,
+		world,
+		store,
+	} = save.value;
+	const rules = {
+		items: savedItems,
+		stats: savedStats,
+		settings: settings.value,
+	};
 	print(`World running on port ${port}. Press Ctrl+C to stop.`);
 	print(clockText(clock(world, settings.value.clock)));
-	const game = run(openGame(settings.value, save.value.items, world), {
+	const game = run(openGame(rules, world), {
 		store,
 		log: eventFile(paths.events),
 		print,

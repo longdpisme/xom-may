@@ -6,7 +6,7 @@ import {
 	type CharacterCommand,
 	conditions,
 	physique,
-	type Stat,
+	type StatCode,
 	type World,
 	type WorldEvent,
 } from "../src/index.ts";
@@ -20,22 +20,22 @@ import {
 	move,
 	points,
 	RULES,
-	SLOW,
 	set,
 	settings,
 	wait,
 } from "./harness.ts";
+import { STATS } from "./stats.ts";
 
 const MINUTE = 60;
 const GAME_HOUR = 2 * MINUTE;
 
-const bar = (world: World, stat: Stat) => Math.ceil(points(world, stat));
+const bar = (world: World, stat: StatCode) => Math.ceil(points(world, stat));
 const minutes = (world: World, count: number) => wait(world, count * MINUTE);
 // The world starts at 06:00.
 const until = (world: World, hour: number) =>
 	wait(world, ((hour + 18) % 24) * GAME_HOUR);
 const hurt = (bleed: number, part: BodyPart = "head"): CharacterCommand => ({
-	kind: "hurt",
+	kind: "injure",
 	part,
 	bleed,
 });
@@ -47,7 +47,7 @@ const SLEEP: CharacterCommand = { kind: "sleep" };
 const WAKE: CharacterCommand = { kind: "wake" };
 const REVIVE: CharacterCommand = { kind: "revive" };
 const lifeOf = (world: World) => character(world).life;
-const shapeOf = (world: World) => physique(character(world).body);
+const shapeOf = (world: World) => physique(character(world).body, STATS);
 const windowOf = (world: World) => character(world).body.rhythm.start / 60;
 
 function eventsOf(world: World, command: CharacterCommand) {
@@ -98,7 +98,7 @@ describe("fat, muscle, training, physique", () => {
 	});
 
 	test("a minute of running: stamina 34 at fat 50, 46 at muscle 50", () => {
-		const run = (stats: Partial<Record<Stat, number>>) =>
+		const run = (stats: Partial<Record<StatCode, number>>) =>
 			bar(
 				minutes(act(set(fresh, stats), move("run")), 1),
 				"stamina",
@@ -117,7 +117,7 @@ describe("fat, muscle, training, physique", () => {
 
 	test("training 4 minutes: standing, out of stamina, refused at 0", () => {
 		const start = act(fresh, move("train"));
-		const { world, events } = advance(start, SLOW, 4 * MINUTE);
+		const { world, events } = advance(start, RULES, 4 * MINUTE);
 		expect(character(world).activity).toBe("stand");
 		expect(events.map(({ body }) => body)).toEqual([
 			{ kind: "out-of-stamina", to: "stand" },
@@ -149,18 +149,18 @@ describe("sleep window", () => {
 	const night = set(until(fresh, 22), { energy: 50 });
 
 	test("inside: sleeping recovers and standing tires 1.5 times faster", () => {
-		expect(bar(minutes(act(night, SLEEP), 4), "energy")).toBe(53);
-		expect(bar(minutes(night, 8), "energy")).toBe(47);
+		expect(bar(minutes(act(night, SLEEP), 4), "energy")).toBe(68);
+		expect(bar(minutes(night, 8), "energy")).toBe(40);
 	});
 
 	test("outside: as before", () => {
 		const day = set(until(fresh, 10), { energy: 50 });
-		expect(points(minutes(act(day, SLEEP), 4), "energy")).toBe(52);
+		expect(points(minutes(act(day, SLEEP), 4), "energy")).toBe(62);
 	});
 
-	test("muscle 70: 15 minutes in the window give energy 64", () => {
+	test("muscle 70: 5 minutes in the window give energy 77", () => {
 		const strong = act(set(night, { muscle: 70 }), SLEEP);
-		expect(bar(minutes(strong, 15), "energy")).toBe(64);
+		expect(bar(minutes(strong, 5), "energy")).toBe(77);
 	});
 
 	const slept = (from: number, hours: number) =>
@@ -211,7 +211,7 @@ describe("blood", () => {
 		expect(points(bled, "blood")).toBe(90);
 		const held = minutes(act(bled, bandage(1)), 4);
 		expect(points(held, "blood")).toBe(85);
-		const healed = advance(held, SLOW, 6 * MINUTE);
+		const healed = advance(held, RULES, 6 * MINUTE);
 		expect(character(healed.world).body.injuries).toEqual([]);
 		expect(healed.events.map(({ body }) => body)).toEqual([
 			{ kind: "healed", part: "head" },
@@ -241,7 +241,7 @@ describe("blood", () => {
 			const world = set(act(act(fresh, move(to)), hurt(1)), {
 				blood: 69,
 			});
-			const next = advance(world, SLOW, 1);
+			const next = advance(world, RULES, 1);
 			expect(character(next.world).activity).toBe("walk");
 			expect(kinds(next.events)).toEqual(["too-weak"]);
 		},
@@ -270,7 +270,7 @@ describe("fainting and death", () => {
 			fat: 40,
 			muscle: 20,
 		});
-		const { world, events } = advance(start, SLOW, 7 * MINUTE);
+		const { world, events } = advance(start, RULES, 7 * MINUTE);
 		expect(events.map(({ body }) => body)).toEqual([
 			{ kind: "fainted", cause: "blood-loss" },
 			{ kind: "died", cause: "blood-loss" },
@@ -283,7 +283,7 @@ describe("fainting and death", () => {
 		expect(character(world)).toMatchObject({
 			activity: "stand",
 			life: { kind: "alive" },
-			body: { injuries: [], digesting: [] },
+			body: { injuries: [], meals: [] },
 		});
 		expect([
 			bar(world, "blood"),
@@ -304,11 +304,13 @@ describe("fainting and death", () => {
 		const start = set(act(fresh, hurt(20)), { blood: 59 });
 		const fainted = wait(start, 1);
 		const helped = act(fainted, REVIVE);
-		expect(eventsOf(fainted, REVIVE)).toEqual([{ kind: "aided" }]);
-		expect(errorOf(helped, REVIVE)).toBe("already-aided");
-		let next = advance(helped, SLOW, 1);
+		expect(eventsOf(fainted, REVIVE)).toEqual([
+			{ kind: "reviving" },
+		]);
+		expect(errorOf(helped, REVIVE)).toBe("already-reviving");
+		let next = advance(helped, RULES, 1);
 		while (lifeOf(next.world).kind === "unconscious") {
-			next = advance(next.world, SLOW, 1);
+			next = advance(next.world, RULES, 1);
 		}
 		expect(kinds(next.events)).toEqual(["came-to"]);
 		expect(character(next.world)).toMatchObject({
@@ -406,11 +408,12 @@ describe("fainting and death", () => {
 			energy: 0,
 			blood: 84,
 		});
-		const shown = (next: World) => conditions(character(next).body);
+		const shown = (next: World) =>
+			conditions(character(next).body, STATS);
 		expect(shown(world)).toEqual([
 			"hungry",
 			"thirsty",
-			"tired",
+			"exhausted",
 			"dizzy",
 		]);
 		expect(shown(set(world, { blood: 69 }))).toContain("weak");
@@ -420,12 +423,12 @@ describe("fainting and death", () => {
 
 test("10 game days in one wait equal minute by minute, deaths included", () => {
 	const start = act(fresh, hurt(1));
-	const once = advance(start, SLOW, 480 * MINUTE);
+	const once = advance(start, RULES, 480 * MINUTE);
 	expect(kinds(once.events)).toContain("respawned");
 	let world = start;
 	const events: WorldEvent[] = [];
 	for (let i = 0; i < 480; i++) {
-		const next = advance(world, SLOW, MINUTE);
+		const next = advance(world, RULES, MINUTE);
 		world = next.world;
 		events.push(...next.events);
 	}
@@ -440,7 +443,7 @@ test("1 or 20 ticks a second: under a point apart after an hour", () => {
 	const slow = wait(start, 60 * MINUTE);
 	const fast = advance(
 		start,
-		settings({ tick_rate: 20 }),
+		{ ...RULES, settings: settings({ tick_rate: 20 }) },
 		20 * 60 * MINUTE,
 	).world;
 	for (const stat of [

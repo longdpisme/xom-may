@@ -9,7 +9,7 @@ test("help lists every command", async () => {
 	const words = [
 		"time create list switch use eat drink",
 		"run walk stand train sleep wake reset",
-		"injuries bandage revive hurt fat muscle blood",
+		"injuries bandage revive injure fat muscle blood",
 		"body set item event speed pause resume wait",
 		"--watch --log --compact --char",
 	];
@@ -35,9 +35,9 @@ test.each([
 	["time now", "game help"],
 	["char bandage", "injury number"],
 	["char bandage x", "not an integer"],
-	["char hurt", "body part"],
-	["char hurt tail 5", "left-arm"],
-	["char hurt head", "bleeding"],
+	["char injure", "body part"],
+	["char injure tail 5", "left-arm"],
+	["char injure head", "bleeding"],
 	["char injuries --char 1,2", "only one character"],
 ])("game %s is refused with a reason", async (command, reason) => {
 	const result = await game(...command.split(" "));

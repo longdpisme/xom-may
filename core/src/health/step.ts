@@ -1,18 +1,16 @@
-import {
-	type Body,
-	FULL,
-	NORMAL_POINTS,
-	PARTS_PER_POINT,
-	type Stat,
-	type Stats,
-} from "./body.ts";
+import { type Body, clampParts, isEmpty, toParts } from "./body.ts";
 import { digest, gainWithin } from "./digestion.ts";
 import { heal, type Injury } from "./injuries.ts";
 import { type Moment, rates } from "./rates.ts";
+import {
+	mapStats,
+	type StatCode,
+	type Stats,
+	type StatValues,
+} from "./stats.ts";
 
 export type NeedStat = "food" | "water" | "energy";
 const NEEDS: readonly NeedStat[] = ["food", "water", "energy"];
-const NORMAL = NORMAL_POINTS * PARTS_PER_POINT;
 const FOOD_PER_FAT = 10;
 
 export type StepResult = {
@@ -22,15 +20,23 @@ export type StepResult = {
 	readonly healed: readonly Injury[];
 };
 
-export function step(body: Body, moment: Moment, units: number): StepResult {
-	const meals = digest(body.digesting, units);
+export function step(
+	body: Body,
+	moment: Moment,
+	units: number,
+	stats: Stats,
+): StepResult {
+	const meals = digest(body.meals, units);
 	const { injuries, healed } = heal(body.injuries, units);
-	const stats = nextStats(body, moment, units);
+	const values = nextValues(body, moment, units, stats);
 	const next: Body = {
-		...stats,
-		digesting: meals.filter((meal) => meal.elapsed < meal.duration),
+		...values,
+		meals: meals.filter((meal) => meal.elapsed < meal.duration),
 		injuries,
-		dry: stats.water === 0 ? body.dry + units : 0,
+		dry:
+			values.water <= toParts(stats.water.min)
+				? body.dry + units
+				: 0,
 		rhythm: body.rhythm,
 	};
 	return {
@@ -38,32 +44,47 @@ export function step(body: Body, moment: Moment, units: number): StepResult {
 		digested: meals
 			.filter((meal) => meal.elapsed === meal.duration)
 			.map((meal) => meal.item),
-		emptied: emptiedStats(body, next),
+		emptied: emptiedStats(body, next, stats),
 		healed,
 	};
 }
 
-export function nextStats(body: Body, moment: Moment, units: number): Stats {
-	const rate = rates(body, moment);
-	const { digesting } = body;
+export function nextValues(
+	body: Body,
+	moment: Moment,
+	units: number,
+	stats: Stats,
+): StatValues {
+	const rate = rates(body, moment, stats);
+	const { meals } = body;
 	const food =
 		body.food +
 		rate.food * units +
-		gainWithin(digesting, "food", units);
+		gainWithin(meals, "food", units);
 	const water =
 		body.water +
 		rate.water * units +
-		gainWithin(digesting, "water", units);
-	const surplus = Math.floor(Math.max(0, food - FULL) / FOOD_PER_FAT);
-	return {
-		food: clamp(food),
-		water: clamp(water),
-		energy: clamp(body.energy + rate.energy * units),
-		stamina: clamp(body.stamina + rate.stamina * units),
-		fat: clamp(settle(body.fat, rate.fat * units) + surplus),
-		muscle: clamp(settle(body.muscle, rate.muscle * units)),
-		blood: clamp(body.blood + rate.blood * units),
+		gainWithin(meals, "water", units);
+	const fat = settle(body.fat, rate.fat * units, stats.fat.start);
+	const surplus = Math.max(0, food - toParts(stats.food.max));
+	const next: StatValues = {
+		food,
+		water,
+		energy: body.energy + rate.energy * units,
+		stamina: body.stamina + rate.stamina * units,
+		fat: fat + Math.floor(surplus / FOOD_PER_FAT),
+		muscle: settle(
+			body.muscle,
+			rate.muscle * units,
+			stats.muscle.start,
+		),
+		blood: body.blood + rate.blood * units,
 	};
+	return mapStats((code) =>
+		stats[code].enabled
+			? clampParts(next[code], stats[code])
+			: body[code],
+	);
 }
 
 export type SetStatResult = {
@@ -71,25 +92,35 @@ export type SetStatResult = {
 	readonly emptied: readonly NeedStat[];
 };
 
-export function setStat(body: Body, stat: Stat, points: number): SetStatResult {
-	const next = { ...body, [stat]: points * PARTS_PER_POINT };
-	return { body: next, emptied: emptiedStats(body, next) };
+export function setStat(
+	body: Body,
+	stat: StatCode,
+	points: number,
+	stats: Stats,
+): SetStatResult {
+	const next = { ...body, [stat]: toParts(points) };
+	return { body: next, emptied: emptiedStats(body, next, stats) };
 }
 
-function emptiedStats(before: Body, after: Body): readonly NeedStat[] {
-	return NEEDS.filter((stat) => before[stat] > 0 && after[stat] === 0);
+function emptiedStats(
+	before: Body,
+	after: Body,
+	stats: Stats,
+): readonly NeedStat[] {
+	return NEEDS.filter(
+		(code) =>
+			!isEmpty(before, stats, code) &&
+			isEmpty(after, stats, code),
+	);
 }
 
-function clamp(value: number): number {
-	return Math.min(FULL, Math.max(0, value));
-}
-
-// Stops at normal on the way through: fat and muscle drift back to it
+// Stops at start on the way through: fat and muscle drift back to it
 // and must not swing around it.
-function settle(value: number, change: number): number {
+function settle(value: number, change: number, start: number): number {
+	const normal = toParts(start);
 	const next = value + change;
 	const crossed =
-		(value < NORMAL && next > NORMAL) ||
-		(value > NORMAL && next < NORMAL);
-	return crossed ? NORMAL : next;
+		(value < normal && next > normal) ||
+		(value > normal && next < normal);
+	return crossed ? normal : next;
 }

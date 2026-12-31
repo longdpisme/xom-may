@@ -1,10 +1,12 @@
 import {
+	ACTIVITIES,
 	bleedOf,
 	type Clock,
 	consumableOf,
 	type Gauge,
 	type Injury,
 	type Item,
+	type Stat,
 	type Trend,
 	toWholePoints,
 	UNITS_PER_MINUTE,
@@ -17,9 +19,7 @@ import {
 	dayTimeText,
 	PART_LABELS,
 	padName,
-	STAT_LABELS,
 	sleepWindowText,
-	statName,
 } from "@city/protocol";
 import { barText } from "./bar.ts";
 import { decimalText, rateText } from "./numbers.ts";
@@ -29,7 +29,6 @@ const TREND_LABELS: Readonly<Record<Trend, string>> = {
 	down: "falling",
 	still: "steady",
 };
-const LABEL_WIDTH = 7;
 
 export function stateText({ activity, life }: CharacterView): string {
 	switch (life.kind) {
@@ -54,11 +53,12 @@ export function windowText(body: BodyView): string {
 
 export function bodyLines(body: BodyView): readonly string[] {
 	const { life } = body;
-	const aided = life.kind === "unconscious" && life.aided;
+	const width = Math.max(...body.gauges.map(({ name }) => name.length));
+	const reviving = life.kind === "unconscious" && life.reviving;
 	return [
-		`${body.name}, ${stateText(body)}${aided ? ", being revived" : ""}`,
+		`${body.name}, ${stateText(body)}${reviving ? ", being revived" : ""}`,
 		`${signsText(body)}, ${windowText(body)}`,
-		...body.gauges.map(gaugeLine),
+		...body.gauges.map((gauge) => gaugeLine(gauge, width)),
 		...body.injuries.map(injuryLine),
 	];
 }
@@ -85,8 +85,8 @@ function injuryLine(injury: Injury): string {
 	}
 }
 
-function gaugeLine(gauge: Gauge): string {
-	const label = STAT_LABELS[gauge.stat].padEnd(LABEL_WIDTH);
+function gaugeLine(gauge: Gauge, width: number): string {
+	const label = gauge.name.padEnd(width);
 	const pending =
 		gauge.pending > 0
 			? `, digesting ${toWholePoints(gauge.pending)}`
@@ -103,7 +103,7 @@ export function bodyLogLine(clock: Clock, body: BodyView): string {
 				: "";
 		const value = decimalText(gauge.parts);
 		const change = `${rateText(gauge)}${pending}`;
-		return `${statName(gauge.stat)} ${value} (${change})`;
+		return `${gauge.name.toLowerCase()} ${value} (${change})`;
 	});
 	return [
 		dayTimeText(clock),
@@ -142,6 +142,34 @@ export function itemLines(items: readonly Item[]): readonly string[] {
 	});
 	return alignColumns(
 		[["CODE", "NAME", "FOOD", "WATER", "DIGESTS IN"], ...rows],
+		"  ",
+	);
+}
+
+export function statLines(stats: readonly Stat[]): readonly string[] {
+	const rows = stats.map((stat) => [
+		stat.code,
+		stat.name,
+		stat.enabled ? `${stat.min}-${stat.max}` : "off",
+		String(stat.start),
+		...ACTIVITIES.map((activity) => String(stat.rates[activity])),
+		Object.entries(stat.thresholds)
+			.map(([code, points]) => `${code} ${points}`)
+			.join(", "),
+	]);
+	const activities = ACTIVITIES.map((name) => name.toUpperCase());
+	return alignColumns(
+		[
+			[
+				"CODE",
+				"NAME",
+				"RANGE",
+				"START",
+				...activities,
+				"THRESHOLDS",
+			],
+			...rows,
+		],
 		"  ",
 	);
 }

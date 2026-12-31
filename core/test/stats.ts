@@ -1,0 +1,41 @@
+import { readFileSync } from "node:fs";
+import {
+	parseStats,
+	type Row,
+	type Rows,
+	type Stats,
+	type StatTable,
+} from "../src/index.ts";
+
+// The numbers of the game itself: what the specs promise is tested
+// against the files that people edit. No cell there needs quotes.
+function readRows(table: StatTable): readonly Row[] {
+	const url = new URL(`../../data/${table}.csv`, import.meta.url);
+	const [header = [], ...lines] = readFileSync(url, "utf8")
+		.trim()
+		.split("\n")
+		.map((line) => line.split(","));
+	return lines.map((cells) =>
+		Object.fromEntries(
+			header.map((column, index) => [
+				column,
+				cells[index] ?? "",
+			]),
+		),
+	);
+}
+
+export const STAT_ROWS: Rows<StatTable> = {
+	stats: readRows("stats"),
+	thresholds: readRows("thresholds"),
+};
+
+export function statsFrom(rows: Rows<StatTable>): Stats {
+	const result = parseStats(rows);
+	if (result.kind === "error") {
+		throw new Error(JSON.stringify(result.error));
+	}
+	return result.value;
+}
+
+export const STATS = statsFrom(STAT_ROWS);
